@@ -1,0 +1,1659 @@
+{
+  "date": "2026-11-29",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "POD Listing Health Check for Printify Shops on Shopify",
+      "slug": "pod-listing-health-check",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps a daily snapshot of each shop's provider and storefront state and an issue history, so a fix is confirmed on the next scan.",
+          "connected": "Reads the owner's Printify account with their own token and the shop's storefront with a crawler signature the owner creates in Shopify admin.",
+          "unattended": "A daily scheduled scan emails only new and resolved issues.",
+          "engine": "Matches each Printify product and variant to its storefront product by handle, SKU and option values, and diffs provider state against what shoppers can buy."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Scan one shop",
+          "delivers": "Sign in, paste a Printify token, add the store URL and its Shopify crawler signature, run one scan and see products that never published and enabled colours shown as Sold Out.",
+          "acceptance": "On a test shop an unpublished product and a sold-out enabled variant both appear within 10 minutes; backend-hub reads about 1,000 storefront products with the signature and no HTTP 429; the token never reaches the browser; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Full rule set",
+          "delivers": "Rules for enabled-but-unavailable variants still on sale, products locked over an hour, products with no storefront match, fewer storefront images than provider mockups, and products over the 250-variant read cap.",
+          "acceptance": "A fixture test passes for each rule, and a 1,000-product scan finishes within 30 minutes with throttling."
+        },
+        {
+          "n": 3,
+          "title": "Daily scan and digest",
+          "delivers": "A scheduled scan, an email of new and resolved issues with links to the product in Printify and in Shopify admin, issue history, and a warning before the crawler signature expires.",
+          "acceptance": "Two runs on fixtures send one email listing only the changes; unsubscribe works; an expiring signature produces one warning email."
+        },
+        {
+          "n": 4,
+          "title": "Republish from Printify",
+          "delivers": "A republish button that queues Printify's publish endpoint within its limit of 200 calls per 30 minutes and confirms the result on the next scan.",
+          "acceptance": "A test republish logs Printify's response and the next scan clears the issue."
+        },
+        {
+          "n": 5,
+          "title": "Printful connector",
+          "delivers": "Printful sync variants whose availability is out of stock or discontinued while the storefront still sells them are flagged.",
+          "acceptance": "Proven on a test store with one discontinued variant."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "A business-owner README (how to create the crawler signature and the Printify token), phone layout, keyboard and screen-reader pass, price button, walkthrough test.",
+          "acceptance": "A walkthrough test runs from sign-in to the first digest; axe reports no serious issues."
+        }
+      ],
+      "summary": "A daily check for small print-on-demand shops on Shopify that compares what Printify says is on sale with what shoppers can actually buy, and emails the owner only what newly broke.",
+      "public": {
+        "summary": "Every morning, check that the products your print partner says are on sale can really be bought in your shop.",
+        "problem": "You add a new colour, your print partner says it is live, and your shop shows it as Sold Out, or shows one photo where there should be six. You find out when a customer asks, or when sales go quiet, and then you fix the variants one by one.",
+        "forWhom": "Owners of small print-on-demand shops on Shopify that sell through Printify.",
+        "benefits": [
+          "Find products that never made it into your shop",
+          "Catch colours shown as Sold Out that you could be selling",
+          "Spot listings missing their product photos",
+          "One short email a day, only when something new breaks"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "\"Every month same issue with my products not publishing\" (a Printify merchant on Shopify, 2026-09-10); \"I keep getting publishing errors\" (another, 2026-10-01); \"Variants sometimes disappear, mock-ups aren't syncing correctly\" (a shop owner's paid job, 2026-10-09); new colours show Sold Out because new variants default to the shop's own location, and \"I had to update 30 variants\" (2025). Printify shows its own publishing errors, but nothing shows the silent breakages: enabled, in-stock colours that shoppers cannot buy, products Printify calls published that the storefront does not sell, and listings with one photo instead of a mockup per colour.",
+      "description": "The owner connects Printify with their own read-only token (or Printify's OAuth once approved) and authorises the tool to read their storefront with a crawler signature created in Shopify admin. Every morning backend-hub reads each Printify product (variant is_enabled and is_available, is_locked, the external handle, mockup count) and the matching storefront product JSON (variant available, images), matches variants by handle, SKU and options, and flags the silent breakages: enabled and available colours shown Sold Out, products Printify calls published that the storefront does not sell, products stuck locked, and listings with far fewer images than mockups. One email lists only new and resolved issues, with links into Printify and Shopify admin and a republish button that pushes the product from Printify again. Writes to Shopify admin (moving a variant to the right inventory location, attaching mockups) are left to a later Shopify-app version.",
+      "targetCustomer": "Solo and micro print-on-demand shops (artists, designers, small merch brands; 1 to 3 people) on Shopify with 30 to 1,000 or more products synced from Printify; Printful later.",
+      "buyer": "The shop owner, on their own card, as a monthly or yearly subscription.",
+      "whyNow": "Printify merchants are still reporting recurring publishing failures and vanished variants in reviews from September to November 2026, and an owner paid a freelancer in August 2026 to re-attach mockups across 450 products after a redesign. Since 2026-05-30 Shopify gives unsigned automated storefront reads its strictest limits and offers merchant-created crawler signatures instead, which gives a small outside checker a sanctioned way to read a shop without becoming a Shopify app.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://apps.shopify.com/printify/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+          "source": "apps.shopify.com",
+          "author": "poster A",
+          "date": "2026-09-10",
+          "kind": "complaint",
+          "summary": "US Printify merchant on Shopify, over a year on the app: 'Every month same issue with my products not publishing'; Shopify support blamed a Printify sync problem; switching providers."
+        },
+        {
+          "url": "https://apps.shopify.com/printify/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+          "source": "apps.shopify.com",
+          "author": "poster B",
+          "date": "2026-10-01",
+          "kind": "complaint",
+          "summary": "Another US Printify merchant, 5 months on the app: 'I keep getting publishing errors.' Same review page as poster A, so one evidence page."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/40758570/?full_description=true",
+          "source": "freelancer.com",
+          "author": "poster C",
+          "date": "2026-10-09",
+          "kind": "complaint",
+          "summary": "Pre-launch Shopify and Printify T-shirt store owner posts a job (NZD 250-750, expired without award): 'Variants sometimes disappear, mock-ups aren't syncing correctly', alongside a redesign."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/40620046/?full_description=true",
+          "source": "freelancer.com",
+          "author": "poster D",
+          "date": "2026-08-02",
+          "kind": "spend",
+          "summary": "Shopify owner with 450+ Printify products paid USD 100-300 (awarded, 150 bids) to attach existing Printify mockups to their colour variants after a redesign, and asked for a tool to re-run next time."
+        },
+        {
+          "url": "https://apps.shopify.com/gelato-print-on-demand/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+          "source": "apps.shopify.com",
+          "author": "poster E",
+          "date": "2026-06-12",
+          "kind": "complaint",
+          "summary": "US Gelato merchant, 12 months on the app: new products publish only after a manual 'Sync Products', and product sync freezes at 1%."
+        },
+        {
+          "url": "https://community.shopify.com/t/new-tshirt-colors-from-printify-show-up-as-sold-out/419024",
+          "source": "community.shopify.com",
+          "author": "poster F",
+          "date": "2025-06-13",
+          "kind": "complaint",
+          "summary": "T-shirt shop owner: new Printify colours show Sold Out because the new variants default to the shop's own location instead of Printify; fixed 30 variants by hand; no fix offered."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Printify (native)",
+          "url": "https://printify.com/knowledge-hub/shopify-back-in-stock-notifications/",
+          "price": "Free; Premium $39 a month or $299.88 a year",
+          "gap": "Pushes provider stock-outs and restocks to Shopify and shows its own publishing errors, but nothing compares its state with what the storefront sells."
+        },
+        {
+          "name": "Shopify Flow (custom daily workflow)",
+          "url": "https://community.shopify.com/t/daily-email-on-oos-products-flow-suddenly-stopped-reading-from-a-location/407531",
+          "price": "unknown",
+          "gap": "A merchant-built daily out-of-stock email needs hand-written queries and sees only Shopify's side, never the provider's."
+        },
+        {
+          "name": "Image Toolkit / Variant Image Guard",
+          "url": "https://apps.shopify.com/variant-fixer",
+          "price": "Free scan up to 100 products; $4.99, $9.99 or $19.99 a month",
+          "gap": "Finds variants with no image and reuses images already in Shopify; cannot see provider mockups that never synced; 0 reviews."
+        },
+        {
+          "name": "CrossCheck",
+          "url": "https://apps.shopify.com/crosscheck-product-audit",
+          "price": "Free for 10 scans; $19, $49 or $149 a month",
+          "gap": "Finds contradictions inside a listing only; no provider comparison; 0 reviews."
+        },
+        {
+          "name": "Catalog Signal",
+          "url": "https://apps.shopify.com/catalog-signal",
+          "price": "$19 a month",
+          "gap": "Compares the catalog with supplier CSV snapshots, by hand; no print-on-demand provider; 0 reviews."
+        },
+        {
+          "name": "Mockup Maestro",
+          "url": "https://mockupmaestro.com/blog/tutorials/auto-sync-mockups-shopify/",
+          "price": "Free up to 10 products; from $29.99 a month",
+          "gap": "Generates its own mockups and syncs them to colour variants; no monitoring of publishing or stock."
+        },
+        {
+          "name": "Freelancers",
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/40620046/?full_description=true",
+          "price": "USD 100-300 per one-off fix",
+          "gap": "Fixes once; nothing re-checks the next day."
+        }
+      ],
+      "keyFeatures": [
+        "Connect with the owner's own Printify token and a Shopify crawler signature; no Shopify app needed",
+        "Daily comparison of provider state with the storefront: enabled colours shown Sold Out, published products missing from the storefront, locked products, missing images",
+        "One email of new and resolved issues, with links into Printify and Shopify admin",
+        "One-click republish through Printify's API, within its rate limits",
+        "Issue history per shop, and a warning before the crawler signature expires",
+        "Printful connector next"
+      ],
+      "mvpScope": {
+        "features": [
+          "Printify connection and storefront reads with a crawler signature",
+          "The rule set for silent breakages",
+          "Daily scan and digest email",
+          "Republish button"
+        ],
+        "outOfScope": [
+          "Etsy",
+          "Gelato",
+          "Writes to Shopify admin (inventory location, attaching mockups), which need a Shopify app",
+          "A Shopify App Store listing",
+          "Any LLM"
+        ],
+        "buildEstimate": "About 7 build days (6 milestones), after a milestone-1 spike on a real Printify-connected Shopify store."
+      },
+      "techStack": "Static front end; shared Supabase for sign-in and tables (shops, encrypted provider tokens and crawler signatures, snapshots, issues); backend-hub on Render for the Printify API and signed storefront reads; a daily scheduled job; transactional email. No LLM.",
+      "pricing": {
+        "model": "Subscription per shop, with a free first scan",
+        "pricePoint": "$12 a month or $99 a year",
+        "rationale": "Below Printify Premium ($39 a month) and within the band of Shopify audit apps ($4.99 to $19.99), and far below the USD 100-300 one owner paid for a single fix."
+      },
+      "revenueSketch": "Estimate: if search ads and search traffic bring 300 free scans in six months and 10% convert, that is 30 shops x $12 = $360 a month; $1,000 a month needs about 85 paying shops. No market-size figure was verified.",
+      "distribution": "Self-serve search first: a landing page and free scan aimed at searches such as 'Printify products not publishing' and 'Printify sold out Shopify'. Printify Sellers Club: rule 5 says 'Unsolicited advertisements, affiliate links, or excessive self-promotion are not allowed. Feel free to share your products and services within the appropriate channels and when relevant to the discussion.' (https://printify.com/sellers-club-community-rules/). r/printondemand: rule unknown, check before posting. The Shopify App Store is not open to this version: 'Apps that don't use or need any Shopify APIs are not permitted' and charges must use Shopify's billing (https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements). Never post in an evidence thread.",
+      "validationTest": {
+        "method": "No outreach: a landing page ('Find the listings your print partner broke') with a $12-a-month price button and a waitlist asking for product count, provider, what broke last, and 'Would you create a crawler signature in Shopify admin?'; a 14-day search-ad test on three queries about Printify publishing and Sold Out problems.",
+        "successCriteria": "At least 10% of visitors click the price button and at least 8 waitlist sign-ups from shops with 30 or more products, most of them willing to create the signature.",
+        "cost": "About $150 of ads, a domain (about $12) and one build day."
+      },
+      "moat": "Weak: knowledge of each provider's failure modes and its mapping to storefronts across Printify, Printful and Gelato, which no single provider will build, plus each shop's issue history. A provider could ship this itself.",
+      "compliance": [
+        "GDPR and UK GDPR: merchant account data only; storefront data is public and no shopper data is read.",
+        "Provider tokens and crawler signatures encrypted at rest; read-only scope by default, write scope only for republish.",
+        "Printify API Terms not read: confirm that a tool serving many merchants may use their personal tokens, or register the OAuth app (approval can take up to a week).",
+        "Shopify's bot rules: read storefronts only with the merchant's crawler signature, throttled.",
+        "Payments through Stripe while off the Shopify App Store.",
+        "WCAG 2.2 AA for the dashboard and emails.",
+        "FERPA, COPPA and HIPAA do not apply."
+      ],
+      "risks": [
+        {
+          "risk": "Unsigned storefront reads from a cloud host get HTTP 429 under Shopify's 2026 bot rules, and the merchant's crawler signature expires within 30 to 90 days and cannot be renewed.",
+          "mitigation": "Onboarding walks the owner through creating the signature, the app warns before it expires, and a later Shopify-app version reads through the Admin API instead."
+        },
+        {
+          "risk": "Printify's external handle may not be filled for Shopify-connected products, so matching fails.",
+          "mitigation": "Prove it in the milestone-1 spike; fall back to matching by variant SKU and options."
+        },
+        {
+          "risk": "Printify fixes its sync or ships its own health page.",
+          "mitigation": "Support several providers and keep the build cheap."
+        },
+        {
+          "risk": "Hobby-scale shops do not pay for a monitor: many 2026 Shopify-side monitor apps have 0 reviews and several were delisted.",
+          "mitigation": "Run the validation test before building."
+        },
+        {
+          "risk": "The worst fixes (inventory location, attaching mockups) have no path without a Shopify app.",
+          "mitigation": "Deep links into Shopify admin now; a Shopify app later if the waitlist asks for fixes."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 3,
+        "feasibility": 3,
+        "complianceBurden": 5,
+        "total": 21
+      },
+      "scoreRationale": {
+        "pain": "Several recent independent complaints about Printify publishing failures (2026-09-10 and 2026-10-01 at https://apps.shopify.com/printify/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest) and 'Variants sometimes disappear' in a 2026-10-09 job (https://www.freelancer.com/api/projects/0.1/projects/40758570/?full_description=true); the fit to a silent-failure monitor is partial.",
+        "willingnessToPay": "One dated, awarded paid job for a closely related fix, USD 100-300 on 2026-08-02 (https://www.freelancer.com/api/projects/0.1/projects/40620046/?full_description=true), and a paid plan aimed at Printify sellers' variant images from $29.99 a month (https://mockupmaestro.com/blog/tutorials/auto-sync-mockups-shopify/).",
+        "reachability": "Self-serve search ads and search traffic only; the Shopify App Store is closed to an app that uses no Shopify API (https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements).",
+        "competitiveGap": "Nothing compares the provider's state with the storefront, but Shopify-side audits are cheap and plentiful (https://apps.shopify.com/crosscheck-product-audit, https://apps.shopify.com/variant-fixer) and Printify already syncs stock-outs (https://printify.com/knowledge-hub/shopify-back-in-stock-notifications/).",
+        "feasibility": "Unsigned automated storefront reads get Shopify's strictest limits from 2026-05-30 (https://shopify.dev/changelog/bots-and-agents-should-identify-themselves-via-web-bot-auth), so the MVP needs a merchant-created crawler signature that expires (https://www.powermapper.com/support/faq/tn-w21/); the Printify API gives variant availability but the external handle mapping is unconfirmed (https://developers.printify.com/).",
+        "complianceBurden": "No shopper, minor or health data; only the merchant's own scoped tokens (https://developers.printify.com/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 22 to 21 (feasibility 4 to 3), so provisional rather than validated. The four Printify reviews check out on the page (2026-09-10, 2026-10-01, 2026-10-30, 2026-11-09) and come from different merchants, but they sit on one page and only two are about publishing failures, which those merchants already see in Printify; the 2026-10-30 review is about provider stock, which Printify already syncs. The awarded job (2026-08-02) paid for attaching mockups, a fix this MVP only flags; the 2026-10-09 job expired unawarded and its store was password-locked. No free or native product compares the provider with the storefront, so not a kill. But since 2026-05-30 Shopify gives unsigned automated storefront reads its strictest limits (a cloud reader gets HTTP 429 on every request), so the no-app design needs a merchant-created crawler signature that expires; Printify's external handle mapping and its terms for multi-merchant personal tokens are unconfirmed. Re-scoped to the silent breakages Printify's own screen does not show."
+      },
+      "inspiredBy": "https://apps.shopify.com/printify/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+      "gateGap": {
+        "missing": [
+          "total 21 is below 22, because feasibility is 3: storefront reads need a merchant-created Shopify crawler signature that expires, and Printify's external-handle mapping and its terms for personal tokens are unconfirmed"
+        ],
+        "closedBy": "A milestone-1 spike on a real Printify-connected Shopify store showing that backend-hub reads about 1,000 storefront products with the merchant's signature and no HTTP 429, that the external handle or SKU maps every published product and variant, and that Printify's terms allow personal tokens for this use (or Printify approves the OAuth app) restores feasibility to 4 and the total to 22. The ad test then measures willingness to pay."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Shipping Charge Re-check for US Makers' Own Shops (USPS Prices from 17 January 2027)",
+      "slug": "usps-2027-shipping-charge-recheck",
+      "category": "Micro-SaaS",
+      "smallBusiness": true,
+      "complexity": "Weekend MVP",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": false,
+        "connected": false,
+        "unattended": false,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "engine": "A USPS rating engine (zone from ZIP3, dimensional weight, cubic tiers, the 11% fuel surcharge, calibration to the maker's own label discount) plus a solver for the break-even free-shipping minimum."
+        }
+      },
+      "substantial": false,
+      "platformNeeds": [],
+      "summary": "A free-to-try check for US makers who charge flat or free shipping on their own shop: upload an orders export and your box sizes, and see which shipping charges and which free-shipping minimum stop covering label plus packaging at the USPS prices proposed from 17 January 2027.",
+      "public": {
+        "summary": "See which of your shipping charges will stop covering your labels and boxes when US postal prices rise in January.",
+        "problem": "You charge a flat shipping price, or offer free shipping over a minimum, and the labels keep getting dearer. In January the postal service raises prices again and adds a permanent fuel surcharge, and you cannot tell which of your charges or which minimum will start losing you money on every order.",
+        "forWhom": "US makers and small craft shops that sell on their own website and post their orders themselves.",
+        "benefits": [
+          "Know before January which shipping charges fall short",
+          "A suggested new flat charge for each box you use",
+          "The free-shipping minimum that still breaks even",
+          "Packaging costs counted, not forgotten"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "\"I am losing money at this point, and I've really taken a huge hit this year\" (a handmade hair-accessories maker, relayed by trade news on 2026-11-16, whose label had reached nearly $6 at the post office counter while she charges $6 for shipping with about $1.50 of packaging). Another maker raised her free-shipping minimum from $75 to $100 when a parcel reached about $8.42. From 17 January 2027 USPS proposes commercial Ground Advantage and Priority Mail up 5.9% with a permanent 11% fuel surcharge, and owners cannot see which flat charges, or which free-shipping minimum, will stop covering label plus box.",
+      "description": "The maker uploads one orders CSV from Shopify, Big Cartel or Squarespace (a column-mapping step picks ship-to ZIP, shipping charged and order subtotal), types in their box profiles (packed weight, dimensions, packaging cost, share of orders), their origin ZIP with its per-origin zone chart, and one to three recent label prices to calibrate their discount. The engine re-rates every order at the proposed 2027 commercial Ground Advantage and Priority Mail prices with the 11% fuel surcharge, and shows the shortfall per box profile, a suggested flat charge, and the free-shipping minimum that still breaks even. Parsing happens in the browser and only ZIP3, weights and amounts are kept. Accounts, saved shops and re-check emails at each later USPS change come in a second phase.",
+      "targetCustomer": "US solo makers selling on their own Shopify (especially Basic), Big Cartel or Squarespace shops with flat shipping or free shipping over a minimum, who buy USPS labels online through Shopify Shipping or Pirate Ship, about 20 to 500 parcels a month. Not Etsy-only sellers and not counter-postage buyers.",
+      "buyer": "The shop owner, by card.",
+      "whyNow": "USPS published proposed 2027 prices on 2026-11-12 and the Postal Regulatory Commission's notice of 2026-11-19 lists commercial Ground Advantage and Priority Mail up 5.9%, a permanent 11% fuel surcharge that USPS plans to adjust weekly later, and a 20% repricing fee on underpaid postage, all from 2027-01-17 (comments close 2026-12-04). The proposed price file prices every Ground Advantage commercial parcel from 4 to 15.999 oz the same within a zone, which moves small makers' parcels more than an average suggests.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.freightwaves.com/?p=586210",
+          "source": "freightwaves.com",
+          "author": "poster A",
+          "date": "2026-11-16",
+          "kind": "complaint",
+          "summary": "Trade news relaying US makers (quoted from other outlets): a hair-accessories maker 'losing money' as her counter label nears $6 against a $6 charge; an insect-repellent maker who raised the free-shipping minimum to $100; a brand whose conversion fell when it raised its minimum."
+        },
+        {
+          "url": "https://community.shopify.com/t/actual-shipping-cost/631786",
+          "source": "community.shopify.com",
+          "author": "poster B",
+          "date": "2026-06-08",
+          "kind": "complaint",
+          "summary": "Shopify merchant: wants the actual label cost in analytics, 'simply assumed this would be a basic reporting parameter', and works around it with billing exports."
+        },
+        {
+          "url": "https://public-inspection.federalregister.gov/2026-23570.pdf",
+          "source": "federalregister.gov",
+          "author": "unknown",
+          "date": "2026-11-19",
+          "kind": "mandate",
+          "summary": "Postal Regulatory Commission notice (Order 9804, docket CP2027-1): commercial Ground Advantage and Priority Mail +5.9%, a flat 11% fuel surcharge to be adjusted weekly later, a 20% repricing fee for underpaid postage, from 2027-01-17; comments due 2026-12-04."
+        },
+        {
+          "url": "https://about.usps.com/newsroom/national-releases/2026/1112-usps-recommends-shipping-price-adjustments-for-2027.htm",
+          "source": "about.usps.com",
+          "author": "unknown",
+          "date": "2026-11-12",
+          "kind": "mandate",
+          "summary": "USPS newsroom: domestic parcel prices up 5.9% on average from 2027-01-17, the 8% surcharge becoming a permanent fuel surcharge totalling 11%, subject to PRC review."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Shopify 'Shipping labels by order' report",
+          "url": "https://help.shopify.com/manual/reports-and-analytics/shopify-reports/report-types/order-reports?term=SEO",
+          "price": "Free",
+          "gap": "Shows shipping charged against label cost per past order for Shopify labels only; no re-rating at new prices, no packaging, no minimum."
+        },
+        {
+          "name": "SimuShip",
+          "url": "https://apps.shopify.com/simuship",
+          "price": "Free plan; $14.99, $39.99 or $99.99 a month",
+          "gap": "Claims alerts when carrier rate changes threaten margins, Shopify only; no packaging or break-even minimum stated; 0 reviews."
+        },
+        {
+          "name": "Oh Ship!",
+          "url": "https://apps.shopify.com/oh-ship",
+          "price": "Free for 30 days of data; $39, $99 or $249 a month",
+          "gap": "Charged against paid per past order on Shopify; no new-price projection or packaging; 1 review."
+        },
+        {
+          "name": "Plainwharf Shipping Auditor",
+          "url": "https://apps.shopify.com/shipping-auditor",
+          "price": "Free",
+          "gap": "Finds carrier adjustments on Shopify Shipping labels only; 0 reviews."
+        },
+        {
+          "name": "Etsy calculated shipping and smart pricing",
+          "url": "https://help.etsy.com/hc/articles/360024198553",
+          "price": "Free",
+          "gap": "Covers Etsy sellers (which is why they are out of scope); no help for a maker's own shop."
+        },
+        {
+          "name": "Pirate Ship rates and 2026 rate-change article",
+          "url": "https://support.pirateship.com/en/articles/13216719-2026-usps-rate-changes",
+          "price": "Free",
+          "gap": "Current rates only; no comparison of what buyers paid against new prices; no 2027 article found."
+        },
+        {
+          "name": "Alura Etsy shipping calculator",
+          "url": "https://www.alura.io/tools/etsy-shipping-calculator",
+          "price": "Free",
+          "gap": "One item at a time with postage typed in by hand; no imports, no 2027 prices."
+        }
+      ],
+      "keyFeatures": [
+        "Orders CSV import from Shopify, Big Cartel or Squarespace with a column-mapping step",
+        "Box profiles with packed weight, dimensions and packaging cost",
+        "Re-rating at the proposed 2027 commercial Ground Advantage and Priority Mail prices with the 11% fuel surcharge, calibrated to the maker's own label prices",
+        "Shortfall per box profile with a suggested flat charge",
+        "The break-even free-shipping minimum",
+        "Browser-side parsing that keeps only ZIP3, weights and amounts"
+      ],
+      "mvpScope": {
+        "features": [
+          "Orders CSV with column mapping",
+          "Typed box profiles",
+          "2027 Ground Advantage and Priority Mail engine with the surcharge",
+          "Shortfall, suggested charge and break-even minimum"
+        ],
+        "outOfScope": [
+          "Etsy-only sellers",
+          "Retail counter postage",
+          "Label-export imports (phase 2, after Pirate Ship's shipment-export columns are seen)",
+          "Accounts and re-check emails (phase 2)",
+          "International, UPS and FedEx",
+          "Writing prices back to a shop"
+        ],
+        "buildEstimate": "About 2 build days for this first version; about 6 for the full product with accounts, label imports and re-check emails."
+      },
+      "techStack": "Static front end with in-browser CSV parsing; 2027 price tables as static JSON built once from USPS's proposed price file, then the final one; Stripe payment link. Phase 2 adds Supabase sign-in, saved shop settings (no order rows) and transactional email.",
+      "pricing": {
+        "model": "Free check of the first 25 orders; one paid unlock",
+        "pricePoint": "$39 a year (re-check every order and every 2027 price change), refundable if the prices change before they take effect",
+        "rationale": "Well under Oh Ship! at $39 a month; close to a few parcels' shortfall a month for a maker. No buyer has been seen paying for this exact task, so the price is a test."
+      },
+      "revenueSketch": "Estimate: 2,000 visitors before 17 January from ads and search, 5% run the free check and 15% of those pay gives about 15 customers, or about $585 a year; 150 paying shops by the end of 2027 (after USPS's July review and any weekly surcharge) would be about $5,850 a year. No market-size data was found.",
+      "distribution": "A free page, 'Will my shipping charges cover USPS labels after 17 January?', with search ads in December on 2027 USPS price terms and on Big Cartel and Squarespace shipping terms. Shopify Community: 'App recommendations are allowed only on the Ask and Offer board' and posts must disclose any commercial relationship (https://community.shopify.com/faq). Etsy forums and seller subreddits: rule unknown, check before posting. Never post in an evidence thread.",
+      "validationTest": {
+        "method": "No outreach: a landing page with a free in-browser re-check of the first 25 orders (no account) and a real $39 payment link, refundable if the Commission changes the prices, plus a $100 search-ad test over two weeks in December.",
+        "successCriteria": "At least 150 visitors, at least 20 completed free checks with at least half showing a 2027 shortfall on some box profile, and at least 5 paid unlocks.",
+        "cost": "About $100 of ads and two build days."
+      },
+      "moat": "Weak: keeping the price tables current through each USPS change, including a weekly surcharge, and the saved box model in phase 2. Pirate Ship, Shopify or an existing shipping app could copy it.",
+      "compliance": [
+        "Order exports hold buyers' names and addresses: parse in the browser and keep ZIP3, weights and amounts only.",
+        "US state privacy laws such as the CCPA are minimal if nothing personal is stored.",
+        "Card data handled by Stripe Checkout.",
+        "Zone data from USPS's free per-origin chart, not the licensed national zone matrix.",
+        "Prices labelled 'proposed' until the Commission approves them.",
+        "WCAG 2.2 AA for the page.",
+        "GDPR, FERPA, COPPA and HIPAA do not apply to US-only shop data."
+      ],
+      "risks": [
+        {
+          "risk": "Free paths and a rule of thumb (raise flat charges by about 9%) are enough for many makers.",
+          "mitigation": "Target makers on their own shops with flat or free shipping and lead with the break-even minimum and packaging, which no free tool covers; test with the payment link."
+        },
+        {
+          "risk": "The Commission changes or delays the January 2027 prices.",
+          "mitigation": "Label results 'proposed', re-run on the final tables, refund if the prices change."
+        },
+        {
+          "risk": "Platform label discounts are unpublished, so re-rated prices are off.",
+          "mitigation": "Calibrate with the maker's own recent label prices and show an error band."
+        },
+        {
+          "risk": "A higher free-shipping minimum can cost conversion, as one brand found.",
+          "mitigation": "Show the minimum next to the per-order shortfall so the owner can choose a flat-charge change instead."
+        },
+        {
+          "risk": "The Shopify shipping-audit field is crowded with new free apps.",
+          "mitigation": "Serve Big Cartel and Squarespace shops and Pirate Ship buyers first, where the Shopify apps do not reach."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 5,
+        "total": 19
+      },
+      "scoreRationale": {
+        "pain": "One complaint page whose quotes are relayed from other outlets, one at a counter price and one from June (https://www.freightwaves.com/?p=586210), plus an older merchant thread (https://community.shopify.com/t/actual-shipping-cost/631786).",
+        "willingnessToPay": "Shopify's shipping-audit apps have 0 or 1 reviews and free plans (https://apps.shopify.com/simuship, https://apps.shopify.com/shipping-auditor, https://apps.shopify.com/oh-ship); no paid job for a shipping-cost audit was found.",
+        "reachability": "Self-serve search ads in December and the Shopify Community's Ask and Offer board with its disclosure rule (https://community.shopify.com/faq); no owner network.",
+        "competitiveGap": "SimuShip claims rate-change alerts for Shopify (https://apps.shopify.com/simuship) and Etsy covers its sellers for free (https://help.etsy.com/hc/articles/360024198553); open are makers' own non-Etsy shops, packaging and the 2027 minimum.",
+        "feasibility": "USPS's proposed 2027 price file holds the commercial and cubic tables and 11% surcharge sheets (https://pe.usps.com/PriceChange/Index), and a free per-origin zone chart exists (https://postcalc.usps.com/DomesticZoneChart); about 2 build days for the first version.",
+        "complianceBurden": "Order exports reduced to ZIP3 in the browser; no regulated data (https://help.shopify.com/manual/reports-and-analytics/shopify-reports/report-types/order-reports?term=SEO)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 20 to 19 (willingnessToPay 3 to 2) and re-scoped to makers' own Shopify, Big Cartel and Squarespace shops, with a first version that is honestly a Weekend MVP (orders CSV plus typed box profiles). The FreightWaves page relays its seller quotes from other outlets: one maker's from CNBC, at a post office counter price, another's from Modern Retail in June 2026. Shopify's shipping-audit field is crowded but unpaid: SimuShip (free plan, 0 reviews) promises alerts when carrier rate changes threaten margins, Plainwharf Shipping Auditor is free, Freight Margin Guard and Ship Pulse have 0 reviews, and two more apps are off the App Store. Etsy sellers are dropped: Etsy's free-shipping guarantee is fixed at $35 and its free smart pricing tool moves shipping into item prices. Not a duplicate of the published UK makers' postage check (different country, carrier and customer), though the engine could be shared. The proposed 2027 price file does contain commercial and cubic tables for Ground Advantage and Priority Mail and 11% surcharge sheets; the prices are still marked Proposed."
+      },
+      "inspiredBy": "https://www.freightwaves.com/?p=586210",
+      "gateGap": {
+        "missing": [
+          "total 19 is below 22",
+          "pain 3 is below 4: the only complaint within 90 days relays makers' quotes secondhand, and no first-person forum complaint from a US maker since 2026-08-31 was found",
+          "willingnessToPay 2 is below 3: no paid job and only zero- or one-review apps for the task"
+        ],
+        "closedBy": "The landing-page test before 17 January: at least 20 completed free checks with at least half showing a 2027 shortfall supports pain 4, and at least 5 real $39 payments supports willingnessToPay 3, for a total of 21; promotion also needs evidence that SimuShip's free plan does not project announced prices, which would restore competitiveGap to 3."
+      }
+    },
+    {
+      "n": 3,
+      "title": "SKU Keeper for Etsy and Square Market Sellers",
+      "slug": "sku-keeper-etsy-square",
+      "category": "Micro-SaaS",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps a per-seller snapshot of every item variation's SKU (and GTIN where present) and a restore log with undo.",
+          "connected": "Connects to the seller's Square account by OAuth and uses the Catalog API and the catalog webhook.",
+          "unattended": "Detects each Etsy sync through the catalog webhook and a nightly snapshot, and restores SKUs after the seller has opted in.",
+          "engine": "Matches cleared or recreated variations to the snapshot by id, then by item and variation name and options, and batches version-checked upserts."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and snapshot",
+          "delivers": "Sign in, connect Square by OAuth on backend-hub, fetch all items and variations, and store and show the SKU snapshot.",
+          "acceptance": "A sandbox seller connects and the snapshot count equals the SearchCatalogObjects count; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Manual restore with preview",
+          "delivers": "Diff the catalog against the snapshot, match by id then by name and options, preview, and batch-upsert the SKU field only with a version check.",
+          "acceptance": "In the sandbox, 50 blanked SKUs and 10 recreated variations are all restored, and a before-and-after diff shows no other field changed."
+        },
+        {
+          "n": 3,
+          "title": "Real-sync test and automation",
+          "delivers": "Measure Etsy's sync on a test Etsy shop and Square account; catalog webhook with signature check; detection job; opt-in auto-restore; email summary.",
+          "acceptance": "After an Etsy sync, SKUs return within 10 minutes without a click, and the email lists them; the next Etsy sync does not conflict with the write-back."
+        },
+        {
+          "n": 4,
+          "title": "Pre-show check and Etsy CSV fill",
+          "delivers": "Missing, duplicate and invalid SKU flags before a show, and proposed SKUs for items without one from the seller's Etsy listings CSV.",
+          "acceptance": "On a 200-listing sample the counts match a hand count, and applying the fill touches only empty SKUs."
+        },
+        {
+          "n": 5,
+          "title": "Polish",
+          "delivers": "A business-owner README, phone layout, keyboard and screen-reader pass, billing, and a walkthrough test of the restore log and undo; barcode labels only if the waitlist asks.",
+          "acceptance": "A walkthrough by a non-developer succeeds; axe reports no serious issues."
+        }
+      ],
+      "summary": "For makers who sell on Etsy and at craft fairs with Square: keep Etsy's free sync to Square, and get back the SKUs it wipes, automatically, so the barcode scanner works at the next show.",
+      "public": {
+        "summary": "Keep the product codes you add in Square when Etsy's sync wipes them, so your barcode scanner works at every market.",
+        "problem": "You sell on Etsy and at craft fairs, and you sync your Etsy listings into Square so you can ring sales up at the market. Every time you sync, the product codes you added in Square disappear, and you cannot re-type thousands of them before each show.",
+        "forWhom": "Makers who sell on Etsy and at craft fairs, markets and shows using Square.",
+        "benefits": [
+          "Your product codes come back after every Etsy sync",
+          "Keep Etsy's free sync instead of paying for a replacement",
+          "A check before each show for items with no code or a duplicate",
+          "Every change logged, with one-click undo"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "\"The Etsy sync option just wipes out all my SKUs on square and I can't see how I can enter them manually before each show as it's thousands of numbers\" (a maker who sells at shows, 2026-10-09). Another seller: \"I have thousands of items to have to re-input the skus into Square each time\"; \"Etsy says it's a Square problem and Square says it's an Etsy problem\" (2025-06-07). Sellers have reported it since 2021, and it 'still exists' (2026-06-22).",
+      "description": "SKU Keeper connects to the seller's Square account and keeps a snapshot of every item variation's SKU (and GTIN where present). When Etsy's sync runs and clears them, Square's catalog webhook fires and a nightly snapshot double-checks; SKU Keeper finds the variations that lost their codes, matches them to the snapshot by id, or by item and variation name and options if the sync recreated them, shows a preview the first time, and writes the codes back once the seller opts in. Before a show it lists items with no SKU, duplicate SKUs or characters Square rejects, and can fill gaps from the seller's own Etsy listings CSV. It never touches Etsy's API and leaves Etsy's free sync in place.",
+      "targetCustomer": "Makers who sell on Etsy and at craft fairs, markets and shows, use Etsy's built-in sync to Square, ring up sales on Square POS with a barcode scanner, and have 100 to a few thousand SKUs.",
+      "buyer": "The shop owner, by card, monthly or yearly.",
+      "whyNow": "Sellers have reported Etsy's sync wiping Square SKUs from 2021 to 2026 (latest 2026-10-09) with no fix in Etsy's help or Square's recent updates, and the holiday market season is under way. Etsy charges $0.20 on each in-person sale of an item not synced, which makes the free workaround of duplicating items costly.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20view_href%2C%20author.rank.name%2C%20author.id%20FROM%20messages%20WHERE%20topic.id%20%3D%20%27797286%27%20ORDER%20BY%20post_time%20ASC%20LIMIT%2030",
+          "source": "community.squareup.com",
+          "author": "poster A",
+          "date": "2026-10-09",
+          "kind": "complaint",
+          "summary": "Maker on Etsy and at shows who wants barcodes and a scanner: 'The Etsy sync option just wipes out all my SKUs on square', and with thousands of numbers cannot re-enter them before each show."
+        },
+        {
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20view_href%2C%20author.rank.name%2C%20author.id%20FROM%20messages%20WHERE%20topic.id%20%3D%20%27797286%27%20ORDER%20BY%20post_time%20ASC%20LIMIT%2030",
+          "source": "community.squareup.com",
+          "author": "poster B",
+          "date": "2025-06-07",
+          "kind": "complaint",
+          "summary": "Etsy seller who also sells at in-person markets, thousands of items: must re-input SKUs into Square after each sync; 'Etsy says it's a Square problem and Square says it's an Etsy problem.' Same thread as poster A."
+        },
+        {
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20view_href%2C%20author.rank.name%2C%20author.id%20FROM%20messages%20WHERE%20topic.id%20%3D%20%27273621%27%20ORDER%20BY%20post_time%20ASC%20LIMIT%2030",
+          "source": "community.squareup.com",
+          "author": "poster C",
+          "date": "2026-06-22",
+          "kind": "complaint",
+          "summary": "Seller reporting for the third time (2024, 2025, 2026) that the SKU wipe 'still exists'; the thread holds five complaining sellers since 2021, including a handmade seller with 100+ SKUs at monthly in-person sales."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Nventory",
+          "url": "https://nventory.io/integrations/square/etsy",
+          "price": "Pay as you go, about $0 to $15 a month at 100 to 300 products; Starter $25 a month",
+          "gap": "Replaces Etsy's sync with its own, with an 'event mode' for craft fairs; not stated whether it keeps Square SKUs."
+        },
+        {
+          "name": "QuickSync",
+          "url": "https://squareup.com/us/en/app-marketplace/app/quicksync",
+          "price": "unknown",
+          "gap": "Two-way stock sync between Square and Etsy for matched products, replacing Etsy's sync; SKU handling not stated."
+        },
+        {
+          "name": "LitCommerce",
+          "url": "https://litcommerce.com/square-etsy-integration/",
+          "price": "From $29 a month for 1,000 listings across 3 channels; no permanent free plan",
+          "gap": "Creates or links Square items from Etsy listings; SKUs not mentioned; replaces Etsy's sync."
+        },
+        {
+          "name": "Trunk",
+          "url": "https://squareup.com/us/en/app-marketplace/app/trunk",
+          "price": "Essential $35 and Pro $39 a month at 0 to 100 orders (2023 help article)",
+          "gap": "SKU-based stock sync that needs the SKUs Etsy's sync erases."
+        },
+        {
+          "name": "Squaremates (Square, free for US sellers)",
+          "url": "https://squareup.com/us/en/press/introducing-squaremates",
+          "price": "No additional cost (US)",
+          "gap": "Bulk-edits catalogs and builds seller-described hosted apps since 2026-11-12; SKU edits and event-driven apps not stated; US only."
+        },
+        {
+          "name": "Square item library export and import",
+          "url": "https://squareup.com/help/us/en/article/5153-import-items-online",
+          "price": "Free",
+          "gap": "A manual round trip before and after every sync, which works only if variation ids survive the sync."
+        }
+      ],
+      "keyFeatures": [
+        "Connect Square and snapshot every variation's SKU (and GTIN where present)",
+        "Automatic restore after each Etsy sync, matched by id or by name and options, with a first-time preview",
+        "Opt-in only, because Square's webhook cannot tell Etsy's writes from the seller's own",
+        "Pre-show check for missing, duplicate and invalid SKUs",
+        "Fill missing SKUs from the seller's Etsy listings CSV",
+        "A restore log with one-click undo"
+      ],
+      "mvpScope": {
+        "features": [
+          "Square connect and snapshot",
+          "Manual restore now with preview",
+          "Missing-SKU report",
+          "Opt-in auto-restore after the real-sync test"
+        ],
+        "outOfScope": [
+          "Stock-level sync",
+          "Any Etsy API use",
+          "Two-way sync",
+          "Square Online",
+          "Multi-location rules",
+          "Barcode labels (Square Plus and label apps already serve them)"
+        ],
+        "buildEstimate": "5 to 6 build days, plus a test against a real Etsy shop and Square account."
+      },
+      "techStack": "Static front end; shared Supabase for sign-in and tables (connections, snapshots, restore runs); backend-hub on Render for Square OAuth token exchange and refresh, the webhook receiver with signature check, and Catalog API calls (SearchCatalogObjects, BatchUpsertCatalogObjects with full objects and versions); a nightly scheduled job; transactional email. No LLM.",
+      "pricing": {
+        "model": "Subscription with a 14-day trial",
+        "pricePoint": "$7 a month or $49 a year",
+        "rationale": "Keep Etsy's free sync and avoid both a paid sync replacement (Nventory, about $0 to $15 at 100 to 300 products; LitCommerce from $29; Trunk from $35) and Etsy's $0.20 'Square manual' fee on unsynced items."
+      },
+      "revenueSketch": "Estimate: the number of Etsy shops using the Square sync is not published; 20 to 50 paying sellers within 12 months at $7 a month is about $140 to $350 a month, a small product.",
+      "distribution": "Search first: a public help page, 'Why Etsy's Square sync erases your SKUs, and how to get them back', with the free spreadsheet method and a link to the app; today the queries return only the Square community threads. Square Seller Community: a guideline seen only in a search snippet says 'Don't promote your own products or services unprompted'; the community moves to a new site on 2026-12-16, so check the rule there before posting. Square App Marketplace: onboarding is paused for developers without a partnerships contact (https://developer.squareup.com/forums/t/how-does-a-developer-get-an-assigned-partnerships-contact-while-marketplace-onboarding-is-paused/28138). r/EtsySellers and Etsy forums: rule unknown, check before posting. Never post in an evidence thread.",
+      "validationTest": {
+        "method": "No outreach. Step 0, free: in a free US Square account with test items, ask Squaremates to set SKUs on 20 items from a pasted list and to build an app that saves SKUs and refills blanks; if both work without code, stop for US sellers. Then a landing page with a '$7 a month, start free trial' button leading to a waitlist, a free keyword-volume check on the SKU-wipe queries, and $100 of search ads over 14 days in the US, Canada, UK and Australia.",
+        "successCriteria": "Squaremates cannot do it; 8 or more waitlist sign-ups and 3 or more price-button clicks within $100 and 14 days; 200 or more combined monthly searches. Stop below 3 sign-ups or 50 monthly searches.",
+        "cost": "About $100 of ads, a domain and one build day."
+      },
+      "moat": "Weak: knowing exactly how Etsy's sync rewrites a Square catalog and tuning the matching to it, plus each seller's snapshot history. Etsy or Square can fix the bug at any time.",
+      "compliance": [
+        "Square developer terms and OAuth: request only item read and write; tokens encrypted; webhook signatures verified (terms not read this run).",
+        "Catalog data only: no customer or payment scopes, so no consumer personal data.",
+        "GDPR and UK GDPR for UK or EU sellers' account details; a privacy notice.",
+        "No implied affiliation with Etsy or Square in the name or branding.",
+        "WCAG 2.2 AA for the web app."
+      ],
+      "risks": [
+        {
+          "risk": "Etsy's sync may recreate variations with new ids (one seller reported a new variation after syncing).",
+          "mitigation": "Match by item and variation name and options, preview before writing, and measure the behaviour on a real test shop in milestone 3."
+        },
+        {
+          "risk": "Square's free Squaremates bulk-edits catalogs and builds custom apps for US sellers.",
+          "mitigation": "Step 0 of the validation test checks it first; serve UK, Canadian and Australian sellers if it works for US ones."
+        },
+        {
+          "risk": "The catalog webhook carries only a version timestamp, so auto-restore could undo a SKU the seller cleared on purpose.",
+          "mitigation": "Opt-in, a preview the first time, and a restore log with undo."
+        },
+        {
+          "risk": "A write-back changes object versions that Etsy's next sync may rely on.",
+          "mitigation": "Test in milestone 3 before enabling auto-restore."
+        },
+        {
+          "risk": "The market is small and hard to reach: the App Marketplace is closed to new apps and the community is moving.",
+          "mitigation": "The validation test gates the build; stop below its thresholds."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 5,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Seven distinct sellers across two Square community threads from 2021 to 2026, one since 2026-08-31 (https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20view_href%2C%20author.rank.name%2C%20author.id%20FROM%20messages%20WHERE%20topic.id%20%3D%20%27797286%27%20ORDER%20BY%20post_time%20ASC%20LIMIT%2030) and one more within 180 days (https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20view_href%2C%20author.rank.name%2C%20author.id%20FROM%20messages%20WHERE%20topic.id%20%3D%20%27273621%27%20ORDER%20BY%20post_time%20ASC%20LIMIT%2030).",
+        "willingnessToPay": "A paid plan sold to this exact customer for the broader job, Nventory with a craft-fair event mode (https://nventory.io/pricing, https://nventory.io/integrations/square/etsy); no seller offers to pay for SKU protection itself.",
+        "reachability": "App Marketplace onboarding is paused (https://developer.squareup.com/forums/t/how-does-a-developer-get-an-assigned-partnerships-contact-while-marketplace-onboarding-is-paused/28138) and the community is moving; only search ads and search traffic remain.",
+        "competitiveGap": "Sync replacements at about the same price target this customer (https://nventory.io/pricing, https://squareup.com/us/en/app-marketplace/app/quicksync, https://litcommerce.com/square-etsy-integration/) and Square's free Squaremates bulk-edits catalogs (https://squareup.com/us/en/press/introducing-squaremates); none is confirmed to keep SKUs.",
+        "feasibility": "The Catalog API exposes SKUs on variations and a catalog webhook exists, but its payload carries only a version timestamp (https://developer.squareup.com/docs/catalog-api/webhooks) and whether Etsy's sync recreates variations is unknown.",
+        "complianceBurden": "Catalog data only, with item read and write scopes (https://developer.squareup.com/docs/catalog-api/webhooks)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 19 to 18 (competitiveGap 3 to 2), still provisional, and re-scoped to keeping Etsy's free sync and restoring Square SKUs automatically after each sync, with a pre-show check; barcode labels moved out of the MVP. Both threads were re-read through the community API with author ids: the seven complaining posters are distinct accounts, at least four sell in person, the 2026-10-09 complaint is the only one since 2026-08-31, and the 2026-06-22 post is within 180 days; no poster mentions GTIN. One researcher feasibility signal was misread (a volunteer's 'Square will treat ALL etsy items as new items' is about CSV import, not the sync). Square's catalog webhook carries only a version timestamp, so the app cannot tell Etsy's writes from the seller's; auto-restore must be opt-in with a preview. Sync replacements at about the same price target this customer (Nventory pay as you go about $0 to $15 a month at 100 to 300 products with a craft-fair event mode; QuickSync, updated 2026-11-06; LitCommerce from $29, with no free plan), and Square's free Squaremates (2026-11-12, US) bulk-edits catalogs and builds seller-described apps. None is confirmed to keep SKUs, so not a kill."
+      },
+      "inspiredBy": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20view_href%2C%20author.rank.name%2C%20author.id%20FROM%20messages%20WHERE%20topic.id%20%3D%20%27797286%27%20ORDER%20BY%20post_time%20ASC%20LIMIT%2030",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4: only one complaint is dated within 90 days"
+        ],
+        "closedBy": "If step 0 shows Squaremates cannot set or restore SKUs, competitiveGap returns to 3; if the ad test meets its criteria, search becomes a proven channel (reachability 3); together about 20. Validated also needs two or more new independent complaints dated within 90 days, for example on the Square community's new site after 2026-12-16."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Etsy POD Shipping-Profile and Margin Check",
+      "slug": "etsy-pod-shipping-profile-margin-check",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Stores the shop's confirmed variant map, provider cost snapshots and the old prices and profile costs for rollback.",
+          "connected": "Connects to the seller's Etsy shop by OAuth and to Printify (Printful later) with the seller's own token.",
+          "unattended": "A monthly snapshot of provider costs, plus a re-check triggered when the provider posts a price or shipping notice, with an email of listings that newly fall below target.",
+          "engine": "A fee and margin engine that joins Etsy variants and shipping profiles to the provider's current cost and shipping tables, after Etsy's listing, transaction (including 6.5% on shipping) and processing fees."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Margin table for one shop",
+          "delivers": "Etsy OAuth (personal app) and a Printify token; read one shop's listings through Etsy's batch inventory endpoint and Printify's variant costs; a deployed per-variant margin table with flags.",
+          "acceptance": "A test shop's per-variant margins match a hand calculation within $0.01; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Shipping-profile check",
+          "delivers": "Read the shop's shipping profiles and Printify's shipping tables; flag custom profiles whose first-item or additional-item charge is below the provider's rate for the products attached; label provider-managed profiles and never edit them.",
+          "acceptance": "A deliberately underpriced test profile is flagged per destination, and a provider-managed profile is labelled, not flagged for edit."
+        },
+        {
+          "n": 3,
+          "title": "Fee model and settings",
+          "delivers": "Target margin, Etsy's fee set including 6.5% on shipping, an Offsite Ads toggle and a currency check.",
+          "acceptance": "Unit tests pass on the fee maths, and a non-USD shop shows a warning."
+        },
+        {
+          "n": 4,
+          "title": "Change set and rollback",
+          "delivers": "A CSV of proposed prices and profile costs, an optional apply through Printify (update, then publish) and Etsy's shipping-profile destination update, and a rollback file.",
+          "acceptance": "Apply on the test shop, then rollback restores every old price and profile cost."
+        },
+        {
+          "n": 5,
+          "title": "Snapshots and notice re-check",
+          "delivers": "A monthly cost snapshot, a re-check the owner can trigger when Printify posts a notice, and an email of listings that newly fall below target.",
+          "acceptance": "Two snapshots around a changed test cost produce the right email."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Printful read support, a business-owner README, phone layout, accessibility pass, walkthrough test.",
+          "acceptance": "The walkthrough passes on a phone with no serious accessibility issues."
+        }
+      ],
+      "summary": "A check for Etsy print-on-demand shops that use their own shipping profiles: it compares each listing's price and shipping charge with Printify's current costs after Etsy's fees, flags what now loses money, and proposes a fix with a rollback file, at launch and after each provider price notice.",
+      "public": {
+        "summary": "Check that every listing and shipping charge in your print-on-demand Etsy shop still makes money after your print partner changes its prices.",
+        "problem": "Your print partner changes product and shipping prices a few times a year and tells you to adjust your own prices. Etsy also takes a cut of the shipping you charge. With hundreds of variants and your own shipping profiles, you only find a loss-making listing after it sells, or you pay someone to check by hand.",
+        "forWhom": "Owners of print-on-demand shops on Etsy that use their own flat or free shipping profiles.",
+        "benefits": [
+          "See which listings and shipping charges fall below your target margin",
+          "Shipping profiles checked against your print partner's real rates",
+          "A proposed fix you can apply or undo",
+          "A re-check whenever your print partner announces new prices"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Printify announced product and shipping price changes in 2026 and, for its US surcharge from 15 October 2026 to 17 January 2027, told sellers to 'consider adjusting your product or shipping prices to protect your margins'; an EU handling fee followed from 1 November and EU shipping rises in early 2027. A Printify merchant says the provider 'change[s] your prices without you knowing'. Etsy POD owners with their own shipping profiles pay freelancers to check every profile by hand, because nothing checks custom profiles against the provider's current rates once Etsy's 6.5% fee on shipping is counted.",
+      "description": "The seller connects their Etsy shop and their Printify account (Printful later). The tool matches each Etsy variant to its provider variant, which the seller confirms once, and works out the margin per variant: price plus shipping charged, minus the provider's current cost and shipping, minus Etsy's listing, transaction and processing fees. It flags listings below the shop's target margin and custom shipping profiles whose charges fall below the provider's rate for the products attached, and proposes a change set with a downloadable rollback file, applied through Printify so the provider's next sync does not overwrite it. It runs at launch and again each time the provider posts a price or shipping notice, with a monthly snapshot in between.",
+      "targetCustomer": "US Etsy print-on-demand shops (wall art and canvas, apparel, mugs) fulfilled by Printify (Printful later) that use their own flat-rate or free-shipping profiles, at launch or after a provider price notice.",
+      "buyer": "The shop owner, per check or as a yearly plan.",
+      "whyNow": "Printify's network status page posted a $0.40 surcharge on US orders from 2026-10-15 to 2027-01-17 with advice to adjust prices, an EU handling fee from 2026-11-01, and EU shipping rises in early 2027; the same page shows the surcharge recurring each season. An Etsy canvas shop posted a paid job on 2026-11-19 to check its shipping profiles before launch.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/40825512/?full_description=true",
+          "source": "freelancer.com",
+          "author": "poster A",
+          "date": "2026-11-19",
+          "kind": "spend",
+          "summary": "Owner of a US Etsy canvas-print shop fulfilled by a print-on-demand partner offers USD 50-100 for a pre-launch check of every shipping profile, of variations adding unexpected fees, and of the profile attached to each listing."
+        },
+        {
+          "url": "https://apps.shopify.com/printify/reviews?ratings%5B%5D=2",
+          "source": "apps.shopify.com",
+          "author": "poster B",
+          "date": "2026-08-10",
+          "kind": "complaint",
+          "summary": "US Printify merchant on Shopify, over two years on the app: Printify would be acceptable if it didn't 'change your prices without you knowing', so pricing is never consistent."
+        },
+        {
+          "url": "https://printify.com/network-fulfillment-status",
+          "source": "printify.com",
+          "author": "unknown",
+          "date": "2026-10-08",
+          "kind": "mandate",
+          "summary": "Printify notice: a $0.40 surcharge on US orders from 2026-10-15 to 2027-01-17, 'consider adjusting your product or shipping prices to protect your margins'; an EU handling fee from 2026-11-01 and higher EU shipping in early 2027."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/40604501/?full_description=true",
+          "source": "freelancer.com",
+          "author": "poster C",
+          "date": "2026-07-27",
+          "kind": "spend",
+          "summary": "Shopify gift brand on Printify and Printful paid (awarded, USD 30-250) for an audit of about 200 products against supplier costs and a fix of 64 erratic prices with a rollback sheet; trigger not stated."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "ProfitTree",
+          "url": "https://profittree.io/",
+          "price": "Free plan with Printify and Printful cost sync (7-day dashboard); Starter $9.99 a month ($5.99 billed yearly); Growth $29.99; Pro $49.99",
+          "gap": "Reports profit after the sale; no alerts on provider cost changes, no shipping-profile check, and it cannot edit listings."
+        },
+        {
+          "name": "Listadum",
+          "url": "https://listadum.com/pricing",
+          "price": "Profit tracking and bulk edit in Growth at $30 a month or $240 a year",
+          "gap": "The pricing page mentions no provider cost alerts or shipping-profile checks."
+        },
+        {
+          "name": "Printify bulk price editing tool",
+          "url": "https://printify.com/blog/introducing-our-brand-new-bulk-price-editing-tool",
+          "price": "Free",
+          "gap": "Sets price or margin in bulk by hand; no alert when costs change and nothing about custom Etsy shipping profiles."
+        },
+        {
+          "name": "Printful price changes (native)",
+          "url": "https://www.printful.com/product-price-changes",
+          "price": "Free",
+          "gap": "The seller edits prices by hand in the dashboard; no repricing or notification."
+        },
+        {
+          "name": "Printful-managed Etsy shipping profiles",
+          "url": "https://www.printful.com/blog/etsy-shipping-for-print-on-demand",
+          "price": "Free",
+          "gap": "Kept up to date during sync, but only for the provider's own profiles, not custom, free-shipping or merged ones."
+        },
+        {
+          "name": "Etsy + Printify Profit Scanner",
+          "url": "https://etsy-printify-profit-scanner.vercel.app/llms.txt",
+          "price": "No price stated; runs in the browser",
+          "gap": "Flags low-margin past orders from CSV exports, by hand, Printify only; changes nothing on Etsy."
+        }
+      ],
+      "keyFeatures": [
+        "Etsy and Printify connection with a variant map the seller confirms once",
+        "Margin per variant after Etsy's fees, including 6.5% on shipping, against a target margin",
+        "Check of custom shipping profiles per destination against the provider's rates; provider-managed profiles labelled, never edited",
+        "Proposed change set with a rollback file, applied through Printify so the next sync keeps it",
+        "Re-check after each provider price notice, and a monthly snapshot",
+        "Currency mismatch warning"
+      ],
+      "mvpScope": {
+        "features": [
+          "Read-only Etsy and Printify check",
+          "Margin and shipping-profile flags",
+          "CSV of proposed changes and a rollback file",
+          "Re-check on demand after a notice"
+        ],
+        "outOfScope": [
+          "Automatic write-back in the first version",
+          "Gelato",
+          "Shopify (PodVector and SYNCOST already serve it)",
+          "Order-level profit and ads"
+        ],
+        "buildEstimate": "About 6 build days for the read-only check and about 2 more for write-back; Etsy's commercial-access review and Printify's OAuth review (up to a week) sit outside the build."
+      },
+      "techStack": "Static front end; shared Supabase for sign-in and tables (shops, encrypted tokens, variant map, cost snapshots, flags, change sets); backend-hub on Render for the Etsy OAuth with its secret key and for the Printify and Etsy API calls; a monthly scheduled job; transactional email. No LLM.",
+      "pricing": {
+        "model": "A free read-only check; a paid fix pack per check, or a yearly plan with notice re-checks",
+        "pricePoint": "$19 per check or $49 a year (an assumption to test)",
+        "rationale": "Below the USD 50-100 an owner offered for one hand check, and closer to a once-or-twice-a-year need than a $12 monthly subscription, given that ProfitTree's free plan already syncs provider costs."
+      },
+      "revenueSketch": "Estimate: 400 search visitors a month to the free check, 3% run it and 25% of those buy, about 3 sales a month; at a $49 yearly plan that is about $1,800 a year after 12 months. None of these rates has been measured.",
+      "distribution": "A free 'Etsy POD margin and shipping-profile check' page aimed at searches about Printify's surcharge, its end date of 17 January 2027, and Etsy shipping profiles with Printify. r/printondemand and r/EtsySellers: rule unknown, check before posting. Etsy Community forums: rule unknown, check before posting (behind a login). Never post in an evidence thread.",
+      "validationTest": {
+        "method": "No outreach: a landing page with a free check, a paid 'run my fix pack' button and a waitlist; $150 of search ads over 14 days on Etsy shipping profiles for Printify and the surcharge; a monthly count, through the public Freelancer API, of new paid jobs for Etsy POD shipping or price checks.",
+        "successCriteria": "300 or more visitors, 4% or more clicking the paid button, 10 or more waitlist emails in 14 days, and 3 or more new paid Etsy POD shipping or price-check jobs within 90 days.",
+        "cost": "About $150 of ads, a domain (about $12) and one build day."
+      },
+      "moat": "Weak: each shop's confirmed variant map is a modest switching cost, and a history of provider cost changes across shops would build up; ProfitTree or Listadum could add alerts and profile checks.",
+      "compliance": [
+        "GDPR and UK GDPR for seller account data from EU and UK sellers.",
+        "Etsy API terms and review (OAuth, caching, a 'not endorsed by Etsy' statement, naming under Etsy's trademark policy); the terms page was not readable this run.",
+        "Printify API terms; Printify's OAuth app review can take up to a week.",
+        "Tokens encrypted at rest; no buyer data and no receipts scope requested.",
+        "Payments through a processor, so no card data is handled.",
+        "WCAG 2.2 AA for the pages."
+      ],
+      "risks": [
+        {
+          "risk": "Etsy's commercial API access is delayed or refused.",
+          "mitigation": "Launch with a CSV-upload mode and a personal app at limited scale; apply on day 1."
+        },
+        {
+          "risk": "The provider's sync overwrites edits made on Etsy.",
+          "mitigation": "Write prices through Printify's API; edit only custom profiles and never provider-managed ones."
+        },
+        {
+          "risk": "ProfitTree, Listadum or Printify add cost-change alerts.",
+          "mitigation": "Stay on what they do not do: custom Etsy shipping-profile checks with Etsy's fee on shipping, and rollback."
+        },
+        {
+          "risk": "Wrong margin maths from variant mismatches or currency.",
+          "mitigation": "The seller confirms the variant map; every change is a dry run with a rollback file; a currency check runs."
+        },
+        {
+          "risk": "Demand may be thin: no Etsy POD seller's complaint about drift was found.",
+          "mitigation": "Run the validation test before building."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 5,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "No complaint from an Etsy POD seller; the only Etsy item is a pre-launch settings check (https://www.freelancer.com/api/projects/0.1/projects/40825512/?full_description=true), and the one drift complaint within 180 days is a single line from a Shopify merchant (https://apps.shopify.com/printify/reviews?ratings%5B%5D=2).",
+        "willingnessToPay": "A dated USD 50-100 job for exactly an Etsy POD shipping-profile check (https://www.freelancer.com/api/projects/0.1/projects/40825512/?full_description=true), and Etsy sellers pay monthly for tools (https://erank.com/plans); as a monthly drift subscription it would be 2.",
+        "reachability": "Self-serve search only; no Etsy app store was confirmed and Etsy access needs manual review (https://developer.etsy.com/documentation).",
+        "competitiveGap": "ProfitTree's free plan syncs Printify and Printful costs but has no alerts, profile check or edits (https://profittree.io/); Listadum's profit tracking is $30 a month (https://listadum.com/pricing); native repricing is manual (https://www.printful.com/product-price-changes).",
+        "feasibility": "Etsy's API can update a shipping-profile destination's costs and listing inventory (https://learn.microsoft.com/en-us/connectors/etsy/), but Printify's OAuth review takes up to a week, locked products cannot be updated and there is no cost webhook (https://developers.printify.com/).",
+        "complianceBurden": "Seller-owned listing and cost data only, no buyer data (https://developer.etsy.com/documentation)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 19 to 18 (pain 3 to 2) and re-scoped from a weekly Etsy-and-Shopify drift subscription to an Etsy-only shipping-profile and margin check at launch and after each provider price notice. The only item within 90 days was misread: the 2026-11-19 job is a one-time check of a shop before launch that names no provider and says nothing about price changes, margins or Etsy fees, so no evidence shows an Etsy POD seller suffering from drift. The drift complaints are Shopify merchants', and the only one within 180 days is a single line (2026-08-10). Competitors were mis-described: Listadum's profit tracking is in its $30-a-month Growth plan, and ProfitTree's free plan already includes Printify and Printful cost sync (Starter $9.99 a month), though it has no alerts, no profile check and cannot edit listings. Printify's notices (US surcharge 2026-10-15 to 2027-01-17, EU fee from 2026-11-01) are confirmed and recur each season, which argues for a check per notice rather than a weekly subscription. Etsy's API can update a shipping-profile destination's costs. Shopify dropped: PodVector and SYNCOST already serve it. Not a kill: nothing free alerts on provider cost changes and checks custom Etsy profiles."
+      },
+      "inspiredBy": "https://www.freelancer.com/api/projects/0.1/projects/40825512/?full_description=true",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 2 is below 4: no complaint from an Etsy print-on-demand seller about cost or shipping drift, and no complaint at all dated within 90 days"
+        ],
+        "closedBy": "The landing-page test (300 or more visitors, 4% or more paid-button clicks, 10 or more waitlist emails) plus 3 or more new paid Etsy POD shipping or price-check jobs within 90 days would support willingnessToPay 4; promotion also needs a fetched, dated complaint from an Etsy POD seller about provider cost or shipping drift, most likely after the US surcharge ends on 2027-01-17 or the early-2027 EU shipping rise."
+      }
+    },
+    {
+      "n": 5,
+      "title": "Label Proof: Release Evidence for App Store Accessibility Labels",
+      "slug": "label-proof-app-store-accessibility-labels",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "wildcard": true,
+      "wildcardReason": "It carries the owner's Screen Reader Journeys from web pages to native iPhone and Mac apps: scripted journeys through an app's common tasks, with what VoiceOver says recorded as evidence for the accessibility labels Apple now shows on the App Store. It joins his two strongest interests, accessibility and developer tools, and its failing-step transcripts are written for coding agents to fix.",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Keeps a dated evidence pack per app, release and device class.",
+          "connected": "An upload API that the developer's own CI calls after the UI tests run.",
+          "unattended": "Every release build in CI uploads a pack with nobody present, and a regression email goes out.",
+          "engine": "Maps task results, VoiceOver transcripts and audit findings to a yes, no or needs-human decision per label and device, filters known false audit warnings, and diffs against the last release.",
+          "shared": "A studio shares a read-only evidence pack with its client."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Evidence store slice",
+          "delivers": "Sign-in, an app record with an upload token, a backend-hub upload endpoint and a release page showing each task as pass or fail.",
+          "acceptance": "Uploading a fixture JSON makes it appear on a signed-in release page; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Swift package and CI spike",
+          "delivers": "A task wrapper for XCUITest that records the accessibility tree and focus order per step, XCTest audits under large text, dark mode, Reduce Motion and higher contrast, JSON output, and a sample app with a GitHub Actions workflow on the Xcode 27 runner.",
+          "acceptance": "The sample's CI uploads a pack of 3 or more tasks, and the run shows whether XCUIVoiceOverService returns speech on the hosted runner."
+        },
+        {
+          "n": 3,
+          "title": "VoiceOver transcript",
+          "delivers": "A VoiceOver walk per step through XCUIVoiceOverService where it works, silent or unlabelled elements flagged, and a fallback to the accessibility tree where it does not.",
+          "acceptance": "A deliberately unlabelled button fails the run with its transcript."
+        },
+        {
+          "n": 4,
+          "title": "Label decisions and false-warning filter",
+          "delivers": "Each label per device as yes, no or needs-human with its reason, a list of known false audit warnings per Xcode version with source links, and manual attestation fields.",
+          "acceptance": "A pack shows every label with its reason, and filtered warnings appear separately."
+        },
+        {
+          "n": 5,
+          "title": "Diff, client link, email, agent export",
+          "delivers": "A diff between releases, a read-only share link for a client, a regression email and a Markdown transcript of failing steps for a coding agent.",
+          "acceptance": "Two uploads produce a diff; the share link works signed out; the regression email arrives; the export opens."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "A studio-owner README with GitHub Actions setup, phone layout, accessibility pass of the web app and an end-to-end walkthrough test.",
+          "acceptance": "The walkthrough test passes and the README steps work on a fresh repository."
+        }
+      ],
+      "summary": "For small app studios and freelancers who build iPhone and Mac apps for clients: every release, record evidence for each App Store accessibility label from scripted journeys through the app's common tasks, keep it dated, diff it against the last release, and share it with the client.",
+      "public": {
+        "summary": "Keep dated proof, for every release, that your app really supports the accessibility features you claim on the App Store.",
+        "problem": "The App Store now lets you say your app works with VoiceOver, larger text and other features, but only if people can finish every common task with them, and you are meant to check again with every update. You test by hand, the automatic audit flags problems that are not real, and when a client asks what was checked, you have nothing to show.",
+        "forWhom": "Small studios and freelancers who build iPhone and Mac apps for clients.",
+        "benefits": [
+          "A dated record for each release of what was checked and how it went",
+          "A clear yes, no or needs-a-person answer for each label",
+          "Changes since the last release, so regressions stand out",
+          "A link you can send to your client"
+        ],
+        "audience": "teams"
+      },
+      "problemStatement": "Apple says a developer may claim an accessibility label only if users can 'complete all of the common tasks of your app using that feature', and must re-evaluate 'every time you update your app' on every supported device. Developers say the automated audit gives 'too many incorrect warnings' (2026-10), ask what evidence is needed 'before qualifying accessibility' (2026-10-29), and asked in 2025 for 'any location or format to keep data on the evaluated content'. Labels are voluntary today and Apple has set no date for them to become required.",
+      "description": "The developer lists the app's common tasks and wraps the existing XCUITests for them with a small free Swift package. In the developer's own CI, each task runs on each device class; the package records the accessibility tree, the focus order and, where Xcode 27's XCUIVoiceOverService works, what VoiceOver says, runs XCTest audits under each display setting, filters known false warnings, and uploads a JSON evidence file. The web app keeps a dated evidence pack per release with a yes, no or needs-human decision per label and device, the reason, a diff against the last release, a read-only link for the client, and a Markdown transcript of failing steps that a coding agent can work from.",
+      "targetCustomer": "App studios of 1 to 10 people and freelancers who build and maintain iPhone, iPad and Mac apps for clients and ship updates often.",
+      "buyer": "The studio owner or the freelancer.",
+      "whyNow": "Xcode 27 (release candidate 2026-09-09) added XCUIVoiceOverService, the first Apple API that lets UI tests drive VoiceOver and read what it says, and GitHub made an Xcode 27 runner image generally available in October 2026. Apple says accessibility labels will become required 'over time' but has set no date, and developers complained in October and November 2026 about false audit warnings when deciding what to claim.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://developer.apple.com/forums/thread/854036",
+          "source": "developer.apple.com",
+          "author": "poster A",
+          "date": "2026-10-29",
+          "kind": "complaint",
+          "summary": "Developer of a SwiftUI iPad and iPhone app (follow-up dated 29 October in its own text): the audit reports 'Potentially inaccessible text' with no element, exports show neither node nor colours, and they ask what evidence is needed before qualifying accessibility; Apple points to the App Store Connect evaluation criteria."
+        },
+        {
+          "url": "https://developer.apple.com/forums/thread/857560",
+          "source": "developer.apple.com",
+          "author": "poster B",
+          "date": "2026-11-15",
+          "kind": "complaint",
+          "summary": "Developer testing their own app (date approximate: the page showed '2w' on 2026-11-29): Accessibility Inspector reports four Dynamic Type failures although text visibly enlarges, while Apple's XCTest audit finds none; asks how to combine audits with manual VoiceOver checks."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "XCUIVoiceOverService (Xcode 27)",
+          "url": "https://developer.apple.com/documentation/xcuiautomation/xcuivoiceoverservice.md",
+          "price": "Free with Xcode",
+          "gap": "Drives VoiceOver and returns its speech in UI tests on Apple platforms 27 or later, but keeps no record per task, label or release."
+        },
+        {
+          "name": "Axint accessibility label matrix",
+          "url": "https://raw.githubusercontent.com/agenticempire/axint/main/docs/ACCESSIBILITY_LABELS.md",
+          "price": "unknown (an open repository; licence and price unverified)",
+          "gap": "Decides each of the nine labels per device family from test evidence, but runs no tests and keeps no release history, diff or client link."
+        },
+        {
+          "name": "AccessibilitySnapshot",
+          "url": "https://www.github.com/cashapp/AccessibilitySnapshot",
+          "price": "Free, open source",
+          "gap": "Snapshot tests of single views' accessibility trees; no task flows, label mapping or history."
+        },
+        {
+          "name": "axe DevTools for Mobile",
+          "url": "https://www.deque.com/axe/devtools/mobile-accessibility/",
+          "price": "unknown (demo request)",
+          "gap": "XCUITest integration mapped to WCAG and platform rules, not to App Store labels; sold through sales."
+        },
+        {
+          "name": "Accessibility Audit (iPad app)",
+          "url": "https://apps.apple.com/pg/app/accessibility-audit/id6771714618",
+          "price": "Free; $3.99 a month or $34.99 a year",
+          "gap": "Audits screenshots to 'prepare for Accessibility Nutrition Labels'; no task flows, CI or per-release record; no ratings."
+        },
+        {
+          "name": "Manual accessibility audits",
+          "url": "https://accessible.org/pricing/",
+          "price": "Most audits $1,250 to $2,750; iPhone testing an add-on",
+          "gap": "One release at a time, for organisations buying WCAG audits; nothing re-checked on the next update."
+        }
+      ],
+      "keyFeatures": [
+        "A free Swift package that wraps existing XCUITests for the app's common tasks",
+        "Per-step accessibility tree, focus order and VoiceOver transcript where Xcode 27's API works",
+        "A yes, no or needs-human decision per label and device, with reasons tied to Apple's criteria",
+        "Known false audit warnings filtered, with their source threads",
+        "Dated pack per release, diff against the last release and a read-only client link",
+        "Failing steps exported as a transcript for a coding agent"
+      ],
+      "mvpScope": {
+        "features": [
+          "iPhone apps only",
+          "VoiceOver, Larger Text, Dark Interface, Reduced Motion and Sufficient Contrast evidence",
+          "GitHub Actions setup",
+          "Packs, diff and client link"
+        ],
+        "outOfScope": [
+          "Voice Control, Captions and Audio Descriptions (manual attestation only)",
+          "Mac, TV, Watch and Vision apps",
+          "Writing to App Store Connect",
+          "Any claim of certification"
+        ],
+        "buildEstimate": "About 6 to 7 build days, after a one-day spike showing whether VoiceOver speech can be captured on GitHub's Xcode 27 runner; the Swift package can only be tested on remote macOS CI."
+      },
+      "techStack": "A Swift package using XCTest and XCUIAutomation (XCUIVoiceOverService, performAccessibilityAudit, launch arguments for text size, appearance and motion) run in the customer's CI; a static front end; shared Supabase for sign-in, Postgres and pack storage; a backend-hub endpoint on Render that checks per-app tokens and validates uploads; transactional email.",
+      "pricing": {
+        "model": "Subscription; the Swift package is free and open source",
+        "pricePoint": "Studio $49 a month for up to 10 client apps with share links; a free single-app tier",
+        "rationale": "The client link and history are what a studio can charge for; far below a manual audit ($1,250 to $2,750) and above a screenshot app ($3.99 a month). The customer pays for their own CI minutes (about $2.79 a release at GitHub's macOS rate, an estimate)."
+      },
+      "revenueSketch": "Estimate: 20 studios at $49 a month after 12 months is $980 a month. No studio has been seen paying for label evidence, so these counts are assumptions.",
+      "distribution": "The open-source package on GitHub, then one post in the Swift Forums Community Showcase, which allows developer tools but says 'Announcements about a specific thing, or from a specific user, should be limited to a handful per year' (https://forums.swift.org/t/about-the-community-showcase-category/40043); outside that category, posts that are 'essentially just promoting a product are off-topic' (https://forums.swift.org/t/proposal-forums-policy-change-on-promotional-posts/39319). iOS Dev Weekly sells sponsorships at EUR 2,500 an issue (https://iosdevweekly.com/sponsorship); its rule for free submissions: unknown, check before posting. Apple Developer Forums and Mastodon: rule unknown, check before posting. Never post in an evidence thread.",
+      "validationTest": {
+        "method": "No outreach: a landing page with a waitlist and a Studio price button ($49 a month, 'not yet available, join the waitlist'), with $100 of search ads on 'accessibility nutrition labels', 'App Store accessibility label' and 'VoiceOver UI test'; in parallel, a one-day spike on GitHub's Xcode 27 runner to see whether XCUIVoiceOverService returns speech.",
+        "successCriteria": "Within 3 weeks: at least 300 visitors, at least 15 waitlist emails and at least 5 price-button clicks, at least 2 of them on Studio; and the spike captures speech on the hosted runner.",
+        "cost": "About $112 (ads and a domain) and one build day."
+      },
+      "moat": "Weak: the customer's history of packs (a switching cost), the curated false-warning list per Xcode version, and the client link. Apple, or Axint's planned cloud release receipts, could cover it.",
+      "compliance": [
+        "Evidence, not certification: the product must say so, because App Review may contact developers whose labels mislead.",
+        "GDPR, UK GDPR and the Australian Privacy Act for account data; screenshots or trees may hold personal data, so require test fixtures and offer a mode without screenshots.",
+        "WCAG 2.2 AA for the web app itself.",
+        "Payments through Stripe on the web; no App Store payment rules apply.",
+        "FERPA, COPPA, HIPAA and ADA Title II do not apply; customers' health or children's apps must use fixtures without real data."
+      ],
+      "risks": [
+        {
+          "risk": "Apple adds label evidence to Xcode or App Store Connect, or Axint ships cloud release receipts.",
+          "mitigation": "Stay thin and focus on release history and client sharing for studios."
+        },
+        {
+          "risk": "Apple never sets a date for labels to become required.",
+          "mitigation": "Validate before building, and position it as a release regression guard as well."
+        },
+        {
+          "risk": "XCUIVoiceOverService does not return speech on hosted CI runners.",
+          "mitigation": "The one-day spike first; fall back to the accessibility tree and mark VoiceOver as needs-human."
+        },
+        {
+          "risk": "A client or App Review treats a pack as certification.",
+          "mitigation": "Disclaimers, and a human attestation required for any yes."
+        },
+        {
+          "risk": "Customers must script their own common tasks.",
+          "mitigation": "Templates, and failing-step transcripts a coding agent can work from."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 2,
+        "complianceBurden": 5,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Recent complaints from different developers are about Apple's audit warnings (https://developer.apple.com/forums/thread/854036, https://developer.apple.com/forums/thread/857560, https://developer.apple.com/forums/thread/828525); the complaint about keeping label evidence is one poster in 2025 (https://developer.apple.com/forums/thread/788805).",
+        "willingnessToPay": "One paid plan that names label preparation, with no ratings (https://apps.apple.com/pg/app/accessibility-audit/id6771714618); priced manual audits serve another buyer (https://accessible.org/pricing/).",
+        "reachability": "Self-serve only; the Swift Forums Community Showcase allows developer tools a handful of times a year (https://forums.swift.org/t/about-the-community-showcase-category/40043).",
+        "competitiveGap": "Apple's free engine (https://developer.apple.com/documentation/xcuiautomation/xcuivoiceoverservice.md) plus Axint's label matrix (https://raw.githubusercontent.com/agenticempire/axint/main/docs/ACCESSIBILITY_LABELS.md) leave only the hosted release history, diff, client link and false-warning filter.",
+        "feasibility": "GitHub's hosted Xcode 27 runners exist (https://github.blog/changelog/2026-10-16-xcode-27-runner-image-generally-available/), but speech capture there is unconfirmed and beta threads report no simulator VoiceOver output (https://developer.apple.com/forums/thread/831640); the owner's platform cannot run the Swift package itself.",
+        "complianceBurden": "No regulated data; the obligation is label accuracy, voluntary to start (https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review: rescored 19 to 18 (competitiveGap 3 to 2), still provisional, and re-scoped to studios and freelancers with clients. No free tool does the whole job, so the wildcard kill does not apply, but most of it is now covered free: Xcode 27's XCUIVoiceOverService drives VoiceOver and returns its speech in UI tests on Apple platforms 27 or later, and Axint's public label matrix decides each of the nine labels per device family from test evidence. What is left is the hosted per-release record, the diff, the client link and the false-warning filter. Apple has set no date for labels to become required (its Upcoming Requirements page lists none). The two 2025 label-evidence threads are one poster; the recent complaints are about audit warnings, and only the 2026-10-29 one ties them to what to claim on the App Store. willingnessToPay stays at its weakest 3 (one unrated paid app). Speech capture on GitHub's hosted Xcode 27 runners is unconfirmed, so feasibility stays 2 and a one-day spike comes first. Three Axint pages carried agent-directed instructions and were not used."
+      },
+      "inspiredBy": "https://developer.apple.com/forums/thread/854036",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4: no recent complaint about keeping label evidence, only about Apple's audit tool",
+          "only one evidence item has an exact date; the second is dated from a relative age",
+          "Apple has set no date for the labels to become required"
+        ],
+        "closedBy": "The landing test meeting its criteria (at least 15 waitlist emails and at least 2 Studio price clicks) would support willingnessToPay; the CI spike capturing speech on the hosted runner would lift feasibility to 3. Promotion also needs pain 4: Apple setting a date for required labels, or new dated complaints from independent developers about keeping label evidence."
+      }
+    }
+  ],
+  "runNotes": {
+    "weekday": "Sunday",
+    "domainLens": "Makers, creators and freelancers who sell: craft and online shops, studios, photographers, tutors, consultants",
+    "focusSources": [
+      "A12 Ask HN and HN comments",
+      "B12 Paid app marketplaces",
+      "C10 Change events: shutdowns, price rises, removed free tiers"
+    ],
+    "searches": [
+      "A13 print on demand sellers community forum discourse 2026 latest",
+      "A13 canny.io feature requests photographers booking invoice 2026",
+      "A13 community.glowforge.com selling laser products business etsy 2026",
+      "B11 Fiverr community forum sellers complaint November 2026",
+      "A13 Etsy Square integration sync removes SKUs in-person sales barcode",
+      "A13 site:canny.io digital products creators sell feature request",
+      "A13 community.honeybook.com transaction fees quickbooks reconcile payouts 2026",
+      "B11 freelancer invoicing app feature request board votes 2026 \"late fee\" OR \"payment plan\" OR \"retainer\"",
+      "A13 pattern designer errata updated PDF notify past buyers Etsy Payhip Ribblr forum",
+      "B12 app sync Etsy and Square POS inventory SKUs craft fair sellers pricing",
+      "A13 featurebase.app OR frill.co roadmap feature requests makers handmade shop inventory 2026",
+      "B12 site:apps.shopify.com print on demand",
+      "B12 site:apps.shopify.com digital downloads PDF stamping license keys",
+      "B12 site:apps.shopify.com line sheet wholesale",
+      "B12 site:apps.shopify.com POD profit margin price sync Printful Printify cost changes",
+      "B12 site:apps.shopify.com Faire wholesale sync",
+      "B12 site:apps.shopify.com gift voucher experience workshop studio class redeem",
+      "B12 forum.squarespace.com wholesale pricing customers commerce 2026",
+      "B12 site:wix.com/app-market reviews artists sell prints personalization upload",
+      "C10 Printful price increase 2026 sellers margins",
+      "B12 Printful Printify merger announcement",
+      "B12 site:apps.shopify.com print on demand product sync health monitor missing mockups variant images",
+      "B12 printify products not publishing shopify variants disappeared mockups not syncing 2026",
+      "A13 community.etsy.com print on demand shipping profile cost wrong losing money 2026",
+      "B12 site:apps.shopify.com Etsy inventory sync handmade makers reviews",
+      "B12 site:apps.shopify.com fine art giclee prints photographers artists print fulfillment",
+      "B12 Lemon Squeezy 2026 sellers migrate Stripe Managed Payments digital products creators",
+      "B12 Etsy digital download updated file send to previous buyers pattern designers errata",
+      "B12 site:extensions.squarespace.com etsy inventory sync OR print on demand OR digital downloads",
+      "B12 Stripe Managed Payments digital file delivery license keys add-on tool for Lemon Squeezy sellers",
+      "C10 SmugMug OR Zenfolio 2026 change photographers print sales price increase shutting down feature",
+      "B12 squareup.com app marketplace Etsy inventory sync Square POS makers craft fair",
+      "C10 shutting down December 2026 creators sellers platform announcement",
+      "C10 Etsy new seller fee January 2027",
+      "C10 Gumroad OR Payhip OR Ko-fi fee change 2027 sellers",
+      "C10 Etsy customs data January 20 2027 sellers outside US shipment-level",
+      "C10 Shopify change sellers January 2027 deprecated merchants must",
+      "C10 Square OR PayPal OR Venmo change for small sellers effective 2027",
+      "C10 HoneyBook OR Dubsado OR Pixieset OR ShootProof price increase or plan change December 2026",
+      "C10 Redbubble OR Society6 OR Printful OR Printify OR Zazzle change for artists 2027 announcement",
+      "C10 Teachable OR Thinkific OR Kajabi OR Podia ending plan creators November 2026",
+      "C10 Big Cartel OR Wix OR Squarespace \"free plan\" ending OR discontinued sellers 2026",
+      "C10 Adobe Stock OR Shutterstock OR Canva contributor program change December 2026",
+      "C10 Amazon Handmade OR Faire OR TikTok Shop seller policy change January 2027",
+      "C8 valueaddedresource Etsy November 2026 sellers change",
+      "C10 Squarespace price increase 2027 existing customers email",
+      "C10 Acuity Scheduling OR Calendly OR Square Appointments change 2027 small business price",
+      "B12 USPS repricing fee 20% weight dimension small sellers Etsy eBay January 17 2027",
+      "C10 new rules small online sellers sole traders take effect January 2027 OR April 2027 platform reporting",
+      "C10 PetaPixel OR Fstoppers November 2026 photographers platform shutting down OR price increase",
+      "C10 Square Online OR Zettle OR SumUp discontinued sellers must move 2027",
+      "A13 USPS postage adjustment charged weight dimensions Etsy seller forum November 2026",
+      "C10 TikTok Shop referral fee increase sellers 2027 announcement",
+      "C10 Patreon OR Substack OR Ko-fi creators new fee OR policy change announced November 2026",
+      "C8 ecommercebytes November 2026 sellers new policy effective",
+      "C10 Lemon Squeezy winding down Stripe Managed Payments license keys subscriptions migrate",
+      "A13 community.etsy.com forum USPS label adjustment charged dimensions topic",
+      "B12 \"repricing fee\" OR \"postage error fee\" USPS sellers reaction forum",
+      "B11 \"January 1, 2027\" price increase OR \"free plan\" freelancers invoicing OR booking app announcement",
+      "C10 Getty Shutterstock merger contributor royalty change 2027 photographers",
+      "C10 SmugMug OR Pic-Time OR Zenfolio OR Format photographers price change OR shutting down 2027",
+      "C10 UK Product Regulation and Metrology Act online sellers small businesses new duties 2027 consultation",
+      "C5 Teachers Pay Teachers sellers accessible PDF screen reader ADA Title II 2026",
+      "-- blind knitters crochet patterns accessible PDF written instructions designers screen reader",
+      "C5 European Accessibility Act self-published authors ebook accessibility metadata KDP Draft2Digital 2026",
+      "-- Steam store accessibility features tags developers declare 2026 indie",
+      "B11 Framer site accessibility EAA client freelance designer screen reader problems 2026",
+      "C5 audio description requirement Title II WCAG 1.2.5 prerecorded video 2026 small video production company clients",
+      "A13 Affinity tagged PDF export accessibility PDF/UA forum 2026",
+      "B12 App Store Accessibility Nutrition Labels required developers 2026 VoiceOver evaluation indie",
+      "-- \"Accessibility Nutrition Labels\" tool checker evaluate app automatically VoiceOver common tasks",
+      "-- Steam \"Playable without Vision\" OR \"narrated game menus\" tag inaccurate blind players developers screen reader 2026",
+      "-- pattern designers accessible PDF patterns screen reader request 2026 knitting crochet sewing \"accessible version\"",
+      "C5 ADA website accessibility lawsuits 2026 small ecommerce Shopify stores report statistics",
+      "C5 European Accessibility Act enforcement 2026 first fines complaints online shops e-books market surveillance authority",
+      "-- accessible TTRPG PDF screen reader blind players creators DriveThruRPG itch.io tagged PDF 2026",
+      "B12 Etsy profit tracker app Printify Printful costs sync pricing plans",
+      "B12 site:squareup.com app-marketplace pre-order made to order deposit",
+      "B12 site:squareup.com app-marketplace Etsy inventory sync SKU",
+      "B12 site:apps.shopify.com product package dimensions box size weight shipping labels",
+      "B12 subscription tracker SaaS spend software for freelancers and small businesses pricing per month renewal price increase alerts",
+      "B12 print magazine subscription management software independent publishers mailing labels fulfillment pricing",
+      "B12 Square Online app made to order commission deposit pre-order app for makers Square App Marketplace",
+      "B12 Shopify app print on demand listing monitor Printify Printful sync errors missing variant images alert",
+      "-- Printify help center product publishing failed Shopify out of stock variants automatically disabled 2026",
+      "-- Gelato API e-commerce store products list variants connectionStatus externalId",
+      "B12 PrntFlow POD Mockup Uploader Shopify app variant images Printify",
+      "B12 Shopify app alert products missing images variants without image zero inventory scan free",
+      "B12 site:apps.shopify.com print on demand product sync health check out of stock variants Printify Printful alert",
+      "-- Shopify Flow template scheduled get product data products missing images or variant out of stock send internal email",
+      "-- Printify Shopify products not publishing variants missing mockups not syncing November 2026",
+      "A13 r/printondemand subreddit rules self-promotion",
+      "-- Printify new features 2026 product sync status publishing errors notifications release notes",
+      "-- Shopify legacy custom apps admin no longer create January 2026 Dev Dashboard custom app merchants",
+      "-- tool checks Printify products against Shopify unsynced variants wrong inventory location assign mockups to variants app",
+      "B12 \"Print Cloud\" Shopify app print on demand sync",
+      "-- Printful Etsy shipping profile created automatically rates updated help center",
+      "-- Printify Etsy shipping profiles automatically updated when shipping rates change help center",
+      "-- Etsy Open API v3 updateListingInventory shipping profile rate limit commercial access approval",
+      "B12 ProfitPOD Shopify app print on demand profit price changes",
+      "-- Etsy print on demand app track Printify Printful cost changes profit margin per listing alert",
+      "-- SYNCOST print on demand cost sync app",
+      "C10 Printify price increase 2026 Etsy sellers margins base cost shipping increase forum",
+      "C10 Printful price increase October 2026 OR November 2026 product prices shipping rates sellers",
+      "-- \"Printify\" raised prices \"my margins\" Etsy shop 2026",
+      "C10 community.shopify.com Printful OR Printify \"price increase\" update retail prices all products 2026",
+      "C10 Gelato price increase 2026 print on demand sellers wall art canvas shipping rates change",
+      "-- Printify notification product cost change bulk edit retail prices Etsy republish price adjustment",
+      "B11 freelancer job Etsy Printify listings update prices margins shipping profiles audit print on demand 2026",
+      "A13 feature request automatically update retail prices when print provider base cost changes Printify Printful Etsy",
+      "C10 Printify August 27 2026 price change sellers reaction margins Etsy shipping rates increased",
+      "B12 Accessibility Nutrition Labels required App Store Connect 2026 deadline developer news",
+      "B12 App Store Connect release notes 2026 accessibility nutrition labels",
+      "-- Xcode 27 XCTest VoiceOver API drive VoiceOver UI test new 2026",
+      "-- Xcode 27 release notes accessibility audit XCUIVoiceOverService performAccessibilityAudit",
+      "-- accessibility nutrition labels tool evaluate iOS app evidence report automate 2026",
+      "B12 axe DevTools Mobile pricing iOS XCUITest accessibility plan per month",
+      "B12 BrowserStack App Accessibility Testing pricing iOS",
+      "A19 AccessibilitySnapshot cashapp github VoiceOver snapshot test",
+      "B11 iOS app accessibility audit VoiceOver freelance job 2026 upwork",
+      "-- Xcode Cloud compute hours included Apple Developer Program 25 hours",
+      "A19 GitHub Actions macOS runner per-minute price private repositories 2026 billing",
+      "A13 Apple Developer Forums code of conduct advertising promotion not allowed",
+      "A13 Swift Forums guidelines self-promotion \"Related Projects\" commercial product posting rules",
+      "-- iOS Dev Weekly sponsorship price submit link",
+      "A13 \"accessibility nutrition labels\" developer how do we test claim VoiceOver indie 2026 reddit OR mastodon OR blog",
+      "-- Square Catalog API BatchUpsertCatalogObjects CatalogItemVariation sku upc field",
+      "-- Square webhook catalog.version.updated event subscription OAuth application",
+      "B12 Square App Marketplace 2026 pausing new app listings developers OAuth unlisted app",
+      "-- Square item library import spreadsheet update existing items Token column SKU GTIN \"modify\" support article",
+      "B12 Craftybase Square integration Etsy SKU sync pricing plans",
+      "B12 Nventory event mode craft fair Etsy Square inventory sync pricing",
+      "B12 SKU IQ Square Etsy integration pricing per month",
+      "B12 LitCommerce Square POS Etsy sync pricing plans listings",
+      "-- Etsy sync to Square erased SKUs barcodes scanner craft show 2026",
+      "A13 reddit Etsy Square integration SKUs disappear sync in person market barcode",
+      "B12 Square pricing plans Free Plus Premium barcode label printing retail features 2026",
+      "-- Etsy download listings CSV columns SKU variations help article",
+      "A13 r/EtsySellers subreddit rules self-promotion apps tools",
+      "B12 Easy Label app Square App Marketplace barcode labels pricing",
+      "-- Square Point of Sale barcode scanner matches item SKU or GTIN help article",
+      "C10 Rocket Money subscription price increase alert notification feature",
+      "C10 Ramp price intelligence SaaS renewal price increase alerts small business free plan",
+      "C10 Capital One Eno alert recurring charge higher than usual subscription price change business card",
+      "B12 Cledara pricing plans small business SaaS management price increase alert renewal",
+      "B12 subscription tracker for freelancers forward receipts email detects price increase renewal alerts business software",
+      "-- Rocket Money free version vs premium which features free subscription tracking alerts help center",
+      "B11 freelancer \"didn't notice\" software subscription price increase renewal charged forum 2026",
+      "-- Gmail API gmail.readonly restricted scope security assessment CASA requirement verification",
+      "B12 Plaid pricing Transactions Recurring Transactions per item monthly cost pay as you go",
+      "-- Gmail \"Purchases\" view subscriptions renewal reminder feature 2026 Google Workspace update",
+      "A12 Show HN guidelines rules what to post",
+      "B12 licensemanager.dev pricing license keys Stripe Managed Payments",
+      "B12 Polar.sh pricing fees file downloads license keys benefits merchant of record",
+      "-- Polar docs license keys benefit activation validate file downloads benefit",
+      "B12 Stripe App Marketplace app deliver digital downloads license keys after Stripe Checkout payment",
+      "B12 Keygen.sh pricing free tier licenses per month",
+      "C10 \"Lemon Squeezy\" shutting down license keys file delivery Managed Payments migrate sellers",
+      "C10 Lemon Squeezy shutting down Framer templates ebook sellers digital downloads what now",
+      "-- SendOwl Stripe app \"Managed Payments\" digital delivery",
+      "B12 \"LicenseManager\" licensemanager.dev license keys Electron Tauri Swift pricing plan",
+      "A12 Show HN guidelines rules what counts as Show HN",
+      "B12 Stripe App Marketplace publish app review requirements listing guidelines",
+      "-- support.stripe.com payment links after payment redirect customers to your website confirmation page digital product",
+      "C10 Postal Regulatory Commission order CP2027-1 competitive prices January 2027 approved",
+      "C10 Pirate Ship USPS rate change January 2027",
+      "-- Shopify report shipping charged vs shipping label cost per order",
+      "-- Etsy seller shipping labels CSV download postage cost vs shipping charged buyer report 2026",
+      "B12 Shopify App Store shipping profit loss per order app label cost vs shipping collected pricing",
+      "-- Etsy calculated shipping US sellers how buyer shipping price is calculated label cost help",
+      "C10 Etsy sellers USPS 11% fuel surcharge January 2027 shipping costs losing money free shipping",
+      "-- sellersasksellers shipping costs went up flat shipping not covering label 2026",
+      "-- ShipStation report shipping paid vs shipping cost margin by order",
+      "-- Pirate Ship reports export shipments CSV columns cost shipping paid by customer Etsy Shopify import",
+      "-- Shopify changelog shipping labels report shipping price cost 2026",
+      "-- USPS domestic zone chart download 3-digit ZIP matrix API developers.usps.com prices zone",
+      "C10 small business owner handmade shop USPS shipping price increase 2027 says customers shipping costs eating profit",
+      "B11 freelance job shipping cost analysis Etsy Shopify shop shipping profiles audit losing money on shipping 2026",
+      "A13 Shopify Community guidelines self-promotion app developers promoting apps rules",
+      "A19 \"Accessibility Nutrition Labels\" open source tool GitHub checklist evaluate app",
+      "A19 XCUIVoiceOverService simulator GitHub Actions macOS runner Xcode 27",
+      "B12 axint \"@axint/compiler\" Swift accessibility Cloud Build pricing",
+      "-- Xcode 27 \"Accessibility Nutrition Labels\" evaluation report test plan WWDC26",
+      "-- \"Accessibility Nutrition Label\" audit service iOS app price assessment agency",
+      "-- \"XCUIVoiceOverService\" currentSpeech example UI test blog",
+      "C10 Apple accessibility nutrition labels will be required date announced app submissions 2027",
+      "A19 \"accessibility nutrition labels\" swift package OR \"github action\" xcuitest voiceover evidence per release",
+      "-- indie iOS developer \"accessibility nutrition labels\" how to prove testing every update 2026",
+      "-- Printify Etsy shipping profile \"automatically assign and update profile\"",
+      "-- ProfitTree Etsy Printify cost change alert margin notification",
+      "B12 Listadum Etsy profit Printify Printful cost sync pricing free plan",
+      "-- Etsy seller Printify raised prices shipping went up losing money on every sale shipping profile 2026",
+      "-- Etsy Open API v3 updateShopShippingProfileDestination primary_cost secondary_cost",
+      "B12 Printful Pricing tool smart retail prices update automatically when Printful prices change Etsy store",
+      "B12 eRank pricing Basic Pro plan per month; Alura pricing plans; EverBee pricing plans Etsy",
+      "C10 Printify price increase Etsy shipping profile margins",
+      "A13 community.etsy.com Printify shipping rates increased custom shipping profile losing money print on demand",
+      "-- Etsy new seller feature 2026 shipping profiles shipping price insights profit fees dashboard announcement",
+      "-- Printify \"publishing\" failed products email notification Shopify sync status My Products 2026",
+      "-- app compare Printify products with Shopify storefront unpublished variants sold out mismatch checker",
+      "-- Printify new feature 2026 bulk republish products \"publishing status\" OR \"sync status\" OR \"product health\" Shopify store",
+      "-- Shopify storefront \"/products.json\" OR \"products/handle.js\" scraping server 429 rate limit blocked datacenter IP bot protection 2026",
+      "-- Shopify help \"Web Bot Auth\" crawler access signature merchant admin create signature expires",
+      "B12 Shopify app Printify sellers variant images mockups not syncing fix app reviews \"Printify\" variant image automator",
+      "A13 Printify Shopify variants \"sold out\" OR \"not publishing\" OR \"stuck publishing\" 2026 site:community.shopify.com",
+      "-- Shopify Editions Summer 2026 admin product issues alerts catalog health out of stock variants notification merchants new feature",
+      "-- ParcelGap Shopify shipping cost audit",
+      "C10 PRC approves USPS January 2027 shipping prices CP2027-1 order",
+      "C10 Pirate Ship 2027 USPS rate change January 17 2027",
+      "C10 USPS 2027 rates Ground Advantage commercial price chart comparison 2026 vs 2027 calculator",
+      "C10 reddit Etsy sellers USPS fuel surcharge flat shipping losing money 2026",
+      "-- CNBC \"losing money at this point\" small business USPS shipping handmade hair accessories",
+      "-- Etsy US free shipping guarantee $35 orders sellers search priority help article",
+      "B12 Shopify help calculated shipping rates checkout USPS Shopify Shipping available plans",
+      "B12 SimuShip Shopify app shipping rate audit carrier rate change alerts Auto-Fix",
+      "A13 \"flat rate shipping\" no longer covers label cost handmade seller forum USPS November 2026",
+      "-- Etsy Square integration sync SKUs 2026",
+      "B12 QuickSync Etsy Square inventory sync app pricing",
+      "-- Square December 2026 release AI assistant edit items catalog bulk SKU sellers \"What's New\"",
+      "B12 Square developer OAuth production application not listed App Marketplace sellers authorize \"App Marketplace\" requirement docs",
+      "-- \"Etsy\" \"Square\" sync barcodes scanner craft fair SKUs erased re-enter before every show",
+      "C10 Etsy \"Square\" sales channel integration ending OR discontinued OR \"no longer supported\" sellers in-person",
+      "-- \"Squaremates Apps\" Square CLI developers publish share sellers marketplace",
+      "A13 Square Seller Community guidelines self-promotion advertising apps developers posting rules",
+      "-- Nventory Square Etsy sync create items SKU barcode import listings help",
+      "B12 site:apps.shopify.com Faire wholesale sync select products",
+      "B12 site:apps.shopify.com Etsy importer migrate listings reviews",
+      "B12 App Store \"accessibility nutrition labels\" testing service OR tool pricing VoiceOver audit iOS app",
+      "B12 HoneyBook custom reports add-on paid Zapier Airtable photographers dashboard"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/active/?query=subscription%20audit&limit=20&full_description=true",
+        "reason": "contains instructions: one listing tells bidders to start with a passphrase; no listing matched the task"
+      },
+      {
+        "url": "https://docs.stripe.com/payments/managed-payments",
+        "reason": "contains instructions: an agent-directed quickstart telling the reader to install the Stripe CLI and run a setup command; not used"
+      },
+      {
+        "url": "https://docs.stripe.com/payments/managed-payments/eligibility",
+        "reason": "contains instructions: the same agent-directed quickstart; not used"
+      },
+      {
+        "url": "https://docs.stripe.com/stripe-apps/publish-app",
+        "reason": "contains instructions: the same agent-directed quickstart; not used"
+      },
+      {
+        "url": "https://polar.sh/docs/introduction.md",
+        "reason": "contains instructions: tells an agent to sign up for Polar; not followed, not used"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/agenticempire/axint/main/README.md",
+        "reason": "contains instructions: text directed at AI agents; its licence and Cloud claims are not used"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/agenticempire/axint/main/docs/RELEASE_NOTES.md",
+        "reason": "contains instructions: text directed at AI agents; not used"
+      },
+      {
+        "url": "https://www.pkgstats.com/pkg:@axint/compiler",
+        "reason": "contains instructions: the same agent-directed text; not used"
+      },
+      {
+        "url": "https://community.shopify.com/t/feedback-wanted-free-shopify-shipping-cost-audit-prototype/717655",
+        "reason": "contains instructions: asks readers to try a prototype and complete a research application; not used, so the prototype's scope is unverified"
+      },
+      {
+        "url": "https://help.printify.com/hc/en-us/articles/4483601785489-How-can-I-update-the-shipping-rates-of-my-products-in-Etsy",
+        "reason": "HTTP 403 from the site; its snippet (Printify refreshes only its own Etsy profiles on republish) is unverified."
+      },
+      {
+        "url": "https://community.etsy.com/t5/Technical-Issues/Etsy-to-square-sync-losing-SKUs/td-p/146236705",
+        "reason": "Sign-in wall: thread content not visible."
+      },
+      {
+        "url": "https://www.upwork.com/freelance-jobs/apply/iOS-App-Accessibility-Audit_~022072623622306445924/",
+        "reason": "HTTP 403 from the site; a snippet describes a $250 iOS VoiceOver audit job."
+      },
+      {
+        "url": "https://forum.squarespace.com/topic/236182-wholesale-orders/",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://www.gelato.com/se/blog/printful-and-printify-merger",
+        "reason": "Search snippet only; claims a 'November 2026' merger that contradicts 2024 primary sources."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Price-Change Watch for a Solo Business's Tool Stack",
+        "total": 17,
+        "reason": "Research ended it at 17: Subscriptrack already sells receipt forwarding with price-change and renewal alerts to sole traders and freelancers (free for 5 subscriptions, Pro US$5.99 a month, https://subscriptrack.com) and SubTracker sells price-hike alerts at US$5.90 a month (https://subtracker.io/pricing); the Harvest posters had the vendor's notice, so the complaints are about the rises, not about learning late. Rejected on 2026-11-22 too."
+      },
+      {
+        "title": "File and Licence-Key Delivery for Stripe Managed Payments (Lemon Squeezy leavers)",
+        "total": 19,
+        "reason": "Research ended it at 19: Polar (free Starter plan at 5% + 50 cents with licence keys, and a Lemon Squeezy migration that imports files, https://polar.sh/resources/pricing) and Dodo Payments (imports active Lemon Squeezy keys and delivers files, https://dodopayments.com/blogs/lemon-squeezy-shutting-down-migrate-to-dodo-payments) do the whole job at fees close to Managed Payments, and SendOwl's Stripe app ($1 a month for three months, https://www.sendowl.com/lemon-squeezy-alternative) and LicenseManager already court sellers who stay on Managed Payments; one seller complaint since 2026-11-16."
+      },
+      {
+        "title": "Trader Address Kit for Indie App Sellers on Google Play",
+        "total": 13,
+        "reason": "Rejected (consulting or service): the fix for Google Play's public trader addresses is a business address from a registered-agent service, not software (https://hn.algolia.com/api/v1/search?tags=story_50678026&hitsPerPage=100)."
+      },
+      {
+        "title": "Etsy Exit Pack for Illustrators Leaving over AI Terms",
+        "total": 18,
+        "reason": "Etsy importers already move listings and reviews to a seller's own shop (Easy:Import at $0.20 a listing, Etsy Reviews Importer and Shopify's Store Migration app, from search results such as https://apps.shopify.com/easyimport); one seller's quote in news (https://arstechnica.com/tech-policy/2026/11/etsy-clarifies-ai-terms-after-seller-backlash/); close to the published Sync Switch Pre-flight. Not researched."
+      },
+      {
+        "title": "POD Catalogue Backup and Restore",
+        "total": 18,
+        "reason": "Not reviewed: the review target was met first; no paid job for moving or rebuilding POD products between providers (spend pass, https://www.freelancer.com/api/projects/0.1/projects/all/?query=printify%20printful&limit=20&full_description=true); a rare, one-time event that could fold into POD Listing Health Check."
+      },
+      {
+        "title": "POD Cost Ledger for Bookkeeping",
+        "total": 18,
+        "reason": "SYNCOST syncs Printify and Printful costs from $17 a month (https://apps.shopify.com/syncost-1) and ProfitTree's free plan does it for Etsy; the evidence is one merchant's review about Gelato wallet data. Not researched."
+      },
+      {
+        "title": "Selective Faire Sync for Shopify Makers",
+        "total": 18,
+        "reason": "Shopify's Faire channel selects products by tag and 'Faire: Import, Export, Fulfill' sells from $29 a month (search results, https://apps.shopify.com/faire-integration-dpl); the skewed-sales angle repeats a candidate rejected on 2026-11-22. Not researched."
+      },
+      {
+        "title": "Made-to-Order Listings for Square Makers",
+        "total": 17,
+        "reason": "Not reviewed: the review target was met first; Square's own preorders on Online Plus and Premium (https://squareup.com/help/us/en/article/8285-sell-items-as-preorders-with-square-online) and paired variations cover part of it; no paid job or app found (spend pass); the newest complaint is 2026-10-18."
+      },
+      {
+        "title": "Accessible Edition Builder for Indie PDF Sellers",
+        "total": 17,
+        "reason": "Not chosen as the wildcard: creators make screen-reader editions as goodwill (https://itch.io/c/7997983/accessibility), seven freelancer queries found no paid job, and microenterprises are exempt from the European Accessibility Act's service duties (search snippet only); near rejected EPUB and PDF ideas."
+      },
+      {
+        "title": "Custom Reports for Photographers on HoneyBook",
+        "total": 17,
+        "reason": "HoneyBook has no public API, so an add-on cannot read its data, and photographers already pipe data through Zapier into Airtable (https://community.honeybook.com/honeybook-product-talk-7/wanting-to-create-my-own-reports-thoughts-solutions-6378); an earlier HoneyBook add-on was rejected on the same ground."
+      },
+      {
+        "title": "Narrated Menus Check for Indie Games",
+        "total": 16,
+        "reason": "Not chosen as the wildcard: indie game developers show no spend, Valve's Steam accessibility tags ask for no proof (https://partner.steamgames.com/doc/accessibility_features), and the one engine bug found was fixed upstream (https://github.com/godotengine/godot/issues/123866)."
+      },
+      {
+        "title": "Order-Change Cutoff for Print-on-Demand Shops",
+        "total": 16,
+        "reason": "An order-editing app developer was already pitching in the evidence thread (https://community.shopify.com/t/722845.json); crowded."
+      },
+      {
+        "title": "Prepaid Return Label Desk for Amazon Seller-Fulfilled Makers",
+        "total": 16,
+        "reason": "Mandate only, with no seller complaint, and Amazon Handmade's coverage is unclear (https://ppc.land/amazon-forces-prepaid-return-labels-on-us-seller-orders-from-december-18/)."
+      },
+      {
+        "title": "Saved-Card Charge Proof for Per-Job Billing",
+        "total": 15,
+        "reason": "One one-sided account from outside the maker lens (https://hn.algolia.com/api/v1/search?query=small%20business&tags=ask_hn&hitsPerPage=20&numericFilters=created_at_i%3E1790726400); close to no-show ideas rejected on 2026-11-06 and 2026-11-18; Stripe Invoicing already gives per-charge invoices."
+      },
+      {
+        "title": "Pickup Address Privacy for Home-Based Square Online Sellers",
+        "total": 15,
+        "reason": "Only Square can change what Square Online shows for local pickup, and the posters were food sellers (https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20subject%2C%20post_time%2C%20depth%2C%20body%20FROM%20messages%20WHERE%20id%20IN%20(%27853466%27%2C%27852077%27%2C%27853502%27%2C%27847597%27))."
+      },
+      {
+        "title": "Pattern Errata Notices to Past Etsy Buyers",
+        "total": 15,
+        "reason": "The evidence is behind the Etsy Community login (https://community.etsy.com/t5/Technical-Issues/Digital-download-PDF-changes/td-p/140261138) and Etsy's API is not known to offer buyer messaging, so feasibility is doubtful."
+      },
+      {
+        "title": "Stolen-Card Guard for Freelancers' Client Stripe Connect Builds",
+        "total": 14,
+        "reason": "One developer's account outside the lens (https://hn.algolia.com/api/v1/search?tags=story_50398646&hitsPerPage=60); Stripe Radar already screens card fraud."
+      }
+    ],
+    "watchlist": [
+      {
+        "title": "Package Size Book for the USPS Repricing Fee",
+        "targetCustomer": "US makers and small shops buying USPS labels online (Etsy, eBay, Shopify Shipping, Pirate Ship), especially boxed or odd-shaped goods.",
+        "problemStatement": "If the Postal Regulatory Commission approves the January 2027 filing, USPS adds a 20% repricing fee on underpaid postage caused by wrong weight or dimensions, keeps 20% of overpayment refunds and charges $5 for labels it cannot scan; owners guess weights and type box sizes by hand.",
+        "total": 19,
+        "missedGate": "pain 2 (no dated maker complaint could be read; Etsy threads are behind a login and eBay threads show no dates) and total 19; the fee is proposed, not approved.",
+        "evidence": [
+          "https://www.valueaddedresource.net/usps-postage-error-fee/",
+          "https://about.usps.com/newsroom/national-releases/2026/1112-usps-recommends-shipping-price-adjustments-for-2027.htm",
+          "https://apps.shopify.com/estsshipping"
+        ],
+        "firstSeen": "2026-11-29"
+      },
+      {
+        "title": "Print Run List for Ghost Magazines",
+        "targetCustomer": "Independent print-magazine and zine publishers selling paid memberships on Ghost and mailing print issues.",
+        "problemStatement": "Ghost now collects shipping addresses per tier (2026-11-17), but publishers still work out by hand who is entitled to issue N at the cut-off, which address changes came after it, a new subscriber's first issue, and the carrier label files.",
+        "total": 19,
+        "missedGate": "pain 2: the newest complaint is 2025-09-22 and Ghost is closing the main gap; no recent complaint about the per-issue job; total 19.",
+        "evidence": [
+          "https://forum.ghost.org/t/37858.json",
+          "https://forum.ghost.org/t/64248.json",
+          "https://www.get.pelcro.com/pricing"
+        ],
+        "firstSeen": "2026-11-29"
+      }
+    ],
+    "caveats": "First run of 2026-11-29 (Sunday, makers lens; focus sources A12, B12 and C10). Four regular ideas ship, all provisional (POD Listing Health Check for Printify Shops on Shopify 21, Shipping Charge Re-check for US Makers' Own Shops 19, SKU Keeper for Etsy and Square Market Sellers 18, Etsy POD Shipping-Profile and Margin Check 18), and a provisional wildcard (Label Proof, 18). None reached the gate of 22 after review: POD Listing Health Check was researched at 22 and cut to 21 when its reviewer found that Shopify's 2026 bot rules make unsigned storefront reads fail. Twenty-four candidates were generated (23 with a small-business buyer, 4 aimed at the owner's interests); the 2026-11-28 file carried no watchlist, so none was re-researched. One failed a rejection rule (a service, not a product). Seven were researched: two ended in research (Price-Change Watch, 17: Subscriptrack already sells it for $5.99 a month; File and Licence-Key Delivery for Lemon Squeezy leavers, 19: Polar and Dodo already do the whole job), and five were reviewed: four regular reviews, all rescores (22 to 21, 20 to 19, 19 to 18, 19 to 18), and one wildcard review (19 to 18). Three ideas had survived after three regular reviews, so the review target was met; SKU Keeper, the fourth reviewed, ships as the fourth provisional idea, within the cap of four. Selection constraints: ideas 1 and 4 are Small Business Ops, ideas 2 and 3 Micro-SaaS with smallBusiness true, and the wildcard Accessibility & Compliance, so no category has more than two; idea 2 is the Weekend MVP (its reviewer re-scoped a first version to an orders CSV and typed box profiles); ideas 1, 3 and 4 are substantial Multi-week ideas with build plans. Ideas 1 and 4 share the print-on-demand customer and the Printify connector but serve different storefronts and problems (Shopify listing health, Etsy margins and shipping profiles) and could be built as one product. Ordering: SKU Keeper and the Etsy POD check tie at 18; SKU Keeper is placed first for its higher total before review. Access: the Square Seller Community goes read-only on 2026-12-01 and moves to a new site on 2026-12-16, so its LiQL paths may change; Etsy community threads are behind a sign-in wall; Apple Developer Forum dates are month-level or relative, so the wildcard's second evidence date (2026-11-15) is derived from '2w' on the run date; productideas.xero.com answered 503 and community.shopify.com 429 at times; several Stripe and Polar documentation pages and three Axint pages carried agent-directed instructions and were not used."
+  }
+}

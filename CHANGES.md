@@ -746,3 +746,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-11-27 [doc] Created ideas/2026-11-27.json (schemaVersion 3, 5 ideas): Bill Leak (20, prov.), Pre-Order (19, prov.), Cash Close (19, prov.), Menu Desk (17, prov.), Spoken (15, prov., wildcard)
 
 2026-11-28 [doc] Created ideas/2026-11-28.json (schemaVersion 3, 5 ideas): Retention Pay (19, prov.), CIC Funder (19, prov.), Multi-Lane (15, prov.), Archive (16, prov.), Terminal (20, prov, wildcard)
+
+2026-11-29 [doc] Created ideas/2026-11-29.json (schemaVersion 3, 5 ideas): POD Health (21, prov.), USPS (19, prov.), SKU Keeper (18, prov.), Etsy POD (18, prov.), Label Proof (18, prov., wildcard)

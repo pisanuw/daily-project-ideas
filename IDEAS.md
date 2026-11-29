@@ -700,3 +700,8 @@
 | 2026-11-28 | Multi-Lane Party Booking for Square Venues | Small Business Ops | Multi-week | 15 | provisional |  |
 | 2026-11-28 | Archive-or-Fix Register for Small Public Bodies | Civic & Public Sector | Multi-week | 16 | provisional |  |
 | 2026-11-28 | Terminal Journeys: Screen-Reader Transcript Tests for Coding-Agent CLIs | Developer Tool | Multi-week | 20 | provisional, wildcard |  |
+| 2026-11-29 | POD Listing Health Check for Printify Shops on Shopify | Small Business Ops | Multi-week | 21 | provisional |  |
+| 2026-11-29 | Shipping Charge Re-check for US Makers' Own Shops (USPS Prices from 17 January 2027) | Micro-SaaS | Weekend MVP | 19 | provisional |  |
+| 2026-11-29 | SKU Keeper for Etsy and Square Market Sellers | Micro-SaaS | Multi-week | 18 | provisional |  |
+| 2026-11-29 | Etsy POD Shipping-Profile and Margin Check | Small Business Ops | Multi-week | 18 | provisional |  |
+| 2026-11-29 | Label Proof: Release Evidence for App Store Accessibility Labels | Accessibility & Compliance | Multi-week | 18 | provisional, wildcard |  |
