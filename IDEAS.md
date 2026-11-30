@@ -705,3 +705,8 @@
 | 2026-11-29 | SKU Keeper for Etsy and Square Market Sellers | Micro-SaaS | Multi-week | 18 | provisional |  |
 | 2026-11-29 | Etsy POD Shipping-Profile and Margin Check | Small Business Ops | Multi-week | 18 | provisional |  |
 | 2026-11-29 | Label Proof: Release Evidence for App Store Accessibility Labels | Accessibility & Compliance | Multi-week | 18 | provisional, wildcard |  |
+| 2026-11-30 | Landlord Register 28-Day Clock for England's Self-Managing Landlords | Small Business Ops | Multi-week | 19 | provisional |  |
+| 2026-11-30 | Code-Demo Description Check for CS Lecture Videos | EdTech: Higher Ed | Multi-week | 19 | provisional |  |
+| 2026-11-30 | PLSL Returns for Xero Payroll AU | Small Business Ops | Multi-week | 18 | provisional |  |
+| 2026-11-30 | Storyline Journeys: Screen-Reader Evidence for Every Course Republish | Accessibility & Compliance | Multi-week | 18 | provisional |  |
+| 2026-11-30 | Acceptance Pack: Accessibility Evidence for Consultants' Public-Agency Deliverables | Accessibility & Compliance | Multi-week | 17 | provisional, wildcard |  |

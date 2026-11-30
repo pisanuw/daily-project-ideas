@@ -1,0 +1,1817 @@
+{
+  "date": "2026-11-30",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Landlord Register 28-Day Clock for England's Self-Managing Landlords",
+      "slug": "landlord-register-28-day-clock",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Per-property events, due dates and the dated update log are kept and revisited for the life of each tenancy.",
+          "unattended": "A daily job scans every due date and emails reminders at 14, 7 and 2 days without the landlord opening the app.",
+          "engine": "A rules table from SI 2026 No. 1246 turns events into due dates: 28 days 'beginning with' the event, the portfolio's shared renewal date, the 3-month landlord-entry rule and the regional windows."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One property, its dates",
+          "delivers": "Sign in, add a property and its region, record 'entry made', and see the 28-day information date, the shared renewal date and the regional window.",
+          "acceptance": "Deployed; an entry made 2026-12-20 shows information due 2027-01-16, renewal on 2027-12-19 and the West Midlands window ending 2027-03-14."
+        },
+        {
+          "n": 2,
+          "title": "Rules engine",
+          "delivers": "Every change type from regulations 6, 9, 10 and 11 (a new tenancy, certificate renewals, rent, occupier, licence and agent changes), the 3-month rule, inactivity and penalty labels, a regulation cited per rule and a rules version date.",
+          "acceptance": "Unit tests cover the date maths for each rule, month ends and leap years included, and every rule shows its regulation."
+        },
+        {
+          "n": 3,
+          "title": "Reminders",
+          "delivers": "A daily scheduled scan and reminder emails at 14, 7 and 2 days before each due date, with unsubscribe.",
+          "acceptance": "Simulated dates send exactly the expected emails, once each, and none after an event is marked done."
+        },
+        {
+          "n": 4,
+          "title": "Update log and printable record",
+          "delivers": "Mark an event done with its date, the register's confirmation text or a screenshot; a timeline per property; a printable record.",
+          "acceptance": "The export lists every event's due and done dates with attachments; attachments are readable only by their owner."
+        },
+        {
+          "n": 5,
+          "title": "Free calculator and billing",
+          "delivers": "A public, signed-out calculator for the shared renewal date and 28-day update dates; a merchant-of-record checkout for the 5- and 20-property plans.",
+          "acceptance": "The calculator works signed out; a test-mode purchase unlocks 5 properties."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Landlord README, phone layout, WCAG 2.2 AA pass and a walkthrough test with a 3-property West Midlands portfolio.",
+          "acceptance": "The walkthrough test passes from sign-up to printed record; axe reports no serious issues."
+        }
+      ],
+      "summary": "A reminder book for England's new landlord register: it works out every 28-day update date and the portfolio's one renewal date, emails before each, and keeps a dated record that each update was made.",
+      "public": {
+        "summary": "Know every date England's new landlord register expects from you, and keep proof you met it.",
+        "problem": "From December the government's landlord register opens region by region. After you register, every new gas certificate, rent change or new tenant has to be added within 28 days, and all your properties renew on one date. Miss a date and you risk a fine, or your entry can lapse.",
+        "forWhom": "Landlords in England who manage their own rental homes, from two properties to twenty.",
+        "benefits": [
+          "Every 28-day deadline worked out for you",
+          "Email reminders before each one",
+          "One renewal date for all your properties, never missed",
+          "A dated record that each update was made",
+          "Plain notes on which slips risk a fine and which make an entry lapse"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Landlords expect the new register's 28-day update duty to 'catch people out': every gas certificate, rent change, new tenancy or new occupier must reach the register within 28 days or risk a civil penalty ('now going to fine us £7000 for every boiler certificate I forgot to send'), every property renews on the first property's date, and an HMO landlord with 12 tenancies objects to updating after every room change. Missing the first 28 days or the renewal date makes an entry inactive.",
+      "description": "For each property the landlord records the events that start a 28-day clock under the Private Rented Sector Database Regulations (SI 2026 No. 1246): first-time tenancy and safety information, a new tenancy, certificate renewals, and rent, occupier, licence and agent changes. The app labels inactivity events (missing first-time information, a missed renewal, a landlord entry with no dwelling) apart from penalty-risk events, cites the regulation for each, and shows the portfolio's shared renewal date and the region's window, labelled as GOV.UK guidance. A daily job emails reminders at 14, 7 and 2 days before each date. When the landlord updates the register, they log the date with the confirmation text or a screenshot, building a dated record to show a council. It records and reminds; it does not submit to the register, which has no documented API, and it says plainly that the possession bar in section 90 of the Act is not yet in force.",
+      "targetCustomer": "Self-managing private landlords in England with 2 to 20 properties (individuals, couples and small property companies) who are above LLCR's and August's free tiers and do not pay for Lendlord Premium; the West Midlands cohort first, whose window runs 2026-12-15 to 2027-03-14.",
+      "buyer": "The landlord, from their own pocket.",
+      "whyNow": "The register opens on 2026-12-15 in the West Midlands, then a region a month, with everyone registered by 2027-11-14 (gov.uk, 2026-09-09). The regulations were made on 2026-11-24 as SI 2026 No. 1246, and the fee is £65 per property per year.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://theindependentlandlord.com/prs-database/",
+          "source": "theindependentlandlord.com",
+          "author": "poster A",
+          "date": "2026-10-01",
+          "kind": "complaint",
+          "summary": "Landlord: keeping occupier details right within 28 days is hard when inspections are six-monthly; on the same page an HMO landlord with 12 tenancies (2026-09-11) objects to updating the register after every room change."
+        },
+        {
+          "url": "https://www.property118.com/landlord-database-think-twice-before-registering-your-properties-early/",
+          "source": "property118.com",
+          "author": "poster B",
+          "date": "2026-10-12",
+          "kind": "complaint",
+          "summary": "Landlord with a large portfolio who is selling up: the register is 'now going to fine us £7000 for every boiler certificate I forgot to send'; another commenter asks whether late certificate uploads are fined automatically."
+        },
+        {
+          "url": "https://www.property118.com/registered-on-time-still-unregistered-the-28-day-rules-inside-the-draft-prs-database-regulations/comment-page-2/#comments",
+          "source": "property118.com",
+          "author": "poster C",
+          "date": "2026-11-03",
+          "kind": "complaint",
+          "summary": "Commenter (role unconfirmed, possibly a company): expects the 28-day update duty to 'catch people out' more than first registration, and advises putting each certificate's expiry in a calendar; a landlord with 5 properties on the same page (2026-10-29) asks how the shared renewal date works."
+        },
+        {
+          "url": "https://www.gov.uk/government/news/stronger-protections-and-greater-confidence-for-renters",
+          "source": "gov.uk",
+          "author": "unknown",
+          "date": "2026-09-09",
+          "kind": "mandate",
+          "summary": "MHCLG: 'Register your rental property' launches 2026-12-15 in the West Midlands, then region by region, with everyone registered by 2027-11-14; agents must show registration numbers."
+        },
+        {
+          "url": "https://www.legislation.gov.uk/uksi/2026/1246/made",
+          "source": "legislation.gov.uk",
+          "author": "unknown",
+          "date": "2026-11-24",
+          "kind": "mandate",
+          "summary": "SI 2026 No. 1246, made 2026-11-24: 28 days 'beginning with' the entry for tenancy and safety information (reg 6(2)), 28-day updates after changes and a new tenancy (reg 9), one renewal date per portfolio (reg 10), inactive entries (reg 11) and reactivation (reg 12)."
+        },
+        {
+          "url": "https://www.mortgagesolutions.co.uk/specialist-lending/2026/10/13/lendlord-launches-property-registration-support-for-landlords/",
+          "source": "mortgagesolutions.co.uk",
+          "author": "unknown",
+          "date": "2026-10-13",
+          "kind": "spend",
+          "summary": "Lendlord launches a register tool with change alerts and renewal reminders inside its Compliance Hub, which Lendlord's UK plans page puts on paid Premium (£12 a month or £99 a year)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Lendlord Compliance Hub (Property Register tool)",
+          "url": "https://lendlord.io/uk-plan/",
+          "price": "Premium £12 a month or £99 a year; Compliance Hub 'Not included' on Free",
+          "gap": "Bundled with MTD and deal tools; its coverage mentions change alerts and renewal reminders but no explicit 28-day due dates or dated update log, at four times the planned top price."
+        },
+        {
+          "name": "LLCR",
+          "url": "https://www.llcr.uk/?utm_source=property118&utm_medium=referral&utm_campaign=prs-database-2026&utm_content=author-bio",
+          "price": "Free for 1 property; Starter £149 a year (5); Pro £299 a year (20)",
+          "gap": "Certificate reminders and a timestamped record of every action; nothing yet about the register's 28-day clocks or shared renewal date; dear for 2 to 5 properties."
+        },
+        {
+          "name": "Landlord Studio",
+          "url": "https://www.landlordstudio.com/pricing-uk/",
+          "price": "MTD Go free up to 3 properties; Pro £144 a year + VAT",
+          "gap": "Certificate reminders and storage; no register update or renewal tracking, and its blog misstates the renewal rule."
+        },
+        {
+          "name": "August",
+          "url": "https://www.augustapp.com/features/reminders",
+          "price": "Free for 2 tenancies; Growth £8.99 a month",
+          "gap": "Generic certificate and custom reminders; nothing specific to the register."
+        },
+        {
+          "name": "LetSafe compliance diary",
+          "url": "https://letsafeuk.co.uk/tools/compliance-diary",
+          "price": "Free, up to 10 properties",
+          "gap": "Emails before certificate dates; lists the register only as 'on the horizon'."
+        },
+        {
+          "name": "The register itself",
+          "url": "https://www.gov.uk/guidance/register-your-rental-property-service-guidance-for-letting-agents-and-property-managers",
+          "price": "£65 per property per year (statutory fee)",
+          "gap": "Reminds landlords about missing first-time information; no documented renewal reminder, change clock or update history."
+        }
+      ],
+      "keyFeatures": [
+        "Per-property events that start a 28-day clock, taken from the made regulations",
+        "Inactivity events labelled apart from penalty-risk events, each citing its regulation",
+        "The portfolio's shared renewal date and the region's window",
+        "Email reminders 14, 7 and 2 days before each due date",
+        "A dated update log with confirmation text or a screenshot, printable for a council",
+        "A free public calculator for the renewal date and 28-day update dates"
+      ],
+      "mvpScope": {
+        "features": [
+          "Properties, regions and events",
+          "Rules engine with cited regulations",
+          "Reminder emails",
+          "Dated update log and printable record"
+        ],
+        "outOfScope": [
+          "Submitting to or reading from the register (no documented API)",
+          "Letting-agent accounts",
+          "Reading certificate dates with an LLM",
+          "Wales and Scotland",
+          "Legal advice"
+        ],
+        "buildEstimate": "About 6 build days"
+      },
+      "techStack": "Static front end on the HintWise platform; the shared Supabase project for sign-in and per-app tables (properties, events, log entries); Supabase Storage, or backend-hub if Storage is not available, for screenshots; a scheduled job for the daily reminder scan; transactional email; print to PDF in the browser. No LLM.",
+      "pricing": {
+        "model": "Freemium subscription",
+        "pricePoint": "Free for 1 property; £24 a year up to 5; £48 a year up to 20 (an assumption to test)",
+        "rationale": "Well under Lendlord Premium (£99 a year) and LLCR Starter (£149 a year); landlords resent the £65 per-property fee, so the tool must cost less than one property's fee."
+      },
+      "revenueSketch": "Estimate only: 150 landlords paying an average of £30 a year in year one is £4,500 a year, with running costs of a few pounds a month. There is no conversion data; the NRLA puts private rented dwellings in England at just over five million.",
+      "distribution": "Self-serve search: a free calculator page that works out the shared renewal date (reg 10) and each 28-day update date, which the free regional deadline checkers (Landlord Studio's, theindependentlandlord.com's) do not, plus Google Search ads geo-targeted at the West Midlands during its window (2026-12-15 to 2027-03-14). Property Tribes: rule unknown: check before posting. property118 sells partner placements; its comment threads are evidence threads, so do not post there, and the same goes for theindependentlandlord.com's comments.",
+      "validationTest": {
+        "method": "No outreach. A landing page with the free calculator, a waitlist and a '£24 a year' price button; £150 of Google Search ads, West Midlands only, 2026-12-15 to 2027-01-15, on queries such as 'register your rental property', 'landlord database 28 days' and 'PRS database renewal'. After 2026-12-15, read the live service's public guidance to see whether it sends renewal or post-change reminders itself.",
+        "successCriteria": "At least 300 visits, 30 waitlist sign-ups and 10 price-button clicks. Kill if there are fewer than 10 sign-ups, if the live register sends renewal and post-change reminders itself, or if Lendlord moves its Compliance Hub to its free plan.",
+        "cost": "About £150 in ads, £10 for a domain and one build day for the page."
+      },
+      "moat": "Thin: a correct, regulation-cited and versioned rules table, and the switching cost of a built-up update history. Incumbents can copy it cheaply.",
+      "compliance": [
+        "UK GDPR and the Data Protection Act 2018: landlord contact details, addresses, rent and occupier counts; ask for no tenant names or dates of birth, and warn that screenshots and certificates may carry tenant data.",
+        "Regulatory statements: cite SI 2026 No. 1246 for each rule, say 'not legal advice', and say plainly that the possession bar in section 90 of the Renters' Rights Act 2025 is not yet in force.",
+        "Accessibility: WCAG 2.2 AA for the app and its emails.",
+        "Payments: UK VAT on digital services sold to UK consumers; use a merchant of record."
+      ],
+      "risks": [
+        {
+          "risk": "Lendlord, LLCR or Landlord Studio adds register clocks to a free tier.",
+          "mitigation": "Stay narrow and cheaper than one property's £65 fee; run the ad test before building."
+        },
+        {
+          "risk": "The live register sends renewal and change reminders and update confirmations itself (unknown until 2026-12-15).",
+          "mitigation": "Read its public guidance after launch and stop if it does."
+        },
+        {
+          "risk": "A wrong rule costs a landlord a penalty.",
+          "mitigation": "Cite a regulation for every rule, version the rules table and show a disclaimer."
+        },
+        {
+          "risk": "No landlord network, and search is crowded with free checkers.",
+          "mitigation": "Lead with the dates the free checkers do not compute; test with ads first."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 19
+      },
+      "scoreRationale": {
+        "pain": "About five distinct landlords raise the 28-day or renewal duties, all before the service opens, and the one fix proposed is a free calendar (https://www.property118.com/registered-on-time-still-unregistered-the-28-day-rules-inside-the-draft-prs-database-regulations/comment-page-2/#comments); most comments on https://theindependentlandlord.com/prs-database/ are about the fee or privacy.",
+        "willingnessToPay": "One paid plan includes the task: Lendlord's Compliance Hub is on Premium at £12 a month or £99 a year and 'Not included' on Free (https://lendlord.io/uk-plan/); it is a bundle, and no paid job was found.",
+        "reachability": "Self-serve paid search only; free deadline checkers already rank (https://www.landlordstudio.com/uk/calculator/prs-registration-deadline-checker), so the calculator must compute renewal and update dates to stand out, and the owner has no landlord network.",
+        "competitiveGap": "Lendlord's register tool already gives change alerts and renewal reminders (https://www.mortgagesolutions.co.uk/specialist-lending/2026/10/13/lendlord-launches-property-registration-support-for-landlords/), and the register reminds about missing first-time information; no free tool sets register update dates.",
+        "feasibility": "A small rules table, scheduled emails and uploads with no API dependence; the made regulations match the draft the plan was written from (https://www.legislation.gov.uk/uksi/2026/1246/made).",
+        "complianceBurden": "UK GDPR on landlord data with no special-category data; liability for regulatory statements, since the possession bar is not yet in force (https://www.legislation.gov.uk/ukpga/2025/26/section/90)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 20 to 19 (pain 4 to 3). Lendlord's register tool sits in its Compliance Hub, which its UK plans page marks 'Not included' on Free, so it is a paid competitor (Premium £12 a month or £99 a year) for the same landlord: a gap and price constraint, not a kill. The register itself will remind landlords about missing first-time information, and free certificate reminders are common (August, LLCR, LandlordKit, LetSafe, NRLA Portfolio), but none tracks register update dates. The made SI 2026/1246 (2026-11-24) matches the draft on regs 6(2), 9, 10, 11 and 12. Under section 90 of the Act the possession bar applies only to having no active entry, so a missed 28-day change update is a penalty matter, never a possession matter, and section 90 shows no commencement order; the problem statement was corrected. Only about five of some 80 comments read are about the 28-day or renewal duties, all before launch, and the one landlord who proposes a fix proposes free calendar reminders. Re-scoped to landlords with 2 to 20 properties; reg 9(1)'s new-tenancy trigger added; the regional deadline labelled as GOV.UK guidance."
+      },
+      "gateGap": {
+        "missing": [
+          "total 19 is below 22",
+          "pain 3 is below 4: the complaints come before the service opens and most are about the fee or privacy",
+          "competitiveGap 2: Lendlord Premium covers most of the alerting",
+          "no paid job, and no reviews of a paid app read"
+        ],
+        "closedBy": "The landing-page test: 300 visits, 30 sign-ups and 10 clicks on the £24 price button, with the live register shown (after 2026-12-15) not to send renewal or post-change reminders itself, would support willingnessToPay and competitiveGap of 3; dated complaints from West Midlands landlords after 2026-12-15 about a missed or confusing 28-day update, read but never replied to, would support pain 4."
+      },
+      "inspiredBy": "https://www.property118.com/registered-on-time-still-unregistered-the-28-day-rules-inside-the-draft-prs-database-regulations/"
+    },
+    {
+      "n": 2,
+      "title": "Code-Demo Description Check for CS Lecture Videos",
+      "slug": "code-demo-description-check",
+      "category": "EdTech: Higher Ed",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Stores each project's editor log, caption and description files and the instructor's edits.",
+          "connected": "Reads VS Code's extension APIs and imports the lecture platform's caption and description files, then exports files the platform accepts.",
+          "engine": "Aligns the editor log with caption timing and checks each description cue against the code changes and terminal output it covers."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm",
+        "email",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One demo, one track",
+          "delivers": "The extension records edits and file switches; a page loads an unedited video, the log and a description file and previews them in Able Player.",
+          "acceptance": "Deployed; a 2-minute unedited recording plays template descriptions at the right moments."
+        },
+        {
+          "n": 2,
+          "title": "Terminal, selections and redaction",
+          "delivers": "Terminal commands and output through shell integration, selections, and local redaction of secrets and ignored files.",
+          "acceptance": "Commands and output appear in the log; a planted API key is removed before anything leaves the machine."
+        },
+        {
+          "n": 3,
+          "title": "Import and check",
+          "delivers": "Import a machine or AI-drafted description file and the caption file, align them to the log, and flag cues that miss or misstate a logged code change or terminal output.",
+          "acceptance": "On a fixture with 10 known code changes and a description that names 4 of them, the other 6 are flagged and none of the 4 is."
+        },
+        {
+          "n": 4,
+          "title": "Replacement cues and editor",
+          "delivers": "Accounts and saved projects, proposed replacement cues phrased through the LLM gateway (capped, or the visitor's own key) and placed in silences, and an editor.",
+          "acceptance": "A signed-in user accepts a proposed cue and re-exports; no cue overlaps speech in the caption file."
+        },
+        {
+          "n": 5,
+          "title": "Platform exports and retention",
+          "delivers": "Panopto, Kaltura and YuJa description variants, a combined transcript with the captions, and a scheduled purge of old logs.",
+          "acceptance": "An exported Panopto file plays with descriptions on; logs older than the retention limit are deleted."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Instructor README, phone layout for the transcript page, accessibility pass on the web app, walkthrough test on a sample recording.",
+          "acceptance": "The walkthrough test passes from install to export; axe reports no serious issues."
+        }
+      ],
+      "summary": "For CS instructors whose campus now adds machine audio descriptions to lecture videos: a VS Code extension logs what you typed and ran, and the app checks and fixes the description cues of your coding demos against that log.",
+      "public": {
+        "summary": "Check and fix the audio descriptions on your coding videos against what you actually typed.",
+        "problem": "Your university now adds machine audio descriptions to your lecture videos and asks you to review every one. In a coding demo you type far more than you say, and a description rarely says which line changed or what the program printed. Checking each one by hand takes longer than the lecture.",
+        "forWhom": "Instructors who teach programming and record coding demos for their courses.",
+        "benefits": [
+          "Descriptions that name the code you changed",
+          "Missing moments flagged for you",
+          "Files ready to upload to your video platform",
+          "Less time reviewing each lecture"
+        ],
+        "audience": "education"
+      },
+      "problemStatement": "Campuses now tell instructors that every video's machine audio descriptions 'must be reviewed, and possibly edited, prior to using the video' (UW-Madison, 2026-10-21) and that faculty should describe demonstrations while recording (Oregon State, 2026-08-24). In a live-coding demo the instructor types far more than they say, a generic describer does not know which line changed or what the terminal printed, and checking every cue by hand takes longer than the lecture. No instructor's own complaint was found; this is the institutions' wording.",
+      "description": "A VS Code extension records the editor's own events while the instructor records: edits, file switches, selections, and terminal commands with their output, with secrets redacted locally. A web app imports the platform's machine or AI-drafted description file and the caption file, aligns them with the log using sync marks at the start and end of an unedited recording, flags description cues that omit or misstate a code change or terminal output, proposes a replacement from the log, and exports a corrected WebVTT in the forms Panopto, Kaltura and YuJa accept, plus a combined transcript. Where no description exists, it writes one from the log. It makes no compliance claim.",
+      "targetCustomer": "CS and programming instructors who record VS Code demos for lecture videos at universities on Kaltura, Panopto or YuJa, especially where the campus now adds machine audio descriptions and asks instructors to review them.",
+      "buyer": "The instructor, by card, for an individual plan; a department plan later.",
+      "whyNow": "The DOJ's interim final rule of 2026-04-20 set 2027-04-26 and 2028-04-26 for public entities. UW-Madison began applying machine extended descriptions to instructors' Canvas videos in fall 2026 and asks instructors to review each one (pages of 2026-10-21 and 2026-10-23), and a Purdue guide of 2026-11-02 tells staff to draft descriptions with general AI tools.",
+      "founderFit": "He teaches CS at a university and has connections in the SIGCSE community, which reach CS instructors. He ships a web app alone in days.",
+      "problemEvidence": [
+        {
+          "url": "https://kb.wisc.edu/164973",
+          "source": "kb.wisc.edu",
+          "author": "poster A",
+          "date": "2026-10-21",
+          "kind": "mandate",
+          "summary": "UW-Madison IT accessibility office: machine audio descriptions on instructors' Kaltura videos 'must be reviewed, and possibly edited, prior to using the video', and each must fully describe what appears on screen."
+        },
+        {
+          "url": "https://kb.wisc.edu/163376",
+          "source": "kb.wisc.edu",
+          "author": "poster A",
+          "date": "2026-10-23",
+          "kind": "mandate",
+          "summary": "Machine extended audio descriptions are applied automatically from fall 2026 when an English video is embedded in Canvas or published; only the Kaltura v7 player shows them."
+        },
+        {
+          "url": "https://ecampus.oregonstate.edu/faculty/resources/accessibility/Audio%20Description%20Best%20Practices.pdf",
+          "source": "oregonstate.edu",
+          "author": "poster B",
+          "date": "2026-08-24",
+          "kind": "mandate",
+          "summary": "Oregon State Ecampus: videos with important visual information 'will also require audio descriptions' under Title II, and faculty will be asked to describe demonstrations while recording."
+        },
+        {
+          "url": "https://ag.purdue.edu/department/agcomm/cascade-user-guide/maintenance/ada-guide/how-do-i-make-my-video-content-meet-accessibility-standards.html",
+          "source": "purdue.edu",
+          "author": "poster C",
+          "date": "2026-11-02",
+          "kind": "mandate",
+          "summary": "Purdue Agriculture communications guide (modified 2026-11-02): use Gemini or Claude to create a combined transcript and audio description file to meet WCAG 2.2."
+        },
+        {
+          "url": "https://kb.wisc.edu/15016",
+          "source": "kb.wisc.edu",
+          "author": "poster A",
+          "date": "2026-03-23",
+          "kind": "spend",
+          "summary": "UW-Madison's contract rates for audio description: 3Play $7.25 to $11.25 a minute plus $3.00 for extended; Verbit extended $8.50 a minute."
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/FR-2026-04-20/html/2026-07663.htm",
+          "source": "govinfo.gov",
+          "author": "unknown",
+          "date": "2026-04-20",
+          "kind": "mandate",
+          "summary": "DOJ interim final rule: Title II web compliance by 2027-04-26 for entities of 50,000 or more and 2028-04-26 for smaller ones; WCAG 2.1 AA unchanged."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Kaltura machine extended audio description (as run at UW-Madison)",
+          "url": "https://kb.wisc.edu/163376",
+          "price": "Institution-paid; price not stated",
+          "gap": "Generic descriptions the instructor must review; whether they name code changes and terminal output is unknown."
+        },
+        {
+          "name": "MiVideo extended audio descriptions (UMich, through 3Play)",
+          "url": "https://teamdynamix.umich.edu/TDClient/30/Portal/KB/Article/12864/MiVideo-Extended-Audio-Descriptions-EAD-for-Media-in-Canvas-or-Mediaspace",
+          "price": "'A premium fee-based service'; needs a shortcode and a signer",
+          "gap": "Ordered per video by the institution; generic; instructors may upload their own VTT but must write it."
+        },
+        {
+          "name": "3Play Media",
+          "url": "https://www.3playmedia.com/Pricing-List/",
+          "price": "Audio description $1.25 a minute (AI) to $18 or $25 (studio)",
+          "gap": "Per-minute and generic; nothing reads the editor."
+        },
+        {
+          "name": "Coding Session Recorder (VS Code, Open VSX)",
+          "url": "https://open-vsx.org/api/odss-videocode/odss-vscode-extension",
+          "price": "Free (Apache-2.0)",
+          "gap": "Records edits, selections, tabs and terminal output and replays them; no description track and no video alignment."
+        },
+        {
+          "name": "vsc-codio",
+          "url": "https://github.com/codegps/vsc-codio",
+          "price": "Free (AGPL)",
+          "gap": "Records VS Code sessions with audio commentary and subtitles inside VS Code; no export or description feature."
+        },
+        {
+          "name": "Able Player",
+          "url": "https://www.nlm.nih.gov/scripts/ableplayer/demos/desc1.html",
+          "price": "Free",
+          "gap": "Voices WebVTT descriptions; does not write or check them."
+        }
+      ],
+      "keyFeatures": [
+        "Import a machine or AI-drafted description file and check it against the editor log",
+        "VS Code capture of edits, files, selections and terminal output, with local redaction",
+        "Alignment of the log to an unedited recording with start and end sync marks",
+        "Proposed replacement cues placed in the silences of the caption file",
+        "Exports for Panopto, Kaltura, YuJa and Able Player, plus a combined transcript"
+      ],
+      "mvpScope": {
+        "features": [
+          "Editor capture with redaction",
+          "Description import and check",
+          "Replacement cues and editor",
+          "Panopto and generic WebVTT export"
+        ],
+        "outOfScope": [
+          "Trimmed or cut recordings",
+          "JetBrains, browser Jupyter and Colab",
+          "Mixing audio for YouTube or Udemy",
+          "Platform API uploads",
+          "Department billing",
+          "Any compliance claim"
+        ],
+        "buildEstimate": "About 8 to 10 build days"
+      },
+      "techStack": "A TypeScript VS Code extension (document-change and selection events, and terminal shell integration with execution.read()); a static front end with Able Player for preview; the shared Supabase project for accounts and projects; the LLM gateway, capped or with the visitor's own key, to phrase replacement cues; a WebVTT writer in the browser; a scheduled job to purge stored logs.",
+      "pricing": {
+        "model": "Freemium",
+        "pricePoint": "Free local export with template sentences; Pro $60 a year for the description check, phrasing and platform exports (an assumption to test)",
+        "rationale": "A 50-minute lecture at UMich's machine extended rate of $1.40 a minute costs $70 (https://teamdynamix.umich.edu/TDClient/30/Portal/KB/ArticleDet?ID=13962), so a year of Pro costs less than describing one lecture; the instructor can pay by card without procurement."
+      },
+      "revenueSketch": "Estimate only: 2,000 installs in 12 months with 3% paying $60 a year (about $3,600), plus 3 departments at $400 (about $1,200), about $4,800 a year. None of these assumptions is verified.",
+      "distribution": "Through the owner's SIGCSE connections: the SIGCSE-members list is moderated and subscribers-only, allows 'some types of professional announcements' and states no rule on product posts (https://sigcse.org/membership/mailing-lists.html), so check the rule and membership first. The CSTA community allows vendor posts only in its 'Opportunities for CS Teachers' space and is mostly K-12. VS Code Marketplace and Open VSX listings: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "No outreach. First a benchmark: the owner records a 3-minute VS Code demo of his own, runs it through a general AI describer as Purdue's guide suggests and through his campus platform's machine description if it has one, and counts the cues that get a code change or terminal output wrong against his own editor log. If fewer than about 1 in 5 code cues are wrong, stop. Otherwise publish a landing page showing the two tracks side by side, with a waitlist and a 'Reserve Pro, $60 a year' button, and run a $150 search-ad test for 21 days on queries such as 'audio description coding video' and 'Panopto audio description VTT'.",
+        "successCriteria": "At least 12 waitlist sign-ups, 5 or more from .edu addresses, and 3 or more price-button clicks; stop below 4 sign-ups after 150 visits.",
+        "cost": "About $150 in ads, a domain, and a day of the owner's time for the benchmark."
+      },
+      "moat": "Thin: code-aware cue checking, format adapters for each lecture platform and standing in the SIGCSE community; editor-event capture is already free and open source.",
+      "compliance": [
+        "WCAG 2.1 SC 1.2.5 (audio description, Level AA) drives the need; SC 1.2.7 (extended description) is Level AAA and beyond Title II's WCAG 2.1 AA; browsers do not voice description tracks natively, so the product makes no compliance claim.",
+        "ADA Title II: the university is the regulated party, not the product.",
+        "FERPA: terminal output in a grading demo can show student names or grades; keep logs local or redact them.",
+        "Data agreements: UMich warns against platforms without a data protection agreement, so video stays local and only the caption and description files and the log go to the hosted features.",
+        "Accessibility of the app itself: WCAG 2.1 AA."
+      ],
+      "risks": [
+        {
+          "risk": "The platforms' machine descriptions already describe code well.",
+          "mitigation": "Run the benchmark first and stop if they do."
+        },
+        {
+          "risk": "The campus pays for descriptions, so the instructor will not.",
+          "mitigation": "A free tier now and a department plan later."
+        },
+        {
+          "risk": "Trimmed or cut recordings break alignment.",
+          "mitigation": "Support unedited recordings only in the MVP, with start and end sync marks."
+        },
+        {
+          "risk": "Secrets or student data in the editor log.",
+          "mitigation": "Local redaction and a retention purge."
+        },
+        {
+          "risk": "YouTube, Udemy and browsers do not voice description tracks.",
+          "mitigation": "Target Panopto, Kaltura, YuJa and Able Player first."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 4,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 19
+      },
+      "scoreRationale": {
+        "pain": "Mandates and a review duty only ('must be reviewed, and possibly edited', https://kb.wisc.edu/164973); no instructor complaint found in two passes, so pain is capped at 3.",
+        "willingnessToPay": "One paid plan for lecture audio description exists, paid by institutions at $7.25 to $11.25 a minute (https://kb.wisc.edu/15016); no instructor paying personally was found.",
+        "reachability": "CS instructors are in the owner's stated SIGCSE network; the moderated SIGCSE-members list is silent on product announcements (https://sigcse.org/membership/mailing-lists.html).",
+        "competitiveGap": "Machine extended descriptions are applied automatically at UW-Madison (https://kb.wisc.edu/163376) and Purdue tells staff to draft them with general AI; free VS Code recorders already capture events (https://github.com/codegps/vsc-codio); whether any of them gets code right is unproven.",
+        "feasibility": "VS Code's editor and shell-integration APIs exist (https://code.visualstudio.com/docs/terminal/shell-integration), but aligning a log with a trimmed recording is hard, Kaltura shows descriptions only in its v7 player, and browsers do not voice description tracks (https://www.w3.org/WAI/WCAG22/Techniques/html/H96.html).",
+        "complianceBurden": "Adults' own code, but FERPA data or secrets can appear in terminal output, and UMich warns against platforms without data agreements (https://teamdynamix.umich.edu/TDClient/30/Portal/KB/Article/12864/MiVideo-Extended-Audio-Descriptions-EAD-for-Media-in-Canvas-or-Mediaspace)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 20 to 19 (feasibility 4 to 3) and narrowed to checking and fixing the code cues in machine or AI-drafted descriptions. No product turns VS Code editor events into a description track, but the free and native paths now cover most of the generic job: UW-Madison applies machine extended descriptions automatically to Canvas videos from fall 2026 (kb.wisc.edu/163376) and tells instructors that 'All audio descriptions must be reviewed, and possibly edited, prior to using the video' (kb.wisc.edu/164973); a Purdue guide (2026-11-02) tells staff to use Gemini or Claude for a combined transcript and description; George Mason provides description free to faculty; a second free VS Code recorder, vsc-codio, exists. None is shown to describe code accurately, so competitiveGap stays at 2. Three more searches found no instructor complaint and no instructor paying for an accessibility tool. Feasibility drops because one sync offset cannot align a trimmed or cut recording, Kaltura shows descriptions only in its v7 player, browsers do not voice description tracks, and the draft's 6 build days contradicted its Multi-week complexity. founderFit was reworded to the stated facts, WCAG 1.2.7 is AAA and not required by Title II, and a benchmark of free describers on code was added to the validation test."
+      },
+      "gateGap": {
+        "missing": [
+          "total 19 is below 22",
+          "pain 3 is below 4: no complaint from an instructor or course creator",
+          "no complaint evidence item, so the gate's complaint and two-independent-items conditions fail",
+          "willingnessToPay 3 rests on institution-paid, generic audio description; no individual instructor payment found",
+          "accuracy of platform and AI describers on code is unknown"
+        ],
+        "closedBy": "The benchmark settles competitiveGap: 3 if free describers get code wrong, and the idea stops if they do not. The ad test's sign-ups (12 or more, 5 from .edu) and 3 or more price-button clicks show demand and individual willingness to pay. Promotion to validated also needs an instructor's dated complaint, for example about machine descriptions misdescribing code, which a later run must find."
+      },
+      "inspiredBy": "https://kb.wisc.edu/164973"
+    },
+    {
+      "n": 3,
+      "title": "PLSL Returns for Xero Payroll AU",
+      "slug": "plsl-returns-xero-payroll-au",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps each organisation's pay-item mapping, covered-worker list, scheme ids and locked quarter snapshots.",
+          "connected": "Reads Xero Payroll AU (pay runs, payslips, timesheets, leave, employees) through the employer's own read-only OAuth connection.",
+          "unattended": "Scheduled jobs refresh tokens, pull the closed quarter and email reminders before each scheme's due date.",
+          "engine": "Per-scheme and per-industry rules turn pay lines into hours, days and ordinary pay (penalty rates in for cleaning and security, out for community services; overtime and some allowances out; LeavePlus's more-than-five-days-a-month rule)."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and pull one quarter",
+          "delivers": "Sign in, connect one Xero organisation through backend-hub, and pull one quarter's pay runs and payslips into a per-employee table of hours and amounts by pay item.",
+          "acceptance": "Deployed; on the Xero demo company the totals match Payroll Activity Details for the same dates, within Starter's daily call limit."
+        },
+        {
+          "n": 2,
+          "title": "Mapping and PLSA rules",
+          "delivers": "Per-organisation pay-item mapping, a covered-worker flag, and hours and ordinary pay by industry, including the allowance and public-holiday rules.",
+          "acceptance": "Fixture tests built from each rule on the PLSA hours-and-ordinary-pay page pass."
+        },
+        {
+          "n": 3,
+          "title": "Output files and exceptions",
+          "delivers": "Fill an uploaded PLSA spreadsheet and the NSW contract-cleaning Excel template, produce a LeavePlus keying sheet in portal order, and list exceptions (starters, leavers, missing scheme ids, zero wages, long unpaid leave).",
+          "acceptance": "Generated files keep the template's columns; every exception type appears on test data."
+        },
+        {
+          "n": 4,
+          "title": "LeavePlus days and NSW community services",
+          "delivers": "Days from timesheets, the more-than-five-days-a-month rule, and reasons for zero-wage workers.",
+          "acceptance": "Fixtures pass; workers without timesheets are flagged, never guessed."
+        },
+        {
+          "n": 5,
+          "title": "Schedules and history",
+          "delivers": "Token refresh, a quarter-end pull, due-date reminders, a locked return history and a list of organisations for bookkeepers.",
+          "acceptance": "A staging job runs on schedule and its reminder email arrives; a locked quarter cannot change."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Billing, a business-owner README, phone layout, WCAG 2.2 AA pass and a walkthrough test on the demo company.",
+          "acceptance": "The walkthrough is completed by following only the README; axe reports no serious issues."
+        }
+      ],
+      "summary": "For Australian cleaning, security, community-services and construction employers on Xero Payroll: turn the quarter's pay runs into each portable long service leave scheme's return file, with the hours, days and ordinary pay worked out by the scheme's rules.",
+      "public": {
+        "summary": "Turn your Xero payroll into your quarterly portable long service leave return in minutes.",
+        "problem": "Every quarter you export payroll reports, work out hours and days for each cleaner, carer or tradesperson, and type them into the scheme's portal one by one. Xero has no report for it, and it eats hours you could spend elsewhere.",
+        "forWhom": "Australian cleaning, security, community-services and construction employers on Xero Payroll, and the bookkeepers who lodge for them.",
+        "benefits": [
+          "Each worker's hours, days and pay worked out for the scheme",
+          "A file ready to upload, or a sheet in portal order",
+          "Problems flagged before you lodge",
+          "Reminders before each due date",
+          "A saved history of every return"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Xero has no portable long service leave report, so every quarter payroll staff export reports to Excel, pick each employee, work out hours or days for part-time and casual staff and unpaid leave, and key or upload each worker into the scheme's portal: 'selecting each and every employee in the Payroll Summary Report is too time consuming'; 'almost two days to lodge our first report for just 63 employees'; 'Right now there's no way to generate either return from Xero.'",
+      "description": "The preparer connects Xero Payroll AU with read-only access and tags which workers each scheme covers. The app maps each earnings rate and leave type to the scheme's definitions once: cleaning and security include penalty rates, community services do not, overtime is always out, and allowances and public holidays follow each industry's rule. For each return period it computes every worker's hours, days and ordinary pay, then fills the portal's own spreadsheet (the PLSA upload, the NSW Excel template) or, for LeavePlus, a keying sheet in portal order. An exception list flags starters, leavers, missing scheme ids, zero-wage workers and long unpaid leave before lodging, and the quarter is locked into a history.",
+      "targetCustomer": "Owners, payroll staff and outside bookkeepers of Australian employers with about 5 to 100 covered workers on Xero Payroll AU in contract cleaning, security, community services and construction; Victoria's PLSA and LeavePlus and NSW's contract-cleaning and community-services schemes first.",
+      "buyer": "The owner, or the bookkeeper per client organisation.",
+      "whyNow": "NSW's community-services scheme began on 2025-07-01 and its next return is due 2027-01-14; Victoria's PLSA revised its return and ordinary-pay guidance on 2026-06-02 and takes spreadsheet uploads; Xero has made no commitment on a 121-vote idea; and a payroll vendor began charging for PLSL returns in 2026 (Pay Cat Toolbox).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/47693666-au-payroll-add-portable-long-service-leave-repor?page=2",
+          "source": "productideas.xero.com",
+          "author": "poster A",
+          "date": "2026-08-11",
+          "kind": "complaint",
+          "summary": "Employer payroll staff, about 40 employees: 'selecting each and every employee in the Payroll Summary Report is too time consuming'. The page holds 20 unsolicited complaints from 2026-01-27 to 2026-09-15, among them an SA employer ('Right now there's no way to generate either return from Xero', 2026-07-12) and one who took 'almost two days to lodge our first report for just 63 employees' (2026-02-11)."
+        },
+        {
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/47693666-au-payroll-add-portable-long-service-leave-repor",
+          "source": "productideas.xero.com",
+          "author": "poster B",
+          "date": "2026-10-28",
+          "kind": "complaint",
+          "summary": "Bookkeeper for two Victorian construction businesses on LeavePlus: 45 minutes to 1.25 hours per business per quarter, and 'LeavePlus doesn't allow file upload, can only enter data manually'. Same thread as poster A's item, so one evidence item with it; most posts on this page answer a developer's questions."
+        },
+        {
+          "url": "https://www.plsa.vic.gov.au/employer-information/quarterly-returns/completing-your-quarterly-returns",
+          "source": "plsa.vic.gov.au",
+          "author": "unknown",
+          "date": "2026-06-02",
+          "kind": "mandate",
+          "summary": "Victoria's Portable Long Service Authority: quarterly returns of hours and ordinary pay per worker, keyed into the portal or uploaded as a spreadsheet, which 'may be easier for employers with more than 30 workers'."
+        },
+        {
+          "url": "https://www.plsa.vic.gov.au/employer-information/quarterly-returns/hours-and-ordinary-pay",
+          "source": "plsa.vic.gov.au",
+          "author": "unknown",
+          "date": "2026-06-02",
+          "kind": "mandate",
+          "summary": "The rules a return must follow: cleaning and security employers 'must include penalty rates as ordinary pay', community services do not report them, overtime is excluded, and allowances and public holidays differ by industry."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Xero Payroll AU (native)",
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/47693666-au-payroll-add-portable-long-service-leave-repor",
+          "price": "Included in Xero plans",
+          "gap": "No PLSL report; the idea has 121 votes and 'Gaining Support', and the last admin reply (2025-11-26) commits to nothing."
+        },
+        {
+          "name": "Pay Cat Payroll with the PLSL Toolbox",
+          "url": "https://www.paycat.com.au/portable-long-service-leave-toolbox",
+          "price": "$2 per active employee per month, on Pay Cat payroll only",
+          "gap": "Pay Cat customers only, community-services schemes only, and a payroll switch."
+        },
+        {
+          "name": "Employment Hero Payroll PLSL report",
+          "url": "https://partners.employmenthero.com/all-region-product-updates/portable-long-service-leave-report",
+          "price": "unknown",
+          "gap": "Totals hours and earnings for the template return, without day counts; using it means switching payroll."
+        },
+        {
+          "name": "Agentive (Xero App Store AI bookkeeping agent)",
+          "url": "https://apps.xero.com/au/app/myagentive",
+          "price": "A$500, A$1,000 or A$2,000 a month",
+          "gap": "A general agent for bookkeeping practices; one undated review says it does the PLSA return in minutes; far beyond a small employer's budget."
+        },
+        {
+          "name": "Free tools offered in the Xero ideas thread",
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/47693666-au-payroll-add-portable-long-service-leave-repor",
+          "price": "Free 'at this stage' or for trial users; email only",
+          "gap": "Work from Xero exports in the browser; no public address, no API connection and no saved history could be verified."
+        },
+        {
+          "name": "PLSA portal spreadsheet upload",
+          "url": "https://www.plsa.vic.gov.au/employer-information/quarterly-returns/completing-your-quarterly-returns",
+          "price": "Free",
+          "gap": "Takes a spreadsheet, but nothing fills it from Xero; the preparer still maps pay items by hand."
+        }
+      ],
+      "keyFeatures": [
+        "Read-only Xero Payroll AU connection",
+        "Pay-item mapping to each scheme's and industry's rules",
+        "Hours, days and ordinary pay per worker per return period",
+        "The portal's upload file, or a keying sheet in portal order",
+        "An exception list before lodging",
+        "Due-date reminders and a locked return history"
+      ],
+      "mvpScope": {
+        "features": [
+          "Victorian PLSA upload file",
+          "NSW contract-cleaning and community-services Excel templates",
+          "LeavePlus keying sheet with days",
+          "Mapping, exceptions and reminders"
+        ],
+        "outOfScope": [
+          "Lodging or paying through the portals (no scheme API found)",
+          "State payroll tax (StateWage covers it)",
+          "QLeave, SA, ACT and WA schemes until validated",
+          "Xero App Store listing",
+          "Writing back to Xero"
+        ],
+        "buildEstimate": "About 6 build days after the validation test"
+      },
+      "techStack": "Static front end; the shared Supabase project for sign-in and Postgres (mappings, covered workers, locked quarter totals; no payslip copies); backend-hub on Render for Xero OAuth 2.0 (confidential client, token refresh) and throttled API pulls within Starter's daily limit; scheduled jobs and transactional email; SheetJS to fill uploaded templates in the browser. No LLM.",
+      "pricing": {
+        "model": "Per organisation per month, billed quarterly",
+        "pricePoint": "A$29 a month up to 50 covered workers, A$49 above (an assumption to test)",
+        "rationale": "Pay Cat charges A$2 per employee a month, which is A$160 for 80 staff; a preparer loses hours each quarter, and every free offer in the thread is unverified."
+      },
+      "revenueSketch": "Estimate only: 30 paying organisations at month 12 times about A$33 is about A$1,000 MRR. Xero Core costs A$35 a month for up to 50 connections; past 50 organisations, Plus costs A$245 a month. Conversion and churn are untested.",
+      "distribution": "Self-serve: Google Search ads and SEO pages on scheme-specific queries ('PLSA quarterly return Xero', 'LeavePlus return Xero', 'NSW contract cleaning long service return'). Xero App Store only on the Plus tier. Bookkeeper communities (Xero Central, Institute of Certified Bookkeepers forums): rule unknown: check before posting. Never post in the Xero Product Ideas evidence thread, where developers already pitch.",
+      "validationTest": {
+        "method": "No outreach. A landing page with one section per scheme ('Your January 2027 PLSL return from Xero Payroll'), a waitlist form asking for the scheme and the number of covered workers, and a 'Reserve at A$29 a month' button that takes no payment. A$200 of Australian Google Search ads over 14 days before the 14 January returns, on scheme-specific keywords. If the A$200 cannot be spent in 14 days because search volume is too low, that is a reachability fail, not an inconclusive result.",
+        "successCriteria": "At least 20 sign-ups that name a scheme, at least 6 price-button clicks, ad click-through of 3% or more and cost per sign-up of A$15 or less.",
+        "cost": "A$200 of ads plus one build day."
+      },
+      "moat": "Thin: a tested rules library per scheme and industry, templates kept current each quarter, a locked return history and a list of organisations for bookkeepers.",
+      "compliance": [
+        "Australian Privacy Act 1988 and the APPs: employee names, contact details, dates of birth and wages; read-only scopes, data kept to a minimum, no tax file numbers.",
+        "Xero developer terms and read-only payroll scopes; Starter's 1,000 calls a day since 2026-03-02.",
+        "Return accuracy: late or wrong returns attract levy interest, so the preparer reviews and lodges, with a disclaimer.",
+        "Accessibility: WCAG 2.2 AA as good practice under the Disability Discrimination Act.",
+        "Payments: Stripe, with Australian GST on sales to check."
+      ],
+      "risks": [
+        {
+          "risk": "Xero ships a native PLSL report.",
+          "mitigation": "Per-scheme upload files and day counts go beyond a generic report; keep the build small."
+        },
+        {
+          "risk": "Developer crowding: at least three free tools pitched in the thread, a do-it-yourself AI spreadsheet and Agentive.",
+          "mitigation": "An API connection and exception checks instead of exports; run the ad test before building."
+        },
+        {
+          "risk": "A rule error causes a wrong levy.",
+          "mitigation": "Cite each scheme's rule, test against fixtures from the PLSA pages, and have the preparer review before lodging."
+        },
+        {
+          "risk": "LeavePlus day counts for casuals need timesheets Xero may not have.",
+          "mitigation": "Use timesheet days when present and flag the rest for the preparer."
+        },
+        {
+          "risk": "Starter's 1,000 calls a day limits pulls at the validation stage.",
+          "mitigation": "Throttle and spread pulls across days; move to Core when needed."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Twenty unsolicited complaints on the thread's second page from 2026-01-27 to 2026-09-15, for example 'selecting each and every employee in the Payroll Summary Report is too time consuming' (https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/47693666-au-payroll-add-portable-long-service-leave-repor?page=2); all on one thread.",
+        "willingnessToPay": "Pay Cat charges '$2 per active employee per month' for this task on its own payroll (https://www.paycat.com.au/portable-long-service-leave-toolbox), and practices pay A$500 a month or more for an agent with a PLSA review (https://apps.xero.com/au/app/myagentive); no Xero employer's own spend was seen.",
+        "reachability": "No cited channel reaches these buyers: the one place they gather is the evidence thread, and an App Store listing needs the Plus tier at A$245 a month (https://developer.xero.com/faq/pricing-and-policy-updates).",
+        "competitiveGap": "Three free PLSL tools are offered in the thread and a non-developer built a working AI spreadsheet (https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/47693666-au-payroll-add-portable-long-service-leave-repor), and an App Store agent claims the return 'in minutes' (https://agentive.au/solutions/bookkeepers/); none is verified as a live public tool.",
+        "feasibility": "Xero Payroll AU's API exposes pay runs, payslips, timesheets and leave (https://xeroapi.github.io/xero-python/v1/payroll-au/index.html), but Starter allows 1,000 calls a day, rules differ by scheme and industry, and LeavePlus day counts depend on timesheets.",
+        "complianceBurden": "Employee names, contacts and wages under the Privacy Act, read-only, with no tax file numbers (https://www.plsa.vic.gov.au/employer-information/quarterly-returns/completing-your-quarterly-returns)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 20 to 18 (reachability 3 to 2, competitiveGap 3 to 2). Every complaint is on one Xero Product Ideas thread of four pages. On page 1, ten of twenty comments come from four developer accounts, and seven of the ten buyer comments answer one developer's questions, including the '8-10 hours' quote, whose poster says the job took about 1.5 to 2 hours on their earlier software; poster H was poster B. Page 2 holds 20 unsolicited complaints from 2026-01-27 to 2026-09-15 with no developer on the page, so pain 4 holds. No second complaint page was found. The free tools in the thread are email only and could not be verified; further free competition is a non-developer's AI-built spreadsheet that 'worked well for the September quarter', and Agentive, an AI bookkeeping agent on the Xero App Store at A$500 to A$2,000 a month with one review saying it 'completes quarterly PLSA in minutes'. No Xero PLSL release or roadmap item exists. Pay Cat's Toolbox covers community-services schemes only, on Pay Cat payroll. The PLSA and LeavePlus rules match the draft, plus allowance and public-holiday rules added; Xero's Starter tier allows 1,000 calls a day since 2026-03-02."
+      },
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "all complaints are on one Xero Product Ideas thread; no second independent complaint page",
+          "reachability 2 and competitiveGap 2",
+          "willingnessToPay rests on another platform's add-on and one review of a A$500-a-month agent; no Xero employer's own spend"
+        ],
+        "closedBy": "A full pass of the ad test (20 sign-ups naming a scheme, 6 price-button clicks, click-through of 3% or more, A$15 or less per sign-up) would support willingnessToPay 4 and reachability 3; if no free tool from the thread is public by the January returns, competitiveGap could return to 3. That gives at most 21, so a second independent complaint page is also needed."
+      },
+      "inspiredBy": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/47693666-au-payroll-add-portable-long-service-leave-repor"
+    },
+    {
+      "n": 4,
+      "title": "Storyline Journeys: Screen-Reader Evidence for Every Course Republish",
+      "slug": "storyline-journeys",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Courses, publishes and per-slide transcripts are kept across republishes so each run is compared with the last.",
+          "unattended": "Runs are queued to a background worker, and the studio is emailed when one finishes.",
+          "engine": "A screen-reader journey engine walks every slide and layer and computes per-slide faults and differences.",
+          "shared": "A read-only, revocable evidence link the studio shares with its client."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One Storyline course, walked",
+          "delivers": "Signed-in upload of a Storyline SCORM 1.2 zip of 50 MB or less, or a public course address; the worker serves it with the scorm-again shim, walks slides with Next in walker mode and shows a transcript per slide; the upload is deleted after the run.",
+          "acceptance": "Deployed; on a sample Storyline package every slide gets a transcript headed by its title, and the upload is gone from storage after the run."
+        },
+        {
+          "n": 2,
+          "title": "Storyline journeys and fault rules",
+          "delivers": "Journeys for layers, quiz controls, the captions toggle, a keyboard check of each drag-and-drop and focus order; on restricted or locked navigation the walker waits for Next up to a per-slide cap and lists slides it could not reach.",
+          "acceptance": "Fixture packages reproduce each fault (no slide-change announcement, focus lost to the page, unnamed control, keyboard trap, hidden layer read), and the report flags it on the right slide."
+        },
+        {
+          "n": 3,
+          "title": "Course history and publish diff",
+          "delivers": "Courses and publishes stored with row level security; a per-slide comparison with the previous publish, reusing Screen Reader Journeys' compare; the Storyline build recorded when the package names it.",
+          "acceptance": "Two publishes of a fixture that differ on two slides show exactly those two slides as changed."
+        },
+        {
+          "n": 4,
+          "title": "Evidence bundle and client link",
+          "delivers": "An HTML, CSV and JSON export labelled with date, mode and limits; a read-only client link with expiry and revoke; an email when a run finishes.",
+          "acceptance": "The export opens offline; the link works signed out and stops working after revoke."
+        },
+        {
+          "n": 5,
+          "title": "Worker capacity and billing",
+          "delivers": "A worker sized for real courses with a per-run slide cap, plan limits, and checkout for the Solo and Studio plans.",
+          "acceptance": "A 40-slide course finishes within the run limit and memory; a test-mode purchase raises the plan's limits."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Studio-owner README, phone layout, an accessibility pass on the app itself, a retention cleanup job and a walkthrough test from sign-up to client link.",
+          "acceptance": "The walkthrough test passes; the app's own pages pass a keyboard and screen-reader check; data past retention is deleted."
+        }
+      ],
+      "summary": "A Storyline module of the owner's Screen Reader Journeys for small e-learning studios: upload a published course and get a transcript of what a screen reader announces on every slide, compared with the last publish, as evidence for the client.",
+      "public": {
+        "summary": "Hear every slide of your Storyline course the way a screen reader does, before your client does.",
+        "problem": "Each time you republish a course, or Storyline updates, what a screen reader announces can change. Your client wants proof the course still works, so someone tabs through every slide again by hand, or you pay for another audit.",
+        "forWhom": "Instructional designers and small e-learning studios who build Storyline courses for public-sector, university and corporate clients.",
+        "benefits": [
+          "A transcript of what each slide announces",
+          "See exactly which slides changed since the last publish",
+          "Faults flagged on the slide where they happen",
+          "A shareable record for your client",
+          "Fewer full retests by hand"
+        ],
+        "audience": "teams"
+      },
+      "problemStatement": "Every republish, and every Storyline update, can change what a screen reader announces: Storyline changed screen-reader, keyboard or focus behaviour in six of its 17 builds between 2026-06-01 and 2026-11-10, its own maturity plan still lists layer changes that screen readers are not told about, and the client's reviewer wants proof the course was retested. Today someone tabs through every slide with NVDA again, or the studio pays for another audit. No buyer's own words from the last 90 days could be read: the forum where course builders post answers 403.",
+      "description": "The studio uploads a published Storyline SCORM package, or gives a public course address. It runs in a sandboxed browser with the scorm-again API shim, and the Screen Reader Journeys engine walks every slide: Next and Previous, slide-change and layer announcements, focus order, quiz controls, the captions toggle and a keyboard check of each drag-and-drop, waiting for Next where navigation is restricted. Each slide gets a transcript of what a screen reader would announce, with faults flagged, and the transcript is compared with the previous publish so the studio sees exactly which slides changed. The studio downloads an evidence bundle or shares a read-only client link. It does not write the ACR and claims no conformance; every transcript names its mode.",
+      "targetCustomer": "Freelance instructional designers and e-learning studios of 1 to 20 people who build Articulate Storyline 360 courses (SCORM 1.2 or 2004) for government, university and corporate clients.",
+      "buyer": "The studio owner or freelancer, by card, as a business expense.",
+      "whyNow": "Storyline 360 changed screen-reader, keyboard or focus behaviour in six of 17 builds from 2026-06-01 to 2026-11-10, most recently on 2026-11-10; its roadmap of 2026-11-16 has no screen-reader preview; the ADA Title II web rule applies to public-entity clients from 2027-04-26 and 2028-04-26; and accessibility firms now sell per-course SCORM audits with retests of republished courses (2026-08-15).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://accessible.org/?p=13026274",
+          "source": "accessible.org",
+          "author": "poster A",
+          "date": "2026-08-15",
+          "kind": "spend",
+          "summary": "Accessibility firm (vendor) sells per-course SCORM audits of Storyline, Rise and Captivate courses to course vendors: a slide-by-slide screen-reader and keyboard audit, a retest of the republished course, then an ACR; it says buyers' procurement requires the report before purchase (the seller's claim)."
+        },
+        {
+          "url": "https://accessible.org/pricing/",
+          "source": "accessible.org",
+          "author": "poster A",
+          "date": "2026-10-29",
+          "kind": "spend",
+          "summary": "The same firm's prices: most audits $1,250 to $2,750, a WCAG ACR $350, validating fixes $195 an hour with a two-hour minimum."
+        },
+        {
+          "url": "https://community.td.org/question/looking-for-help-making-storyline-360-elearning-modules-wcag-21-aa-compliant",
+          "source": "community.td.org",
+          "author": "poster B",
+          "date": "2025-11-14",
+          "kind": "complaint",
+          "summary": "ATD member whose team builds Storyline 360 courses is 'struggling to translate some of the requirements into specific steps or best practices within Storyline itself' for WCAG 2.1 AA; peers point to NVDA testing (older than 180 days and about authoring, so adjacent)."
+        },
+        {
+          "url": "https://www.ada.gov/title-ii-web-rule/",
+          "source": "ada.gov",
+          "author": "unknown",
+          "date": "2026-04-20",
+          "kind": "mandate",
+          "summary": "DOJ: public entities' web content, courses included, must comply by 2027-04-26 (populations of 50,000 or more) or 2028-04-26."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Storyline 360 Accessibility Checker",
+          "url": "https://www.articulate.com/features/accessibility/",
+          "price": "Included in Articulate 360 (plan price not read)",
+          "gap": "Checks the project statically inside the authoring tool; no screen reader, no transcript, no comparison between publishes and no export of results."
+        },
+        {
+          "name": "Teachfloor SCORM Validator",
+          "url": "https://www.teachfloor.com/scorm-validator",
+          "price": "Free (sign-up)",
+          "gap": "Checks an uploaded package statically; no playback, screen reader or per-slide history."
+        },
+        {
+          "name": "Screen Reader Journeys (the owner's own engine)",
+          "url": "https://github.com/pisan-labs/screen-reader-journeys",
+          "price": "Free (MIT); hosted at 10 runs a day",
+          "gap": "Runs user-written journeys and compares runs, but has no SCORM loader or Storyline journey pack; on a published course its generic journey covers only the first slide."
+        },
+        {
+          "name": "Guidepup",
+          "url": "https://github.com/guidepup/guidepup",
+          "price": "Free (MIT)",
+          "gap": "A developer library that drives NVDA, VoiceOver and Orca; studio owners are not developers."
+        },
+        {
+          "name": "Assistiv Labs",
+          "url": "https://assistivlabs.com/pricing",
+          "price": "$19 to $99 a month",
+          "gap": "Remote real screen readers for manual testing; no automation, transcript or comparison."
+        },
+        {
+          "name": "accessible.org audits",
+          "url": "https://accessible.org/pricing/",
+          "price": "$1,250 to $2,750 per audit; ACR from $350; fixes validated at $195 an hour",
+          "gap": "A service per course; each retest after a republish is billed."
+        }
+      ],
+      "keyFeatures": [
+        "Load a published Storyline SCORM package or a public course address in a sandboxed player, with nothing sent to an LMS",
+        "Slide-aware journeys: Next and Previous, layers, quiz controls, captions toggle and a keyboard check of drag-and-drop",
+        "A transcript per slide with fault flags",
+        "A per-slide comparison with the previous publish",
+        "An evidence bundle and a read-only, revocable client link"
+      ],
+      "mvpScope": {
+        "features": [
+          "Storyline package upload (50 MB or less) or public address",
+          "Walker mode on a hosted worker",
+          "Storyline slide walker with fault flags",
+          "Per-slide transcript and publish comparison",
+          "HTML and CSV export and a client link"
+        ],
+        "outOfScope": [
+          "Rise and Adapt (later milestones)",
+          "Real NVDA runs (a later Windows workflow)",
+          "JAWS (needs a licence)",
+          "ACR or VPAT drafting",
+          "xAPI and cmi5 tracking",
+          "Any conformance claim"
+        ],
+        "buildEstimate": "About 6 build days for Storyline only, plus fixture making, which needs an Articulate 360 licence"
+      },
+      "techStack": "A static front end with the platform sign-in; the shared Supabase project (Postgres with row level security for courses, runs and transcripts; Storage for temporary uploads, deleted after each run); Screen Reader Journeys' worker (Playwright Chromium, walker mode, the Guidepup virtual screen reader) on a paid Render instance of its own, since backend-hub has no room for a browser; scorm-again (MIT) for the SCORM API shim, with request interception to serve the package; transactional email; a scheduled retention cleanup.",
+      "pricing": {
+        "model": "Monthly subscription per studio, with a free tier",
+        "pricePoint": "Free: 1 course, 10 slides, 3 runs a month; Solo $29 a month; Studio $79 a month with 5 seats and client links (an assumption to test)",
+        "rationale": "One audit costs $1,250 to $2,750 and fixes are validated at $195 an hour (https://accessible.org/pricing/); manual remote NVDA costs $99 a month with no record. The product does not replace the audit; it cuts the cost of retesting between audits."
+      },
+      "revenueSketch": "Estimate only: 30 paying studios after 12 months (20 Solo, 10 Studio) is about $1,370 a month, before the cost of a paid worker instance, which is unknown.",
+      "distribution": "Self-serve: a landing page and a small Google Search ad test on high-intent queries ('test Storyline course with NVDA', 'Storyline screen reader testing', 'SCORM accessibility audit'), with a free 10-slide report as the entry. E-Learning Heroes (community.articulate.com): rule unknown: check before posting; the host answered 403 to this run. ATD Forums (community.td.org): rule unknown: check before posting; do not post in the evidence thread.",
+      "validationTest": {
+        "method": "No outreach. First a spike: one real published Storyline course walked end to end in walker mode on the Screen Reader Journeys worker. Then a landing page ('Hear every slide before your client does') with Solo $29 and Studio $79 buttons leading to a waitlist that asks for role and authoring tool, and a 14-day, $150 Google Search ad test in the US, UK, Canada and Australia; in parallel a weekly count of paid jobs for screen-reader work on Storyline courses through the freelancer.com projects API.",
+        "successCriteria": "The spike finishes under 15 minutes and 512 MB; at least 50 ad clicks, at least 4 price-button presses and at least 5 waitlist sign-ups giving the role of studio owner or freelance instructional designer; at least 1 dated paid job for the task in the two weeks.",
+        "cost": "About $150 in ads, half a build day for the page and one build day for the spike."
+      },
+      "moat": "Weak to moderate: a per-course history of transcripts across publishes and Storyline builds, a growing Storyline journey pack and fault rules, and client links embedded in studios' handoffs. The engines underneath are free.",
+      "compliance": [
+        "Accessibility and WCAG: the product records evidence and never claims conformance or stands in for manual testing or an ACR; every transcript names its mode, and the app's own pages must be accessible.",
+        "ADA Title II and Section 508: the obligations fall on the studio's clients, not on the tool.",
+        "FERPA and COPPA: not applicable; no learner records are created, since the SCORM shim commits nothing to an LMS.",
+        "GDPR, UK GDPR and the Australian Privacy Act: the product is a processor of client courses that may hold staff names, voices or images; offer a data processing agreement, delete uploads after each run and keep only transcripts.",
+        "Client NDAs: a local CLI mode that uploads only transcripts for confidential courses."
+      ],
+      "risks": [
+        {
+          "risk": "Walker and virtual modes are not NVDA or JAWS browse mode, which behave differently on Storyline layers.",
+          "mitigation": "Label every transcript with its mode and sell it as regression evidence between audits, not conformance."
+        },
+        {
+          "risk": "Articulate ships its own screen-reader preview; it releases a build about every two weeks.",
+          "mitigation": "Keep the per-course history and client link, and read the version history monthly."
+        },
+        {
+          "risk": "Restricted or locked navigation makes walks take real time against the 15-minute run limit.",
+          "mitigation": "Wait for Next up to a per-slide cap, list unreached slides, and size the worker in the spike."
+        },
+        {
+          "risk": "Storyline player changes break the walker; fixtures need an Articulate 360 licence.",
+          "mitigation": "Fixtures per Storyline build, elements found by role and name, the build recorded on every run."
+        },
+        {
+          "risk": "Four HintWise ideas now rest on Screen Reader Journeys; if it reads custom players poorly, all fail together.",
+          "mitigation": "Run the spike before any build."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 3,
+        "feasibility": 2,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Only an adjacent, older complaint (https://community.td.org/question/looking-for-help-making-storyline-360-elearning-modules-wcag-21-aa-compliant, 2025-11-14); Storyline changed screen-reader behaviour in six of 17 builds from 2026-06 to 2026-11 (https://www.articulatesupport.com/article/Articulate-Storyline-360-Version-History), and the forum where builders post answered 403.",
+        "willingnessToPay": "Per-course SCORM audits with retests are sold to course vendors (https://accessible.org/?p=13026274) at $1,250 to $2,750 (https://accessible.org/pricing/); no paid job was found.",
+        "reachability": "Self-serve search only; vendors already reach these buyers through search content (https://d2itechnology.com/blogs/elearning-accessibility-audit-checklist-storyline-360/), and the owner has no network here.",
+        "competitiveGap": "No native screen-reader preview is shipped or planned (https://www.articulatesupport.com/article/Articulate-360-Feature-Roadmap); free parts exist (https://www.teachfloor.com/scorm-validator and the owner's own Screen Reader Journeys), so the gap is packaging for people who do not write code.",
+        "feasibility": "Restricted and locked navigation disable Next (https://www.articulatesupport.com/article/Storyline-360-How-to-Restrict-or-Lock-Navigation), backend-hub has no room for a browser so a paid worker is needed, fixtures need an Articulate licence, and Storyline ships about every two weeks.",
+        "complianceBurden": "No learner data or minors; the duties sit with the studio's clients (https://www.ada.gov/title-ii-web-rule/); client NDAs and GDPR processor duties remain."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 19 to 18 (feasibility 3 to 2) and re-scoped to a Storyline-only module of Screen Reader Journeys. No free or native tool walks a published Storyline course with a screen reader and keeps a transcript per slide: Articulate's version history (2026-11-18), maturity plan (2026-11-13) and roadmap (2026-11-16) show no screen-reader preview shipped or planned, and Teachfloor's validator only checks the package statically. The owner's free Screen Reader Journeys already compares runs, so what is new is a SCORM loader, a Storyline journey pack, a course history and a client link for people who do not write code. The build was underestimated: backend-hub has about 160 MB left and cannot host a Chromium walker, so a paid worker is needed (a spend that needs the owner's yes); Restricted and Locked navigation disable Next, so walks run at the course's real speed against the 15-minute run limit; Supabase's free plan caps uploads at 50 MB; fixtures need an Articulate 360 licence. No dated buyer complaint since 2026-09-01 was found outside E-Learning Heroes, which answers 403. The validation test's budget was made consistent with its click target. This is the fourth idea in five days built on Screen Reader Journeys."
+      },
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3: no buyer complaint within 90 days",
+          "fewer than two independent buyer-side evidence items; the spend evidence is a seller's pages and no dated paid job",
+          "feasibility unverified on Storyline's player: walker fidelity, restricted navigation against the 15-minute limit, worker memory"
+        ],
+        "closedBy": "The spike (a real Storyline course walked under 15 minutes and 512 MB) would lift feasibility to 3; the ad test's price presses and sign-ups and one dated paid job would lift willingnessToPay and demand; promotion also needs a later run that can read a buyer forum and fetch two independent dated complaints since 2026-09-01."
+      },
+      "inspiredBy": "https://accessible.org/?p=13026274"
+    },
+    {
+      "n": 5,
+      "title": "Acceptance Pack: Accessibility Evidence for Consultants' Public-Agency Deliverables",
+      "slug": "acceptance-pack-public-deliverables",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "wildcard": true,
+      "wildcardReason": "It carries the owner's accessible-documents work (Tagging Doctor, Heard-As Check) from course and app makers to the small firms whose reports and decks public agencies now refuse to accept or pay for until they are accessible. It fits the owner's interest in accessibility and accessible documents, and could reuse the platform's veraPDF checker.",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Keeps projects, deliverables, check runs, the alternatives register and records for the life of a contract.",
+          "unattended": "Checks run as background jobs, and scheduled jobs purge source files and email a weekly list of deliverables not yet packed.",
+          "engine": "An Office Open XML checker for Word and PowerPoint sources, veraPDF for the exports, and clause mapping that turns a contract's accessibility clause into checks and attestations.",
+          "shared": "One firm workspace for the QA lead and project staff, and a read-only packet link for the agency."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One deliverable, one packet",
+          "delivers": "Sign in, create a project, upload a Word file and its PDF export; check title, language and alt text, run veraPDF on backend-hub, and download a basic HTML packet with the check report attached.",
+          "acceptance": "Deployed; a fixture with one picture missing alt text and an untagged PDF yields 2 findings in the packet."
+        },
+        {
+          "n": 2,
+          "title": "Source checks that free checkers miss",
+          "delivers": "Word and PowerPoint checks for SmartArt text lost in export, charts and pictures without alt text, table header rows, slide titles, and header, footer or slide-master content that appears nowhere else.",
+          "acceptance": "Ten fixture files give the expected findings; ordinary running headers are not flagged."
+        },
+        {
+          "n": 3,
+          "title": "Alternatives register",
+          "delivers": "A list of every chart, map, dashboard and embedded visual with where its equivalent alternative lives and its status.",
+          "acceptance": "A deck with a chart and a map lists both, and the packet shows each one's status."
+        },
+        {
+          "n": 4,
+          "title": "Clause mapping",
+          "delivers": "Paste a contract's accessibility clause, split it into requirements, map each to checks, the register or a staff attestation; a starter library (Fresno COG, APA's model terms); an ACR-shaped draft for clauses that ask for one, which the firm completes and signs.",
+          "acceptance": "Fresno sections C.1, C.2.a and E each map, and anything unmatched shows 'manual'."
+        },
+        {
+          "n": 5,
+          "title": "Team, proposal paragraph and retention",
+          "delivers": "Invites, a proposal QC paragraph from the firm's own configured workflow, a read-only agency link, an email when a packet is ready, and the purge job.",
+          "acceptance": "The proposal paragraph lists the firm's real steps; the purge deletes source files on schedule."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, phone layout, the app's own accessibility (keyboard, plus a Screen Reader Journeys run), checkout, and a walkthrough test.",
+          "acceptance": "The walkthrough passes from sign-up to agency link; axe reports no serious issues."
+        }
+      ],
+      "summary": "For small planning and engineering consultancies whose agency contracts now tie acceptance and payment to accessible deliverables: one pre-submission packet per report or deck, with the checks free tools miss, the list of visuals that need alternatives, and the clause mapped to the evidence.",
+      "public": {
+        "summary": "Show a public agency that your report or slide deck is accessible before you send it, so it is accepted and paid.",
+        "problem": "Your city and county clients now write accessibility into their contracts: a report or deck that fails can be sent back for you to fix at your own cost, and payment waits until it passes. The free checkers look at one file at a time and leave you to work out what the contract actually asks for.",
+        "forWhom": "Small planning, engineering and consulting firms that deliver reports and presentations to public agencies.",
+        "benefits": [
+          "Every deliverable checked before it goes out",
+          "A list of the charts and maps that need an accessible alternative",
+          "One packet per deliverable, matched to the contract's wording",
+          "A ready paragraph for your next proposal"
+        ],
+        "audience": "teams"
+      },
+      "problemStatement": "In the contract's own words: a deliverable that fails 'may be rejected and returned for correction at no additional cost … before the deliverable is deemed accepted and payment processed', proposals must describe the 'tools, workflows, or quality control processes used to verify accessibility compliance prior to deliverable submission', and charts and maps need 'accessible alternatives providing equivalent information' (Fresno COG, 2026-06-12). Agencies are 'updating procurement language so consultant deliverables arrive accessible'. No consultancy's own complaint was found.",
+      "description": "A firm uploads each deliverable's Word or PowerPoint source with its PDF export. The packet checks what Microsoft's checker and export miss (SmartArt text lost in export, charts and pictures without alt text, maps and dashboards that need an alternative, content in headers, footers or slide masters that appears nowhere else), attaches a veraPDF or PAC report as APA's model terms ask, and keeps an alternatives register for every visual. It maps the agency's clause, requirement by requirement, to checks or staff attestations, and writes the proposal's QC paragraph from the firm's real workflow; for a clause that asks for an ACR it pre-fills a draft the firm completes and signs. It never states conformance. A heard read-through of key pages, from the Heard-As Check engine, is a later, internal milestone.",
+      "targetCustomer": "Planning, transportation, engineering, environmental and public-engagement consultancies of 2 to 50 people that deliver Word reports, PowerPoint decks and their PDF exports to cities, counties, councils of governments and special districts under contracts with accessibility clauses.",
+      "buyer": "The principal or the QA and production lead, by card from overhead.",
+      "whyNow": "The DOJ's rule of 2026-04-20 fixed the Title II dates at 2027-04-26 and 2028-04-26, agencies are writing acceptance and payment terms into consultant contracts (Fresno COG, 2026-06-12) and vendor requirements (Evanston, effective 2026-01-20), APA told planning departments in March 2026 to tie final payment to verification, and a July 2026 podcast reports agencies updating procurement language for consultants.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.fresnocog.org/wp-content/uploads/2026/07/01_Accessibility-Requirements.pdf",
+          "source": "fresnocog.org",
+          "author": "unknown",
+          "date": "2026-06-12",
+          "kind": "mandate",
+          "summary": "Regional transportation planning agency: every deliverable must meet WCAG 2.1 AA; dashboards and maps need accessible alternatives; proposals must describe the QC process; failing deliverables 'may be rejected and returned for correction at no additional cost' before acceptance and payment."
+        },
+        {
+          "url": "https://www.planning.org/blog/9326035/the-digital-accessibility-time-bomb-navigating-institutional-barriers/",
+          "source": "planning.org",
+          "author": "poster A",
+          "date": "2026-03-23",
+          "kind": "mandate",
+          "summary": "APA blog by a planning academic and an accessible-platform developer: model consultant terms with WCAG 2.1 AA, a PAC 2026 or Acrobat check report, screen-reader and keyboard testing before acceptance, no-cost remediation, and final payment tied to verification."
+        },
+        {
+          "url": "https://www.buzzsprout.com/2610365/episodes/19504445-the-enforcement-gap",
+          "source": "buzzsprout.com",
+          "author": "poster B",
+          "date": "2026-07-16",
+          "kind": "mandate",
+          "summary": "Accessibility consultant's podcast (a seller): agencies are 'updating procurement language so consultant deliverables arrive accessible'."
+        },
+        {
+          "url": "https://www.cityofevanston.org/accessibility/",
+          "source": "cityofevanston.org",
+          "author": "unknown",
+          "date": "2026-01-20",
+          "kind": "mandate",
+          "summary": "City policy effective 2026-01-20: web content, apps and electronic documents provided by vendor partners must meet WCAG 2.1 AA."
+        },
+        {
+          "url": "https://community.adobe.com/questions-671/ein-barrierefreies-pdf-soll-aus-indesign-erstellt-werden-absatzschattierungen-absatzlinien-werden-als-nicht-getaggtes-pfadobjekt-ausgegeben-wie-kann-man-dies-im-indesign-beheben-1630820",
+          "source": "community.adobe.com",
+          "author": "poster C",
+          "date": "2026-07-06",
+          "kind": "complaint",
+          "summary": "InDesign user producing PDF/UA-1 files (job not stated): paragraph shading and rules export as untagged path objects that PAC 2026 flags, and 'you can not solve this in InDesign' without an Acrobat preflight after every export."
+        },
+        {
+          "url": "https://accessible.org/pricing/",
+          "source": "accessible.org",
+          "author": "unknown",
+          "date": "2026-10-29",
+          "kind": "spend",
+          "summary": "Remediation vendor: PDFs from $4.00 a page (its FAQ says $7.50), Word and PowerPoint from $7.00 a page, $250 minimum, delivered with a PAC report for PDFs."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "PAC 2026",
+          "url": "https://pac.pdf-accessibility.org/en/resources/quickstart-guide/introducing-pdf-accessibility-checker-2026",
+          "price": "Free",
+          "gap": "Checks one PDF at a time for PDF/UA and WCAG; APA's terms accept its report; no source checks, alternatives register or clause mapping."
+        },
+        {
+          "name": "Word and PowerPoint Accessibility Checker and PDF/UA export",
+          "url": "https://learn.microsoft.com/en-us/office/pdf/word/wordpdfaccessibility",
+          "price": "Bundled with Microsoft 365 (price not read)",
+          "gap": "One file at a time with no record; SmartArt text is exported as an artifact and lost; heading checks added on 2026-11-02."
+        },
+        {
+          "name": "axes4 (axesCheck, axesWord, axesSlide)",
+          "url": "https://www.axes4.com/en/try-out",
+          "price": "axesCheck free; axesWord and axesSlide licensed, price not shown",
+          "gap": "Checks and exports one file at a time; no per-deliverable packet or clause mapping."
+        },
+        {
+          "name": "CommonLook PDF Validator",
+          "url": "https://allyant.com/?p=85725",
+          "price": "Price not stated; needs Acrobat Pro",
+          "gap": "A certification report per PDF; no source checks or clause record."
+        },
+        {
+          "name": "accessible.org remediation",
+          "url": "https://accessible.org/pricing/",
+          "price": "PDF from $4.00 a page, Word and PowerPoint from $7.00, $250 minimum",
+          "gap": "A person fixes the files and attaches a PAC report; it is the main substitute for firms that outsource."
+        },
+        {
+          "name": "Accessibility checklist for document authors (North Carolina)",
+          "url": "https://it.nc.gov/digital-accessibility/web-content-accessibility/accessibility-checklist-document-authors",
+          "price": "Free",
+          "gap": "A manual checklist; no automation or joined record."
+        }
+      ],
+      "keyFeatures": [
+        "Source and export pairs, versioned per project",
+        "Checks Microsoft's checker and export miss, led by SmartArt text and visuals without alternatives",
+        "veraPDF validation with the PAC or Acrobat report attached",
+        "An alternatives register for every chart, map and dashboard",
+        "Clause mapping to checks and attestations, a proposal QC paragraph, and an ACR-shaped draft the firm signs"
+      ],
+      "mvpScope": {
+        "features": [
+          "Deliverable pairs",
+          "Source checks",
+          "veraPDF validation and attached reports",
+          "Alternatives register",
+          "Clause-mapped packet and proposal paragraph"
+        ],
+        "outOfScope": [
+          "Fixing or remediating files",
+          "A heard read-through transcript (a later, internal milestone once Heard-As Check is finished)",
+          "InDesign IDML checks",
+          "Watching SharePoint, OneDrive or Drive folders",
+          "Websites, GIS apps, dashboards and survey tools",
+          "Any conformance or certification claim"
+        ],
+        "buildEstimate": "About 6 build days without the transcript"
+      },
+      "techStack": "React and Vite static front end; the shared Supabase project for sign-in and a per-app schema (firms, projects, deliverables, check runs, clauses, alternatives, packets); backend-hub on Render for an Office Open XML parsing service and the platform's veraPDF checker; transactional email; scheduled jobs for the source-file purge and a weekly digest; the LLM gateway optional and off by default, the visitor's own key preferred, because the files are client drafts.",
+      "pricing": {
+        "model": "Per-deliverable credits plus firm plans",
+        "pricePoint": "First 3 packets free; $12 a packet; $79 a month for 15 deliverables and 5 seats (an assumption to test)",
+        "rationale": "Outsourced remediation costs $7.00 a page for Word and PowerPoint with a $250 minimum (https://accessible.org/pricing/), so a plan must cost less than one outsourced fix; the free checkers cover the checks, so the price buys the register, the mapping and the packet."
+      },
+      "revenueSketch": "Estimate only: 30 paying firms at an average of $79 a month is about $2,370 a month after 12 months, assuming 2 to 3% of ad-driven sign-ups convert; none of it is verified.",
+      "distribution": "Search ads on proposal-writing intent ('accessibility quality control process proposal', 'WCAG deliverables checklist', 'PDF/UA check Word report') pointing to a free sample packet built from Fresno COG's public clause; later a Microsoft AppSource add-in, whose policies require disclosing dependencies on outside services and notifying users before content leaves the document (https://learn.microsoft.com/en-us/legal/marketplace/certification-policies). r/urbanplanning, Esri Community and APA's online communities: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "No outreach. A landing page with a sample packet for the Fresno clause, a waitlist (firm type, size, agency deliverables per quarter) and two price buttons ($12 a packet, $79 a month) that lead to the list; about $200 of search ads over two weeks; and a desk count of public solicitations posted since 2026-09-01, recording whether each asks for per-deliverable evidence (a check report or an ACR) or only a QC description in the proposal.",
+        "successCriteria": "At least 300 clicks; at least 15 sign-ups, 10 of them consultancies of 2 to 50 people; at least 5 price-button clicks; at least 5 solicitations that ask for per-deliverable evidence. Fewer than 5 consultancy sign-ups ends it.",
+        "cost": "About $200 in ads, a domain and one build day."
+      },
+      "moat": "Weak: the clause library mapped to checks, a firm's packet history across a contract, and reuse of the platform's veraPDF and Heard-As engines; a firm could copy much of it with PAC and a template.",
+      "compliance": [
+        "WCAG 2.1 AA, ADA Title II, Sections 504 and 508 and California Government Code 11135: the app and its packets must themselves be accessible, and a packet must never read as a certification of conformance.",
+        "Client-confidential drafts: per-firm storage, source files deleted after checks by default, only results kept.",
+        "Public records: a packet handed to an agency may become a public record, so internal notes stay out of it.",
+        "LLM: off by default; no client content goes to the owner's key without consent.",
+        "Payments: hosted Stripe checkout with no card data stored; an AppSource listing must disclose its paid dependency."
+      ],
+      "risks": [
+        {
+          "risk": "The free path is enough: a PAC report, the Office checker and a checklist.",
+          "mitigation": "Sell the alternatives register and the clause mapping; run the landing-page test and the desk count before building."
+        },
+        {
+          "risk": "Firms price accessibility into bids and send files to remediation vendors whose deliverable already includes a PAC report.",
+          "mitigation": "Position it as the check before files go to a vendor, to cut the pages sent out."
+        },
+        {
+          "risk": "False assurance: an agency rejects a deliverable that has a packet.",
+          "mitigation": "The packet lists checks and attestations, never 'compliant'."
+        },
+        {
+          "risk": "Microsoft's Accessibility Assistant keeps adding structure checks (headings on 2026-11-02).",
+          "mitigation": "Lead with what Office cannot do: the register, the mapping and the joined packet."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "Payment is tied to accepting accessible deliverables (https://www.fresnocog.org/wp-content/uploads/2026/07/01_Accessibility-Requirements.pdf) and procurement language is spreading (https://www.buzzsprout.com/2610365/episodes/19504445-the-enforcement-gap), but no consultancy's complaint was found; the InDesign export complaints come from posters whose jobs are not stated.",
+        "willingnessToPay": "One paid plan and one paid app cover the checking half: remediation delivered with a PAC report (https://accessible.org/pricing/, 2026-10-29) and axesWord's licensed pre-export check (https://www.axes4.com/en/try-out); no payment for a packet, and no consultancy buyer shown.",
+        "reachability": "Untested self-serve search ads and an AppSource listing only (https://learn.microsoft.com/en-us/legal/marketplace/certification-policies); the buyers are scattered small firms.",
+        "competitiveGap": "Free tools produce the report APA's terms accept (https://pac.pdf-accessibility.org/en/resources/quickstart-guide/introducing-pdf-accessibility-checker-2026), Fresno asks for no per-deliverable record, and Word added heading checks on 2026-11-02; left over are the register, the SmartArt warning, the joined packet and the proposal paragraph.",
+        "feasibility": "Office Open XML parsing and veraPDF are routine, but the packet must itself pass PDF/UA-1 and the transcript waits on an unfinished Heard-As build (https://learn.microsoft.com/en-us/office/pdf/word/wordpdfaccessibility).",
+        "complianceBurden": "No student or health data; the burdens are client-confidential drafts and wording that avoids any certification claim (https://www.planning.org/blog/9326035/the-digital-accessibility-time-bomb-navigating-institutional-barriers/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review: rescored from 18 to 17 (competitiveGap 3 to 2); no free tool does the whole job for this customer as well, so under the wildcard rule it is a rescore, not a kill. Fresno COG's clause ties acceptance and payment to accessible deliverables and asks the proposal to describe the QC process, but asks for no per-deliverable report; Chandler asks for 'an Accessibility Conformance Report (ACR) for all deliverables', a conformance statement the product will not make; APA's model terms accept 'an accessibility check report from a tool like PAC 2026 or Adobe Acrobat's built-in checker', and PAC 2026 is free. Remediation vendors deliver a PAC report with the files they fix, axesCheck is free and axesWord checks Word before export, and Word's Accessibility Assistant added heading checks on 2026-11-02. Microsoft exports headers and footers as artifacts on purpose, so only SmartArt text is really lost. Ten more searches found no complaint from a consultancy. Not a duplicate of Archive-or-Fix (public bodies' old files), Heard-As Check (developers of PDF generators) or Tagging Doctor (faculty writing in LaTeX). Re-scoped to a pre-submission evidence packet: the alternatives register first, the PAC or veraPDF report attached, an ACR-shaped draft the firm signs where a clause asks for one, and the heard transcript out of the MVP."
+      },
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 3 is below 4: no complaint from a consultancy, designer or production lead",
+          "no complaint dated within 90 days",
+          "willingnessToPay 3 rests on paid tools for the checking half, not for a packet, with no consultancy buyer shown",
+          "reachability 2 and competitiveGap 2"
+        ],
+        "closedBy": "The test's price-button clicks from self-identified consultancies (5 or more) and a desk count of at least 5 solicitations since 2026-09-01 that ask for per-deliverable evidence would firm up willingnessToPay and competitiveGap; promotion also needs two independent dated complaints since 2026-09-01 from consultancies about rejected deliverables or unpaid rework, which a later run must find."
+      },
+      "inspiredBy": "https://www.fresnocog.org/wp-content/uploads/2026/07/01_Accessibility-Requirements.pdf"
+    }
+  ],
+  "runNotes": {
+    "weekday": "Monday",
+    "domainLens": "Accessibility and regulatory compliance for small businesses and startups: website accessibility, privacy notices, sales tax, licensing and permits",
+    "focusSources": [
+      "A13 Discourse forums, any niche",
+      "B12 Paid app marketplaces",
+      "C5 Policy and regulation trackers"
+    ],
+    "searches": [
+      "A13 holiday let host forum \"registration number\" EU short-term rental regulation 2026 hosts complain (A13 lead)",
+      "A13 Airbnb host-only fee pushes hosts over VAT threshold turnover 2026 (A13 lead)",
+      "A13 EUDR small coffee roaster due diligence statement forum … (lead): 0 forum hits",
+      "A13 hemp THC ban November 12 2026 effective small hemp businesses delay Congress (lead): 0 forum hits",
+      "A13 registration number\" listing removed host 2026 site:community.withairbnb.com",
+      "A13 wordpress.org plugin verifactu woocommerce support (A14): about 10 competitor listings (snippets)",
+      "A13 Age Signals / Declared Age Range with stackoverflow.com among allowed domains: error 400 (domain refused)",
+      "A13 The same query without stackoverflow (dev forums, A16)",
+      "A13 Declared Age Range / Play Age Signals SDK wrapper … (competitors): 0",
+      "A13 site:productideas.xero.com sales tax 2026 (A16): 1 hit, already covered (use tax)",
+      "A13 host community thread 2026 \"registration number\" EU regulation … (A13 lead): 0",
+      "A13 canny.io feature request \"sales tax\" automatic 2026 … (A16)",
+      "A13 Square item library bulk edit taxes … (A16): 1 hit, unreadable",
+      "A13 Ronan's Law knife sellers age verification … (lead): 0 forum hits",
+      "A13 California AB 1043 … developers … 2027 (mandate check)",
+      "A13 k-ID age assurance compliance SDK … (competitors)",
+      "C5 CPSC eFiling certificate of compliance small seller confused forum 2026\" (C5, complaint): 2 (S1, S2); 0 complaints.",
+      "C5 EUDR micro and small operators 30 June 2027 simplified declaration 2026 review Commission\" (C5): 1 (S3).",
+      "C5 small coffee roaster EUDR due diligence reference number green coffee importer complaint forum\" (complaint): 0.",
+      "C5 new state laws taking effect January 1, 2027 small businesses must comply privacy pricing disclosure\" (C5): 0 usable. Leads: Delaware's privacy threshold drops to 10,000 consumers; Oklahoma's and Loui",
+      "C5 gov.uk mandatory payrolling of benefits in kind April 2027 employers guidance Basic PAYE Tools\" (C5): 1 (S4).",
+      "C5 payrolling benefits in kind 2027 Basic PAYE Tools does not support small employer director medical insurance accountingweb\" (complaint): 0; both forum pages failed (HTTP 503 and 403).",
+      "C5 free plan discontinued ... cookie consent OR privacy policy generator OR accessibility widget ...\" (C10): 0.",
+      "C5 received Prop 65 60-day notice small Etsy seller OR shop owner 2026 forum what do I do\" (complaint): 0.",
+      "C5 Colorado AI Act SB 24-205 effective date 2026 delayed again small business deployers latest\" (C5): 0 (results from 2025 only).",
+      "C5 sales tax app OR accessibility app OR e-invoicing tool shutting down OR sunsetting ... October OR November 2026\" (C10): 0 new (the Shopify filing end is covered; AvaTax news is old).",
+      "C5 productideas.xero.com payrolling benefits in kind UK payroll\" (A16): 0.",
+      "C5 host complaint registration number listing removed EU short-term rental regulation 2026 Spain ...\" (C5, complaint): 0 (snippet says the registry was annulled in May 2026).",
+      "C5 PCI non-compliance fee small merchant 2026 SAQ questionnaire processor charging monthly complaint\" (C6, complaint): 0.",
+      "C5 mandatory from 2027 HMRC OR ATO OR IRD requirement Xero does not support\" (A16, productideas.xero.com only): 3 (S5, S6, S22).",
+      "C5 sede.agenciatributaria.gob.es VERI*FACTU plazos 1 enero 2027 1 julio 2027 ...\" (C5): 1 (S7).",
+      "C5 ZRA Smart Invoice mandatory deadline 2026 VSDC integration ...\" (C5): 0 usable.",
+      "C5 Declared Age Range API indie developer confused Utah Texas California AB 1043 ...\" (C10, complaint): 3 (S9, S10, S11).",
+      "C5 Private Rented Sector Database landlord registration launch date 2026 gov.uk ...\" (C5): 2 (S13, S14).",
+      "C5 landlord forum register your rental property OR PRS database £65 ...\" (complaint): 1 (S16).",
+      "C5 PRS database register rental property ...\" (C8, complaint; propertytribes, landlordzone and MSE only): 0 usable (LandlordZONE returned 403).",
+      "C5 AB 1856 amends Digital Age Assurance Act AB 1043 2026 ...\" (C5): 1 (S12).",
+      "C5 landlord £65 register rental property ... forum thread November 2026\" (complaint; MSE, propertytribes and property118 only): 1 (S15).",
+      "B12 site:apps.shopify.com accessibility WCAG app",
+      "B12 site:apps.shopify.com age verification",
+      "B12 site:apps.shopify.com EPR packaging extended producer responsibility",
+      "B12 site:apps.shopify.com Verifactu",
+      "B12 site:apps.shopify.com KSeF faktura",
+      "B12 PACT Act monthly report vape online retailer ...",
+      "B12 EUDR due diligence statement small coffee roaster ...",
+      "B12 site:apps.shopify.com PACT Act report vape excise tax",
+      "B12 site:wix.com/app-market age verification OR accessibility OR \"sales tax\" ...",
+      "B12 site:apps.shopify.com wine alcohol shipping compliance ...",
+      "B12 site:apps.shopify.com Prop 65 warning California",
+      "B12 site:peopleperhour.com job WCAG accessibility audit ...",
+      "B12 site:peopleperhour.com freelance-jobs VAT OR \"sales tax\" ...",
+      "B12 site:apps.shopify.com VAT invoices EU OSS B2B reverse charge app",
+      "B12 site:apps.xero.com MyInvois e-invoice Malaysia LHDN",
+      "B12 portable long service leave quarterly return contract cleaning Xero ...",
+      "B12 site:apps.xero.com long service leave portable scheme return",
+      "B12 site:apps.shopify.com professional license verification wholesale ...",
+      "B12 California DROP data broker deletion requests ...",
+      "B12 site:apps.shopify.com fiskalizacija OR \"e-Factura\" OR \"myDATA\" ...",
+      "B12 productideas.xero.com payroll tax report state monthly return ...",
+      "B12 Prop 65 60-day notice small online seller 2026 ...",
+      "B12 Xero app marketplace payroll tax by state report add-on ...",
+      "A13 WebSearch: Postal Regulatory Commission USPS 2027 price filing approved repricing fee underpaid postage docket",
+      "A13 WebSearch: USPS \"postage error\" OR \"repricing fee\" 20% sellers complaint wrong dimensions labels 2027",
+      "A13 WebSearch: USPS postage adjustment \"Pirate Ship\" dimensions charged extra box size small shop November 2026",
+      "A13 WebSearch: sellersasksellers USPS adjustment dimensions repricing fee 2027",
+      "A13 WebSearch: community.ebay.com forum USPS postage adjustment dimensions charged \"2026\" seller box measured wrong",
+      "A13 WebSearch: \"How can we assign specific packages to particular products\" Shopify community",
+      "A13 WebSearch: independent print magazine subscriptions spreadsheet \"mailing list\" each issue fulfilment labels small publisher 2026",
+      "A13 WebSearch: Ghost print subscribers mailing labels integration Zapier \"print edition\" fulfilment tool publishers",
+      "A13 WebSearch: Ghost publishers print magazine \"shipping addresses\" members export issue mailing Outpost OR \"Magic Pages\" print edition",
+      "A13 WebSearch: ecommercebytes USPS repricing fee 20 percent postage adjustments sellers November 2026",
+      "A13 WebSearch: Etsy seller \"postage adjustment\" USPS weight dimensions charged after shipping 2026 community.etsy.com",
+      "A13 community.shopify.com search.json: USPS adjustment order:latest",
+      "A13 community.shopify.com search.json: USPS adjustment dimensions order:latest",
+      "A13 forum.ghost.org search.json: print after:2026-06-01",
+      "A13 forum.ghost.org search.json: magazine after:2026-06-01",
+      "A13 forum.ghost.org search.json: address export after:2026-06-01",
+      "A13 forum.ghost.org search.json: shipping after:2026-06-01",
+      "A13 freelancer API: shipping package dimensions",
+      "A13 freelancer API: magazine subscribers mailing labels",
+      "A3 Storyline 360 screen reader NVDA JAWS testing problem 2026 community.articulate.com",
+      "A3 consultants' deliverables must be WCAG 2.1 AA, Title II city contract, engineering reports 2026",
+      "A3 community.esri.com Title II WCAG maps, dashboards, PDF deadline",
+      "A3 Quarto Section 508 accessible PDF, Typst pdf-standard ua-1 2026",
+      "A3 Google Docs PDF export not tagged, Title II, Grackle",
+      "A3 Power BI screen reader Title II public dashboard complaint (community.fabric.microsoft.com)",
+      "A3 Title II consultants' deliverables remediation cost, rejected or pushback",
+      "A3 community.adobe.com: client requires WCAG PDF, InDesign export, PAC fails",
+      "A3 ArcGIS Dashboards, StoryMaps, Experience Builder screen reader Title II",
+      "A3 contract amendment for consultant accessibility remediation, council staff report",
+      "A3 ACEC or engineering or planning firms: clients require accessible deliverables 2026",
+      "A3 Grackle Docs individual pricing",
+      "A3 public-engagement survey platform screen reader complaint (Typeform, Social Pinpoint, PublicInput, Maptionnaire)",
+      "A3 audio description for lecture videos, Title II, WCAG 1.2.5, cost per minute",
+      "A3 e-learning accessibility testing service, Storyline, Rise, SCORM, price per course",
+      "C5 consultants accessible deliverables WCAG 2.1 public agency contract remediation cost firms struggle 2026: the dwt.com 2026-09 post (context only).",
+      "C5 PDF remediation price per page 2026: accessible.org/pricing (used); Harvard and Equalweb (403).",
+      "C5 community.adobe.com InDesign accessible PDF client requires PAC fails tags every export 2026: 4 threads fetched.",
+      "C5 reddit urbanplanning OR gis \"Title II\" accessible PDFs consultants: no Reddit hits; the CMAP toolkit was not used.",
+      "C5 The same idea limited to reddit.com and other domains: HTTP 400 (reddit.com is not allowed in the search tool).",
+      "C5 Consultant deliverables Title II, limited to Esri, ACEC, Planetizen, Route Fifty, ENR, GovTech: the Esri thread (agency staff, not used).",
+      "C5 RFP addendum Q&A on accessibility remediation: only solicitations for accessibility services; none used.",
+      "C5 axesWord OR \"CommonLook Office\" price: Allyant pages (used).",
+      "C5 Word Accessibility Assistant 2026 PDF/UA export: Microsoft Learn and the Insider blog (used).",
+      "C5 Planning consulting firm blog on accessible deliverables: buzzsprout episode 19136464 (used); Esri blog (403).",
+      "C5 PAC 2026 free download: pac.pdf-accessibility.org (used); pdfa.org (403).",
+      "C5 community.adobe.com Acrobat \"Title II\" client remediation hours: nothing useful.",
+      "C5 Microsoft AppSource certification policies: the Learn policy page (used).",
+      "A16 RESCIND_CONSENT with RevenueCat, Adapty, Qonversion: hits on threads 858326, 811141 and 849245, and the age-assurance Q&A.",
+      "A16 Unified Declared Age Range / Play Age Signals SDKs: Expo age-range, pub.dev age_range_signals, the Google blog of 2026-07.",
+      "A16 k-ID pricing: k-id.com/products/agekit.",
+      "A16 Unity Asset Store age-signals plugins: Capawesome, Median, itch.io easy-coppa.",
+      "A16 AB 1043 / AB 1856: sjud.senate.ca.gov/media/1988, Kelley Drye, CalMatters.",
+      "A16 Utah, Louisiana and Texas Fifth Circuit: Texas AG release, Texas Tribune.",
+      "A16 Utah App Store Accountability Act and Louisiana: le.utah.gov 13-76-202, the Wiley alert, the FPF chart.",
+      "A16 RESCIND_CONSENT with RevenueCat or Superwall: RevenueCat notification and webhook docs.",
+      "A16 r/iOSProgramming self-promotion rules: Reddit mirrors only, none used.",
+      "A16 Xero portable long service leave report app quarterly return PLSA LeavePlus QLeave",
+      "A16 LeavePlus employer return upload file CSV portal portable long service community services",
+      "A16 Employment Hero KeyPay MYOB portable long service leave report export file scheme",
+      "A16 LeavePlus CoINVEST employer return days of service ordinary pay submit online employers",
+      "A16 central.xero.com portable long service leave report quarterly return how to",
+      "A16 xeroapi.github.io payroll AU API payslip earnings lines timesheets ordinary earnings rate",
+      "A16 Xero developer platform pricing 2026 Starter Core Plus connections app partner tiers",
+      "A16 Xero App Store payroll tax report by state Australia add-on wages by state monthly return",
+      "A16 Xero payroll Australia new features 2026 release notes ...",
+      "A16 portable long service\" return bookkeeper spreadsheet hours Xero OR MYOB forum 2026 complaint",
+      "A16 long service leave portable scheme report Xero payroll app (apps.xero.com only)",
+      "A16 Xero AU payroll product updates new reports 2026 (Xero domains)",
+      "C5 Audio description pricing per minute: 3Play pricing list, UMich MiVideo, kb.wisc.edu/15016, Cornell, Voquent.",
+      "C5 Panopto audio description release notes 2026: Panopto community posts, GVSU, Aalto.",
+      "C5 audio description\" programming lecture videos Title II: Blackboard blog, Illinois DRES, Utah, Oregon State PDF.",
+      "C5 audio description\" \"live coding\" / coding videos: the UoL CODE report.",
+      "C5 WebVTT descriptions, Able Player, WCAG 1.2.5: NLM demos, W3C H96.",
+      "C5 Kaltura / Canvas Studio / YuJa VTT descriptions: UCLA DTS, UW-Madison news, YuJa.",
+      "C5 Professors frustrated by audio descriptions: ScreenPal, On EdTech. No forum complaints.",
+      "C5 VS Code shell-integration API: VS Code docs, vscode-api.netlify.",
+      "C5 SIGCSE-members posting guidelines: sigcse.org, CSTA.",
+      "C5 AI audio description accuracy on code: arXiv ADx3, a NeurIPS 2026 inline-AD paper. None tested code.",
+      "B12 Storyline 360 version history accessibility 2026 new features screen reader\": maturity plan, version history, ACR.",
+      "B12 Rise 360 accessibility checker built-in\": features page, Rise maturity plan; snippets say Rise has no checker.",
+      "B12 testing Storyline course with NVDA JAWS every slide time-consuming instructional designer 2026\": UCOP page; the rest are E-Learning Heroes threads (403).",
+      "B12 Captivate screen reader NVDA course not reading community.adobe.com 2026\": only threads from 2013 to 2022; nothing from 2026.",
+      "B12 Adapt learning community forum screen reader testing course NVDA problem\": nothing for Adapt; E-Learning Heroes snippets (nvda-use/1273904).",
+      "B12 e-learning course accessibility audit pricing per course Storyline SCORM WCAG screen reader testing service price\": digitala11y pricing, a Fiverr gig, a squarespace page (404).",
+      "B12 automated screen reader testing real NVDA JAWS transcript tool pricing JAWS Inspect Guidepup Assistiv Labs\": BrowserStack automation; JAWS Inspect listings (403).",
+      "B12 scorm-again javascript SCORM 1.2 2004 runtime API test package locally without LMS\": scorm-again README.",
+      "B12 DOJ ADA Title II web accessibility rule compliance date 2026 extension interim final rule\": ada.gov.",
+      "B12 peopleperhour OR upwork job Articulate Storyline accessibility WCAG screen reader testing remediation course 2026\": ATD thread, UGA page; no job listings.",
+      "B12 automated accessibility testing tool for SCORM packages e-learning courses upload zip scan WCAG Storyline Rise output\": Teachfloor validator, Intopia (not relevant).",
+      "A16 Square item library export import spreadsheet tax column Y N edit taxes in bulk\": glossary 8211, threads 842415 and 827804.",
+      "A16 squareup.com help bulk edit items item library taxes \"bulk edit\"\": article 8228 in several regions, thread 796986.",
+      "A16 Square help article create manage sales taxes apply tax to selected items categories tax rules exemption Canada\": 5061 (CA).",
+      "A16 Square seller release notes 2026 item library tax column new feature\": release notes for Aug 13, Sep 24, Nov 19 and others.",
+      "A16 Square App Marketplace bulk item editor app taxes catalog spreadsheet editor for Square\": 5153 and 7821; no app.",
+      "A16 developer.squareup.com Catalog API CatalogItem tax_ids CatalogTax batch upsert UpdateItemTaxes\": UpdateItemTaxes, CatalogItem, forum thread 19101, catalog overview.",
+      "A16 Square developer OAuth production app not listed on App Marketplace authorize other sellers Square App Marketplace paused new listings 2026\": forum threads 25389 and 28138.",
+      "A16 Google Sheets sync Square catalog bulk edit taxes app ...\": only Zapier Square plus Sheets; nothing on tax.",
+      "A16 Square App Marketplace inventory catalog management app bulk edit items Square sellers reviews price per month\": LitCommerce listing; no tax app.",
+      "A16 Square Seller Community guidelines self-promotion advertising apps posts rules community.squareup.com\": sellercommunity.com guideline pages and the developer page promote-your-app.",
+      "C5 Private Rented Sector Database\" Regulations 2026 legislation.gov.uk",
+      "C5 gov.uk \"register your rental property\" guidance …",
+      "C5 The Private Rented Sector Database Regulations 2026\" draft … ukdsi …",
+      "C5 landlord app \"PRS database\" … reminders …",
+      "C5 LLCR … pricing",
+      "C5 landlord forum … propertytribes OR moneysavingexpert …",
+      "C5 propertytribes.com landlord database …",
+      "C5 Lendlord pricing plans compliance hub",
+      "C5 Hammock OR \"Landlord Vision\" …",
+      "C5 PRS database\" … registration service … fee …",
+      "B11 landlord compliance app UK pricing per property certificates tracker PRS database 2026",
+      "B11 Declared Age Range Play Age Signals Unity plugin asset store price",
+      "B11 Square app marketplace bulk edit item taxes catalog cleanup app pricing",
+      "B11 k-ID pricing developers age assurance AB 1043 app store accountability indie studio cost",
+      "B11 PDF remediation price per page Section 508 accessible report 2026",
+      "B11 Square invoices destination sales tax app automatic tax rate by ship-to address integration",
+      "B11 USPS postage adjustment dispute audit tool sellers ShipStation Pirate Ship weight adjustment refund service",
+      "B11 Xero App Store portable long service leave return payroll tax return app Australia",
+      "B11 Airbnb host VAT registration threshold tracker gross bookings £90,000 short let app monitor turnover",
+      "B11 audio description price per minute vendor educational lecture video screen recording coding",
+      "B11 e-learning course accessibility audit price per course Storyline Rise SCORM screen reader testing service [0 verified]",
+      "B11 accessibility testing AI chatbot interface screen reader streaming responses aria-live audit service price",
+      "B11 community engagement survey platform accessibility audit screen reader WCAG public consultation paid testing",
+      "B11 apps.xero.com payroll tax calculator NSW VIC monthly return Xero integration app",
+      "B11 portable long service leave return Xero Payroll export CoINVEST LSL Authority community services workers quarterly return",
+      "B11 private rented sector database registration service for landlords we register your property on your behalf fee December 2026 (B11)",
+      "B11 assetstore.unity.com age signals declared age range plugin iOS Android",
+      "C5 Lendlord \"Compliance Hub\" free plan landlord register reminders",
+      "C5 lendlord.io pricing compliance property register tool premium",
+      "C5 LLCR \"PRS database\" 28-day tracker",
+      "C5 Private Rented Sector Database\" Regulations 2026 \"2026 No. 1246",
+      "C5 Renters' Rights Act commencement, database possession bar",
+      "C5 LetCompliance OR LandlordKit \"PRS database",
+      "C5 NRLA Portfolio members free register reminders",
+      "C5 free \"landlord database\" tracker/checker/calculator",
+      "C5 7(5ZC)\" Housing Act 1988",
+      "A16 free browser tool PLSL return from Xero export PLSA LeavePlus ordinary pay calculator",
+      "A16 github \"long service leave\" Xero payroll PLSA/QLeave/LeavePlus return tool",
+      "A16 Xero Payroll Australia PLSL report 2026 new feature announcement",
+      "A16 Xero API rate limits per tenant, refresh token expiry (Xero and GitHub domains)",
+      "A16 MYOB OR QuickBooks Australia payroll \"portable long service leave\" report",
+      "A16 portable long service\" app integrates with Xero Payroll ... 2026",
+      "A16 PLSL quarterly return Xero bookkeeper reddit/whirlpool/community.xero.com/icb (productideas excluded)",
+      "A16 Xero Payroll AU new report 2026 pay item / long service (Xero domains)",
+      "C5 Panopto AI extended audio description on-screen text code screen recording\": Panopto's AI capabilities page and Access AI page (neither mentions description), GVSU, UTMB and Albany manual-description ",
+      "C5 Kaltura machine extended audio description automatic all videos university 2026 faculty\": kb.wisc.edu/163376, kb.wisc.edu/164973, UMich article 12864.",
+      "C5 professors \"audio description\" programming coding lecture videos Title II impossible frustrated\": no complaint; campus guides (LCC, Purdue, OU, CSU); a ScreenPal survey (vendor).",
+      "C5 VS Code extension record coding session export timestamped transcript WebVTT screencast accessibility blind\": vsc-codio, crowd-code, a \"VS Code Recorder\" seen only on a mirror host, CodeTalk.",
+      "C5 VS Code Recorder\" [the developer's handle, left out under the Posters rule] SRT JSON marketplace\": no github.com or Marketplace URL surfaced for it; crowd-code links.",
+      "C5 university guide use Gemini or Copilot to generate audio description script WebVTT lecture video faculty 2026\": Purdue Ag, ASU, FSU, a TWU prompt library, Cal Lutheran, OU.",
+      "C5 faculty paying out of pocket for captioning or audio description Title II own credit card instructors\": George Mason (free), Portland State (at cost), UVM, NC State grants. No instructor paying.",
+      "C5 audio description\" \"live coding\" OR \"coding demonstrations\" OR \"programming videos\" accessibility guidance describe code screen reader students\": no code-specific guidance; one unrelated research PDF.",
+      "C5 3Play Media AI extended audio description on-screen text OCR software demonstration screencast quality\": 3Play webinar PDF and patent page (snippets), UMich 12864.",
+      "C5 AI audio descriptions for coding tutorials screencasts tool describes code changes for blind learners\": the YuJa AI description blog and research papers. No code-aware describer.",
+      "C5 Microsoft 365 Word PowerPoint \"Accessibility Assistant\" 2026 PDF export new feature general availability",
+      "C5 free accessibility checklist Word PowerPoint PDF Section 508 HHS checklist download contractors deliverables",
+      "C5 consultant deliverables \"accessible\" PDF Title II \"our clients\" agencies requiring remediation engineering planning firm frustrated 2026 forum",
+      "C5 reddit civil engineering OR urbanplanning \"accessible PDF\" OR \"ADA compliant PDF\" client agency requires deliverables Title II consultant 2026",
+      "C5 community.adobe.com accessible PDF \"government\" client deliverable rejected PAC fails Word export SmartArt headers footers 2026",
+      "C5 staff report contract amendment consultant \"accessibility\" remediation of deliverables WCAG 2.1 additional cost 2026 plan update council",
+      "C5 accessibility QA software for AEC firms consultants deliverables to public agencies Word PowerPoint PDF report record Title II 2026",
+      "C5 graphic designer OR \"production manager\" accessible PDF reports for city county client now required WCAG remediation \"unpaid\" OR \"eating the cost\" OR \"not in budget\" 2026",
+      "C5 SmartArt text missing in tagged PDF export Word PowerPoint screen reader artifact PAC accessibility 2026 question",
+      "C5 free tool generate accessibility conformance report for Word PowerPoint PDF documents batch check report export 2026",
+      "A16 Square Dashboard item library bulk edit taxes \"taxes\" column apply tax to multiple items 2026\". Hits: 8228 (AU, GB, CA, US), 8243 GB, 6911, community 621146.",
+      "A16 Squaremates Square AI bulk edit items taxes availability Canada Australia\". Hits: community Squaremates Q&A messages (852164, 852249, 852502, 852253, 852235) and squareup.com/ca/fr/press/square-ai.",
+      "A16 Square catalog Google Sheets two-way sync app edit items taxes bulk \"Square\" spreadsheet editor app marketplace\". Hits: Zapier Square plus Sheets templates and 5153 AU. No tax editor.",
+      "A16 Square API OAuth access token expires 30 days refresh token code flow developer.squareup.com\". Hits: refresh-revoke-limit-scope and forum 27742.",
+      "A16 Square Catalog API conditional tax rules exemption rule not available via API developer forum\". Hits: forum 6878, 7146, 19101.",
+      "A16 Square developer terms of service OAuth application sellers \"App Marketplace\" not listed requirements 2026\". Hits: legal/general/developers, the App Marketplace FAQ, forums 25389, 28522, 28326.",
+      "A16 Square webhook catalog.version.updated catalog change notification developer\". Hit: docs/catalog-api/webhooks.",
+      "B12 automated screen reader testing published Storyline Rise SCORM course tool transcript every slide\": E-Learning Heroes threads (403 host), UCOP, BrowserStack. No tool.",
+      "B12 Rise 360 version history accessibility checker 2026\": Rise maturity plan, Q1 2026 blog. No Rise checker.",
+      "B12 Storyline course screen reader retest after republish NVDA every slide time 2026 instructional designer\": E-Learning Heroes only (not fetched).",
+      "B12 e-learning course screen reader testing NVDA JAWS manual every module time consuming SCORM 2026\" (E-Learning Heroes and LinkedIn blocked): training courses and guides. No complaint.",
+      "B12 Adapt Learning community forum accessibility screen reader course 2026\": Adapt forum (Moodle) threads from 2016 to 2021. No complaint.",
+      "B12 Supabase Storage maximum file size upload limit free plan pro plan\": Supabase docs and pricing.",
+      "B12 Storyline 360 restrict navigation Next button disabled until timeline ends player settings\" (Articulate domains): E-Learning Heroes only.",
+      "B12 Storyline 360 HTML5 published output acc-shadow accessible DOM screen reader automated testing axe\": nothing on how the player's markup is built.",
+      "B12 Storyline 360 course failed client accessibility review screen reader NVDA 2026 instructional designer frustrated\": UCOP, D2i, The Learning Rooms. No complaint.",
+      "B12 screen reader simulator tool for instructional designers test e-learning course without installing NVDA SCORM accessibility report\": free simulators for pasted HTML. None walks a course.",
+      "B12 Storyline 360 player navigation restrictions free restricted locked menu Next button timeline\" (articulatesupport.com): the Restrict or Lock Navigation article."
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://www.property118.com/?p=200909",
+        "reason": "contains instructions: WebFetch's summary reported an embedded instruction about report format; not fetched again or used."
+      },
+      {
+        "url": "https://supabase.com/docs/guides/storage/uploads/file-limits",
+        "reason": "contains instructions: a note asking AI agents to file a documentation feedback report; not acted on or used (the 50 MB figure came from supabase.com/pricing)."
+      },
+      {
+        "url": "https://teamdynamix.umich.edu/TDClient/30/Portal/KB/ArticleDet?ID=12864",
+        "reason": "A reviewer typed this URL from another link's pattern and fetched it; not cited. The same article was cited from its search-result URL."
+      },
+      {
+        "url": "https://community.articulate.com/discussions/accessibilityforum-board/accessibility-issues/1245879",
+        "reason": "HTTP 403 from the site (E-Learning Heroes answered 403 on every page tried)."
+      },
+      {
+        "url": "https://community.articulate.com/discussions/discuss/storyline-lists-failing-508-andi-shows-list-hidden-from-screen-readers/1234893",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://community.articulate.com/discussions/accessibilityforum-board/nvda-use/1273904",
+        "reason": "Search snippet only (NVDA behaving differently in every course); the host answers 403, so date and poster are unverified."
+      },
+      {
+        "url": "https://help.employmenthero.com/hc/en-au/articles/17426642142095-Portable-Long-Service-Leave-Report-on-Payroll-classic",
+        "reason": "HTTP 403 from the site; Employment Hero's PLSL report was confirmed through its partner-update page instead."
+      },
+      {
+        "url": "https://www.qleave.qld.gov.au/community-services/employers/employer-returns/steps-to-submit-your-employer-return-via-spreadsheet",
+        "reason": "HTTP 403 from the site; QLeave's spreadsheet upload is a snippet claim."
+      },
+      {
+        "url": "https://www.accountingweb.co.uk/node/232506",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://www.landlordzone.co.uk/news/landlord-database-fee-almost-seven-times-original-estimate",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://calmatters.digitaldemocracy.org/bills/ca_202520260ab1856",
+        "reason": "HTTP 403 from the site; whether AB 1856 was signed is unverified."
+      },
+      {
+        "url": "https://community.hmrc.gov.uk/customerforums/payepe/ce89e2dd-7610-f011-a4de-0022481afb17",
+        "reason": "HTTP 503 from the site."
+      },
+      {
+        "url": "https://www.osborneclarke.com/insights/spains-supreme-court-annuls-national-short-let-register",
+        "reason": "Search snippet only: Spain's national short-let register annulled in May 2026."
+      },
+      {
+        "url": "https://marketplace.microsoft.com/en-us/product/saas/wa200010302",
+        "reason": "HTTP 403 from the site; Grackle for Word and PowerPoint prices seen only in a snippet."
+      },
+      {
+        "url": "https://www.capterra.co.uk/software/1096167/LLCR",
+        "reason": "HTTP 403 from the site; Capterra is on the avoid list (A10)."
+      },
+      {
+        "url": "https://community.fabric.microsoft.com/t5/Desktop/Keyboard-Only-and-Code-First-Workflows-for-Report-Authoring/m-p/5213150",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://advocacy.sba.gov/?p=35998",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://www.mass.gov/info-details/gis-accessibility-guidance-dashboards",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://digital.utah.edu/digital-accessibility/video-guidelines/",
+        "reason": "HTTP 503 from the site."
+      },
+      {
+        "url": "https://kb.wisc.edu/helpdesk/news.php?id=14298",
+        "reason": "HTTP 403 from the site; the same UW-Madison change was confirmed on kb.wisc.edu/163376 and 164973."
+      },
+      {
+        "url": "https://www.trustradius.com/compare-products/jaws-inspect",
+        "reason": "HTTP 403 from the site; JAWS Inspect's price is a snippet claim."
+      },
+      {
+        "url": "https://median.co/plugins/age-safety",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://help.shipstation.com/hc/en-us/articles/360035966592",
+        "reason": "HTTP 403 from the site; ShipStation's adjustment fee amount is unknown."
+      },
+      {
+        "url": "https://www.equalweb.com/11767/11528/pdf_accessibility_pricing",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://pdfa.org/pdf-accessibility-checker-pac/",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://www.ecommercebytes.com/tag/usps-fees/",
+        "reason": "Empty: EcommerceBytes has ceased publication."
+      },
+      {
+        "url": "https://environment.ec.europa.eu/news/commission-updates-product-scope-and-tools-support-eudr-2026-07-13_en?prefLang=da",
+        "reason": "HTTP 429 from the site."
+      },
+      {
+        "url": "https://www.landlordstudio.com/uk-blog/prs-database-registration-fee",
+        "reason": "Read, but its claim that each property renews 12 months after its own entry contradicts reg 10(4) of SI 2026 No. 1246; not used for the rule."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Item Tax Map for Square Sellers",
+        "total": 17,
+        "reason": "Researched and reviewed; survived as a rescore from 19 to 17: Australia's item import takes one Y/N column per tax (https://squareup.com/help/au/en/article/5153), Canadian, Australian and UK tax rules apply to items or categories, and Square's API cannot read tax rules (https://developer.squareup.com/forums/t/tax-exemptions-data-through-api/6878), so the map shows assigned, not charged, taxes. Four provisional ideas ranked above it and the run's provisional cap is 4; below 19, so not carried to the watchlist. What is left is new-item auto-tax by webhook for Canadian and Australian sellers."
+      },
+      {
+        "title": "Portable LSL Returns for Xero Payroll AU (standalone)",
+        "total": 20,
+        "reason": "Merged into PLSL Returns for Xero Payroll AU (idea 3), which shipped."
+      },
+      {
+        "title": "State Payroll Tax Worksheet for Xero Payroll AU",
+        "total": 19,
+        "reason": "Merged into the PLSL candidate and dropped in research: StateWage (Sign in with Xero, free private beta, A$39 a month after, https://statewage.vercel.app) already splits wages by state and payroll-tax category, and Xero marks the idea Accepted."
+      },
+      {
+        "title": "Destination Tax for Square Invoices and Payment Links",
+        "total": 18,
+        "reason": "Folded into Item Tax Map and dropped in research: a Square Online checkout link already applies destination tax (a Square Champion's workaround on community.squareup.com topic 851711), the Michigan seller solved it natively, and a paid rate source would be needed."
+      },
+      {
+        "title": "Prop 65 Warning Proof for small online sellers",
+        "total": 18,
+        "reason": "Not researched: the shop complaints are from 2019 to 2022, Warnify (239 reviews, https://apps.shopify.com/product-warnings/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest) and three WooCommerce plugins added in November 2026 already sell warnings, and businesses under 10 employees are exempt (snippet)."
+      },
+      {
+        "title": "Engagement Survey Heard Check",
+        "total": 18,
+        "reason": "Not researched: no complaint, no spend for survey-specific testing, and the firm cannot fix the vendor's survey tool."
+      },
+      {
+        "title": "Package Size Book for the USPS Repricing Fee (watchlist, firstSeen 2026-11-29)",
+        "total": 18,
+        "reason": "Left the watchlist: re-researched to 18. Still no dated maker complaint (eBay community threads show no dates; Amazon seller threads show relative dates only), Shopify has stored a package per product or variant natively since 2025-08-26 (https://changelog.shopify.com/posts/variant-level-package-assignment), and the PRC notice of docket CP2027-1 (https://public-inspection.federalregister.gov/2026-23570.pdf) is not yet an approval; comments close 2026-12-04."
+      },
+      {
+        "title": "Streaming AI Chat Screen-Reader Check",
+        "total": 18,
+        "reason": "Not researched: the free path that ended the Heard-in-PR gate on 2026-11-27 (Guidepup and the owner's Screen Reader Journeys) applies, and no chat-specific spend was found."
+      },
+      {
+        "title": "Turnover Threshold Watch for Short-Let Hosts",
+        "total": 17,
+        "reason": "Not researched: one thread with two posters (https://airhostsforum.com/t/50319/36.json, 2026-08) and no paid tool or job found."
+      },
+      {
+        "title": "Postage Adjustment Proof File",
+        "total": 17,
+        "reason": "Not researched: the complaints carry only relative dates or date from 2025-12, and Pirate Ship already disputes carrier adjustments free (https://support.pirateship.com/en/articles/5954655-what-are-carrier-adjustments)."
+      },
+      {
+        "title": "Print Run List for Ghost Magazines (watchlist, firstSeen 2026-11-29)",
+        "total": 17,
+        "reason": "Left the watchlist: re-researched to 17. Ghost's 2026-11-17 release collects shipping addresses per tier and exports them (https://forum.ghost.org/t/64248.json), and no publisher has complained on forum.ghost.org since 2026-06-01."
+      },
+      {
+        "title": "CPSC Certificate Desk for small US importers",
+        "total": 16,
+        "reason": "Not researched: mandate only (eFiling in effect since 2026-07-08, https://cpsc.gov/Newsroom/News-Releases/2026/CPSC-Implements-Mandatory-eFiling-for-Certificates-of-Compliance-Targeting-Dangerous-Foreign-Imports); five complaint searches found nothing."
+      },
+      {
+        "title": "Benefits-in-Kind Payroll Values for small UK employers",
+        "total": 15,
+        "reason": "Not researched: payroll vendors and HMRC's Basic PAYE Tools are likely to absorb mandatory payrolling before 2027-04-06 (https://www.gov.uk/guidance/prepare-for-mandatory-payrolling-of-benefits-in-kind); one weak Xero ideas thread."
+      },
+      {
+        "title": "EUDR Declaration Book for micro and small operators",
+        "total": 15,
+        "reason": "Not researched: no complaint found, only vendors write about it, and the date for most micro and small operators is 2027-06-30 (https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation)."
+      },
+      {
+        "title": "Spain Verifactu Bridge for small Xero users",
+        "total": 14,
+        "reason": "Not researched: Spain's tax ministry announced a delay to October 2028, not yet law (https://www.b2brouter.net/es/verifactu-octubre-2028/), a connector is free in 2026, and certified software is needed."
+      },
+      {
+        "title": "NYC Skip-the-Stuff Utensil Option for Square Online Restaurants",
+        "total": 14,
+        "reason": "Not researched: one seller, a 2023 law, and only Square can change its checkout."
+      },
+      {
+        "title": "Zambia Smart Invoice for Manager.io",
+        "total": 13,
+        "reason": "Not researched: one poster (https://forum.manager.io/t/70574.json), a 2024 mandate, and Manager extensions already cover several other e-invoicing regimes."
+      },
+      {
+        "title": "Verifactu for Self-Hosted Invoice Ninja",
+        "total": 12,
+        "reason": "Not researched: crowded (about ten Verifactu WooCommerce plugins and an ERPNext app in production) and the deadline is slipping."
+      }
+    ],
+    "watchlist": [
+      {
+        "title": "Age Signal Release Log for Small App Studios",
+        "targetCustomer": "Indie developers and studios of 1 to 10 people who ship iPhone, iPad, Mac or Android apps to US users (Texas in force; California and Alabama from 2027-01-01; Utah 2027-05-06; Louisiana 2027-07-01) or to Brazil, Australia and Singapore, mostly apps with no server of their own.",
+        "problemStatement": "Developers cannot find documentation on how Apple's Declared Age Range and Google's Play Age Signals behave (fallbacks, notAvailable, macOS, testing), and an app with no server has nowhere to receive a parent's withdrawn consent (RESCIND_CONSENT); most Apple forum threads stay at 0 replies. Re-scoped in research to a web app: a hosted App Store Server Notifications receiver, a per-release compliance record and a source-cited decision table.",
+        "total": 19,
+        "missedGate": "willingnessToPay 2 (no paid job; free Flutter, Expo, Capacitor and Unity plugins and k-ID AgeKit free under 10,000 users a month) and total 19; researched but not reviewed, because three ideas had already survived review and the provisional slots were full; complaint independence uncertain (near-identical wording across accounts).",
+        "evidence": [
+          "https://developer.apple.com/forums/thread/853955",
+          "https://developer.apple.com/forums/thread/849245",
+          "https://developer.apple.com/forums/thread/859011",
+          "https://stackoverflow.com/questions/80008950/how-to-restrict-jurisdictional-tiers-using-google-play-age-signals-checkagesigna",
+          "https://k-id.com/products/agekit",
+          "https://www.wiley.law/alert-Key-Developments-With-State-App-Store-Accountability-Acts-as-Texas-Act-Takes-Effect"
+        ],
+        "firstSeen": "2026-11-30"
+      }
+    ],
+    "caveats": "First run of 2026-11-30 (Monday, compliance lens; focus sources A13, B12 and C5). Four regular ideas ship, all provisional (Landlord Register 28-Day Clock 19, Code-Demo Description Check 19, PLSL Returns for Xero Payroll AU 18, Storyline Journeys 18), and a provisional wildcard (Acceptance Pack, 17). None reached the gate of 22: every review rescored its idea down by 1 or 2 points and none was killed. Twenty-four candidates were generated: 22 new and the 2 entries carried on the 2026-11-29 watchlist, which both left the watchlist after re-research (18 and 17); 23 have a small-business buyer and 5 were aimed at the owner's interests. Six regular candidates (one of them merging three Xero payroll candidates) and the wildcard were researched, and every research verdict was \"goes on to review\". Five regular reviews ran, all rescores (20 to 19, 20 to 19, 20 to 18, 19 to 18, 19 to 17), and one wildcard review (18 to 17). The first three regular reviews left three survivors, so the review target was met; of the two further survivors, Storyline Journeys (18, willingnessToPay 3) takes the fourth provisional slot, the run's cap, over Item Tax Map (17). Age Signal Release Log, researched at 19 but not reviewed, goes to the watchlist; it tied the fifth reviewed candidates at 19 before review, and Storyline Journeys was preferred for its willingnessToPay of 3. Selection constraints: ideas 1 and 3 are Small Business Ops, idea 2 is EdTech: Higher Ed, and idea 4 and the wildcard are Accessibility & Compliance with smallBusiness true. Every idea is substantial, Multi-week and carries a build plan, so the rule that a selection of three or more includes a Weekend MVP is not met: no surviving candidate is honestly a weekend build. Idea 4 and the wildcard build on the owner's Screen Reader Journeys and Heard-As Check; idea 4 is best weighed as a Storyline module of Screen Reader Journeys and would need a paid worker instance. Facts found this run: the private rented sector database regulations were made on 2026-11-24 as SI 2026 No. 1246, and the possession bar in section 90 of the Renters' Rights Act 2025 is not yet in force; Texas's app-store law has been in force since the Fifth Circuit's orders of 2026-05-28 and 2026-06-05, with Utah's developer duties from 2027-05-06 and Louisiana's from 2027-07-01 (law-firm alert); Spain announced a Verifactu delay to October 2028, not yet law (vendor page)."
+  }
+}
