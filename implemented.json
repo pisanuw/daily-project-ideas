@@ -717,9 +717,11 @@
         "date": "2026-11-26",
         "n": 4
       },
-      "placeholder": true,
-      "slug": "heard-as-check",
-      "notes": "In progress since 2026-11-27, day 7 of 7, m1 to m3 live; m4 to m7 approved and accepted, waiting for one combined release and the launch today (PManager)"
+      "url": "https://heard-as-check.hintwise.org",
+      "repo": "https://github.com/pisanuw/claude-built-apps/tree/main/heard-as-check",
+      "implementedOn": "2026-11-30",
+      "notes": "Vite + TypeScript page on Netlify with the platform sign-in (Supabase: Google or emailed code; schema app_heard_as_check with row level security). The capture runs in backend-hub (mounted at /heard-as-check): headless Chromium 158 with pdf.js 6.5.438 renders the PDF and records what its accessibility tree hands a screen reader, beside veraPDF 1.30.4's PDF/UA verdict, in a sandbox with a self-test at start; it takes turns with Tagging Doctor's checker on the 512 MB hub. The page compares the heard reading with the intended reading from the structure tree in eight fault classes (missing figure text, table headers, visual-order Hebrew and Arabic, reading order, language and more), lists viewer quirks apart, and keeps each signed-in person's history, with keep-text opt-in, export and delete, API keys and a CI script whose new faults fail a pull request. Built over seven build days (27 to 30 Nov 2026, milestones 1 to 7); m4 to m7 released together on 30 Nov. Known limitations: acceptance/launch.md in pisan-labs/hintwise-workflow, among them one simulated viewer only, a tree cap of 24,700 nodes on the hub, and two racy e2e tests.",
+      "publicNotes": "Heard-As Check shows what a screen reader is actually handed from a tagged PDF, beside the verdict of the veraPDF validator, and points out where that reading differs from what the file's tags intend: a figure with no description, a table without fitting headers, Hebrew or Arabic stored in visual order, text read out of order. It is for teams that build tools which produce PDFs, and for small PDF-remediation teams. Three recorded examples open without signing in; signed in, you can check your own files, keep each document's history, and add the check to your CI so that a new fault fails the pull request. One honest limitation: it simulates one viewer (pdf.js in Chromium) and is not a real screen reader, so NVDA, JAWS or VoiceOver may read the same file differently."
     }
   ]
 }
