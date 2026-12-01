@@ -148,11 +148,12 @@ function runPage(name, query) {
   const html = fs.readFileSync(path.join(DIST, `${name}.html`), 'utf8');
   const document = makeDocument(html);
   const url = `https://example.test/${name}.html${query || ''}`;
+  let replaced = null;
 
   const sandbox = {
     document,
     window: {
-      location: { href: url },
+      location: { href: url, replace(u) { replaced = String(u); } },
       history: { pushState() {}, replaceState() {}, back() {} },
       addEventListener() {},
       scrollTo() {},
@@ -185,8 +186,9 @@ function runPage(name, query) {
   run(...names.map((k) => sandbox[k]));
 
   // What did it build?
-  const counts = { card: 0, chip: 0, topiccard: 0, section: 0, jumpbarLink: 0, pagerBtn: 0 };
+  const counts = { card: 0, chip: 0, topiccard: 0, section: 0, jumpbarLink: 0, pagerBtn: 0, ideaLink: 0 };
   document.body.walk((n) => {
+    if (n.tagName === 'A' && /^\/ideas\/[^/]+\/$/.test(n.getAttribute('href') || '')) counts.ideaLink += 1;
     if (n.classList.contains('card')) counts.card += 1;
     if (n.classList.contains('chip')) counts.chip += 1;
     if (n.classList.contains('topiccard')) counts.topiccard += 1;
@@ -194,7 +196,9 @@ function runPage(name, query) {
     if (n.classList.contains('jumpbar__link')) counts.jumpbarLink += 1;
     if (n.classList.contains('pager__btn')) counts.pagerBtn += 1;
   });
-  counts.modalOpen = document.getElementById('modal').hidden === false;
+  const modal = document.getElementById('modal');
+  counts.modalOpen = !!modal && modal.hidden === false;
+  counts.replaced = replaced;
   counts.resultText = document.getElementById('result-count')
     ? document.getElementById('result-count').textContent : '';
   counts.title = document.getElementById('browse-title')
@@ -205,7 +209,7 @@ function runPage(name, query) {
 // ---- Expectations --------------------------------------------------------
 
 const EXPECT = {
-  'next-up': (c) => c.section >= 3 && c.card > 0 && c.jumpbarLink > 0,
+  'next-up': (c) => c.section >= 3 && c.card > 0 && c.jumpbarLink > 0 && c.ideaLink === c.card,
   browse: (c) => c.card > 0 && c.chip > 0 && c.pagerBtn > 0,
   topics: (c) => c.topiccard > 0,
 };
@@ -222,8 +226,15 @@ const SCENARIOS = [
     check: (c) => c.card === 24 && /page 2 of/.test(c.resultText), why: 'expected a full second page' },
   { name: 'browse ?q=zzzznomatch', page: 'browse', query: '?q=zzzznomatch',
     check: (c) => c.card === 0, why: 'expected no cards' },
+  // Links shared before each idea had its own page go to that page.
   { name: 'next-up ?idea=<first>', page: 'next-up', query: null, deepLink: true,
-    check: (c) => c.modalOpen, why: 'expected a shared idea link to open its modal' },
+    check: (c, id) => c.replaced === `/ideas/${id}/` && !c.modalOpen, why: 'expected a redirect to the idea page' },
+  { name: 'browse ?idea=<first>', page: 'browse', query: null, deepLink: true,
+    check: (c, id) => c.replaced === `/ideas/${id}/`, why: 'expected a redirect to the idea page' },
+  { name: 'topics ?idea=<first>', page: 'topics', query: null, deepLink: true,
+    check: (c, id) => c.replaced === `/ideas/${id}/`, why: 'expected a redirect to the idea page' },
+  { name: 'next-up ?idea=nosuchidea', page: 'next-up', query: '?idea=nosuchidea',
+    check: (c) => c.replaced === null && c.card > 0, why: 'expected an unknown id to stay on the page' },
 ];
 
 let failures = 0;
@@ -278,6 +289,34 @@ if (!structureOk) failures += 1;
 console.log(`${structureOk ? 'PASS' : 'FAIL'}  structure: ${famKeys.size} families, every idea has for, kind, family and size (${unlabelled.length} missing)` +
   (unlabelled.length ? `: ${unlabelled.slice(0, 3).map((i) => i.id).join(', ')}` : ''));
 
+// One static page per public idea, with the shell, the breadcrumb, the
+// canonical address and the build-this email, and none of the working notes.
+const ideaDirs = fs.readdirSync(path.join(DIST, 'ideas'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+const notesData = JSON.parse(notesRaw.slice(notesRaw.indexOf('{'), notesRaw.lastIndexOf('}') + 1));
+const pageProblems = [];
+if (ideaDirs.length !== built.ideas.length) pageProblems.push(`${ideaDirs.length} pages for ${built.ideas.length} ideas`);
+for (const idea of built.ideas) {
+  const file = path.join(DIST, 'ideas', idea.id, 'index.html');
+  if (!fs.existsSync(file)) { pageProblems.push(`no page for ${idea.id}`); continue; }
+  const h = fs.readFileSync(file, 'utf8');
+  const subject = encodeURIComponent(`${idea.implemented ? 'Something like ' : 'Build this: '}${idea.title} (${idea.id})`);
+  const need = [
+    [`<link rel="canonical" href="https://studio.hintwise.org/ideas/${idea.id}/" />`, 'canonical'],
+    ['class="site-nav"', 'nav'], ['class="site-footer"', 'footer'], ['aria-label="Breadcrumb"', 'breadcrumb'],
+    [`mailto:builder@hintwise.org?subject=${subject}`.replace(/'/g, '&#39;'), 'build-this email'],
+    ['<meta name="description" content="', 'meta description'],
+  ];
+  if (idea.implemented && idea.url) need.push([`href="/apps/${idea.url.replace(/^https?:\/\//, '').split(/[./]/)[0]}/"`, 'app link']);
+  for (const [text, what] of need) if (!h.includes(text)) pageProblems.push(`${idea.id}: no ${what}`);
+  const full = notesData.ideas.find((x) => x.id === idea.id) || {};
+  const secret = [].concat((full.competitors || []).map((c) => c.url), (full.problemEvidence || []).map((e) => e.url)).filter(Boolean);
+  for (const u of secret) if (h.includes(u)) pageProblems.push(`${idea.id}: shows a working-notes link ${u}`);
+}
+const pagesOk = pageProblems.length === 0;
+if (!pagesOk) failures += 1;
+console.log(`${pagesOk ? 'PASS' : 'FAIL'}  idea pages: ${ideaDirs.length} written, ${pageProblems.length} problems` +
+  (pageProblems.length ? `: ${pageProblems.slice(0, 4).join('; ')}` : ''));
+
 // The HintWise Studio pages are static HTML written by build-studio.js.
 const home = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 const appsHtml = fs.readFileSync(path.join(DIST, 'apps', 'index.html'), 'utf8');
@@ -297,10 +336,10 @@ for (const s of SCENARIOS) {
   const query = s.deepLink ? `?idea=${encodeURIComponent(firstId)}` : s.query;
   try {
     const counts = runPage(s.page, query);
-    const ok = s.check(counts);
+    const ok = s.check(counts, firstId);
     if (!ok) failures += 1;
-    const detail = ok ? `card ${counts.card}` : `${s.why}; got card ${counts.card}, ` +
-      `title ${JSON.stringify(counts.title)}, modal ${counts.modalOpen}`;
+    const detail = ok ? (counts.replaced ? `to ${counts.replaced}` : `card ${counts.card}`) : `${s.why}; got card ${counts.card}, ` +
+      `title ${JSON.stringify(counts.title)}, modal ${counts.modalOpen}, redirect ${counts.replaced}`;
     console.log(`${ok ? 'PASS' : 'FAIL'}  ${s.name.padEnd(30)} ${detail}`);
   } catch (err) {
     failures += 1;

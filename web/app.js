@@ -79,17 +79,25 @@
     if (NOTES_MODE && idea.wildcard === true) tags.push(el('span', { class: 'tag tag--wildcard', text: 'Wildcard' }));
     if (idea.implemented && idea.url) tags.push(el('span', { class: 'tag tag--live', text: 'Live ↗' }));
 
-    var node = el('button', { class: 'card', type: 'button' }, [
+    // On the public pages a card is a link to the idea's own page (its title
+    // link stretches over the card); the owner's notes view keeps the pop-up,
+    // which shows the working notes the public pages leave out.
+    var title = NOTES_MODE
+      ? el('h3', { class: 'card__title', text: idea.title })
+      : el('h3', { class: 'card__title' }, [el('a', { href: ideaHref(idea), text: idea.title })]);
+    var node = el(NOTES_MODE ? 'button' : 'article', NOTES_MODE ? { class: 'card', type: 'button' } : { class: 'card' }, [
       el('div', { class: 'card__top' }, [
-        el('h3', { class: 'card__title', text: idea.title }),
+        title,
         NOTES_MODE ? el('span', { class: 'card__peppers', text: peppersFor(idea.tierKey) }) : null,
       ]),
       el('p', { class: 'card__summary', text: (idea.public && idea.public.summary) || idea.summary || '' }),
       el('div', { class: 'card__foot' }, tags),
     ]);
-    node.addEventListener('click', function () { openModal(idea); });
+    if (NOTES_MODE) node.addEventListener('click', function () { openModal(idea); });
     return node;
   }
+
+  function ideaHref(idea) { return '/ideas/' + encodeURIComponent(idea.id) + '/'; }
 
   // ---- Section ----
   // Two problems with the old fold: the only collapse control sat below every
@@ -590,31 +598,49 @@
     return DATA.ideas.filter(function (i) { return i.id === id; })[0];
   }
 
-  // One listener for both pages: the modal follows the ?idea= parameter.
+  // One listener for every page. In the notes view the modal follows the
+  // ?idea= parameter; the browse page re-reads its filters.
   window.addEventListener('popstate', function () {
-    var id = new URL(window.location.href).searchParams.get('idea');
-    var idea = id && ideaById(id);
-    if (idea) {
-      openModal(idea, true);
-    } else if (!modal.hidden) {
-      closeModal(true);
+    if (NOTES_MODE && modal) {
+      var id = new URL(window.location.href).searchParams.get('idea');
+      var idea = id && ideaById(id);
+      if (idea) {
+        openModal(idea, true);
+      } else if (!modal.hidden) {
+        closeModal(true);
+      }
     }
     if (document.body.getAttribute('data-page') === 'browse') syncFromUrl();
   });
 
-  // A shared link that names an idea opens straight into it.
+  // A shared link that names an idea opens straight into it: the notes view
+  // opens its pop-up. Public links shared before each idea had its own page
+  // (?idea=<id> on Next up, browse or topics) go to that page; see
+  // redirectOldLink, which runs before anything is drawn.
   function openFromUrl() {
+    if (!NOTES_MODE || !modal) return;
     var id = new URL(window.location.href).searchParams.get('idea');
     var idea = id && ideaById(id);
     if (idea) openModal(idea, true);
   }
 
-  modal.addEventListener('click', function (e) {
-    if (e.target.hasAttribute('data-close')) closeModal();
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !modal.hidden) closeModal();
-  });
+  function redirectOldLink() {
+    if (NOTES_MODE) return false;
+    var id = new URL(window.location.href).searchParams.get('idea');
+    var idea = id && ideaById(id);
+    if (!idea) return false;
+    window.location.replace(ideaHref(idea));
+    return true;
+  }
+
+  if (modal) {
+    modal.addEventListener('click', function (e) {
+      if (e.target.hasAttribute('data-close')) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.hidden) closeModal();
+    });
+  }
 
   // ---- Browse page ----
   // Filter state lives in the query string, so every change is a history entry,
@@ -799,6 +825,7 @@
   }
 
   // ---- Go ----
+  if (redirectOldLink()) return;
   markNav();
   var PAGE = document.body.getAttribute('data-page');
   if (PAGE === 'browse') {

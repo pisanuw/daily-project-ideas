@@ -2,6 +2,8 @@
 //   index.html             home: hero, featured apps, audiences, how it works, about
 //   apps/index.html        every built app, with audience filters and a search box
 //   apps/<slug>/index.html one page per app
+//   ideas/<id>/index.html  one page per idea (since 2026-12-01; it used to
+//                          open in a pop-up on the Next up pages)
 // plus the shared navigation and footer that build.js also puts into the
 // Next up pages (web/next-up.html, browse.html, topics.html).
 //
@@ -427,6 +429,185 @@ ${related.map((a) => appCard(a, studio)).join('\n')}
   });
 }
 
+// ---- One page per idea ------------------------------------------------------------
+// /ideas/<id>/ for every idea on the public site, so an idea can be found by
+// search engines and shared as a plain link (it used to open in a pop-up).
+// The fields are the customer-facing ones the pop-up showed: the summary, the
+// problem, who it is for, what it would do and its features, plus the labels
+// the browse page filters on. Nothing from the owner's notes.
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fmtDate(d) {
+  const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}` : '';
+}
+
+const ideaPath = (idea) => `/ideas/${encodeURIComponent(idea.id)}/`;
+const browseHref = (key, value) => `/browse.html?${key}=${encodeURIComponent(value)}`;
+
+function clip(text, max) {
+  const s = String(text || '').replace(/\s+/g, ' ').trim();
+  return s.length <= max ? s : `${s.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
+}
+
+// Newest first, as the browse page sorts by default.
+function byNewest(a, b) {
+  return (b.date || '').localeCompare(a.date || '') || (b.n || 0) - (a.n || 0) || a.id.localeCompare(b.id);
+}
+
+function labelsOf(structure) {
+  const map = (list) => Object.fromEntries((list || []).map((x) => [x.key, x.label]));
+  const fam = {};
+  for (const f of structure.families || []) fam[f.key] = f;
+  return { for: map(structure.for), kind: map(structure.kinds), size: map(structure.sizes), family: fam };
+}
+
+// One result row, the same markup app.js builds on the browse page. The
+// title is the link; it stretches over the row so the whole row is a target.
+function ideaRow(idea, L, level = 3) {
+  const pub = idea.public || {};
+  const tags = [];
+  if (idea.implemented) tags.push('<span class="tag tag--built">Built</span>');
+  if (idea.topic) tags.push(`<span class="tag">${esc(idea.topic)}</span>`);
+  if (idea.kind) tags.push(`<span class="tag">${esc(L.kind[idea.kind] || idea.kind)}</span>`);
+  if (idea.size) tags.push(`<span class="tag tag--size">${esc(L.size[idea.size] || idea.size)}</span>`);
+  return `<article class="idea-row">
+          <h${level} class="idea-row__title"><a href="${ideaPath(idea)}">${esc(idea.title)}</a></h${level}>
+          <p class="idea-row__summary">${esc(pub.summary || idea.summary)}</p>
+          <p class="idea-row__meta">${tags.join('')}<span class="idea-row__date">${esc(fmtDate(idea.date))}</span></p>
+        </article>`;
+}
+
+function ideaPage(idea, ctx) {
+  const { L, byTopic, appBySlug } = ctx;
+  const pub = idea.public || {};
+  const built = !!(idea.implemented && idea.url);
+  const app = built ? appBySlug.get(slugOf(idea.url)) : null;
+  const fam = L.family[idea.family];
+  const summary = pub.summary || idea.summary || '';
+  const p = (text) => String(text).split(/\n{2,}/).map((t) => `<p>${esc(t.trim())}</p>`).join('\n            ');
+  const list = (items) => `<ul>${items.map((t) => `<li>${esc(typeof t === 'string' ? t : (t && (t.name || t.title)) || '')}</li>`).join('')}</ul>`;
+
+  const sections = [];
+  const problem = pub.problem || idea.problemStatement;
+  if (problem) sections.push(`<section><h2>The problem</h2>\n            ${p(problem)}</section>`);
+  const forWhom = pub.forWhom || idea.targetCustomer;
+  if (forWhom) sections.push(`<section><h2>Who it is for</h2>\n            ${p(forWhom)}</section>`);
+  const benefits = Array.isArray(pub.benefits) && pub.benefits.length ? pub.benefits : null;
+  const what = benefits ? list(benefits)
+    : idea.description && idea.description !== summary ? p(idea.description) : '';
+  if (what) sections.push(`<section><h2>${built ? 'What the idea asked for' : 'What it would do'}</h2>\n            ${what}</section>`);
+  const features = (idea.keyFeatures && idea.keyFeatures.length ? idea.keyFeatures
+    : (idea.mvpScope && idea.mvpScope.features) || []).filter(Boolean);
+  if (features.length) sections.push(`<section><h2>${built ? 'The features it asked for' : 'Key features'}</h2>\n            ${list(features)}</section>`);
+
+  // Previous and next in the same topic, newest first; then up to four more,
+  // the ones for the same people first, then the nearest in date.
+  const same = byTopic.get(idea.topic) || [idea];
+  const at = same.indexOf(idea);
+  const prev = at > 0 ? same[at - 1] : null;
+  const next = at >= 0 && at < same.length - 1 ? same[at + 1] : null;
+  const who = (idea.for || [])[0];
+  const more = same
+    .filter((x) => x !== idea && x !== prev && x !== next)
+    .map((x) => ({ x, near: Math.abs(same.indexOf(x) - at), mine: (x.for || []).includes(who) ? 0 : 1 }))
+    .sort((a, b) => a.mine - b.mine || a.near - b.near)
+    .slice(0, 4)
+    .map((m) => m.x)
+    .sort(byNewest);
+  const step = (x, dir) => (x ? `<a class="prevnext__link prevnext__link--${dir}" href="${ideaPath(x)}" rel="${dir}">
+            <span class="prevnext__dir">${dir === 'prev' ? `&larr; Previous in ${esc(idea.topic)}` : `Next in ${esc(idea.topic)} &rarr;`}</span>
+            <span class="prevnext__title">${esc(x.title)}</span>
+          </a>` : '<span></span>');
+
+  const topicSlug = idea.topicSlug || '';
+  const famTopics = fam ? fam.topics.map((t) => t.slug).join(',') : '';
+  const crumbs = [`<a href="/browse.html">Ideas</a>`];
+  if (fam) crumbs.push(`<a href="${browseHref('topic', famTopics)}">${esc(fam.name)}</a>`);
+  if (idea.topic) crumbs.push(`<a href="${browseHref('topic', topicSlug)}">${esc(idea.topic)}</a>`);
+
+  const dd = (pairs) => pairs.filter((x) => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  const link = (key, value, label) => `<a href="${browseHref(key, value)}">${esc(label)}</a>`;
+  const labels = dd([
+    ['Topic', idea.topic ? link('topic', topicSlug, idea.topic) : ''],
+    ['For', (idea.for || []).map((k) => link('for', k, L.for[k] || k)).join(', ')],
+    ['Kind', idea.kind ? link('kind', idea.kind, L.kind[idea.kind] || idea.kind) : ''],
+    ['Size', idea.size ? link('size', idea.size, L.size[idea.size] || idea.size) : ''],
+    ['Proposed', esc(fmtDate(idea.date))],
+    ['Built', built ? esc(fmtDate(idea.implementedOn) || 'Yes') : ''],
+  ]);
+
+  // The same email the pop-up offered, with the same subject.
+  const subject = `${built ? 'Something like ' : 'Build this: '}${idea.title} (${idea.id})`;
+  const ask = built ? 'Want something like this for your own work?' : 'Want this built, or something close to it?';
+  const appTitle = app ? app.title : idea.title;
+  const banner = built ? `<div class="built-banner">
+          <span class="tag tag--built">Built</span>
+          <p>This idea is live as <strong>${esc(appTitle)}</strong>.</p>
+          <a class="btn btn--small" href="/apps/${esc(slugOf(idea.url))}/">See the app</a>
+        </div>` : '';
+
+  const body = `    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">${crumbs.join(' <span aria-hidden="true">&rsaquo;</span> ')}</nav>
+      <div class="ideapage">
+        <article class="ideapage__main prose">
+          <p class="eyebrow">${built ? 'Built idea' : 'Idea'} &middot; ${esc(fmtDate(idea.date))}</p>
+          <h1 class="ideapage__title">${esc(idea.title)}</h1>
+          ${banner}
+          <p class="ideapage__lead">${esc(summary)}</p>
+          ${sections.join('\n          ')}
+          <nav class="prevnext" aria-label="More in ${esc(idea.topic || 'this topic')}">
+          ${step(prev, 'prev')}
+          ${step(next, 'next')}
+          </nav>
+        </article>
+        <aside class="side">
+          <div class="side__box">
+            <h2>About this idea</h2>
+            <dl class="labels">${labels}</dl>
+          </div>
+          <div class="side__box side__box--cta">
+            <h2>${built ? 'Want one like this?' : 'Want this built?'}</h2>
+            <p>${ask}</p>
+            <p><a class="btn btn--small" href="${esc(mailto(subject))}">Email ${CONTACT}</a></p>
+            <p class="side__note">Subject: ${esc(subject)}</p>
+          </div>
+        </aside>
+      </div>
+${more.length ? `      <section class="band band--tight" aria-labelledby="more-title">
+        <div class="band__head"><h2 class="band__title" id="more-title">More in ${esc(idea.topic)}</h2></div>
+        <div class="idea-rows">
+        ${more.map((x) => ideaRow(x, L)).join('\n        ')}
+        </div>
+        <p class="band__more"><a class="btn btn--quiet" href="${browseHref('topic', topicSlug)}">All ${same.length} ideas in ${esc(idea.topic)} &rarr;</a></p>
+      </section>` : ''}
+    </div>
+`;
+  return page({
+    title: `${idea.title} · Ideas · ${NAME}`,
+    description: clip(summary, 160),
+    pathname: ideaPath(idea),
+    active: 'next-up',
+    body,
+  });
+}
+
+function writeIdeaPages(dist, ideas, apps, structure) {
+  const live = ideas.filter((i) => !i.placeholder);
+  const byTopic = new Map();
+  for (const i of live.slice().sort(byNewest)) {
+    if (!byTopic.has(i.topic)) byTopic.set(i.topic, []);
+    byTopic.get(i.topic).push(i);
+  }
+  const ctx = { L: labelsOf(structure), byTopic, appBySlug: new Map(apps.map((a) => [a.slug, a])) };
+  for (const idea of live) {
+    const dir = path.join(dist, 'ideas', idea.id);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), hintwiseLinks(ideaPage(idea, ctx)));
+  }
+  return live.length;
+}
+
 // ---- Entry points -------------------------------------------------------------
 
 function loadStudio(root) {
@@ -443,7 +624,7 @@ function fillShell(html) {
     .replace('<!-- @favicon -->', `<link rel="icon" href="${FAVICON}" />`);
 }
 
-function buildStudio({ root, dist, ideas }) {
+function buildStudio({ root, dist, ideas, structure }) {
   const studio = loadStudio(root);
   const apps = collectApps(ideas, studio, path.join(root, 'web', 'media'));
   fs.writeFileSync(path.join(dist, 'index.html'), homePage(apps, studio));
@@ -454,8 +635,9 @@ function buildStudio({ root, dist, ideas }) {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), appPage(app, apps, studio));
   }
+  const ideaPages = writeIdeaPages(dist, ideas, apps, structure || {});
   const missing = apps.filter((a) => !a.image).map((a) => a.slug);
-  console.log(`  Studio: home, apps page and ${apps.length} app pages (${(studio.featured || []).length} featured)`);
+  console.log(`  Studio: home, apps page and ${apps.length} app pages (${(studio.featured || []).length} featured), ${ideaPages} idea pages`);
   if (missing.length) console.log(`    no image for ${missing.join(', ')}; run node scripts/studio_media.js <claude-built-apps>`);
   return apps;
 }

@@ -557,7 +557,7 @@ function build() {
   }
   fs.writeFileSync(path.join(DIST_DIR, 'data.js'), dataJs(publicPayload));
   writeNotes(payload);
-  buildStudio({ root: ROOT, dist: DIST_DIR, ideas });
+  buildStudio({ root: ROOT, dist: DIST_DIR, ideas, structure });
 
   const counts = {};
   for (const a of AUDIENCES) counts[a.key] = ideas.filter((i) => i.audience === a.key && !i.placeholder).length;
