@@ -1,6 +1,7 @@
 /* HintWise Studio: the little the studio pages do in the browser.
    - Demo videos stop for visitors who ask for reduced motion.
-   - The Apps page filters by audience (?for=) and by a search box (?q=).
+   - The Apps page filters by audience (?for=; a second click lets go) and by
+     a search box (?q=).
    - The browser toolbar colour follows the light and dark switch.
    Without this script every app is still listed and every link works. */
 (function () {
@@ -76,8 +77,13 @@
     apply(state());
   }
 
+  // A second click on the pressed audience lets go of it and shows all apps,
+  // like the chips on the browse page (owner, 1 Dec 2026).
   buttons.forEach(function (b) {
-    b.addEventListener('click', function () { update({ for: b.getAttribute('data-for') }); });
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-for');
+      update({ for: k && state().for === k ? '' : k });
+    });
   });
   var timer = null;
   box.addEventListener('input', function () {
