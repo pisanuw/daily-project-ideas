@@ -786,3 +786,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-01 [code] Family links land right (review R3-1): a family heading clears the sticky header at every width, and the map jumps to #family-<key> again once drawn.
 
 2026-12-01 [code] Apps search reads each app's "who it is for" sentence again, as main did (review R3-2): shop finds 5 apps, students 4, teachers 1, the same as main; smoke checks all three.
+
+2026-12-01 [code] The menu says Ideas, not Next up (owner default): nav, footer, eyebrows, and the map's title and heading on every page; the address stays /next-up.html; smoke checks it.

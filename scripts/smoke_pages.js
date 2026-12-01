@@ -637,6 +637,31 @@ if (!themeOk) failures += 1;
 console.log(`${themeOk ? 'PASS' : 'FAIL'}  theme switch on ${htmlFiles.length} pages, ${themeProblems.length} problems` +
   (themeProblems.length ? `: ${themeProblems.slice(0, 4).join('; ')}` : ''));
 
+// The menu calls the topic map "Ideas" (owner's default, 1 Dec 2026; it was
+// "Next up"), at the same address: the header and footer link on every page,
+// the eyebrows back to it, and its own title and heading. No page shows the
+// old name (comments and scripts aside).
+const navProblems = [];
+for (const f of htmlFiles) {
+  const h = fs.readFileSync(f, 'utf8');
+  const rel = path.relative(DIST, f);
+  const header = (h.match(/<header class="site-nav">([\s\S]*?)<\/header>/) || [])[1] || '';
+  const foot = (h.match(/<p class="site-footer__links">([\s\S]*?)<\/p>/) || [])[1] || '';
+  if (!/<a href="\/next-up\.html"( aria-current="page")?>Ideas<\/a>/.test(header)) navProblems.push(`${rel}: no Ideas in the menu`);
+  if (!foot.includes('<a href="/next-up.html">Ideas</a>')) navProblems.push(`${rel}: no Ideas in the footer`);
+  const shown = h.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
+  if (/Next up/i.test(shown) || /Next%20up/.test(shown)) navProblems.push(`${rel}: still says Next up`);
+}
+const mapHtml = fs.readFileSync(path.join(DIST, 'next-up.html'), 'utf8');
+if (!mapHtml.includes('<title>Ideas · HintWise Studio</title>') || !mapHtml.includes('<h1 class="hero__title">Ideas</h1>')) navProblems.push('next-up.html: title or heading is not Ideas');
+for (const f of ['browse.html', 'topics.html']) {
+  if (!fs.readFileSync(path.join(DIST, f), 'utf8').includes('<p class="eyebrow"><a href="next-up.html">Ideas</a></p>')) navProblems.push(`${f}: eyebrow is not Ideas`);
+}
+const navOk = navProblems.length === 0;
+if (!navOk) failures += 1;
+console.log(`${navOk ? 'PASS' : 'FAIL'}  menu says Ideas (at /next-up.html) on ${htmlFiles.length} pages, no Next up, ${navProblems.length} problems` +
+  (navProblems.length ? `: ${navProblems.slice(0, 4).join('; ')}` : ''));
+
 // sitemap.xml names every public page once, each one a file in dist/, and
 // never the owner's notes; robots.txt points at it and does not name them.
 const siteProblems = [];

@@ -467,7 +467,7 @@ function applyImplemented(ideas) {
 // ---- Site metadata --------------------------------------------------------
 
 const META = {
-  title: 'Next up',
+  title: 'Ideas',
   tagline: 'Software HintWise could build for you. New ideas every morning.',
   description:
     'Every morning we look for problems that small businesses, startups and educators complain about or already pay to solve, and write up the best as software we could build. See one you need, or something close to it? Email us and we can talk about building it. The ones already built are on the Apps page.',

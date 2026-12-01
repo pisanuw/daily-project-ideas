@@ -8,7 +8,9 @@
 //   apps-data.js           the apps, for the topic map (web/next-up.html)
 //   sitemap.xml, robots.txt every public page, and where the sitemap is
 // plus the shared navigation and footer that build.js also puts into the
-// Next up pages (web/next-up.html, browse.html, topics.html).
+// ideas pages (web/next-up.html, browse.html, topics.html). The menu calls
+// /next-up.html "Ideas" (owner's default, 1 Dec 2026; it was "Next up"), and
+// the address stays, so no link breaks.
 //
 // Inputs: the built apps (implemented.json merged into the ideas by build.js)
 // and studio.json (public names, blurbs, audiences, featured order, and apps
@@ -198,7 +200,7 @@ function nav(active) {
       <a class="wordmark" href="/" aria-label="HintWise Studio, home">HintWise<span> Studio</span></a>
       <nav class="site-nav__links" aria-label="Main">
         <a href="/apps/"${cur('apps')}>Apps</a>
-        <a href="/next-up.html"${cur('next-up')}>Next up</a>
+        <a href="/next-up.html"${cur('next-up')}>Ideas</a>
         <a class="nav-about" href="/#about">About</a>
         <a class="site-nav__cta" href="${esc(mailto('Project idea (via HintWise Studio)'))}">Contact</a>
       </nav>
@@ -222,7 +224,7 @@ function footer() {
         Academic page: <a href="${ACADEMIC_URL}">${ACADEMIC_URL}</a>
       </p>
       <p class="site-footer__name">Yusuf Pisan, Chief Education Officer, HintWise</p>
-      <p class="site-footer__links"><a href="/apps/">All apps</a><a href="/next-up.html">Next up</a><a href="/#how">How it works</a></p>
+      <p class="site-footer__links"><a href="/apps/">All apps</a><a href="/next-up.html">Ideas</a><a href="/#how">How it works</a></p>
     </div>
   </footer>`;
 }
@@ -378,7 +380,7 @@ ${tiles}
         </div>
         <div class="about__text">
           <p>HintWise apps are built with Claude and guided by experts. Claude writes the code; people who know the field pick the problems, set the bar and review the results.</p>
-          <p>Want to see what might come next? <a href="/next-up.html">Next up</a> lists problems we could solve, with new ones every morning.</p>
+          <p>Want to see what might come next? <a href="/next-up.html">Ideas</a> lists problems we could solve, with new ones every morning.</p>
           <p class="about__links">
             <a class="btn btn--quiet btn--small" href="${ACADEMIC_URL}">Academic page</a>
             <a class="btn btn--quiet btn--small" href="/apps/">More apps</a>
