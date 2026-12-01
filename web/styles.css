@@ -1145,7 +1145,10 @@ hw-theme-toggle:not([hidden]) { display: inline-flex; flex: none; width: var(--h
 .map-meta { margin: 22px 0 0; color: var(--text-dim); font-weight: 700; }
 .map-meta:empty { display: none; }
 
-.fam { margin-top: 40px; }
+/* A breadcrumb's link to a family (#family-<key>) lands with its heading
+   clear of the sticky header, which is --nav-h plus its 1px border tall at
+   every width (108px on the smallest phones). */
+.fam { margin-top: 40px; scroll-margin-top: calc(var(--nav-h) + 20px); }
 .fam__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-bottom: 14px; }
 .fam__title { margin: 0; font-size: clamp(1.35rem, 2.6vw, 1.75rem); }
 .fam__n { margin: 0; color: var(--text-faint); font-variant-numeric: tabular-nums; }

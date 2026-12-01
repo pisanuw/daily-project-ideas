@@ -1247,6 +1247,24 @@
     document.getElementById('who-box').hidden = false;
     document.getElementById('newest-box').hidden = false;
     drawMap();
+    jumpToFamily();
+  }
+
+  // Every breadcrumb links to a family here (#family-<key>). The browser
+  // jumps there while the page loads, before the buttons above the map show
+  // and the map is drawn, so the family ends up off its mark: jump again once
+  // the page has drawn. scroll-margin-top on .fam (styles.css) keeps its
+  // heading below the sticky header.
+  function jumpToFamily() {
+    var m = /^#(family-[\w-]+)$/.exec(window.location.hash || '');
+    if (!m) return;
+    var go = function () {
+      var t = document.getElementById(m[1]);
+      if (!t) return;
+      try { t.scrollIntoView({ block: 'start', behavior: 'instant' }); } catch (e) { t.scrollIntoView(true); }
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(function () { window.requestAnimationFrame(go); });
+    else go();
   }
 
   function topicTile(t, apps, ni, sel) {
