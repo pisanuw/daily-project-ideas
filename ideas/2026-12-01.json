@@ -1,0 +1,2088 @@
+{
+  "date": "2026-12-01",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Age Signal Release Log for Small App Studios",
+      "slug": "age-signal-release-log",
+      "category": "Developer Tool",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Developer Tooling",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "One dated record per app release (age-rating answers, significant-change decisions, signal-handling choices and the source each relied on) is kept and revisited at every release.",
+          "unattended": "A scheduled job emails the studio before each law's operative date and when a source page behind the decision table changes.",
+          "engine": "A decision table maps an app profile (platforms, minimum OS, storefronts, server or none) against each jurisdiction to the calls, fallbacks and notices it needs, each cell with its source and last-checked date."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One app, one release record",
+          "delivers": "Sign in, add an app and its storefronts, create a release record with its age-rating answers, and download it.",
+          "acceptance": "Deployed; a signed-in user saves a release and downloads a Markdown record carrying the date and every answer."
+        },
+        {
+          "n": 2,
+          "title": "Public decision table",
+          "delivers": "A free page by jurisdiction (Texas, California, Alabama, Utah, Louisiana, Brazil, Australia, Singapore) and OS version, with a source and last-checked date in every cell and undocumented behaviour marked as such.",
+          "acceptance": "Every cell renders a source URL and a date; cells Apple or Google leave undocumented read 'undocumented as of <date>'."
+        },
+        {
+          "n": 3,
+          "title": "Profile to checklist",
+          "delivers": "A short questionnaire (platforms, minimum OS, server or none, regions) turns into a per-release checklist of calls, fallbacks and notices.",
+          "acceptance": "Unit tests: three sample profiles produce the expected checklists."
+        },
+        {
+          "n": 4,
+          "title": "Decision log and export",
+          "delivers": "Record each significant-change and signal-handling decision with its reason and the source relied on; export the release as PDF.",
+          "acceptance": "A release with five decisions exports to PDF with each source link and check date."
+        },
+        {
+          "n": 5,
+          "title": "Reminders",
+          "delivers": "Scheduled emails before 2027-01-01, 2027-05-06 and 2027-07-01 and when a watched source changes.",
+          "acceptance": "Simulated dates send each expected email exactly once."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Developer README, phone layout, WCAG 2.2 AA pass and a walkthrough test.",
+          "acceptance": "The walkthrough test passes from sign-up to exported record; axe reports no serious issues."
+        }
+      ],
+      "summary": "A per-release compliance record and a source-cited decision table for indie app studios facing US state app-store age laws and the Brazil, Australia and Singapore rules, so every release has dated proof of how it handled Apple's and Google's age signals.",
+      "public": {
+        "summary": "Keep a dated record, for every app release, of how you handled the new age-check rules.",
+        "problem": "New laws in several US states, and rules in Brazil, Australia and Singapore, make app makers rely on Apple's and Google's age signals. Much of how those signals behave is not documented, and you have nothing on file showing what you relied on and when. If a regulator asks, you want proof that you acted in good faith.",
+        "forWhom": "Independent app developers and small studios who publish iPhone, Mac or Android apps.",
+        "benefits": [
+          "A plain table of what each region expects, with sources",
+          "A checklist for every release",
+          "A dated record of each decision and why",
+          "Reminders before each new rule takes effect"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Developers preparing for Texas (in force), California and Alabama (2027-01-01), Utah (2027-05-06) and Louisiana (2027-07-01) say they cannot find documentation on how Apple's Declared Age Range behaves ('We couldn't find documentation on how the API behaves for Texas accounts created before that date'), what a native Mac app should check, or how to treat fallbacks and older OS versions; on Android 'you'll need a separate, reliable jurisdiction/compliance decision'. Most Apple forum threads stay unanswered, and a developer who relies in good faith on a store's signal has nothing dated to show what it relied on.",
+      "description": "A web app that keeps one dated record per release for each app: the age-rating answers (including Apple's new Shared Location and Dating and Relationships descriptors, due for all apps by 2027-01-12), the significant-change decision and its reason, and the signal-handling choices for notAvailable, declined sharing and older OS versions, each linked to the source relied on and the date it was checked. A free public decision table by jurisdiction and OS version marks the cells Apple and Google leave undocumented. Scheduled reminders arrive before each law's operative date and when a watched source changes. It receives no age data and no store notifications: the hosted RESCIND_CONSENT receiver in the first draft was dropped in review, because Apple blocks launch itself and calls that notification optional. It is a record, not legal advice.",
+      "targetCustomer": "Indie developers and studios of 1 to 10 people who ship iPhone, iPad, Mac or Android apps to US users or to Brazil, Australia and Singapore, mostly apps with no server of their own.",
+      "buyer": "The studio owner, from their own pocket.",
+      "whyNow": "Texas's App Store Accountability Act applies to new accounts from 2026-06-04 while its appeal runs; California's AB 1043 and Alabama's act start 2027-01-01, Utah's developer duties 2027-05-06 and Louisiana's 2027-07-01; Apple added required age-rating descriptors on 2026-11-02, due for all apps by 2027-01-12.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://developer.apple.com/forums/thread/859011",
+          "source": "developer.apple.com",
+          "author": "poster A",
+          "date": "2026-11-23",
+          "kind": "complaint",
+          "summary": "Mac (AppKit) developer: isEligibleForAgeFeatures returns false on macOS, and asks which Apple signal a native Mac app should check before California's law; no replies (the forum shows the age as '1w', so the day is approximate)."
+        },
+        {
+          "url": "https://developer.apple.com/forums/thread/856637",
+          "source": "developer.apple.com",
+          "author": "poster B",
+          "date": "2026-11-16",
+          "kind": "complaint",
+          "summary": "Developer of an 18+ workout-logging app: fallbacks, cached results and older iOS versions are undocumented, and an error should not be read as 'outside regulated scope'; no replies (shown as '2w', so the day is approximate)."
+        },
+        {
+          "url": "https://stackoverflow.com/questions/80008950/how-to-restrict-jurisdictional-tiers-using-google-play-age-signals-checkagesigna",
+          "source": "stackoverflow.com",
+          "author": "poster C",
+          "date": "2026-10-09",
+          "kind": "complaint",
+          "summary": "Android developer who needs age checks only where a law requires them (Texas); the accepted answer says a separate jurisdiction and compliance decision is needed."
+        },
+        {
+          "url": "https://developer.apple.com/news/?id=yxkh08us",
+          "source": "developer.apple.com",
+          "author": "unknown",
+          "date": "2026-11-02",
+          "kind": "mandate",
+          "summary": "Apple: new age-rating descriptors (Shared Location; Dating and Relationships) from 2026-11-16, required for all apps by 2027-01-12, plus Brazil's A16 and A18 ratings."
+        },
+        {
+          "url": "https://www.wiley.law/alert-Key-Developments-With-State-App-Store-Accountability-Acts-as-Texas-Act-Takes-Effect",
+          "source": "wiley.law",
+          "author": "unknown",
+          "date": "2026-06-08",
+          "kind": "mandate",
+          "summary": "Law firm: the Texas act is operative after the Fifth Circuit's stay; Utah's developer duties moved to 2027-05-06 and Louisiana's to 2027-07-01; Alabama's act starts 2027-01-01."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Apple age assurance tools and Q&A",
+          "url": "https://developer.apple.com/support/age-assurance/",
+          "price": "Free",
+          "gap": "Apple blocks launch after a revocation, but documents nothing on fallbacks, macOS or apps with no server, and keeps no per-release record of the developer's decisions."
+        },
+        {
+          "name": "k-ID AgeKit",
+          "url": "https://k-id.com/products/agekit",
+          "price": "$0 for the first 10,000 users a month; $0.02 per monthly active user after that",
+          "gap": "Age assurance itself, free for nearly every small studio; no record of a studio's per-release decisions."
+        },
+        {
+          "name": "k-ID Compliance Studio",
+          "url": "https://docs.k-id.com/changelog",
+          "price": "unknown (sales-led)",
+          "gap": "Versioned compliance configuration aimed at larger game studios and publishers."
+        },
+        {
+          "name": "BakerLaw developer guide",
+          "url": "https://www.bakerlaw.com/insights/an-app-developers-guide-to-app-store-age-assurance-laws/",
+          "price": "Free",
+          "gap": "A general guide with no per-jurisdiction table mapped to the APIs and no record keeping."
+        }
+      ],
+      "keyFeatures": [
+        "A per-release record of age-rating answers, significant-change decisions and signal-handling choices",
+        "A free public decision table by jurisdiction and OS version, with a source and last-checked date in every cell",
+        "Undocumented behaviour marked as undocumented, with the date",
+        "Reminders before each law's operative date and when a source changes",
+        "Markdown and PDF export of each release record"
+      ],
+      "mvpScope": {
+        "features": [
+          "Apps, releases and decisions with sources",
+          "Public decision table",
+          "Profile-to-checklist engine",
+          "Reminders and export"
+        ],
+        "outOfScope": [
+          "A hosted RESCIND_CONSENT receiver (dropped in review)",
+          "Any SDK or native package",
+          "Receiving or storing age data",
+          "Legal determinations"
+        ],
+        "buildEstimate": "About 6 build days, plus research to fill the table"
+      },
+      "techStack": "Static front end on the HintWise platform; the shared Supabase project for sign-in and per-app tables (apps, releases, decisions, sources); a scheduled job for reminders and source checks; transactional email; PDF export in the browser. No LLM.",
+      "pricing": {
+        "model": "Subscription per studio, with a free public table",
+        "pricePoint": "$9 a month or $79 a year for up to 5 apps (an assumption to test)",
+        "rationale": "Buyers pay from their own pocket and the nearest tools are free at this size (k-ID AgeKit under 10,000 users a month), so the price must stay small."
+      },
+      "revenueSketch": "Estimate only: 40 studios at $9 a month is $360 a month. The November forum threads draw 45 to 107 views each, so search traffic may be smaller than the first estimate assumed.",
+      "distribution": "Self-serve search: the free public decision table and a landing page aimed at the phrases in the thread titles ('Declared Age Range fallback', 'AB 1043 app developer', 'Play Age Signals testing'), plus a small search-ad test. Apple Developer Forums and Unity Discussions are evidence venues: do not post there (rule unknown: check before posting). r/iOSProgramming: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "No outreach. A landing page with the free decision table, a waitlist and a '$9 a month, reserve' button; a $100, two-week search-ad test on the thread phrases; and a weekly recount of freelancer.com jobs for 'Declared Age Range' and 'age signals' until 2027-01-31.",
+        "successCriteria": "By 2026-12-31: at least 300 visitors, 20 waitlist emails and 5 price-button clicks; or at least 3 paid jobs for this task by 2027-01-31. Stop if Apple documents the open cells or a free tool adds per-release records.",
+        "cost": "About $100 in ads, a $12 domain and one build day."
+      },
+      "moat": "Weak: a maintained, dated and source-cited table, and each studio's accumulated release history.",
+      "compliance": [
+        "Not legal advice: every table cell cites its source and the date it was checked.",
+        "Privacy: the product never receives age-category data (Utah 13-76-202 bars sharing it) and holds ordinary account data only.",
+        "GDPR and UK GDPR for EU and UK studios.",
+        "Accessibility: WCAG 2.2 AA for the web app."
+      ],
+      "risks": [
+        {
+          "risk": "Apple or Google document the open behaviour, which empties the table.",
+          "mitigation": "Lead with the dated per-release record, which documentation does not replace."
+        },
+        {
+          "risk": "No law requires developers to keep records, so studios may not pay.",
+          "mitigation": "Run the price-button test before building."
+        },
+        {
+          "risk": "A wrong cell misleads a developer.",
+          "mitigation": "Cite a source and date in every cell and say 'not legal advice'."
+        },
+        {
+          "risk": "Court rulings or a federal law change the state rules.",
+          "mitigation": "Review the table monthly and cover the non-US rules too."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 19
+      },
+      "scoreRationale": {
+        "pain": "Recent, mostly independent developer complaints about undocumented behaviour, all unanswered (https://developer.apple.com/forums/thread/859011, https://developer.apple.com/forums/thread/856637, https://developer.apple.com/forums/thread/853955); none asks for a record as such.",
+        "willingnessToPay": "No paid job, plan or app for this task in searches on 2026-11-30 and 2026-12-01; the nearest small-studio tool is free (https://k-id.com/products/agekit).",
+        "reachability": "Self-serve search only; the November threads draw 45 to 107 views (https://developer.apple.com/forums/thread/856637), and none of the owner's network facts fits.",
+        "competitiveGap": "Apple blocks launch itself and calls the revocation notification optional (https://developer.apple.com/news/?id=sg176nne), and Texas puts compliance records on the app store, not the developer (https://capitol.texas.gov/tlodocs/89R/billtext/html/SB02420F.HTM); only a dated per-release good-faith record is left.",
+        "feasibility": "A web app with a scheduled job and no store integration fits the platform; the table needs monthly upkeep as Apple's guidance changes (https://developer.apple.com/support/age-assurance/).",
+        "complianceBurden": "No age data is received, so Utah's ban on sharing it does not bite (https://le.utah.gov/xcode/Title13/Chapter76/C13-76-S202_2026031820260318.html); ordinary account data and a not-legal-advice line remain."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Watchlist entry from 2026-11-30, re-researched today (two willingness-to-pay searches found no paid job or paid service) and reviewed. Rescored and re-scoped, total unchanged at 19: competitiveGap 3 to 2 (Apple's own launch blocking does the receiver's job and Apple calls the RESCIND_CONSENT notification something developers 'can configure'; Texas SB 2420 puts compliance records on the app store and sets no developer action after notice; App Store Connect keeps the rating answers), complianceBurden 3 to 4 (with the receiver dropped, no minors' identifiers or age data are handled). The hosted receiver is out of the MVP. Forum independence mostly holds: the similar-style accounts write their disclaimers differently and describe different apps. No law requires developer records and no complaint asks for the paid part, so willingnessToPay stays 2."
+      },
+      "inspiredBy": "https://developer.apple.com/forums/thread/853955",
+      "gateGap": {
+        "missing": [
+          "total 19 is below 22",
+          "willingnessToPay 2 is below 3: no paid job, plan or app for this task",
+          "the complaints are about missing documentation, which the free table answers; none asks for the paid release record"
+        ],
+        "closedBy": "The landing-page test: 300 visitors, 20 waitlist emails and 5 clicks on the $9 button, or 3 paid jobs for this task by 2027-01-31, would support willingnessToPay 3; a dated complaint from a studio asked by a regulator or a store for proof of its age-signal handling would show demand for the paid record."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Thesis Accessibility Pass: Acrobat Report Explainer for LaTeX Theses",
+      "slug": "thesis-accessibility-pass",
+      "category": "Accessibility & Compliance",
+      "complexity": "Weekend MVP",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": false,
+        "connected": false,
+        "unattended": false,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "engine": "A curated, dated table of known Acrobat checker failures that come from LaTeX tagging or PDF figures (Lbl/LBody on contents and theorem numbers, Character encoding in PDF figures, longtable caption Regularity) classifies each failure in an uploaded report, cross-checked with veraPDF, and gives the LaTeX fix; a structure-tree reader lists every figure's alt text."
+        }
+      },
+      "substantial": false,
+      "platformNeeds": [
+        "backend"
+      ],
+      "summary": "Upload the Acrobat accessibility report and the tagged thesis PDF: it says which failures are real and which come from how LaTeX tagged the file, what to change in the .tex, and lists every figure's alt text for an appendix.",
+      "public": {
+        "summary": "Understand your thesis accessibility report and fix it in your own LaTeX source.",
+        "problem": "Your graduate school now wants your thesis to pass Adobe Acrobat's accessibility check. The report lists failures that may not be real, or that come from how LaTeX built the file, and it does not say what to change in your source. Your deposit deadline does not move while you work it out.",
+        "forWhom": "Graduate students who write their thesis or dissertation in LaTeX.",
+        "benefits": [
+          "Know which failures matter and which are checker quirks",
+          "The exact change to make in your LaTeX source",
+          "A list of every figure's description for your appendix",
+          "Less time lost before your deposit deadline"
+        ],
+        "audience": "education"
+      },
+      "problemStatement": "Graduate schools now require theses to pass Adobe Acrobat's accessibility check (UNR now, UNM from Spring 2027, Baylor's LaTeX route). LaTeX authors meet failures the free checkers disagree on or that come from tagging details (Lbl/LBody on contents, Character encoding inside PDF figures, longtable captions tagged as table rows), and those who help them write guidance because 'I don't want people to fix their accessibility report by converting those graphics'; one graduate school also requires 'an appendix that contains the alt-text, and long description when applicable, for all visual elements'.",
+      "description": "A one-off check for a thesis in its deposit semester. The student uploads the HTML report Acrobat exports and the tagged PDF. Each failure is classified against a curated, dated table of known checker artifacts for LaTeX output, cross-checked with veraPDF, labelled real or artifact, and paired with the change to make in the .tex (for example font embedding or pict2e for figure encoding, or the tagging setting for captions). It also walks the PDF's structure tree and lists every figure's alt text and long description in page order, ready for an appendix. It writes no alt text, sends nothing to an LLM and does not replace Acrobat's own report. It is best built as a thesis mode of the owner's Tagging Doctor, which already turns LaTeX into tagged PDF.",
+      "targetCustomer": "Graduate students who write theses and dissertations in LaTeX at schools that require the full Acrobat accessibility check to pass (UNR now, UNM from Spring 2027, Baylor's LaTeX users); secondarily the staff and template maintainers who answer their questions.",
+      "buyer": "The student, from their own pocket, once per thesis.",
+      "whyNow": "Graduate schools set accessible-thesis rules for 2026 and 2027 ahead of the ADA Title II web rule (moved to 2027-04-26 and 2028-04-26): UNM makes passing Acrobat's check mandatory from Spring 2027 and UNR targets 100% compliance by December 2026, while LaTeX's tagging support is new enough that authors meet checker quirks.",
+      "founderFit": "He ships web apps alone in days, and his Tagging Doctor already turns LaTeX course PDFs into tagged PDFs; this would be a thesis mode of it.",
+      "problemEvidence": [
+        {
+          "url": "https://tex.stackexchange.com/questions/767756/can-i-automatically-record-the-alt-text-of-images",
+          "source": "tex.stackexchange.com",
+          "author": "poster A",
+          "date": "2026-11-05",
+          "kind": "complaint",
+          "summary": "LaTeX helper at a graduate school who writes commands for students (role not stated): the school requires theses to include an appendix of every figure's alt text and long description; free code answers on the thread solve the LaTeX side."
+        },
+        {
+          "url": "https://tex.stackexchange.com/questions/767356/longtable-caption-being-tagged-as-tr-th",
+          "source": "tex.stackexchange.com",
+          "author": "poster B",
+          "date": "2026-10-19",
+          "kind": "complaint",
+          "summary": "Staff or faculty member writing guidance for accessible mathematics theses: longtable captions are tagged as table rows, which gives Regularity errors in Acrobat's checker."
+        },
+        {
+          "url": "https://tex.stackexchange.com/questions/766177/are-table-rules-untagged-in-a-tagged-pdf-checkers-disagree",
+          "source": "tex.stackexchange.com",
+          "author": "poster C",
+          "date": "2026-09-06",
+          "kind": "complaint",
+          "summary": "Author of a long tagged LaTeX document: PAC fails table rules that Acrobat passes, and authors cannot tell which checker to satisfy (harmless at schools that use Acrobat only)."
+        },
+        {
+          "url": "https://tex.stackexchange.com/questions/765819/why-is-adobe-accessibility-checker-testing-inside-figures-with-pdf-based-graphic",
+          "source": "tex.stackexchange.com",
+          "author": "poster B",
+          "date": "2026-08-25",
+          "kind": "complaint",
+          "summary": "The same guidance writer: Acrobat flags Character encoding inside PDF figures that carry alt text; the answer traced it to unembedded fonts and gave a free fix, after which veraPDF passes."
+        },
+        {
+          "url": "https://github.com/latex3/tagging-project/issues/1537",
+          "source": "github.com",
+          "author": "poster D",
+          "date": "2026-08-20",
+          "kind": "complaint",
+          "summary": "A graduate student finishing a physics dissertation: tagging broke their thesis class days before a defence submission; fixed upstream in two days."
+        },
+        {
+          "url": "https://grad.unm.edu/degree-completion/thesis-dissertations/manuscript-accessibility-check-instructions-6.29.26.pdf",
+          "source": "grad.unm.edu",
+          "author": "unknown",
+          "date": "2026-06-29",
+          "kind": "mandate",
+          "summary": "UNM: strongly recommended for 2026, and from Spring 2027 all manuscripts must pass accessibility requirements in Adobe Acrobat; students use Acrobat's Explain where no Fix exists."
+        },
+        {
+          "url": "https://cgsnet.org/wp-content/uploads/2026/03/CGS-ProQuest-Webinar-Slides_2026-final-color-contrast.pdf",
+          "source": "cgsnet.org",
+          "author": "unknown",
+          "date": "2026-02-25",
+          "kind": "mandate",
+          "summary": "Graduate deans' webinar: UNR students save and submit Acrobat's accessibility report, with no free student licence, and target 100% compliance by December 2026."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Adobe Acrobat Pro",
+          "url": "https://www.adobe.com/acrobat/pricing/compare-versions.html",
+          "price": "$19.99 a month (annual plan billed monthly)",
+          "gap": "Its checker and built-in Explain and Fix are generic: no classification of LaTeX-specific artifacts and no fix in the .tex source."
+        },
+        {
+          "name": "University of Houston thesis guide",
+          "url": "https://www.uh.edu/graduate-school/student-resources/thesis-dissertation/uh_etd_in_adobe_acrobat_pro.pdf",
+          "price": "Free, with a free Acrobat licence for its own students",
+          "gap": "Per-check fixes for the school's 10 named checks, mostly for Word; the known LaTeX artifacts are not among them."
+        },
+        {
+          "name": "TheLaTeXLab free checkers",
+          "url": "https://thelatexlab.com/latex-accessibility-checker/",
+          "price": "Free; remediation priced by proposal",
+          "gap": "Checks .tex and PDF with fixes, but does not read Acrobat's report or list alt text for an appendix."
+        },
+        {
+          "name": "LetX",
+          "url": "https://letx.app/accessible-pdf/",
+          "price": "Free veraPDF check; Academic Pro $9 a month",
+          "gap": "A LaTeX editor that warns some university checkers do not read PDF/UA-2, without reconciling them; no appendix."
+        },
+        {
+          "name": "PDFix Desktop Lite",
+          "url": "https://pdfix.net/products/pdfix-desktop-lite/",
+          "price": "Free",
+          "gap": "veraPDF validation with HTML or XML reports; no Acrobat mapping and no appendix."
+        },
+        {
+          "name": "ProQuest ETD Administrator checker",
+          "url": "https://clarivate.com/academia-government/blog/accessibility-in-our-academia-government-products/",
+          "price": "unknown (licensed to schools)",
+          "gap": "For administrators only; an author-facing checker is on the roadmap, not shipped."
+        }
+      ],
+      "keyFeatures": [
+        "Upload Acrobat's HTML accessibility report and the tagged PDF",
+        "Each failure labelled real or a known LaTeX checker artifact, from a dated table",
+        "The change to make in the .tex for each real failure",
+        "A veraPDF cross-check",
+        "An alt-text and long-description listing in page order, for an appendix"
+      ],
+      "mvpScope": {
+        "features": [
+          "Report upload and classification",
+          "LaTeX fix notes",
+          "Alt-text listing"
+        ],
+        "outOfScope": [
+          "Word theses (no complaint found; school guides and Word's checker cover them)",
+          "Writing alt text",
+          "Replacing Acrobat's report",
+          "Remediating the PDF"
+        ],
+        "buildEstimate": "About 3 build days, reusing Tagging Doctor's veraPDF worker"
+      },
+      "techStack": "Static front end on the HintWise platform; a backend-hub endpoint on Render running veraPDF and a PDF structure-tree reader; uploads deleted after processing; no accounts in the first version; a merchant-of-record checkout for the one-off fee. No LLM.",
+      "pricing": {
+        "model": "One-off per thesis",
+        "pricePoint": "$19 per thesis (an assumption to test)",
+        "rationale": "Below one month of Acrobat Pro ($19.99) and about two months of LetX Academic Pro; students buy once, at deposit."
+      },
+      "revenueSketch": "Estimate only: 300 theses a year at $19 is $5,700 a year. The number of schools requiring the full Acrobat check is small and unknown beyond UNR, UNM and Baylor.",
+      "distribution": "Self-serve search timed to deposit deadlines (December, April and May, August): per-school pages quoting each school's rule (UNR, UNM, Baylor) and a small search-ad test. TeX Stack Exchange: rule unknown: check before posting (its help pages could not be read this run). r/GradSchool and r/LaTeX: rule unknown: check before posting. Never post in the evidence threads.",
+      "validationTest": {
+        "method": "No outreach. A landing page, 'Explain your Acrobat accessibility report for a LaTeX thesis', with per-school pages linking each school's own rule and a '$19 per thesis' button that leads to a waitlist; $150 of search ads over 21 days in the December deposit season; and a free desk count of graduate schools whose own pages require a passed Acrobat report.",
+        "successCriteria": "Click-through of 2% or more, 25 waitlist emails and buy clicks from 3% of visitors; or 10 or more schools found requiring the full Acrobat check. Stop if ProQuest ships its author-facing checker with LaTeX guidance.",
+        "cost": "About $165 (ads and a domain) and one build day."
+      },
+      "moat": "Thin: a curated, dated table of LaTeX checker artifacts and their fixes.",
+      "compliance": [
+        "Unpublished manuscripts are confidential and may be embargoed: delete files after processing and publish the retention rule.",
+        "No minors; FERPA binds the schools, not a tool the student buys; GDPR and UK GDPR for EU and UK students.",
+        "Some schools ban AI alt text (BGSU): the tool writes none and sends nothing to an LLM.",
+        "Accessibility: WCAG 2.1 AA for the tool itself."
+      ],
+      "risks": [
+        {
+          "risk": "Schools give free licences, free guides and free help (Houston), and Acrobat's own Explain covers simple cases.",
+          "mitigation": "Aim at schools that require the full check and give no LaTeX support (UNR, UNM, Baylor's LaTeX route)."
+        },
+        {
+          "risk": "ProQuest ships an author-facing checker.",
+          "mitigation": "Stay LaTeX-specific and run the test this deposit season."
+        },
+        {
+          "risk": "The artifact table goes stale as LaTeX tagging and checkers change.",
+          "mitigation": "Date every entry and re-check at each TeX Live and Acrobat release."
+        },
+        {
+          "risk": "It is a Tagging Doctor feature rather than a separate product.",
+          "mitigation": "Build it as a thesis mode of Tagging Doctor."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 19
+      },
+      "scoreRationale": {
+        "pain": "Recent posts on Acrobat checker failures in tagged LaTeX come from helpers and staff rather than deposit students (https://tex.stackexchange.com/questions/767756/can-i-automatically-record-the-alt-text-of-images, https://tex.stackexchange.com/questions/765819/why-is-adobe-accessibility-checker-testing-inside-figures-with-pdf-based-graphic); the one student (https://github.com/latex3/tagging-project/issues/1537) filed a tagging bug, and most were answered free.",
+        "willingnessToPay": "Students must use Acrobat Pro, a paid app at $19.99 a month (https://www.adobe.com/acrobat/pricing/compare-versions.html), with no free student licence at UNR; nobody was seen paying for an explanation.",
+        "reachability": "Search and per-school pages only, seasonal and one-off; schools publish their requirement (https://graduate.baylor.edu/formatting).",
+        "competitiveGap": "Houston publishes free per-check fixes and gives licences (https://www.uh.edu/graduate-school/student-resources/thesis-dissertation/uh_etd_in_adobe_acrobat_pro.pdf), Acrobat has a built-in Explain (https://grad.unm.edu/degree-completion/thesis-dissertations/manuscript-accessibility-check-instructions-6.29.26.pdf) and free checkers exist (https://thelatexlab.com/latex-accessibility-checker/); only LaTeX-specific artifact classification and the alt-text listing are left.",
+        "feasibility": "veraPDF and a structure-tree reader on Render, reusing Tagging Doctor's engine; the answer at https://tex.stackexchange.com/questions/765819/why-is-adobe-accessibility-checker-testing-inside-figures-with-pdf-based-graphic shows veraPDF validating the same file.",
+        "complianceBurden": "Students' own manuscripts, no minors and no institutional contract; AI alt text is banned at some schools (https://www.bgsu.edu/graduate/thesis-and-dissertations/Accessibility.html), so the tool writes none."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Briefed to research as the wildcard; its researched total of 21 ranked it with the day's regular ideas, so it was reviewed under the regular kill rule and ships as a regular idea. Rescored 21 to 19: pain 4 to 3 (two of the four posters are staff or template helpers, the one student filed a tagging bug outside 90 days, and one 'artifact' had a real cause with a free fix), competitiveGap 3 to 2 (Houston's 10 named checks exclude the known false positives and come with free fixes and a free licence; Acrobat has its own Explain; Baylor's Word users use Word's checker; UIC runs the check itself; no school was found requiring the alt-text appendix). Re-scoped from Word and LaTeX to LaTeX theses at schools that require the full Acrobat check, best built as a thesis mode of Tagging Doctor; Texas A&M dropped from the customer list (its pages returned 404). The reviewer would not kill it under the wildcard rule either. A similar Thesis Deposit Preflight was rejected at 17 on 2026-10-30."
+      },
+      "inspiredBy": "https://tex.stackexchange.com/questions/767756/can-i-automatically-record-the-alt-text-of-images",
+      "gateGap": {
+        "missing": [
+          "total 19 is below 22",
+          "pain 3 is below 4: no complainant within 90 days is a confirmed deposit-semester student",
+          "competitiveGap 2: school guides, free licences and Acrobat's Explain cover most named checks",
+          "willingnessToPay rests on the adjacent paid tool (Acrobat), not on anyone paying for an explanation"
+        ],
+        "closedBy": "The desk count and landing test: 10 or more schools requiring the full Acrobat check, and 25 waitlist emails with buy clicks from 3% of visitors in the December deposit season, would support pain 4 and willingnessToPay 3 for this exact job."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Pre/Post Results Ledger for Kajabi Training Programmes",
+      "slug": "pre-post-results-ledger-kajabi",
+      "category": "Micro-SaaS",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Assessment & Grading",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each learner's locked baseline and every dated post-test attempt are kept for the life of the programme.",
+          "connected": "Kajabi tag webhooks (Growth or Pro plans) feed the roster and certificate tags; results export to CSV.",
+          "unattended": "A weekly scheduled digest emails each referral partner its learners' baseline, improvement and certificate status.",
+          "engine": "Baseline locking after one attempt, a pass rule of a percentage plus named critical questions, and pre/post pairing per learner.",
+          "shared": "The provider runs the tests; each referral partner gets a read-only report limited to its own learners."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One test, one baseline",
+          "delivers": "Sign in as a provider, build a multiple-choice pre-test, send a learner a magic link and see the locked first attempt.",
+          "acceptance": "Deployed; a second attempt at the pre-test is refused and the first is shown with its date."
+        },
+        {
+          "n": 2,
+          "title": "Post-test and pass rule",
+          "delivers": "Post-tests with unlimited dated attempts and a pass rule of a percentage plus named critical questions.",
+          "acceptance": "Unit tests: 84% with one critical question wrong fails, 84% with both right passes, and every attempt keeps its timestamp."
+        },
+        {
+          "n": 3,
+          "title": "Kajabi roster sync",
+          "delivers": "A Render endpoint receives Kajabi tag webhooks, matches learners by email and records certificate dates.",
+          "acceptance": "A sample webhook adds a learner and marks a certificate; replaying it changes nothing."
+        },
+        {
+          "n": 4,
+          "title": "Partner reports",
+          "delivers": "Referral partners sign in and see only their learners' baseline, best post-test, improvement and certificate status, with CSV export.",
+          "acceptance": "A row-level security test shows a partner cannot read another partner's learner by id."
+        },
+        {
+          "n": 5,
+          "title": "Weekly digest",
+          "delivers": "A scheduled weekly email to each partner with new results, with unsubscribe.",
+          "acceptance": "A simulated week sends one email per partner with the right counts."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Provider README, phone layout, WCAG 2.1 AA test-taking screens and a walkthrough test.",
+          "acceptance": "The walkthrough passes from test creation to partner report; axe reports no serious issues."
+        }
+      ],
+      "summary": "A pre-test and post-test ledger for small training providers on Kajabi: it locks each learner's first attempt, applies the provider's own pass rule, keeps every dated retake and gives each referring organisation a read-only report.",
+      "public": {
+        "summary": "Show every referring organisation how much each of its learners improved, with proof.",
+        "problem": "You run a certificate programme on your course platform and organisations send you learners. Your platform lets learners retake a quiz as often as they like and shows only the latest result, so you cannot show where each person started or apply your own pass rule. You rebuild the numbers in spreadsheets for every partner.",
+        "forWhom": "Small training providers whose learners are referred or funded by employers, agencies or funders.",
+        "benefits": [
+          "Each learner's starting score locked in",
+          "Your own pass rule, including must-pass questions",
+          "Every retake kept with its date",
+          "A private progress report for each partner"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "A course creator running a training programme on Kajabi's Growth plan paid on 2026-11-29 for a custom build because Kajabi lets learners 'retake their quiz at any time', shows only 'the latest quiz they've submitted' and has sunset Assessments inside courses: they want the first pre-test locked as the baseline, a pass rule of 84% plus two critical questions, every dated retake kept, and counts such as 'Pre-Test FAIL then Post-Test PASS' by referring organisation.",
+      "description": "The provider builds the pre-test and post-test in the app and links them from a Kajabi lesson; learners sign in by magic link, matched by email. The first pre-test attempt locks as the baseline; post-test attempts are unlimited and dated; the pass rule combines a percentage with named critical questions. Kajabi's tag webhooks (Growth or Pro plans) feed the roster and certificate tags, because Kajabi's API and webhooks carry no quiz data. Each referral partner signs in to a read-only report of its own learners' baseline, improvement and certificate status, with CSV export and a weekly digest. It states its limits plainly: an outside test cannot gate Kajabi's 'Mark as Complete', and on the Growth plan a pass cannot be written back to Kajabi.",
+      "targetCustomer": "Small certificate-training providers and course creators on Kajabi whose learners are referred or funded by employers, agencies or funders, and who must report baseline, improvement and certificates to them.",
+      "buyer": "The training provider, from its own revenue.",
+      "whyNow": "Kajabi has sunset Assessments inside courses and recommends Quizzes, which allow unlimited retakes and show only the latest result (help pages dated 2026-09-28 and 2026-10-27); Thinkific shipped attempt history on 2026-09-15 but only on its sales-quoted Plus plan.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.freelancer.com/projects/airtable/Build-Kajabi-Student-Results-Dashboard",
+          "source": "freelancer.com",
+          "author": "poster A",
+          "date": "2026-11-29",
+          "kind": "spend",
+          "summary": "A course creator on Kajabi's Growth plan pays INR 1,500 to 12,500 (fixed price, one week) for a staff-only results dashboard: a locked pre-test baseline, dated retakes, a pass rule of 84% plus two critical questions, referring organisations and certificate dates."
+        },
+        {
+          "url": "https://help.kajabi.com/en/articles/12695441-can-i-limit-the-number-of-times-a-user-can-retake-an-assessment",
+          "source": "help.kajabi.com",
+          "author": "unknown",
+          "date": "2026-09-28",
+          "kind": "mandate",
+          "summary": "Kajabi: 'Assessments do not currently support limiting the number of retake attempts.'"
+        },
+        {
+          "url": "https://help.kajabi.com/hc/en-us/articles/360043301634",
+          "source": "help.kajabi.com",
+          "author": "unknown",
+          "date": "2026-10-27",
+          "kind": "mandate",
+          "summary": "Kajabi recommends building Quizzes in place of Assessments, after Assessments inside courses were sunset."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Kajabi Quizzes",
+          "url": "https://help.kajabi.com/en/articles/17174493",
+          "price": "Included in Kajabi plans (Basic from $179 a month, https://kajabi.com/pricing)",
+          "gap": "Unlimited retakes, latest result only, CSV by email; no baseline, custom pass rule or partner view."
+        },
+        {
+          "name": "Thinkific Exams",
+          "url": "https://support.thinkific.com/hc/en-us/articles/15795863469463-Thinkific-Analytics-Engagement-Dashboards",
+          "price": "Plus plan only ('Talk to sales')",
+          "gap": "Attempt limits and first-versus-latest scores, but only on Plus and only on Thinkific; no critical-question rule or partner view seen."
+        },
+        {
+          "name": "FlexiQuiz",
+          "url": "https://www.flexiquiz.com/Home/Plans",
+          "price": "$17, $25 or $60 a month",
+          "gap": "Attempt limits, kept attempts, groups and certificates; no pre/post pairing or critical-question rule, and many partner logins need the $60 plan."
+        },
+        {
+          "name": "ClassMarker",
+          "url": "https://www.classmarker.com/online-testing/quiz-features/",
+          "price": "unknown (prices load by script)",
+          "gap": "Results by group, certificates and webhooks; no pre/post pairing or partner read-only view seen."
+        },
+        {
+          "name": "Google Forms with Sheets",
+          "url": "https://support.google.com/docs/answer/7032287?hl=en",
+          "price": "Free",
+          "gap": "Collects and grades responses; pairing and partner reports are manual."
+        },
+        {
+          "name": "PressPrimer Quiz",
+          "url": "https://ibo.wordpress.org/plugins/pressprimer-quiz/",
+          "price": "Free core; paid Educator add-on (price not shown)",
+          "gap": "Pre/post analysis exists, but for WordPress course sites, not Kajabi."
+        }
+      ],
+      "keyFeatures": [
+        "Hosted pre-tests that lock the first attempt as the baseline",
+        "Post-tests with every attempt kept and dated",
+        "A pass rule of a percentage plus named critical questions",
+        "Roster and certificate sync from Kajabi tag webhooks",
+        "A read-only report and weekly digest for each referral partner"
+      ],
+      "mvpScope": {
+        "features": [
+          "Pre-test with locked baseline",
+          "Post-tests and the pass rule",
+          "Kajabi tag webhook sync",
+          "Partner reports and CSV"
+        ],
+        "outOfScope": [
+          "Writing results back to Kajabi (needs the Pro plan's API)",
+          "Gating Kajabi lessons",
+          "Question banks and proctoring",
+          "Programmes for minors"
+        ],
+        "buildEstimate": "About 6 build days"
+      },
+      "techStack": "Static front end on the HintWise platform; the shared Supabase project for sign-in by magic link and per-app tables with row-level security per partner; a backend-hub endpoint on Render for Kajabi webhooks; a weekly scheduled digest; transactional email. No LLM.",
+      "pricing": {
+        "model": "Subscription per provider",
+        "pricePoint": "$29 a month (an assumption to test)",
+        "rationale": "Between FlexiQuiz Premium ($25) and FlexiQuiz Enterprise ($60, needed for many partner logins), and far below Kajabi's own plans."
+      },
+      "revenueSketch": "Estimate only: 50 providers at $29 a month is $1,450 a month. There is no evidence yet of how many Kajabi providers report to referral partners.",
+      "distribution": "Self-serve search: a landing page aimed at people reading Kajabi's quiz help ('Kajabi quiz retake history', 'Kajabi pre-test post-test') and a small search-ad test. Kajabi has no app marketplace; its Experts directory lists service providers (rule unknown: check before applying). Kajabi Facebook groups and r/kajabi: rule unknown: check before posting. Never contact the poster of the evidence job.",
+      "validationTest": {
+        "method": "No outreach. A landing page with a waitlist and a '$29 a month' button; $100 to $150 of search ads over two weeks on 'kajabi quiz results', 'kajabi quiz retake' and 'pre test post test report training'; in parallel, a 30-day count of freelancer.com jobs for pre/post tests or results dashboards on course platforms.",
+        "successCriteria": "Click-through of 2% or more, 10 waitlist sign-ups and 3 price-button clicks; or 3 more independent paid jobs within 30 days. Stop if Kajabi adds attempt history.",
+        "cost": "About $150 and a domain, plus one build day."
+      },
+      "moat": "Thin: partner-scoped reports and each provider's accumulated attempt history.",
+      "compliance": [
+        "GDPR and UK GDPR: adult learners' names, emails and scores shared with referral partners need notice and a lawful basis; offer a data processing agreement.",
+        "Exclude programmes for minors (COPPA).",
+        "Accessibility: WCAG 2.1 AA for the test-taking screens.",
+        "Record retention: keep attempts append-only and exportable for certificate audits."
+      ],
+      "risks": [
+        {
+          "risk": "No customer has complained; the one buyer wanted a one-off staff dashboard.",
+          "mitigation": "Run the price test and the job count before building."
+        },
+        {
+          "risk": "Learners sign in twice, and an outside test cannot gate Kajabi progress.",
+          "mitigation": "Magic links matched by email; state the limit on the landing page."
+        },
+        {
+          "risk": "Kajabi adds attempt history.",
+          "mitigation": "Support other course platforms (Thinkific below Plus, Teachable)."
+        },
+        {
+          "risk": "Cheap quiz tools add pre/post reports.",
+          "mitigation": "Compete on partner-scoped views and the critical-question rule."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "No dated complaint from a provider in 23 searches across research and review; the only customer signal is a paid job (https://www.freelancer.com/projects/airtable/Build-Kajabi-Student-Results-Dashboard).",
+        "willingnessToPay": "One dated paid job for the task, low budget and one-off (https://www.freelancer.com/projects/airtable/Build-Kajabi-Student-Results-Dashboard); Thinkific sells attempt history on Plus only (https://www.thinkific.com/pricing/).",
+        "reachability": "Self-serve search and a landing page; Kajabi has no app marketplace and its Experts directory is for service providers (https://help.kajabi.com/en/articles/17175726-partner-program-overview).",
+        "competitiveGap": "Attempt limits, kept attempts, groups and certificates are sold at $17 to $25 a month (https://www.flexiquiz.com/Home/Plans) and Google Forms does the core free; only pairing, the critical-question rule and partner views remain, and pre/post analysis exists for WordPress (https://ibo.wordpress.org/plugins/pressprimer-quiz/).",
+        "feasibility": "Kajabi's API and webhooks carry no quiz data (https://developers.kajabi.com/llms.txt), so the app hosts the tests and uses tag webhooks for the roster; about 6 days.",
+        "complianceBurden": "Adult learners' data shared with partners needs consent and a DPA; no minors or payments; the platform side is documented at https://help.kajabi.com/en/articles/17174493."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 18 to 17 (competitiveGap 3 to 2): FlexiQuiz at $17 to $25 a month limits attempts, keeps previous attempts, groups learners and issues certificates; ClassMarker shows results by group; Google Forms does the core free by hand; PressPrimer Quiz sells pre/post analysis for WordPress. The one paid job is a one-off staff dashboard that keeps the tests inside Kajabi, not a partner-facing product, and a test hosted outside Kajabi cannot gate Kajabi progress or write back on Growth. Kajabi's MCP server has no quiz tools. Still no complaint item; research had already cut it from 21 to 18 (pain 2). Not killed: no product does the pairing, the critical-question rule and partner views for Kajabi providers."
+      },
+      "inspiredBy": "https://www.freelancer.com/projects/airtable/Build-Kajabi-Student-Results-Dashboard",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4: no complaint item",
+          "only one independent customer page (the paid job)",
+          "competitiveGap 2: hosted testing is a commodity"
+        ],
+        "closedBy": "The 30-day job count and the landing test: 3 more independent paid jobs for pre/post results on course platforms, or 10 waitlist sign-ups with 3 price-button clicks, would support willingnessToPay 4 or 3; a dated complaint from a provider about reporting outcomes to partners, read but never replied to, would lift pain to 3."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Client Manager Portal for Tutor LMS Training Sellers",
+      "slug": "tutor-lms-client-manager-portal",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Teaching Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": true,
+        "notes": {
+          "stateful": "Client companies, seat pools, managers, invites and the history of seat reassignments are kept.",
+          "connected": "A small free companion plugin on the trainer's Tutor LMS site enrols and unenrols users and pushes completion, quiz and certificate events to the portal.",
+          "unattended": "A nightly job reconciles enrolments and progress, and a weekly email summarises each client's progress for its manager.",
+          "shared": "The trainer sets up client companies; each client's manager sees only their own staff."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One client, one manager",
+          "delivers": "The trainer connects a Tutor site through the companion plugin, creates a client company with a seat count and invites its manager.",
+          "acceptance": "Deployed; the manager signs in and sees the empty seat pool; the plugin's signed requests are verified."
+        },
+        {
+          "n": 2,
+          "title": "Seats and invites",
+          "delivers": "The manager invites staff by email; accepting enrols them in the client's courses on the Tutor site; removing a person frees the seat.",
+          "acceptance": "Inviting beyond the seat count is refused; removing and re-inviting enrols the new person and unenrols the old one."
+        },
+        {
+          "n": 3,
+          "title": "Progress view",
+          "delivers": "The plugin pushes completion, quiz attempts and certificate links; managers see their own staff only.",
+          "acceptance": "A row-level security test shows a manager cannot read another client's learner; a completed course appears within a minute."
+        },
+        {
+          "n": 4,
+          "title": "Nightly reconcile and weekly email",
+          "delivers": "A scheduled job reconciles enrolments with the Tutor site and emails each manager a weekly summary.",
+          "acceptance": "A seeded mismatch is corrected and reported once; each manager gets one email a week."
+        },
+        {
+          "n": 5,
+          "title": "Trainer dashboard and billing",
+          "delivers": "The trainer's view across clients, CSV export and a checkout for the trainer's plan.",
+          "acceptance": "A test-mode purchase unlocks 5 client companies; the CSV matches the portal."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Trainer README, phone layout, WCAG 2.1 AA pass and a walkthrough test.",
+          "acceptance": "The walkthrough passes from plugin install to manager report; axe reports no serious issues."
+        }
+      ],
+      "summary": "A client-company manager portal for small training sellers on Tutor LMS: each employer's manager gets a seat pool to invite and swap staff, and sees their own people's completion, quiz scores and certificates.",
+      "public": {
+        "summary": "Let each company you train see and manage its own people's progress.",
+        "problem": "You sell your online courses to companies, but your course site only knows students, instructors and you. When a client asks how their staff are doing, you export a spreadsheet by hand. When someone leaves, you swap them out yourself.",
+        "forWhom": "Small training companies and solo trainers who sell courses to employers from their own WordPress site.",
+        "benefits": [
+          "A login for each client's manager",
+          "Managers add and swap their own staff",
+          "Progress, quiz scores and certificates for their people only",
+          "No more weekly spreadsheets"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Tutor LMS supports only one-to-one instructor and student roles: vendor support says it 'does not have any option' for group management and that organisation-based groups 'would require custom development'. A corporate training builder wants learners grouped 'based on their organization', with a manager per group who sees only that group's completion, quiz results and certificates, and a training company with several Pro licences calls the feature 'needed by any kind of training company'; the only request within 90 days comes from a school network with the same gap.",
+      "description": "A hosted portal with a small free companion plugin for the trainer's Tutor LMS Pro site. The trainer creates client companies with seat counts; each client's manager signs in, invites staff by email and swaps a leaver for a new hire, and the plugin enrols and unenrols them on the Tutor site and pushes completion, quiz attempts and certificate links back. Managers see only their own staff; a nightly job reconciles enrolments and a weekly email summarises progress. The companion plugin is the single integration point, so the portal does not depend on Tutor's token login, which changed on 2026-10-27. Schools and minors are out of scope.",
+      "targetCustomer": "Small training companies and solo trainers on Tutor LMS Pro who sell seats to several employer clients and will not migrate to another LMS, because their sales, memberships, certificates and theme are in Tutor.",
+      "buyer": "The trainer, from their own revenue.",
+      "whyNow": "Tutor LMS 4.x (2026) added no groups, seats or manager role, and its 2026 plans name only the learner experience; meanwhile Masteriyo and the new Rooster LMS (2026-11-02) offer organisation seats with importers from Tutor, so trainers who stay on Tutor need the missing piece.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://wordpress.org/support/topic/school-admin-access/",
+          "source": "wordpress.org",
+          "author": "poster A",
+          "date": "2026-11-11",
+          "kind": "complaint",
+          "summary": "Operator of a multi-school network (an adjacent customer, not a training seller): wants separate per-school dashboards and admins; vendor support says Tutor has no group management and it would need custom development."
+        },
+        {
+          "url": "https://wordpress.org/support/?p=18907993",
+          "source": "wordpress.org",
+          "author": "poster B",
+          "date": "2026-05-14",
+          "kind": "complaint",
+          "summary": "Builder of a corporate training setup: wants learners grouped by organisation, each with a manager who sees only that group's completion, quiz results and certificates; vendor: no built-in feature."
+        },
+        {
+          "url": "https://wordpress.org/support/topic/enabling-group-progress-tracking-in-tutor-lms/",
+          "source": "wordpress.org",
+          "author": "poster C",
+          "date": "2023-08-07",
+          "kind": "complaint",
+          "summary": "Wants one person per group to see members' progress; vendor: no group-wise tracking, and no external plugin provides it."
+        },
+        {
+          "url": "https://wordpress.org/support/?p=16908998",
+          "source": "wordpress.org",
+          "author": "poster D",
+          "date": "2023-07-20",
+          "kind": "complaint",
+          "summary": "A training company holding several Tutor LMS Pro licences asks when group enrolment and progress by group will ship: 'needed by any kind of training company'."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "PMPro Group Accounts",
+          "url": "https://www.paidmembershipspro.com/add-ons/group-accounts/",
+          "price": "In PMPro Standard, $499 a year",
+          "gap": "Seats, invites and removal on Tutor sites; the parent sees a member list only, with no progress, quiz scores or certificates."
+        },
+        {
+          "name": "Masteriyo Groups with its free Tutor migration tool",
+          "url": "https://docs.masteriyo.com/free-addons/group-course",
+          "price": "Pro $149 a year (normally $299), https://masteriyo.com/pricing/",
+          "gap": "Does the whole job, but the trainer must move off Tutor, and certificates do not migrate."
+        },
+        {
+          "name": "LifterLMS Groups",
+          "url": "https://lifterlms.com/product/groups/",
+          "price": "$299 a year",
+          "gap": "Seats, leader invites and progress reports, on LifterLMS only."
+        },
+        {
+          "name": "TutorLMS Groups Plugin",
+          "url": "https://wppluginsforyou.com/product/tutorlms-groups-plugin/",
+          "price": "$79 a year",
+          "gap": "Group leaders for community activity; no seats, invites or leader progress view."
+        },
+        {
+          "name": "Tutor LMS Pro",
+          "url": "https://tutorlms.com/pricing/",
+          "price": "$99.50 to $399.50 a year (sale prices)",
+          "gap": "Admin-only CSV enrolment and reports; co-instructors get full edit rights, with no view-only manager role."
+        }
+      ],
+      "keyFeatures": [
+        "Client companies with seat pools",
+        "Manager invites and seat swaps, enrolled on the trainer's Tutor site",
+        "Completion, quiz scores and certificates for each client's own staff",
+        "Nightly reconciliation and a weekly manager email",
+        "A free companion plugin as the single integration point"
+      ],
+      "mvpScope": {
+        "features": [
+          "Companion plugin and signed requests",
+          "Client companies, seats and invites",
+          "Manager progress view",
+          "Nightly reconcile"
+        ],
+        "outOfScope": [
+          "Schools and minors",
+          "LearnPress (later)",
+          "Selling seats at checkout (PMPro already does it)",
+          "Multisite installs (Tutor does not support them)"
+        ],
+        "buildEstimate": "About 7 build days"
+      },
+      "techStack": "Static front end on the HintWise platform; the shared Supabase project for sign-in and per-app tables with row-level security per client company; a backend-hub endpoint on Render for the companion plugin's signed requests; a small PHP companion plugin for Tutor LMS; scheduled jobs; transactional email. No LLM.",
+      "pricing": {
+        "model": "Subscription per trainer site",
+        "pricePoint": "$19 a month for up to 5 client companies, $39 for more (assumptions to test)",
+        "rationale": "The review found $39 a month above every migration path (Masteriyo Pro $149 a year, LifterLMS Groups $299 a year), so a lower arm is tested alongside it."
+      },
+      "revenueSketch": "Estimate only: 60 trainers at an average of $25 a month is $1,500 a month. Tutor LMS has about 90,000 active installs, but the share selling to employers is unknown.",
+      "distribution": "Self-serve: a free companion plugin in the wordpress.org directory that does something useful on its own (per-company reports for the trainer) and opts in to the paid portal, which the directory's Guideline 6 allows ('Plugins that act as an interface to some external third party service… are allowed, even for paid services') while Guideline 5 rules out locked trialware; plus search pages for 'Tutor LMS groups' and 'Tutor LMS corporate training'. Tutor LMS's Facebook community: rule unknown: check before posting. Never post in the wordpress.org evidence threads.",
+      "validationTest": {
+        "method": "No outreach. A landing page, 'Client-company seats and manager reports for Tutor LMS Pro', with a waitlist and two price arms ($19 and $39 a month); a $120 Google Search ad test over 14 days on 'tutor lms groups', 'tutor lms group enrollment' and 'tutor lms corporate training'.",
+        "successCriteria": "300 visitors, 15 waitlist sign-ups and 5 price-button clicks across both arms. Stop if Tutor announces groups or the test brings fewer than 5 sign-ups.",
+        "cost": "About $135 including a domain, and an hour of setup."
+      },
+      "moat": "Thin: the companion plugin's integration and each trainer's client setup; Themeum could add groups to Tutor.",
+      "compliance": [
+        "GDPR and UK GDPR: the portal processes employees' names, emails and scores for each trainer; offer a DPA, list subprocessors, delete data when a seat is reassigned, and tell employees that their manager sees their results.",
+        "Schools and minors are out of scope (COPPA, FERPA).",
+        "Accessibility: WCAG 2.1 AA for the manager portal.",
+        "Payments: a merchant-of-record subscription for trainers."
+      ],
+      "risks": [
+        {
+          "risk": "Trainers migrate to Masteriyo, LifterLMS or Rooster instead.",
+          "mitigation": "Price below the migration paths and keep setup to one plugin install."
+        },
+        {
+          "risk": "Themeum adds groups to Tutor Pro.",
+          "mitigation": "Watch Tutor's release notes and run the test before building."
+        },
+        {
+          "risk": "Tutor changes its internals and breaks the companion plugin.",
+          "mitigation": "Use Tutor's documented hooks and test against each release."
+        },
+        {
+          "risk": "Demand from this customer is old and thin.",
+          "mitigation": "The landing test decides before any build."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "The only complaint within 90 days is a school network asking for multi-tenancy (https://wordpress.org/support/topic/school-admin-access/); complaints from training sellers are older than 180 days (https://wordpress.org/support/?p=18907993, https://wordpress.org/support/topic/enabling-group-progress-tracking-in-tutor-lms/).",
+        "willingnessToPay": "A paid job for seat-capped corporate group enrolment on Tutor, EUR 250 to 750, about a year ago (https://www.freelancer.com/projects/website-design/TutorLMS-Bulk-Course-Sales-Integration.html), and paid group add-ons on other LMSs (https://lifterlms.com/product/groups/).",
+        "reachability": "The wordpress.org directory for the free companion plugin, which Guideline 6 allows for a paid service (https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/), plus search.",
+        "competitiveGap": "Masteriyo Pro at $149 a year with a free Tutor importer (https://docs.masteriyo.com/free-addons/migration-tool), LifterLMS Groups and free Rooster LMS do the whole job off Tutor, and PMPro covers seats on Tutor (https://www.paidmembershipspro.com/documentation/add-on-docs/pmpro-group-accounts/member-experience/); only the manager progress view on Tutor is left.",
+        "feasibility": "Tutor's Pro REST API has enrolment and quiz-attempt routes but no certificate endpoint or webhooks, and its login changed on 2026-10-27 (https://tutorlms.com/docs/developer-guides/rest-apis-for-tutor-lms-pro/), so a companion plugin is needed; tight for 7 days.",
+        "complianceBurden": "A GDPR processor of employees' names, emails and scores for each trainer, with a DPA; schools and minors are excluded (the school case at https://wordpress.org/support/topic/school-admin-access/ is out of scope)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 18 to 16: pain 3 to 2 (the 2026-11-11 thread is a school network asking for multi-tenancy, not a training seller selling seats; all evidence from this customer is older than 180 days), competitiveGap 3 to 2 (Masteriyo's free migration tool imports Tutor progress and quiz attempts and its Pro groups cost $149 a year; Rooster LMS, free since 2026-11-02, has organisation seats and a Tutor importer; LifterLMS Groups is $299 a year; PMPro Group Accounts sells seats, invites and removal on Tutor sites but shows no progress). Re-scoped to a manager progress view for trainers who will not migrate. A paid job of about a year ago for seat-capped corporate group enrolment on Tutor supports willingnessToPay 3. The reviewer suggested a lower price arm than $39 a month. Not killed: every tool that does the whole job runs on another LMS. Research had already cut it from 21 to 18."
+      },
+      "inspiredBy": "https://wordpress.org/support/?p=18907993",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 2 is below 4",
+          "no complaint from this customer within 90 days (the 2026-11-11 thread is a school network)",
+          "competitiveGap 2: migration paths do the whole job for less"
+        ],
+        "closedBy": "The two-arm landing test: 15 waitlist sign-ups and 5 price-button clicks from Tutor trainers, with no Tutor groups announcement, would support pain 3 and competitiveGap 3; a dated request from a trainer selling to employers, read but never replied to, would give the recent complaint this customer lacks."
+      }
+    },
+    {
+      "n": 5,
+      "title": "Workshop Agent Passes: Capped, Expiring Coding-Assistant Keys for a Whole Class",
+      "slug": "workshop-agent-passes",
+      "category": "EdTech: Higher Ed",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Teaching Operations",
+      "smallBusiness": true,
+      "wildcard": true,
+      "wildcardReason": "It is a tool for teaching with coding agents, one of the owner's stated interests, and the owner teaches courses that use agentic coding tools; one university instructor asked on 2026-11-27 for exactly this central, capped access for a 100-student workshop, and no free tool does the whole job.",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Each class keeps its roster labels, vouchers, per-key caps and a usage ledger per key for the life of the course or workshop.",
+          "connected": "Forwards students' OpenAI-style and Anthropic-style requests, streaming and tool calls included, to the instructor's own vendor or aggregator account (bring-your-own-key).",
+          "unattended": "A scheduled job expires every voucher on the event's end date and emails the instructor a usage summary; the proxy serves students' tools without the instructor present.",
+          "engine": "Per-key spend caps enforced across streaming calls, metering of tokens and cost per key and per assignment window, and revocation that takes effect on the next request."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "summary": "An instructor uploads a roster or picks a head count and gets capped coding-assistant keys or printed vouchers that expire on the event date, run on the instructor's own vendor key, with revoking and a usage view per key.",
+      "public": {
+        "summary": "Give a whole class capped access to a coding assistant in minutes, on your own account.",
+        "problem": "You are running a coding or data workshop and every student needs an AI assistant. Free student offers need each student to verify and can take days, students should not have to set up billing, and handing out one shared key means no limits and no idea who used what.",
+        "forWhom": "Trainers, bootcamps and instructors who run programming or data workshops and short courses for adults.",
+        "benefits": [
+          "A capped key or printed voucher for every student",
+          "Keys that stop working when the workshop ends",
+          "See and limit each student's usage",
+          "Model costs stay on your own account"
+        ],
+        "audience": "education"
+      },
+      "problemStatement": "Instructors who teach with coding and data assistants have no simple way to give a class central, capped access: one university instructor running a one-day workshop for about 100 students, with the institution paying, asks 'Could the university or teacher buy API credits centrally and distribute access to students through a shared setup?' and suggests vouchers of about $50 per student. Free student offers are verified one student at a time and can take days, the cheapest paid classroom service creates keys one at a time with monthly resets, and model vendors forbid reselling access, so a classroom layer has to run on the instructor's own key.",
+      "description": "A classroom layer over the instructor's own model account. The instructor signs in, creates a class or workshop, uploads a roster (anonymous labels by default) or picks a head count, and sets a cap per student and an end date. The app issues one key per student, or a printable voucher sheet, that works against an OpenAI-compatible or Anthropic-compatible base URL, so tools that take a custom endpoint (Posit Assistant, coding-agent CLIs) work without students setting up billing. A small proxy on the platform's backend forwards each request, streaming and tool calls included, to the instructor's own vendor or aggregator key, stored encrypted; it meters tokens and cost per key, stops a key at its cap and on the end date, and lets the instructor revoke a key at once. The instructor sees usage per key and can export it per assignment window. HintWise charges a flat fee per class and resells no model access. It does not collect transcripts (that is Agent Session Review) and is not for minors.",
+      "targetCustomer": "People who run programming or data workshops and short courses for adult learners, with classes of 20 to 200, and pay by card: independent trainers, bootcamps and small training companies, and university instructors whose department card may buy API usage.",
+      "buyer": "The trainer or training company from its own budget, or a university department on a card where its rules allow; a flat fee per class.",
+      "whyNow": "Courses and workshops now ask students to work with coding agents, and students on their own plans run into usage limits; the free student offers that exist in 2026 are verified one student at a time (GitHub says the benefit 'can take several days to finish applying after verification'), and model vendors' terms forbid reselling access, so a bring-your-own-key classroom layer is the open path.",
+      "founderFit": "He teaches CS at a university, teaches courses that use agentic coding tools and has connections in the SIGCSE community, which reach CS instructors; he ships a web app alone in days.",
+      "problemEvidence": [
+        {
+          "url": "https://forum.posit.co/t/easy-access-to-posit-assistant-for-university-students/223768",
+          "source": "forum.posit.co",
+          "author": "poster A",
+          "date": "2026-11-27",
+          "kind": "complaint",
+          "summary": "University instructor running a one-day RStudio workshop for about 100 students, the institution covering costs: asks for a practical, affordable way to buy credits centrally and give students access, with prepaid vouchers of about $50 per student as an example. No staff reply and no free option offered as of 2026-12-01."
+        },
+        {
+          "url": "https://forum.posit.co/t/can-posit-ai-be-used-on-posit-cloud/211105",
+          "source": "forum.posit.co",
+          "author": "poster B",
+          "date": "2026-04-15",
+          "kind": "spend",
+          "summary": "Biostatistics instructor at a private university (a different account) plans to pay for a $20 a month assistant subscription for each student, on top of the department's Posit Cloud plan. Older than 180 days; supports willingness to pay only."
+        },
+        {
+          "url": "https://cs.brown.edu/courses/csci1970kf/agentic-spr-2026/visitors.html",
+          "source": "cs.brown.edu",
+          "author": "poster C",
+          "date": "undated",
+          "kind": "complaint",
+          "summary": "Course staff of a spring 2026 agentic-programming course: students on $20 a month plans hit 'token/plan limits' that 'curtailed some of what we asked them to do'. Undated page, weak."
+        },
+        {
+          "url": "https://standardcompute.com/llm-api-for-classrooms",
+          "source": "standardcompute.com",
+          "author": "unknown",
+          "date": "2026-10-13",
+          "kind": "spend",
+          "summary": "A paid self-serve service for this job: per-student keys with monthly limits, card only and no purchase orders, at usage plus 7.5% or a plan per key from $19 a month; keys are made one at a time and limits reset monthly."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Standard Compute (classrooms)",
+          "url": "https://standardcompute.com/llm-api-for-classrooms",
+          "price": "Usage plus 7.5%, or from $19 per key a month",
+          "gap": "Keys created one at a time ('about a minute per student'), limits reset monthly and cannot end on an event date, no roster import or vouchers."
+        },
+        {
+          "name": "OpenRouter",
+          "url": "https://openrouter.ai/pricing",
+          "price": "5.5% fee on credit purchases (Standard)",
+          "gap": "Per-key credit caps through its management API on paid plans; bulk keys for a class need a script, and the Free plan has no budgets or management keys."
+        },
+        {
+          "name": "LiteLLM proxy",
+          "url": "https://docs.litellm.ai/docs/proxy/users",
+          "price": "Free, self-hosted",
+          "gap": "Virtual keys with budgets, but someone has to host and run it with a database; no classroom interface."
+        },
+        {
+          "name": "GitHub Copilot Student",
+          "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students",
+          "price": "Free for verified students",
+          "gap": "Each student verifies individually and the benefit can take several days; teachers cannot assign it, so it does not suit a one-day workshop."
+        },
+        {
+          "name": "OpenAI Codex for university students",
+          "url": "https://help.openai.com/en/articles/20001147-codex-for-university-students",
+          "price": "Free $100 of credits for verified students",
+          "gap": "US and Canada degree students only, verified one by one, cannot be shared or transferred; no instructor control; bootcamps excluded."
+        },
+        {
+          "name": "Google's unpaid Gemini API key",
+          "url": "https://geminicli.com/docs/resources/quota-and-pricing",
+          "price": "Free, 250 requests per user a day on a fast-tier model",
+          "gap": "One vendor; each student makes their own key; the instructor has no cap, revoke or usage view."
+        }
+      ],
+      "keyFeatures": [
+        "A capped key or printable voucher for each student, from a roster or a head count",
+        "Keys that expire on the event's end date",
+        "One OpenAI-compatible and Anthropic-compatible base URL for students' tools",
+        "Usage per key, with export per assignment window",
+        "Instant revoke, with model spend on the instructor's own account"
+      ],
+      "mvpScope": {
+        "features": [
+          "Class creation with head count or anonymous roster labels",
+          "Voucher keys with a cap and an end date",
+          "Bring-your-own-key proxy for OpenAI-style and Anthropic-style requests, streaming included",
+          "Usage per key and revoke",
+          "End-of-event expiry and usage email"
+        ],
+        "outOfScope": [
+          "Reselling model access or holding a HintWise model account for customers (vendor terms forbid it)",
+          "Collecting agent transcripts (Agent Session Review)",
+          "Hint budgets for students (Hint Token Economy)",
+          "Named student records and workshops for minors"
+        ],
+        "buildEstimate": "About 7 build days"
+      },
+      "techStack": "Static front end on the HintWise platform; the shared Supabase project for instructor sign-in and per-app tables (classes, vouchers, usage ledger) with row-level security; a backend-hub proxy on Render that authenticates voucher keys, enforces caps and forwards streaming OpenAI-style and Anthropic-style requests to the instructor's own key, stored encrypted; a scheduled job for expiry; transactional email.",
+      "pricing": {
+        "model": "Flat fee per class or workshop; model spend stays on the instructor's own account",
+        "pricePoint": "$29 per class (an assumption to test)",
+        "rationale": "Below Standard Compute's 7.5% markup on a typical class (its own estimate is about $10.59 per student per week on its default model), and simple for a one-day workshop."
+      },
+      "revenueSketch": "Estimate only: 40 classes a month at $29 is $1,160 a month. There is no evidence yet of how many card-paying trainers or bootcamps would buy it.",
+      "distribution": "Self-serve search: a landing page for 'API keys for a class', 'give students access to a coding assistant' and 'workshop AI credits', with a small search-ad test. CS educators through the owner's SIGCSE network; CS Educators Stack Exchange allows a product mention only with the affiliation disclosed (https://cseducators.stackexchange.com/help/promotion); Posit Community has no rule beyond 'Don't post spam' (https://forum.posit.co/faq). Never reply to or contact the poster of the evidence thread.",
+      "validationTest": {
+        "method": "No outreach. A landing page with a waitlist and a '$29 per class' button; $100 to $150 of search ads over three weeks on the phrases above; in parallel, a 30-day read-only watch of forum.posit.co, GitHub Community discussions and CS Educators Stack Exchange for dated instructor requests for central, capped class access.",
+        "successCriteria": "10 waitlist sign-ups, at least half from trainers, bootcamps or departments, and 3 price-button clicks in 30 days; or a second dated, independent instructor request within the 30 days. Stop if Standard Compute or OpenRouter ships bulk vouchers that expire on a date.",
+        "cost": "About $150 and a domain, plus one build day for the page."
+      },
+      "moat": "Thin: the classroom workflow (rosters, vouchers, expiry, per-assignment usage) and preset endpoints for students' tools; a paid gateway could add bulk keys quickly.",
+      "compliance": [
+        "Vendor terms: Anthropic's Commercial Terms (D.4) bar reselling the Services without approval and OpenAI's Services Agreement (3.1) bars reselling or leasing account access, so the product runs only on the instructor's own key and charges a software fee (https://www.anthropic.com/legal/commercial-terms?facet2=pdf, https://openai.com/policies/services-agreement/).",
+        "Key custody: encrypt instructors' vendor keys at rest, never log them, and let the instructor rotate or delete them at once.",
+        "Minors excluded: vendors' age rules (OpenAI 3.3(c) parental consent).",
+        "Student data: anonymous labels by default and no transcripts, which keeps FERPA and GDPR exposure light; offer a data processing agreement for EU workshops.",
+        "Institutional rules: some universities require IT review of AI tools whatever the payment method (https://www2.cortland.edu/offices/purchasing-office/subscriptions-renewals-it-purchases); sell first to card buyers."
+      ],
+      "risks": [
+        {
+          "risk": "Standard Compute or OpenRouter adds bulk vouchers with end dates.",
+          "mitigation": "Run the landing test first; compete on the classroom workflow and multi-vendor endpoints."
+        },
+        {
+          "risk": "Streaming agent traffic from 100 to 200 students at once overloads a small Render service.",
+          "mitigation": "Load-test one class before launch and cap concurrent requests per class."
+        },
+        {
+          "risk": "Vendors change terms or block proxied keys.",
+          "mitigation": "Bring-your-own-key only, documented; support an aggregator account as the instructor's key."
+        },
+        {
+          "risk": "University buyers cannot pay by card without IT review.",
+          "mitigation": "Aim the first sales at trainers and bootcamps; publish a security and data note for IT reviews."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 1,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "One recent, dated, independent instructor complaint (https://forum.posit.co/t/easy-access-to-posit-assistant-for-university-students/223768, 2026-11-27); the one reply agreeing is not independent, and no second instructor complaint within 90 days was found.",
+        "willingnessToPay": "One paid self-serve service for exactly this job (https://standardcompute.com/llm-api-for-classrooms), plus an instructor's older plan to pay $20 a month per student (https://forum.posit.co/t/can-posit-ai-be-used-on-posit-cloud/211105); no paid job found.",
+        "reachability": "CS instructors through the owner's SIGCSE network, but some universities require IT review of AI tools whatever the payment method (https://www2.cortland.edu/offices/purchasing-office/subscriptions-renewals-it-purchases); trainers and bootcamps only through self-serve search.",
+        "competitiveGap": "Paid tools at a similar price do most of the job (https://standardcompute.com/llm-api-for-classrooms, https://openrouter.ai/pricing) and free tools each do part (https://docs.litellm.ai/docs/proxy/users, https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students); the gap is bulk vouchers that expire on the event date.",
+        "feasibility": "Students' tools accept a custom endpoint (https://assistant.posit.co/docs/getting-started/providers), but vendors bar resale (https://www.anthropic.com/legal/commercial-terms?facet2=pdf), so the build needs encrypted bring-your-own-key custody and both vendors' streaming formats at class scale; tight for 7 days.",
+        "complianceBurden": "Light with anonymous labels and no transcripts, but custody of instructors' master keys, vendors' age rules (https://openai.com/policies/services-agreement/) and institutional IT review add work."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Research, under the regular rule, ended it at 18 (competitiveGap 1) because Standard Compute sells capped per-student keys by card, OpenRouter caps credit per key, LiteLLM is free self-hosted and campus gateways exist. As the wildcard (review 2 of 2, after the first wildcard was killed), the review applied the relaxed rule: no free tool does the whole job for this customer as well (free student offers need individual verification and give the instructor no control; free tiers and free gateways have no per-key caps), so it is a rescore, 18 to 16: reachability 4 to 3 (university card purchases of AI tools often need IT review) and feasibility 4 to 3 (Anthropic's and OpenAI's terms bar reselling model access, so the build must be bring-your-own-key). Re-scoped to card-paying trainers, bootcamps and departments running workshops for adult learners; agent transcripts were removed as a duplicate of Agent Session Review (2026-10-22). Gaps that remain: Standard Compute makes keys one at a time with monthly resets, and OpenRouter needs a script and a paid plan for bulk keys."
+      },
+      "inspiredBy": "https://forum.posit.co/t/easy-access-to-posit-assistant-for-university-students/223768",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 3 is below 4: one recent independent complaint",
+          "competitiveGap 1: paid gateways at a similar price do most of the job",
+          "no evidence item from the card-paying segment (trainers, bootcamps)"
+        ],
+        "closedBy": "The landing and ad test: 10 waitlist sign-ups with at least half from trainers, bootcamps or departments, and 3 price-button clicks in 30 days, would support willingnessToPay and reachability; a second dated, independent instructor request found in the read-only watch would lift pain to 4."
+      },
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Class and vouchers",
+          "delivers": "An instructor signs in, creates a class with a head count, a cap per student and an end date, and downloads a voucher sheet of anonymous keys.",
+          "acceptance": "Deployed; a class of 30 yields 30 distinct keys, each shown once and stored only as a hash."
+        },
+        {
+          "n": 2,
+          "title": "Bring-your-own-key proxy",
+          "delivers": "A backend-hub endpoint that accepts a voucher key on OpenAI-style and Anthropic-style routes and forwards the request, streaming included, to the instructor's own key, stored encrypted.",
+          "acceptance": "A streamed request and a tool-call request through a voucher both return the vendor's response unchanged; the instructor's key never appears in logs."
+        },
+        {
+          "n": 3,
+          "title": "Caps and metering",
+          "delivers": "Tokens and cost metered per key from the vendor's usage fields; a key that reaches its cap is refused with a clear message.",
+          "acceptance": "Unit tests: a key at 99% of its cap is served once more and then refused; usage totals match the vendor's reported usage on a sample."
+        },
+        {
+          "n": 4,
+          "title": "Revoke and expiry",
+          "delivers": "Instant revoke of one key or a whole class, and a scheduled job that expires every key on the end date and emails the instructor a usage summary.",
+          "acceptance": "A revoked key is refused on its next request; a simulated end date expires all keys and sends one email."
+        },
+        {
+          "n": 5,
+          "title": "Usage view and export",
+          "delivers": "A per-key usage table with assignment windows the instructor defines, and CSV export.",
+          "acceptance": "A row-level security test shows one instructor cannot read another's class; the export matches the table."
+        },
+        {
+          "n": 6,
+          "title": "Tool setup pages and load check",
+          "delivers": "Copy-paste setup notes for tools that take a custom base URL, and a load test of one class.",
+          "acceptance": "Posit Assistant and one coding-agent CLI work through a voucher; 100 concurrent streamed requests complete without errors on the Render plan."
+        }
+      ]
+    }
+  ],
+  "runNotes": {
+    "weekday": "Tuesday",
+    "domainLens": "Teaching and training anywhere: K-12, corporate L&D, tutoring, homeschool",
+    "focusSources": [
+      "A14 Plugin and add-on support forums",
+      "B1 Teachers Pay Teachers and Etsy",
+      "C10 Change events: shutdowns, price rises, removed free tiers"
+    ],
+    "searches": [
+      "boards-gatherer: \"canny.io feature request course platform students certificate 2026\" (A16): 0 useful.",
+      "boards-gatherer: \"feature request board music school OR dance studio software \"upvote\" 2026\" (A16, small business): 0.",
+      "boards-gatherer: \"site:canny.io students parents lessons feature request\" (A16, small business): 0 usable. It found the Teachworks board, which answered 403.",
+      "boards-gatherer: \"site:featurebase.app tutors OR \"driving school\" OR \"music lessons\" OR homeschool\" (A16, small business): 0.",
+      "boards-gatherer: \"course creators feature request board Podia OR Thinkific OR Teachable OR Kajabi OR LearnWorlds \"feature requests\" votes\" (A16, small business): 0. The Kajabi portal is for staff only.",
+      "boards-gatherer: \"\"ideas\" portal vote Jackrabbit OR Pike13 OR iClassPro OR Gymdesk OR \"Studio Director\" feature request swim gymnastics martial arts\" (A16, small business): 0.",
+      "boards-gatherer: \"\"Powered by Discourse\" community forum music teachers OR tutors OR homeschool OR \"online course creators\" OR instructors\" (A13): 0. It returned Skool groups.",
+      "boards-gatherer: \"systeme.io OR payhip OR \"LearnDash\" OR \"Tutor LMS\" public feature request board course creators vote roadmap\" (A16, small business): 0.",
+      "boards-gatherer: \"students lessons teacher studio tutoring feature request\", allowed_domains set to the board hosts (A16, small business): 1, leading to the ClickFunnels board.",
+      "boards-gatherer: \"ESA ClassWallet OR Odyssey OR \"Step Up\" invoice tutors microschool feature request\", allowed_domains set to the board hosts (A16, small business): 0.",
+      "boards-gatherer: \"course creator students certificate quiz community members 2026\", allowed_domains set to the board hosts (A16): 0. Nolt boards answered 403.",
+      "boards-gatherer: \"driving instructor pupils OR swim school OR dance studio recital feature request\", allowed_domains set to the board hosts plus ideas.aha.io (A16, small business): 1, the DanceStudio-Pro portal, which gave 6 usable items.",
+      "change-gatherer: \"course platform price increase 2026 creators Teachable Thinkific Kajabi Podia new pricing announcement\". C10. 0 usable: secondary blogs only. Kajabi's rise (Jan 2026) is too old; Thinkific's +10% from 2026-08-13 appeared only on a competitor's blog.",
+      "change-gatherer: \"\\\"shutting down\\\" OR \\\"sunset\\\" 2026 tutoring OR studio OR classroom app announcement November 2026\". C10. 0, only items already known.",
+      "change-gatherer: \"Mindbody OR Jackrabbit OR Pike13 OR Glofox price increase 2026 studio owners email new pricing\". C10. 0.",
+      "change-gatherer: \"Remind OR Kahoot OR Quizlet OR Edpuzzle OR Padlet free plan changes teachers 2026 \\\"basic plan\\\" limit\". C10. 0: pricing trackers only.",
+      "change-gatherer: \"Udemy instructors revenue share change 2026 Coursera merger instructor announcement\". C10. 0 (1 fetched, old).",
+      "change-gatherer: \"Outschool OR Preply OR Wyzant OR Varsity Tutors tutors fee change 2026 announcement teachers commission\". C10. 0.",
+      "change-gatherer: \"Texas Education Freedom Accounts 2026-27 vendor provider registration tutors requirements comptroller\". C5. 3.",
+      "change-gatherer: \"Jackrabbit Class OR iClassPro OR Sawyer OR DanceStudio-Pro OR Amilia \\\"price increase\\\" OR \\\"shutting down\\\" OR \\\"sunsetting\\\" 2026 studio software\". C10. 0.",
+      "change-gatherer: \"gov.uk Employment Rights Act October 2026 \\\"all reasonable steps\\\" sexual harassment employers training implementation roadmap\". C5. 2.",
+      "change-gatherer: \"new state law 2027 background checks required private tutors OR music instructors OR youth sports coaches OR \\\"youth service organizations\\\" effective January 1 2027\". C5. 2.",
+      "change-gatherer: \"education savings account 2026-27 new vendor requirements tutors marketplace ClassWallet OR Odyssey OR \\\"Student First\\\" change providers must re-apply\". C5. 3.",
+      "change-gatherer: \"TalentLMS OR MoodleCloud OR \\\"Articulate 360\\\" OR \\\"Adobe Captivate\\\" OR LearnDash price increase OR \\\"end of life\\\" OR \\\"free plan\\\" discontinued 2026\". C10. 0: Articulate's change dates from 2024.",
+      "change-gatherer: \"Patreon creators must switch to subscription billing November 2026 deadline Apple per-creation billing\". C10. 0 usable: Patreon's pages returned 403.",
+      "change-gatherer: \"Acuity Scheduling OR Calendly OR Zoom OR SimplyBook price increase OR plan change announced October OR November 2026 small business users\". C10. 0: the tracker contradicts itself.",
+      "change-gatherer: \"continuing education providers new rule 2027 must report attendance rosters within days state board approved provider requirements change small CE providers\". C5/C6. 0.",
+      "change-gatherer: \"Hochul S5257 background checks dance studios martial arts tutoring centers sex offender registry signed OR vetoed\". C5. 1 (the bill text).",
+      "change-gatherer: \"TutorBird OR Teachworks OR \\\"My Music Staff\\\" OR TutorCruncher OR \\\"Teach 'n Go\\\" new pricing 2026 price increase announcement customers\". C10. 0.",
+      "interests-gatherer: \"ADA Title II web accessibility rule compliance date 2027 interim final rule DOJ course materials\". Aimed at C6. 1 useful hit (Federal Register / govinfo).",
+      "interests-gatherer: \"European Accessibility Act online course creators e-learning platform compliance 2026 small business Teachable Thinkific Kajabi\". Aimed at C5. 1 useful hit (Level Access).",
+      "interests-gatherer: \"instructors students coding agents Claude Code Codex course assignments review agent transcripts grading 2026 forum\". Developer tools for teaching (A13 intent). 1 marginal hit (Brown course page).",
+      "interests-gatherer: \"faculty overwhelmed remediating course materials ADA Title II 2027 deadline slides PDFs math alt text fall 2026\". Aimed at C6 and A11. 0 hits: institutional guidance pages only.",
+      "interests-gatherer: \"Teachers Pay Teachers sellers accessible PDF screen reader Title II districts require accessible resources 2026\". Aimed at A11 and C6. 0 hits.",
+      "interests-gatherer: \"\\\"GitHub Classroom\\\" 2026 retire OR sunset OR deprecated OR \\\"no longer\\\" instructors alternative\". Developer tools for teaching. 0 new hits: the shutdown is already mined by published ideas.",
+      "interests-gatherer: \"\\\"European Accessibility Act\\\" course creator forum \\\"my course\\\" accessibility statement LearnWorlds OR Kajabi OR Thinkific OR Podia community 2026\". Aimed at C5 and A13. 1 hit (Thinkific statement); no forum complaints.",
+      "interests-gatherer: \"graduate school thesis dissertation accessibility requirement alt text tagged PDF ADA Title II new requirement 2026 ETD submission\". Aimed at C6. 1 hit (CGS slides).",
+      "plugins-gatherer: site:wordpress.org/support/topic tutor lms group enrollment company employees seats | A14 | 2 useful",
+      "plugins-gatherer: forum.squarespace.com courses quiz certificate completion feature missing 2026 | A14 | 0 (only hit was 403)",
+      "plugins-gatherer: \"Tutor LMS\" groups add-on group leader bulk seats purchase plugin | A14 / competitors | 2 (LifterLMS, Masteriyo)",
+      "plugins-gatherer: wordpress.org support tutor lms \"manager\" OR \"team leader\" OR \"organization\" learners progress report 2026 | A14 | 0 new",
+      "plugins-gatherer: chromewebstore.google.com Skool community owners extension | A6 | 1 (context)",
+      "plugins-gatherer: chromewebstore.google.com extension for Preply OR italki tutors lessons calendar | A6 | 0",
+      "plugins-gatherer: LMS plugin \"end of life\" OR \"discontinued\" OR \"sunset\" 2026 WordPress course sellers migrate | A14 | 1 (Academy closure)",
+      "plugins-gatherer: moodle.org mod/forum discuss 2026 MoodleCloud cannot install plugin training company need | A14 | 0 usable (moodle.org returned 403)",
+      "plugins-gatherer: Canvas \"Free for Teacher\" account ending 2026 community.canvaslms.com | A14 | 1",
+      "plugins-gatherer: wordpress.org/support/topic learnpress OR \"tutor lms\" buy course for multiple employees bulk purchase seats one order | A14 | 0 direct (competitor context only)",
+      "plugins-gatherer: Skool classroom quizzes certificates missing feature course creators 2026 reddit | A6 / A14 | 0",
+      "plugins-gatherer: Thinkific OR Teachable feature request community 2026 \"please add\" course creators group seats OR cohort OR certificate | A14 | 0 complaints (vendor posts only)",
+      "plugins-gatherer: Outschool educators change 2026 policy fee teachers upset announcement | A14 | 0",
+      "plugins-gatherer: wordpress.org support \"Stato-Regioni\" OR \"sicurezza sul lavoro\" e-learning tracciamento report LMS plugin | A14 | 1 (mandate context, competitors)",
+      "plugins-gatherer: \"for Tutor LMS\" group management OR \"team enrollment\" OR \"group courses\" addon plugin | A14 | 1 (YaqeenTech)",
+      "plugins-gatherer: wordpress.org/support/topic tutor lms OR learnpress \"time spent\" OR \"seat time\" lesson tracking report students | A14 | 1 (activitytime)",
+      "spend-gatherer: Declared Age Range Play Age Signals SDK pricing paid service app developers 2026 | watchlist, vendor pricing | 0 |",
+      "spend-gatherer: \"App Store Accountability Act\" compliance SDK pricing per month developers age assurance vendor | watchlist, vendor pricing | 0 (one forum thread, too old) |",
+      "spend-gatherer: Texas Education Freedom Accounts tutoring microschool vendor providers application payment problems November 2026 | mandate discovery (news) | 2 |",
+      "spend-gatherer: Canvas \"Free for Teacher\" accounts ending 2026 instructors moving courses | change event | 2 |",
+      "spend-gatherer: \"Canvas Lite\" Instructure price launch former Free-for-Teacher users tutors | change event | 1 |",
+      "spend-gatherer: \"Canvas Lite\" community.instructure.com missing feature tutor homeschool October 2026 | complaints | 0 |",
+      "spend-gatherer: site:apps.shopify.com online courses sell courses students lessons | B12 | 0 (crowded) |",
+      "spend-gatherer: platform shutting down 2026 tutors music teachers studios \"export your data\" before deadline | change event | 0 |",
+      "spend-gatherer: Kajabi assessments results export all students retake grade certificate workaround 2026 | lead A | 3 |",
+      "spend-gatherer: Workforce Pell short-term program approval training providers outcomes completion placement reporting burden November 2026 | mandate | 0 (buyers are institutions) |",
+      "spend-gatherer: microschool tutor vendor ESA payment delay ClassWallet OR Odyssey invoice October 2026 | lead B | 2 |",
+      "spend-gatherer: 2025 Standards for RTOs Credential Policy trainers deadline 2026 2027 small RTO compliance evidence industry currency | mandate (Australian training providers) | 0 |",
+      "spend-gatherer: new automatic renewal law 2026 online cancellation martial arts school dance studio memberships compliance small business | mandate | 1 |",
+      "canvas-lite-research: `Canvas Lite Instructure free independent educators features export course`: 2 useful (export KB, briefglance).",
+      "canvas-lite-research: `\"Canvas Lite\" FAQ instructure.com`: 0.",
+      "canvas-lite-research: `imscc file viewer common cartridge viewer online free open Canvas export`: 2 (CCReader, filext).",
+      "canvas-lite-research: `Canvas Free-for-Teacher discontinued alternative 2026 tutors homeschool`: 1 (context).",
+      "canvas-lite-research: `\"Canvas Lite\" teachers reddit OR homeschool OR tutor 2026` (extended): 4 (try-canvas, Instructure blog, acatudy, press).",
+      "canvas-lite-research: `instructure common-cartridge-viewer github`: 1.",
+      "canvas-lite-research: Reddit-only search: error, domain not accessible.",
+      "canvas-lite-research: `\"Canvas Lite\" homeschool co-op teachers complaint import \"Free for Teacher\" forum November 2026` (extended): 1 (lextures PR).",
+      "esa-provider-desk-research: Odyssey vendor how do I get paid invoice family marketplace support.withodyssey.com tutor: 3 useful hits",
+      "esa-provider-desk-research: ClassWallet vendor portal submit invoice ESA tutor get paid directly \"vendor\" Arizona Empowerment Scholarship: 3 useful hits",
+      "esa-provider-desk-research: Tennessee Education Freedom Scholarship service provider invoice portal tutor payment 2026-27: 2 useful hits",
+      "esa-provider-desk-research: ESA invoicing software for tutors microschools ClassWallet Odyssey \"ESA\" invoices automate 2026: 2 useful hits",
+      "esa-provider-desk-research: ClassWallet vendor help \"payment reports\" OR \"payment request\" vendor portal ESA provider track invoice status: 0 useful hits",
+      "esa-provider-desk-research: support.withodyssey.com vendor fulfill order service tutoring \"Stripe\" paid after fulfillment (domain-restricted): 1 useful hit, all URLs 404",
+      "esa-provider-desk-research: tutor OR microschool \"ClassWallet\" invoice rejected OR \"still waiting\" OR \"haven't been paid\" ESA 2026 reddit: 2 useful hits",
+      "esa-provider-desk-research: Texas education freedom accounts vendors tutors payment delays Odyssey complaints November 2026: 1 useful hit",
+      "esa-provider-desk-research: Tennessee EFS service providers tutors not paid invoices delays \"Student First\" October 2026: 1 useful hit",
+      "esa-provider-desk-research: ESA invoice template tutor ClassWallet etsy OR teacherspayteachers \"ESA\" invoice template microschool: 0 useful hits (no templates)",
+      "esa-provider-desk-research: microschool management software \"ESA\" billing families ClassWallet Odyssey invoices feature (...): 1 useful hit",
+      "esa-provider-desk-research: reddit r/Tutoring rules self-promotion advertising tutoring business software: 0 useful hits",
+      "kajabi-results-research: Kajabi quiz retake previous attempts results history pre-test post-test [2]",
+      "kajabi-results-research: Kajabi API webhook quiz submission fields developers [4]",
+      "kajabi-results-research: Kajabi quiz results frustrating can't see previous attempts reddit [0]",
+      "kajabi-results-research: Thinkific OR Teachable quiz \"all attempts\" report feature request course creator [0 on target, 3 adjacent]",
+      "kajabi-results-research: Thinkific community quiz retake overwrite first attempt score pre-assessment post-assessment report [0]",
+      "kajabi-results-research: Kajabi review \"quizzes\" limited reporting certificates course creator cons 2026 [0]",
+      "kajabi-results-research: Kajabi app marketplace third-party apps developers partner program 2026 [2]",
+      "kajabi-results-research: Kajabi automation \"quiz\" trigger completed passed failed \"send webhook\" action [3]",
+      "kajabi-results-research: \"pre-test\" \"post-test\" Kajabi OR Thinkific OR Teachable OR Podia OR LearnWorlds course quiz compare scores [0]",
+      "kajabi-results-research: quiz attempts history report retake scores (limited to Thinkific, Teachable and LearnWorlds domains) [4]",
+      "kajabi-results-research: online testing tool training companies certificates all attempts results by group ClassMarker FlexiQuiz pricing [2]",
+      "kajabi-results-research: Kajabi assessments sunset quizzes migration complaint course creators 2026 \"assessment\" results lost [1, no complaints]",
+      "spend-pass-gatherer: \"Mindbody data migration service paid switch studio software clients memberships\" (B13): 3 useful hits (Mindbody, Zipper, Hackceleration).",
+      "spend-pass-gatherer: \"volunteer background check tracking software pricing small youth organization studio instructors\" (B12): 3 useful hits (VolunteerBadge listings, the VCU Sterling page, Bchex on G2).",
+      "spend-pass-gatherer: \"instructor give students AI coding assistant access per-student API key spending limit classroom workshop paid plan\" (B13): 2 useful hits (standardcompute.com, Codio docs). The others were in-house university gateways, which are not spend.",
+      "spend-pass-gatherer: `K-12 computer science teachers rubric grading feedback on student coding projects paid plan pricing (CodeHS OR Codio OR \"Web Lab\")` (B13): 2 useful hits (the CodeHS help article, Codio K-12 pricing).",
+      "spend-pass-gatherer: \"lockdown browser assistive technology compatibility testing before exams accommodations text-to-speech Safe Exam Browser paid tool service\" (B12/B13): 0 useful hits.",
+      "thesis-pass-research: graduate school thesis dissertation accessibility requirement alt text appendix Acrobat accessibility report 2026: about 10 useful.",
+      "thesis-pass-research: dissertation \"appendix\" \"alt text\" \"long description\" graduate school figures accessibility requirement: 4 useful.",
+      "thesis-pass-research: ProQuest ETD Administrator PDF accessibility review tool release 2026: 3 useful.",
+      "thesis-pass-research: Adobe Acrobat Pro pricing plans students individuals per month (adobe.com only): 2 useful.",
+      "thesis-pass-research: accessible dissertation thesis PDF checker tool for graduate students 2026 WCAG alt text app (extended): 5 useful.",
+      "thesis-pass-research: reddit dissertation accessibility requirement graduate school Acrobat checker alt text \"thesis\" frustrated 2026 (extended): 0 Reddit hits, 3 mandate pages (not fetched).",
+      "thesis-pass-research: reddit.com-only query: error, reddit.com is not reachable from the search tool (counted against the budget).",
+      "thesis-pass-research: export list of all alt text from Word document or PDF figures table of alt text tool: 1 useful (Adobe Community workaround, not fetched).",
+      "thesis-pass-research: Overleaf tagged PDF accessibility checker 2026 thesis template LaTeX tagging: 2 useful.",
+      "thesis-pass-research: thesis dissertation formatting service accessibility remediation WCAG ADA price per page graduate students: 4 useful.",
+      "thesis-pass-research: \"thesis\" OR \"dissertation\" accessibility checker app launch 2026 \"alt text\" appendix generator students Word LaTeX (extended): 2 useful.",
+      "thesis-pass-research: \"alternative text appendix\" OR \"alt text appendix\" OR \"appendix of alt text\" thesis dissertation graduate school: 0 useful.",
+      "tutor-team-seats-research: \"Tutor LMS group enrollment add-on corporate seats manager plugin\" (extended): 3 useful (wppluginsforyou groups and import plugins, Tutor Enrollment doc).",
+      "tutor-team-seats-research: \"Tutor LMS Pro REST API documentation enrollment endpoint quiz attempts progress API key\": 2 useful (tutorlms.com REST intro, Themeum docs).",
+      "tutor-team-seats-research: \"Tutor LMS 4.0 release new features changelog 2026\": 2 useful (tutorlms.com/releases pages).",
+      "tutor-team-seats-research: \"wordpress.org support tutor LMS \"group\" company employees manager enroll staff 2026\" (wordpress.org only): 0 useful complaints.",
+      "tutor-team-seats-research: \"wordpress.org/support/topic Tutor LMS groups corporate organization bulk enroll employees manager\": 1 useful (Tutor corporate academy blog).",
+      "tutor-team-seats-research: \"LearnPress group enrollment company manager seats \"LearnPress\" support topic\" (wordpress.org, thimpress.com): 1 useful (LearnPress 2024 thread).",
+      "tutor-team-seats-research: \"\"Tutor LMS\" \"group leader\" OR \"seats\" addon plugin buy courses for team employees\": 1 new lead (Academy LMS Group Plus, not fetched).",
+      "tutor-team-seats-research: \"LearnPress groups add-on group leader organization seats plugin 2026\": 0 useful (LearnDash only).",
+      "tutor-team-seats-research: \"Tutor LMS feature request groups organizations \"company\" employees reddit OR roadmap OR feedback\": 0.",
+      "tutor-team-seats-research: \"Paid Memberships Pro Group Accounts add-on seats parent account invite child members Tutor LMS\": 2 useful.",
+      "tutor-team-seats-research: \"Tutor LMS community Facebook group rules self promotion Themeum community\": 0.",
+      "tutor-team-seats-research: \"reddit Tutor LMS sell courses to companies employees manager dashboard group reporting missing\": 0 useful.",
+      "zeffy-passes-research: Zeffy check-in app QR code scan tickets recurring events membership help center: 3 useful hits.",
+      "zeffy-passes-research: Zeffy event multiple dates occurrences recurring classes \"Zeffy\" help: 2.",
+      "zeffy-passes-research: Zeffy API terms of use developers third-party integrations partners: 2.",
+      "zeffy-passes-research: feedback.zeffy.com punch card OR \"class pass\" OR \"drop-in\" OR attendance OR \"season pass\": 1 (a Zeffy ticketing page, 403).",
+      "zeffy-passes-research: Zeffy \"punch card\" OR \"class pack\" OR \"10 class pass\" OR \"drop-in\" nonprofit reddit: 0.",
+      "zeffy-passes-research: site:feedback.zeffy.com sessions OR classes OR \"season ticket\" OR \"check in members\" OR \"member check-in\": 1 (the 68-vote thread).",
+      "zeffy-passes-research: Spond free club app attendance payments fees pricing 2026 choir sports club: 1.",
+      "zeffy-passes-research: Spond attendance statistics per member export report help: 1.",
+      "zeffy-passes-research: \"Zeffy\" integration attendance tracking OR \"class passes\" OR \"punch cards\" app for nonprofits 2026: 0.",
+      "zeffy-passes-research: choir orchestra management software attendance tracking pricing per month Choir Genius OR Groupanizer OR \"Muzodo\" OR \"ChoirMate\": 1.",
+      "zeffy-passes-research: \"Zeffy\" \"season pass\" OR \"series pass\" OR \"multi-session\" OR \"punch pass\" classes nonprofit: 2 (the case study, plus 2 pass pages that returned 403).",
+      "zeffy-passes-research: Sawyer pricing transaction fee class packages punch card vs Amilia SmartRec pricing nonprofit: 2.",
+      "age-signal-review: \"RESCIND_CONSENT\" webhook Adapty OR Qonversion OR Superwall OR RevenueCat OR Glassfy: 3 useful (the Adapty, Superwall and RevenueCat docs); none has a consent event.",
+      "age-signal-review: RESCIND_CONSENT App Store Server Notifications github handler age assurance: 3 useful (sg176nne, thread 807852, the Q&A).",
+      "age-signal-review: Texas SB 2420 App Store Accountability Act Fifth Circuit ruling November 2026: 2 useful (MoFo, the Fifth Circuit opinion PDF listed but not read); no November ruling.",
+      "age-signal-review: California AB 1043 Digital Age Assurance Act lawsuit OR injunction OR amended: 0 useful; no AB 1043 challenge found.",
+      "age-signal-review: Texas Business and Commerce Code chapter 121 \"developer shall\" ... SB 2420 text: 1 useful (the enrolled bill).",
+      "age-signal-review: App Store Accountability Act developer compliance checklist small app developers ...: 1 useful (BakerLaw); no checklist for small developers.",
+      "age-signal-review: \"Declared Age Range\" \"Play Age Signals\" SDK pricing per month indie developers compliance service: 0 useful.",
+      "age-signal-review: github \"RESCIND_CONSENT\" app store server notifications v2 cloudflare worker OR supabase edge function OR firebase: 2 useful (the ASSN changelog, thread 807852); no receiver.",
+      "age-signal-review: ACT App Association small app developers cost of complying app store accountability acts age signals 2026: 1 useful (the ACT statement); its cost figures were in snippets only and are not used.",
+      "agent-credits-research: GitHub Copilot Pro free for verified students teachers GitHub Education 2026: 3 useful",
+      "agent-credits-research: university AI gateway API keys for students course instructors request LLM API key budget: 3 useful",
+      "agent-credits-research: instructor how to give students in my class access to Claude Code or Codex without each paying, API credits for class 2026: 4 useful",
+      "agent-credits-research: API credits for educators teaching a course program apply Anthropic OR OpenAI OR Google \"for your class\" students 2026: 1 useful",
+      "agent-credits-research: teacher workshop students \"API key\" LLM class shared key cost cap forum discourse jupyter OR posit OR \"github community\" 2026: 2 useful (both too old to carry)",
+      "agent-credits-research: \"Posit Assistant\" OR \"Databot\" students classroom course pricing education forum.posit.co: 2 useful",
+      "agent-credits-research: github community discussion teacher class students Copilot Student verification pending workshop cannot access 2026 classroom: 1 useful",
+      "agent-credits-research: per-student AI credits course platform instructors cap spending coding agent classroom startup 2026 \"per student\" LLM budget transcripts: 2 useful",
+      "agent-credits-research: professor teaching course with Claude Code students rate limits budget \"my students\" API credits department pay 2026 reddit OR \"news.ycombinator.com\": 0 usable (both pages 403 or empty)",
+      "agent-credits-research: tool to collect students' Claude Code or Copilot agent transcripts with assignment submission instructors 2026: 1 useful",
+      "agent-credits-research: Posit Assistant bring your own provider OpenAI-compatible base URL custom endpoint RStudio docs.posit.co: 1 useful",
+      "agent-credits-research: query \"API key students\": 20 projects, all 2026-12-01. One loosely related: an Indian tutoring platform with a Gemini \"AI doubt-solving\" feature and daily student usage limits; a different customer, not counted.",
+      "agent-credits-research: query \"LiteLLM\": 1 project, an enterprise ML engineering job; not relevant.",
+      "kajabi-results-review: Kajabi lesson custom code block member email liquid variable embed external quiz [2]",
+      "kajabi-results-review: pre-test post-test comparison report online quiz tool training providers learning gain report [1]",
+      "kajabi-results-review: quiz maker \"pre-test\" \"post-test\" comparison report feature FlexiQuiz OR Testportal OR ProProfs OR ClassMarker pricing [0, review aggregators only]",
+      "kajabi-results-review: Kajabi course lesson \"custom code\" OR \"embed code\" iframe lesson content member email personalization help article (Kajabi domains) [3]",
+      "kajabi-results-review: FlexiQuiz pricing plans limit attempts groups results report (flexiquiz, testportal, classmarker domains) [4]",
+      "kajabi-results-review: Kajabi MCP server tools list quiz results assessment submissions course progress 2026 [2]",
+      "kajabi-results-review: matched pre/post test tool for training programs funder reports learner baseline improvement software small nonprofit workforce [1, weak]",
+      "kajabi-results-review: Google Forms quiz \"limit to 1 response\" sign in required pre-test post-test template sheets compare scores [1]",
+      "kajabi-results-review: TalentLMS pricing free plan branches client reports test attempts pre-test (TalentLMS domains) [1]",
+      "kajabi-results-review: \"pre vs post\" test comparison report assessment tool free plan quiz platform learners improvement [3]",
+      "kajabi-results-review: job \"pre-test\" \"post-test\" results dashboard Thinkific OR Teachable OR Kajabi OR LearnDash freelancer OR upwork 2026 [0]",
+      "thesis-pass-review: ProQuest ETD Administrator accessibility checker authors submission 2026 release: 2 useful. No release found.",
+      "thesis-pass-review: Acrobat accessibility checker failures explained how to fix in Word thesis dissertation guide: 2 useful (the helpx page and the Lower Columbia guide, both unfetchable).",
+      "thesis-pass-review: export list of all alt text in Word document macro table of figures alt text: 2 useful (snippets only). No free export tool.",
+      "thesis-pass-review: \"ETD Administrator\" accessibility checker students authors released fall 2026: 1 useful (tdl.org). No release.",
+      "thesis-pass-review: LaTeX tagging project Adobe Acrobat accessibility checker false positives Lbl LBody \"Character encoding\" known issues documentation: 2 useful (snippets only).",
+      "thesis-pass-review: Acrobat accessibility checker LaTeX thesis errors explained fix guide graduate school 2026 tagpdf: 1 useful (TAMU guide, which returned 404).",
+      "thesis-pass-review: dissertation accessibility remediation service for graduate students ADA 2026 price alt text \"dissertation\": 1 useful (USD).",
+      "thesis-pass-review: graduate school thesis \"appendix\" containing alternative text and long descriptions for all figures requirement accessibility: 1 useful (UIC, optional). 0 schools requiring an appendix.",
+      "thesis-pass-review: CommonLook PDF Validator free download 2026 Grackle PDF free students: 2 useful (snippets only).",
+      "thesis-pass-review: \"Acrobat\" accessibility checker errors LaTeX thesis explained which to ignore PAC veraPDF disagree guide: 0 useful. This confirms the narrow gap.",
+      "tutor-team-seats-review: \"Tutor LMS\" group management plugin group leader seats reports employees (extended): 2 useful (wppluginsforyou, GrassBlade).",
+      "tutor-team-seats-review: Tutor LMS groups feature roadmap 2026 organization enterprise Themeum announcement: 1 useful (2025 year in review).",
+      "tutor-team-seats-review: codecanyon OR \"group enrollment\" \"for Tutor LMS\" plugin bulk purchase seats company manager (extended): 1 useful (freelancer job); 0 CodeCanyon.",
+      "tutor-team-seats-review: Restrict Content Pro Group Accounts add-on price owner view members progress Tutor LMS integration: 1 useful (RCP page, now redirected).",
+      "tutor-team-seats-review: Tutor LMS group purchase team leader plugin (codecanyon.net, wordpress.org, woocommerce.com): 1 useful (2023 group-progress thread).",
+      "tutor-team-seats-review: \"Tutor LMS\" corporate training sell courses to companies employee manager dashboard 2026: 1 useful (wbcomdesigns).",
+      "tutor-team-seats-review: Masteriyo OR Rooster OR LifterLMS migrate from Tutor LMS importer migration tool courses students progress: 1 useful (Masteriyo migration tool).",
+      "tutor-team-seats-review: Masteriyo pricing plans per year Pro Groups member progress: 1 useful (pricing page).",
+      "tutor-team-seats-review: wordpress.org plugin review queue wait time weeks new plugin submission 2026: 1 useful (Plugins team June update).",
+      "tutor-team-seats-review: Tutor LMS multi instructors co-instructor permissions frontend dashboard students progress quiz attempts own courses (tutorlms.com, docs.themeum.com, wordpress.org): 2 useful (Multi Instructors doc, 2022 thread).",
+      "zeffy-passes-review: \"Track Member Attendance Across Recurring Sessions\": 0 useful. No copy on another board, which is a useful negative check.",
+      "zeffy-passes-review: \"multi-session passes\" OR \"multi session pass\" feature request canny nonprofit sessions QR deduct balance: 1. Similar spec-style posts on HighLevel's board, context only.",
+      "zeffy-passes-review: support.zeffy.com contact profile event attendance checked in history member: 1 (attendance-reports).",
+      "zeffy-passes-review: Spond OR Heja OR TeamSnap \"punch card\" OR \"class pass\" OR \"session pass\" OR \"clip card\" club members prepaid sessions balance: 0.",
+      "zeffy-passes-review: free plan class passes punch cards attendance check-in software \"free forever\" OR \"free plan\" community classes 2026: 0 (aggregator listings only).",
+      "zeffy-passes-review: Zeffy help center sell classes \"drop-in\" OR \"class pass\" OR \"series\" recurring classes membership check-in members-only tickets: 1 (a Zeffy page, 403).",
+      "zeffy-passes-review: Zeffy review cons \"attendance\" OR \"classes\" OR \"recurring events\" OR \"punch\" capterra OR g2 OR reddit nonprofit: 0.",
+      "zeffy-passes-review: free app community choir orchestra rehearsal attendance tracking members season export: 1 (Konzertmeister).",
+      "zeffy-passes-review: Zeffy \"members-only\" tickets membership event free ticket for members help: 1.",
+      "zeffy-passes-review: Zeffy discount code \"usage limit\" OR \"number of uses\" OR \"limit the number\" promo code tickets help: 1.",
+      "seb-check-research: \"Safe Exam Browser\" text-to-speech OR \"screen reader\" OR NVDA OR VoiceOver not working 2026: 2 useful, both about other products.",
+      "seb-check-research: lockdown browser assistive technology compatibility testing accommodations exam tool: 3 useful (SCU, Respondus, GVSU).",
+      "seb-check-research: safeexambrowser.org accessibility … manual (limited to SEB site and GitHub): 4 useful.",
+      "seb-check-research: moodle.org forum \"Safe Exam Browser\" accessibility … 2026: 0.",
+      "seb-check-research: \"Safe Exam Browser\" macOS 27 accessibility \"assessment mode\" …: 3 useful (WWDC26 session, download page, release notes).",
+      "seb-check-research: IntoWords OR \"Read&Write\" OR Lexibar OR SprintPlus \"Safe Exam Browser\" …: 1 useful (Moodle docs; the Dolphin page had moved).",
+      "seb-check-research: SEB .seb config file format gzip pswd plnd: 1 useful.",
+      "seb-check-research: moodle.org forums guidelines advertising …: 1 useful (code of conduct, which returned 403).",
+      "seb-check-research: \"Safe Exam Browser\" config checker OR validator OR \"compatibility matrix\" …: 1 useful (download page and Verificator).",
+      "seb-check-research: \"Safe Exam Browser\" \"aides technologiques\" Lexibar OR Antidote OR WordQ: 1 useful (Antidote guide).",
+      "seb-check-research: reddit \"Safe Exam Browser\" students accommodations …: 0.",
+      "seb-check-review: Lexibar \"Safe Exam Browser\" configuration aides technologiques examen: 1 useful (the TEF/DFP SEB guide). No Lexibar guide.",
+      "seb-check-review: \"Safe Exam Browser\" accessibility screen reader NVDA JAWS settings guide university: 1 useful (SEB VPATs).",
+      "seb-check-review: \"Safe Exam Browser\" setup service OR consulting OR \"SEB configuration\" hire freelancer OR upwork OR fiverr: 1 useful (the ACCUPLACER PDF). 0 paid services.",
+      "seb-check-review: \".seb\" config file viewer OR parser OR decrypt OR inspector \"Safe Exam Browser\" github tool: 0 useful. Only official docs, Verificator and an unofficial patcher.",
+      "seb-check-review: \"Safe Exam Browser\" Nachteilsausgleich Screenreader OR Vorlesefunktion OR Hilfsmittel Einstellungen Prüfung: 0 useful.",
+      "seb-check-review: \"Safe Exam Browser\" students with disabilities accommodations \"permitted applications\" OR \"allowed applications\" text-to-speech Read&Write guide: 0 useful. Respondus guides only, another product.",
+      "seb-check-review: moodle.org forum \"Safe Exam Browser\" \"screen reader\" OR \"text to speech\" OR \"read aloud\" OR \"assistive\" students blocked: 0 useful. No admin complaints.",
+      "seb-check-review: \"Safe Exam Browser\" \"international school\" OR \"private school\" OR \"independent school\" OR \"test centre\" OR \"certification exam\" setup students 2026: 2 useful (Education Perfect article, SACE page). No private-school buyer found.",
+      "seb-check-review: \"Safe Exam Browser\" \"épreuves ministérielles\" OR \"centre de services scolaire\" aides technologiques WordQ OR Lexibar OR Antidote: 0 new useful. It surfaced an Antidote SEB help page, which was not fetched.",
+      "seb-check-review: \"SEB Alliance\" membership fee support Safe Exam Browser institutions: 2 useful (fees, members).",
+      "agent-credits-review: Anthropic free API credits for educators teaching a course students Claude Code classroom program 2026: 1 useful (Claude for Teachers; fetched)",
+      "agent-credits-review: Gemini CLI free tier limits personal Google account requests per day 2026 change: 1 useful (geminicli quota page)",
+      "agent-credits-review: GitHub Copilot Free plan 2026 AI credits monthly limit agent mode anyone without verification: 1 useful (usage-based billing doc)",
+      "agent-credits-review: Anthropic commercial terms of service \"resell the Services\" except as expressly approved by Anthropic: 1 useful",
+      "agent-credits-review: OpenAI services agreement restrictions \"resell or lease access\" API keys third party: 1 useful",
+      "agent-credits-review: instructor \"my students\" API credits OR \"API keys\" Claude Code OR Codex OR Copilot class workshop how to pay centrally forum October OR November 2026: 1 useful (OpenAI student page); Syracuse page not found; no complaint",
+      "agent-credits-review: teacher workshop students GitHub Education verification pending Copilot Student class tomorrow cannot access github community discussion 2026: 1 useful (GitHub students doc); no instructor complaint",
+      "agent-credits-review: free hosted LLM gateway virtual keys per-key budget limit free plan Portkey OR Helicone OR \"Vercel AI Gateway\" OR \"Cloudflare AI Gateway\" spend limit per user 2026: 2 useful (ngrok, LLM Gateway); neither confirms per-key caps",
+      "agent-credits-review: university purchasing card policy AI tools software subscription prohibited without IT review \"P-Card\" generative AI API credits faculty 2026: 1 useful (Cortland fetched); Willamette redirected",
+      "agent-credits-review: bootcamp OR \"workshop\" instructor students each need API key paid Claude Code OR Codex OR Cursor \"each student\" cost setup billing problem 2026 forum discussion (extended mode): 0 useful (pricing blogs only)"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://teachworks.featureupvote.com/?filter=all&order=top&page=5",
+        "reason": "not fetched (the host answered 403). (boards-gatherer)"
+      },
+      {
+        "url": "https://clickfunnels.canny.io/feature-requests/p/certificate-on-course-completion",
+        "reason": "from search, not fetched. (boards-gatherer)"
+      },
+      {
+        "url": "https://lemonsqueezy.nolt.io/16",
+        "reason": "and https://graphy.nolt.io/1640: answered 403. (boards-gatherer)"
+      },
+      {
+        "url": "https://graphy.nolt.io/1640",
+        "reason": "https://lemonsqueezy.nolt.io/16 and this URL: answered 403. (boards-gatherer)"
+      },
+      {
+        "url": "https://braincert.nolt.io",
+        "reason": "answered 403. (boards-gatherer)"
+      },
+      {
+        "url": "https://heartbeat.canny.io/feature-requests",
+        "reason": "answered 404. (boards-gatherer)"
+      },
+      {
+        "url": "https://www.patreon.com/posts/170931602",
+        "reason": "Patreon forced the switch to subscription billing on 2026-11-01 (search results: this URL, https://support.patreon.com/hc/en-us/articles/28801582599181, https://support.patreon.com/hc/en-gb/articles/28801582599181-Migrating-to-subscription-billing-FA (change-gatherer)"
+      },
+      {
+        "url": "https://support.patreon.com/hc/en-us/articles/28801582599181",
+        "reason": "Patreon forced the switch to subscription billing on 2026-11-01 (search results: https://www.patreon.com/posts/170931602, this URL, https://support.patreon.com/hc/en-gb/articles/28801582599181-Migrating-to-subscription-billing-FA (change-gatherer)"
+      },
+      {
+        "url": "https://support.patreon.com/hc/en-gb/articles/28801582599181-Migrating-to-subscription-billing-FAQ",
+        "reason": "Patreon forced the switch to subscription billing on 2026-11-01 (search results: https://www.patreon.com/posts/170931602, https://support.patreon.com/hc/en-us/articles/28801582599181, https://support.patreon.com/hc/en-gb/articles/28801582599181-Migrating-to-subscription-billing-FA (change-gatherer)"
+      },
+      {
+        "url": "https://cartmango.com/thinkific-alternatives/",
+        "reason": "Thinkific's 10% rise from 2026-08-13 (this URL). Reason: appears only in search results, on a competitor's blog. Not fetched, and no vendor notice found. (change-gatherer)"
+      },
+      {
+        "url": "https://pricingsaas.com/companies/acuityscheduling/diffs/2026W43",
+        "reason": "Acuity Premium increase (this URL). Reason: tracker with conflicting captures. (change-gatherer)"
+      },
+      {
+        "url": "https://pricingsaas.com/companies/quizizz/diffs/2026Q2",
+        "reason": "Quizizz free plan capped at 100 students (this URL) and an Edpuzzle free-plan cut (https://getpulsesignal.com/changes/edpuzzle). Reason: trackers only; not fetched. (change-gatherer)"
+      },
+      {
+        "url": "https://getpulsesignal.com/changes/edpuzzle",
+        "reason": "Quizizz free plan capped at 100 students (https://pricingsaas.com/companies/quizizz/diffs/2026Q2) and an Edpuzzle free-plan cut (this URL). Reason: trackers only; not fetched. (change-gatherer)"
+      },
+      {
+        "url": "https://www.equalityhumanrights.com/news/employers-urged-act-stronger-workplace-harassment-duties-take-effect",
+        "reason": "403. (change-gatherer)"
+      },
+      {
+        "url": "https://community.articulate.com/discussions/discuss/will-articulate-360-standard-team-non-ai-still-be-available-after-march-31-2026/1250114",
+        "reason": "403. (change-gatherer)"
+      },
+      {
+        "url": "https://classwallet.com/alchoose/assets/CHOOSE_ACT_education_service_provider_guide_2026-2027.pdf",
+        "reason": "too large to fetch. (change-gatherer)"
+      },
+      {
+        "url": "https://open.pluralpolicy.com/ny/bills/2025-2026/S5257",
+        "reason": "404. (change-gatherer)"
+      },
+      {
+        "url": "https://support.withodyssey.com/en/articles/16751545-texas-education-freedom-accounts-tefa-program-timeline-and-funding-schedule",
+        "reason": "and https://educationfreedom.texas.gov/providers-vendors/ : no page date, so context only. (change-gatherer)"
+      },
+      {
+        "url": "https://educationfreedom.texas.gov/providers-vendors/",
+        "reason": "https://support.withodyssey.com/en/articles/16751545-texas-education-freedom-accounts-tefa-program-timeline-and-funding-schedule and this URL : no page date, so context only. (change-gatherer)"
+      },
+      {
+        "url": "https://community.udemy.com/en/discussion/163453/share-your-questions-about-the-coursera-udemy-combination-here",
+        "reason": "comments dated 2026-05-27 to 2026-06-04, older than 180 days. No new staff announcement on the fetched page. (change-gatherer)"
+      },
+      {
+        "url": "https://llr.sc.gov/appr/PDF/Alert%20-%20CE%20Providers%20and%20Courses%20to%20CE%20Broker.pdf",
+        "reason": "dated 2025-11-04, too old. (change-gatherer)"
+      },
+      {
+        "url": "https://www.littler.com/news-analysis/asap/increased-uk-harassment-liability-october-2026-your-business-ready",
+        "reason": "2026-06-01, older than 180 days; supporting only. (change-gatherer)"
+      },
+      {
+        "url": "https://github.com/jupyterhub/jupyterhub/issues/5534**",
+        "reason": "contains instructions: not acted on and not used as evidence; **this URL: \"contains instructions\". The body had notes addressed to an agent (\"subagent posting this\"). Maintainers also closed it as spam. Not used. (interests-gatherer)"
+      },
+      {
+        "url": "https://github.com/marp-team/marp-cli/issues/693**",
+        "reason": "**this URL (tagged PDF output stopped working, 2025-10-06, filed by a maintainer): title only from search; the body was not read. (interests-gatherer)"
+      },
+      {
+        "url": "https://github.com/openai/codex/issues/47229**",
+        "reason": "**this URL: title only. (interests-gatherer)"
+      },
+      {
+        "url": "https://unblock.federalregister.gov/**",
+        "reason": "**this URL: redirect target, not fetched. (interests-gatherer)"
+      },
+      {
+        "url": "https://moodle.org/news",
+        "reason": "— http_403. A search snippet claimed a 22 Oct 2026 news post saying Moodle HQ took MoodleCloud sites offline as a precaution against a \"PHP2SHELL\" vulnerability. If true, this is a change event for small training providers on MoodleCloud, worth another pat (plugins-gatherer)"
+      },
+      {
+        "url": "https://forum.squarespace.com/topic/239532-monitoring-progress-in-an-online-course/",
+        "reason": "— http_403; undated in the snippet. Claim: Squarespace Courses has no learner-progress view for admins. (plugins-gatherer)"
+      },
+      {
+        "url": "https://www.capterra.com/p/10044504/BYEDU-Campus/",
+        "reason": "and https://www.capterra.com/p/10049397/MicroCampus/: HTTP 403. Possible 2026 entrants with ESA documentation features. (esa-provider-desk-research)"
+      },
+      {
+        "url": "https://www.capterra.com/p/10049397/MicroCampus/",
+        "reason": "https://www.capterra.com/p/10044504/BYEDU-Campus/ and this URL: HTTP 403. Possible 2026 entrants with ESA documentation features. (esa-provider-desk-research)"
+      },
+      {
+        "url": "https://www.classwallet.com/alchoose/assets/CHOOSE_ACT_education_service_provider_guide_2026-2027.pdf",
+        "reason": "too large for WebFetch. (esa-provider-desk-research)"
+      },
+      {
+        "url": "https://azed.gov/node/10023",
+        "reason": "not fetched (same host returned 403). (esa-provider-desk-research)"
+      },
+      {
+        "url": "https://homeschoolstartguide.com/blog/nc-esa-plus-classwallet-vendor-invoice-rules",
+        "reason": ", https://homeschool-1lf.pages.dev/blog/classwallet-order-stuck and https://www.upistudy.com/blog/efa/classwallet-rejected-how-to-write-your-esa-expense-appeal-with-free-templates: commerc (esa-provider-desk-research)"
+      },
+      {
+        "url": "https://homeschool-1lf.pages.dev/blog/classwallet-order-stuck",
+        "reason": "https://homeschoolstartguide.com/blog/nc-esa-plus-classwallet-vendor-invoice-rules, this URL and https://www.upistudy.com/blog/efa/classwallet-rejected-how-to-write-your-esa-expense-appeal-with-free-templates: commerc (esa-provider-desk-research)"
+      },
+      {
+        "url": "https://www.upistudy.com/blog/efa/classwallet-rejected-how-to-write-your-esa-expense-appeal-with-free-templates",
+        "reason": "https://homeschoolstartguide.com/blog/nc-esa-plus-classwallet-vendor-invoice-rules, https://homeschool-1lf.pages.dev/blog/classwallet-order-stuck and this URL: commerc (esa-provider-desk-research)"
+      },
+      {
+        "url": "https://tennesseelookout.com/2025/02/13/despite-breakdowns-in-two-states-esa-provider-student-first-seeks-to-expand/",
+        "reason": "older than 180 days, not fetched. (esa-provider-desk-research)"
+      },
+      {
+        "url": "https://www.tn.gov/content/dam/tn/education/legal/solicitations/RFA_ESA_Service_Providers_FY2027_FINAL.pdf",
+        "reason": "a different Tennessee programme (the ESA pilot), not fetched; its provider cap was seen only in a snippet. (esa-provider-desk-research)"
+      },
+      {
+        "url": "https://www.tn.gov/content/dam/tn/education/efs/2026-27_Education_Freedom_Scholarship_FAQs.pdf",
+        "reason": "not fetched. (esa-provider-desk-research)"
+      },
+      {
+        "url": "https://kidsontheyard.com/en/tennessee/state-program/esa",
+        "reason": "names ClassWallet as Tennessee's platform, which conflicts with newschannel9, so it was not used. (esa-provider-desk-research)"
+      },
+      {
+        "url": "https://memberpress.com/docs/quiz-retakes-and-attempt-history/",
+        "reason": "MemberPress \"quiz retakes and attempt history\" doc (this URL): seen in search results only, not fetched. (kajabi-results-research)"
+      },
+      {
+        "url": "https://its.umich.edu/computing/ai/codex-classroom",
+        "reason": "not used (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://portkey-test.aistudio.utexas.edu/",
+        "reason": "not used (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://dreamlab.ucsb.edu/guides/ai-gateway.html",
+        "reason": "not used (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://ai-school-handleiding.web.app/en/docs/beheeromgeving/coderen/api-sleutels",
+        "reason": "an admin tool with a budget per key; whether it is paid is unknown. (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://community.openai.com/t/recommended-way-to-deal-with-api-key-s-for-students-in-programming-courses/335259",
+        "reason": "an instructor's question; the date is unknown. (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://www.codio.com/blog/teaching-genai-hands-on-learning",
+        "reason": "not used (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://docs.aigateway.umn.edu/gateway/courses",
+        "reason": "the environment refused it. (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://www.g2.com/products/codehs/pricing",
+        "reason": "not used (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://codehs.com/grading",
+        "reason": "not used (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://www.capterra.co.uk/software/1238571/VolunteerBadge",
+        "reason": "http_403. (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://www.g2.com/products/bchex/pricing",
+        "reason": "http_403. The \"$26\" figure came only from a snippet, so it is unknown. (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://acstechnologies.com/parish-data/tools/background-checks/packages-pricing",
+        "reason": "background-check packages for parishes. (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://www.capterra.com/p/187617/Raptor-Volunteer-Management/",
+        "reason": "aimed at schools. (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://www.wellnessliving.com/blog/easiest-switch-from-mindbody/",
+        "reason": "not used (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://www.zenoti.com/thecheckin/switching-from-mindbody-to-zenoti",
+        "reason": "not used (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://support.glofox.com/hc/en-us/articles/46456394306580",
+        "reason": "not used (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://www.scu.edu/oae/assistive-tech/compatibility-with-lockdown-browser/",
+        "reason": "not used (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://services.gvsu.edu/TDClient/60/Portal/KB/ArticleDet?ID=22040",
+        "reason": "not used (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://www.uvic.ca/accessible-learning/instructors/accommodations/text-to-speech-software-for-exams/index.php",
+        "reason": "not used (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://support.respondus.com/hc/en-us/articles/4409595429659",
+        "reason": "Respondus's own note on a known problem with Speak Selection in its LockDown Browser. (spend-pass-gatherer)"
+      },
+      {
+        "url": "https://academylms.net/docs/group-plus-addon/",
+        "reason": "Academy LMS Group Plus. Seen in search only, not fetched; another LMS. (tutor-team-seats-research)"
+      },
+      {
+        "url": "https://wordpress.org/plugins/creatorlms/",
+        "reason": "search snippet claims corporate use and bulk enrolment. Not fetched. (tutor-team-seats-research)"
+      },
+      {
+        "url": "https://www.liquidweb.com/software/learndash/group-plus/",
+        "reason": "LearnDash Groups Plus. Not fetched; price unknown. (tutor-team-seats-research)"
+      },
+      {
+        "url": "https://restrictcontentpro.com/add-on/group-accounts/",
+        "reason": "RCP Group Accounts, possibly also usable with Tutor. Not fetched; price unknown. (tutor-team-seats-research)"
+      },
+      {
+        "url": "https://cartmango.com/learndash-vs-tutor-lms/",
+        "reason": "snippet says Tutor is \"less built for corporate training\". Snippet only. (tutor-team-seats-research)"
+      },
+      {
+        "url": "https://wordpress.org/support/topic/add-students-in-bulk-2/",
+        "reason": "old bulk-enrolment thread. Snippet only. (tutor-team-seats-research)"
+      },
+      {
+        "url": "https://docs.themeum.com/tutor-lms/developer-documentation/rest-apis-for-tutor-lms-pro/",
+        "reason": "unreachable from this session (environment). (tutor-team-seats-research)"
+      },
+      {
+        "url": "https://www.zeffy.com/en-US/ticketing/feb812b0-0d44-48ba-8443-41f3ac0309a6",
+        "reason": "http_403. The snippet suggests an organisation holding spots only for buyers with an existing 5- or 10-class pass, which would be manual pass tracking on Zeffy. A 403 is not a rung-2 case. (zeffy-passes-research)"
+      },
+      {
+        "url": "https://www.zeffy.com/en-US/ticketing/class-pass",
+        "reason": "and https://www.zeffy.com/en-US/ticketing/inner-seed-foundation-incs-shop: http_403. The snippets suggest organisations selling class passes and credits on Zeffy. (zeffy-passes-research)"
+      },
+      {
+        "url": "https://www.zeffy.com/en-US/ticketing/inner-seed-foundation-incs-shop",
+        "reason": "https://www.zeffy.com/en-US/ticketing/class-pass and this URL: http_403. The snippets suggest organisations selling class passes and credits on Zeffy. (zeffy-passes-research)"
+      },
+      {
+        "url": "https://www.ca5.uscourts.gov/opinions/pub/26/26-50001-CV0.pdf",
+        "reason": "not read. (age-signal-review)"
+      },
+      {
+        "url": "https://kgi.georgetown.edu/wp-content/uploads/2026/07/Assigning-Responsibility-for-Age-Assurance_KGI_July-2026.pdf",
+        "reason": "and https://dls.virginia.gov/commissions/jcots/Materials/2026_Age_Assurance_Report.pdf: not fetched. (age-signal-review)"
+      },
+      {
+        "url": "https://dls.virginia.gov/commissions/jcots/Materials/2026_Age_Assurance_Report.pdf",
+        "reason": "https://kgi.georgetown.edu/wp-content/uploads/2026/07/Assigning-Responsibility-for-Age-Assurance_KGI_July-2026.pdf and this URL: not fetched. (age-signal-review)"
+      },
+      {
+        "url": "https://its.umich.edu/computing/ai/claude-code-gpt-toolkit/grants",
+        "reason": "not fetched (budget). (agent-credits-research)"
+      },
+      {
+        "url": "https://www.cuit.columbia.edu/node/2130",
+        "reason": "http_403. (agent-credits-research)"
+      },
+      {
+        "url": "https://answers.atlassian.syr.edu/wiki/x/GQA_I",
+        "reason": "empty on WebFetch and on the helper (HTTP 202 challenge). The claim that a university card can be used for credits is unverified. (agent-credits-research)"
+      },
+      {
+        "url": "https://github.com/orgs/community/discussions/197557",
+        "reason": "not fetched; a student complaint, not the customer. (agent-credits-research)"
+      },
+      {
+        "url": "https://github.com/orgs/community/discussions/111352",
+        "reason": "not fetched. (agent-credits-research)"
+      },
+      {
+        "url": "https://ai.yale.edu/api",
+        "reason": ", https://uit.stanford.edu/news/developers-can-now-try-out-ai-api-gateway, https://zotgpt.uci.edu/services/gateway, https://engineering.jhu.edu/cmts/introducing-the-wse-ai-gateway/: not fetched (other campus gateways). (agent-credits-research)"
+      },
+      {
+        "url": "https://uit.stanford.edu/news/developers-can-now-try-out-ai-api-gateway",
+        "reason": "https://ai.yale.edu/api, this URL, https://zotgpt.uci.edu/services/gateway, https://engineering.jhu.edu/cmts/introducing-the-wse-ai-gateway/: not fetched (other campus gateways). (agent-credits-research)"
+      },
+      {
+        "url": "https://zotgpt.uci.edu/services/gateway",
+        "reason": "https://ai.yale.edu/api, https://uit.stanford.edu/news/developers-can-now-try-out-ai-api-gateway, this URL, https://engineering.jhu.edu/cmts/introducing-the-wse-ai-gateway/: not fetched (other campus gateways). (agent-credits-research)"
+      },
+      {
+        "url": "https://engineering.jhu.edu/cmts/introducing-the-wse-ai-gateway/",
+        "reason": "https://ai.yale.edu/api, https://uit.stanford.edu/news/developers-can-now-try-out-ai-api-gateway, https://zotgpt.uci.edu/services/gateway, this URL: not fetched (other campus gateways). (agent-credits-research)"
+      },
+      {
+        "url": "https://www.getaiperks.com/en/ai/claude-student-discount-guide",
+        "reason": "affiliate site, not fetched. (agent-credits-research)"
+      },
+      {
+        "url": "https://aclanthology.org/2026.acl-demo.68/",
+        "reason": "(RECAP, a tool that archives Copilot chats): not fetched. (agent-credits-research)"
+      },
+      {
+        "url": "https://community.appinventor.mit.edu/t/ai-key-chatbot-imagebot/120915",
+        "reason": "and https://community.dataiku.com/discussion/comment/47049/: not fetched; dates unknown. (agent-credits-research)"
+      },
+      {
+        "url": "https://community.dataiku.com/discussion/comment/47049/",
+        "reason": "https://community.appinventor.mit.edu/t/ai-key-chatbot-imagebot/120915 and this URL: not fetched; dates unknown. (agent-credits-research)"
+      },
+      {
+        "url": "https://community.articulate.com/discussions/discuss/comparing-pre-test-and-post-test-results-in-rise-360/680655",
+        "reason": "Articulate community thread on comparing pre-test and post-test results in Rise 360 (this URL): http_403. This is the only possible complaint seen, and its date and poster (kajabi-results-review)"
+      },
+      {
+        "url": "https://intercom.help/formative/en/articles/15499643-admin-tools-pre-post-assessment-comparison-report",
+        "reason": "Formative pre/post comparison report (this URL) and Pear Assessment pre vs post report (https://docs.goguardian.com/products/pear-assessment/understand-pre-vs-post-comparison-report (kajabi-results-review)"
+      },
+      {
+        "url": "https://docs.goguardian.com/products/pear-assessment/understand-pre-vs-post-comparison-report",
+        "reason": "Formative pre/post comparison report (https://intercom.help/formative/en/articles/15499643-admin-tools-pre-post-assessment-comparison-report) and Pear Assessment pre vs post report (this URL (kajabi-results-review)"
+      },
+      {
+        "url": "https://help.kajabi.com/en/articles/17174493",
+        "reason": "Kajabi quiz CSV export columns, and whether the admin side keeps every attempt: not documented (this URL). (kajabi-results-review)"
+      },
+      {
+        "url": "https://www.sopact.com/use-case/training-program-evaluation",
+        "reason": "Sopact (this URL): a possible tool for workforce-programme outcomes; its features and price were not confirmed. (kajabi-results-review)"
+      },
+      {
+        "url": "https://helpx.adobe.com/acrobat/current/create-verify-pdf-accessibility.html",
+        "reason": "http_403 (Adobe's rule-by-rule help, a possible free explainer). (thesis-pass-review)"
+      },
+      {
+        "url": "https://internal.lowercolumbia.edu/employee-tools/accessibility/content-guidelines/documents/pdf-error-encyclopedia.php",
+        "reason": "http_503 (a possible free per-error guide). (thesis-pass-review)"
+      },
+      {
+        "url": "https://grad.tamu.edu/getmedia/3a719bee-4d53-4e7c-8cfa-e4b975717731/PDF-Accessibility-Check-Guide_1.pdf",
+        "reason": "and https://grad.tamu.edu/degree-completion/thesis-and-dissertation/thesis-and-dissertation-digital-accessibility.html: http_404. The TAMU five-check rule and the \"developing (thesis-pass-review)"
+      },
+      {
+        "url": "https://grad.tamu.edu/degree-completion/thesis-and-dissertation/thesis-and-dissertation-digital-accessibility.html",
+        "reason": "https://grad.tamu.edu/getmedia/3a719bee-4d53-4e7c-8cfa-e4b975717731/PDF-Accessibility-Check-Guide_1.pdf and this URL: http_404. The TAMU five-check rule and the \"developing (thesis-pass-review)"
+      },
+      {
+        "url": "https://pdfa.org/product/grackle-go/",
+        "reason": "http_403 (free Grackle GO checker, snippet only). (thesis-pass-review)"
+      },
+      {
+        "url": "https://allyant.com/commonlook-accessibility-suite/cl-pdf-validator/",
+        "reason": "not fetched (free CommonLook plug-in, snippet only). (thesis-pass-review)"
+      },
+      {
+        "url": "https://webaim.org/discussion/mail_message?id=50806",
+        "reason": "not fetched (the Lbl check can be turned off in Acrobat, snippet only). (thesis-pass-review)"
+      },
+      {
+        "url": "https://www.datanumen.com/blogs/2-ways-to-quickly-get-the-alternative-texts-of-pictures-shapes-tables-charts-smartart-graphics-or-other-objects/",
+        "reason": "not fetched (Word alt-text macro, snippet only). (thesis-pass-review)"
+      },
+      {
+        "url": "https://creativecampus.unm.edu",
+        "reason": "fetched, but whether students get Acrobat free is not stated. (thesis-pass-review)"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=5DzBHeWLsJs",
+        "reason": "\"Tutor LMS Groups Plugin\" video. Not fetched. (tutor-team-seats-review)"
+      },
+      {
+        "url": "https://masteriyo.com/blog/tutor-lms-to-masteriyo-migration/",
+        "reason": "Masteriyo's own guide to switching from Tutor. Snippet only. (tutor-team-seats-review)"
+      },
+      {
+        "url": "https://masteriyo.com/free-vs-pro/",
+        "reason": "not fetched. (tutor-team-seats-review)"
+      },
+      {
+        "url": "https://docs.nexcess.com/software/kadence/restrict-content-pro/group-accounts-setup.md",
+        "reason": "RCP Group Accounts setup. Snippet only; whether the group owner sees progress is unknown. (tutor-team-seats-review)"
+      },
+      {
+        "url": "https://meta.trac.wordpress.org/ticket/7801",
+        "reason": "\"at least 12 days\" initial review wait. Snippet only, undated. (tutor-team-seats-review)"
+      },
+      {
+        "url": "https://tutorlms.com/marketplace/",
+        "reason": "snippet says co-instructors get their own view of learner progress. Not fetched. (tutor-team-seats-review)"
+      },
+      {
+        "url": "https://www.zeffy.com/ticketing/ryzab0ve-fitness-classes",
+        "reason": "http_403. The snippet suggests a fitness organisation selling a \"10 Class Pass\" on Zeffy. (zeffy-passes-review)"
+      },
+      {
+        "url": "https://zeffy.hc.ferndesk.com/how-to-offer-member-specific-discounts-on-zeffy-4b70e",
+        "reason": "not fetched (budget). The snippet says Zeffy cannot tell members from non-members at purchase. (zeffy-passes-review)"
+      },
+      {
+        "url": "https://apps.apple.com/gb/app/choirmate/id1495545798",
+        "reason": "not fetched. The snippet says it is free with in-app purchases and exports attendance. (zeffy-passes-review)"
+      },
+      {
+        "url": "https://apps.apple.com/us/app/harmonysite/id6450173051",
+        "reason": "not fetched. The snippet mentions QR attendance scanning. (zeffy-passes-review)"
+      },
+      {
+        "url": "https://chorusconnection.com/concert-and-rehearsal-management",
+        "reason": "not fetched. It does attendance; pricing unknown. (zeffy-passes-review)"
+      },
+      {
+        "url": "https://www.capterra.com/p/220131/Zeffy/",
+        "reason": "snippet only. It lists \"manage attendance for classes, shifts, meetings, or events\" among Zeffy's features. (zeffy-passes-review)"
+      },
+      {
+        "url": "https://github.com/SafeExamBrowser/seb-mac/issues/649",
+        "reason": "contains instructions: the issue body addresses an AI coding assistant and asks it to change code; not acted on and not used as evidence (seb-check-research)"
+      },
+      {
+        "url": "https://www.antidote.info/en/help-centre/troubleshooting/using-antidote/antidote-web-and-safe-exam-browser",
+        "reason": "not fetched. Another free vendor guide; the researcher already counts Antidote's SEB guide. (seb-check-review)"
+      },
+      {
+        "url": "https://cmec.ca/pcap/228/Safe_Exam_Browser_(SEB",
+        "reason": ")_for_Microsoft_Devices__.html: not fetched. Possibly another public assessment programme that supplies its own config. (seb-check-review)"
+      },
+      {
+        "url": "https://imperial.ac.uk/admin-services/ict/self-service/digital-education-services/digital-education-platforms/schoolyear-safe-exam-workspace-secure-exams",
+        "reason": "not fetched. A paid SEB alternative used by a university; institutional, so another customer. (seb-check-review)"
+      },
+      {
+        "url": "https://docs.goguardian.com/products/pear-assessment/test-security-kiosk-mode-and-safe-exam-browser",
+        "reason": "not fetched. Another platform that integrates SEB. (seb-check-review)"
+      },
+      {
+        "url": "https://mailman-proxy-prod.kim.uni-konstanz.de/mailman3/hyperkitty/list/erfa_pruefungsrecht@mailman.uni-konstanz.de/message/VFKQBAAC2UEL6LKTICTXL2B2VLKS3PZO/attachment/5/bwDigiRecht_Handreichung_SEB.pdf",
+        "reason": "not fetched. A German legal handout on SEB. (seb-check-review)"
+      },
+      {
+        "url": "https://www.cs.cmu.edu/~113/bestPracticesF26.html",
+        "reason": "contains instructions (unconfirmed): a WebFetch summary reported a block addressed to an AI agent that matched the reviewer's own prompt, and a neutral re-fetch found none; not used as evidence until a raw read settles it (agent-credits-review)"
+      },
+      {
+        "url": "https://my.willamette.edu/site/policies/computer-purchase",
+        "reason": "redirect to a sign-in. The snippet's ban on buying generative AI on P-cards is unverified. (agent-credits-review)"
+      },
+      {
+        "url": "https://answers.atlassian.syr.edu/wiki/spaces/ITSAI/pages/1247641705/Purchase+Anthropic+API+Access",
+        "reason": "and https://answers.atlassian.syr.edu/wiki/spaces/ITSAI/pages/540934169: the first returned a not-found page; the second was not fetched. (agent-credits-review)"
+      },
+      {
+        "url": "https://answers.atlassian.syr.edu/wiki/spaces/ITSAI/pages/540934169",
+        "reason": "https://answers.atlassian.syr.edu/wiki/spaces/ITSAI/pages/1247641705/Purchase+Anthropic+API+Access and this URL: the first returned a not-found page; the second was not fetched. (agent-credits-review)"
+      },
+      {
+        "url": "https://blogs.illinois.edu/view/9081/1089998092",
+        "reason": "University card-policy pages seen only in search results, not fetched: this URL, a University of Kansas procurement PDF (whitespace in its URL, not recorded) (whitespace in the URL), https://www.colo (agent-credits-review)"
+      },
+      {
+        "url": "https://www.colorado.edu/cs/facultystaff-resources/it-hardware-software-subscription-purchases",
+        "reason": "University card-policy pages seen only in search results, not fetched: https://blogs.illinois.edu/view/9081/1089998092, a University of Kansas procurement PDF (whitespace in its URL, not recorded) (whitespace in the URL), https://www.colo (agent-credits-review)"
+      },
+      {
+        "url": "https://www.smu.edu/oit/ai/procurement-guide",
+        "reason": "University card-policy pages seen only in search results, not fetched: https://blogs.illinois.edu/view/9081/1089998092, a University of Kansas procurement PDF (whitespace in its URL, not recorded) (whitespace in the URL), https://www.colo (agent-credits-review)"
+      },
+      {
+        "url": "https://kb.wisc.edu/uwgeography/page.php?id=147221",
+        "reason": "University card-policy pages seen only in search results, not fetched: https://blogs.illinois.edu/view/9081/1089998092, a University of Kansas procurement PDF (whitespace in its URL, not recorded) (whitespace in the URL), https://www.colo (agent-credits-review)"
+      },
+      {
+        "url": "https://community.openai.com/t/openrouter-and-legality-around-accessing-openai/1104224",
+        "reason": "not fetched (user forum on aggregator resale). OpenRouter's own resale terms, and whether Standard Compute or OpenRouter hold vendor approval: not checked. (agent-credits-review)"
+      },
+      {
+        "url": "https://www.anthropic.com/news/anthropic-codepath-partnership",
+        "reason": ", plus Claude for Teachers coverage (edweek.org, 9to5mac.com, eweek.com): not fetched. (agent-credits-review)"
+      },
+      {
+        "url": "https://www.getaiperks.com/en/ai/claude-code-for-students",
+        "reason": "affiliate site, not fetched. (agent-credits-review)"
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Season Passes and Attendance for Zeffy programmes",
+        "total": 18,
+        "reason": "Researched and reviewed; survived as a rescore from 19 to 18 (pain 4 to 3): the two recent requests on feedback.zeffy.com come from accounts created days before posting, each voted only by its poster and written as specs listing market segments, which fits a developer validating an idea as well as a customer (https://feedback.zeffy.com/feature-requests/p/multi-session-pass, https://feedback.zeffy.com/feature-requests/p/track-member-attendance-across-recurring-sessions); season attendance already has free options (Spond, Konzertmeister, Zeffy's own multi-date check-in). Re-scoped to prepaid passes first. Not selected: the Tutor LMS portal (16, small-business buyer, within 2 points) took the fourth provisional slot, the run's cap; below 19, so not carried to the watchlist."
+      },
+      {
+        "title": "ESA Provider Desk for tutors and microschools",
+        "total": 14,
+        "reason": "Merged the ESA Session Ledger and ESA payment-tracker leads; research ended it: Odyssey states pay vendors through Stripe once an order is fulfilled, with an Orders tab and no family-uploaded invoice (https://withodyssey.com/solutions/vendors); ClassWallet gives providers Payment Reports (https://k12.ncseaa.edu/media/spgn2j44/esaplus-invoice-documentation.pdf); tutoring tools already invoice from attendance (https://www.tutorbird.com/pricing/); Tennessee asks for a parent signature only 'if available' (https://www.tn.gov/content/dam/tn/education/efs/RFA_EFS_Service_Providers.pdf). The complaints found are about state platforms paying late, which a provider tool cannot fix."
+      },
+      {
+        "title": "Canvas Lite Course Keeper",
+        "total": 16,
+        "reason": "Research ended it: Canvas Lite has no API access tokens and its terms ban scripts and for-profit or paid course delivery, so scheduled backups cannot be built and paid tutors are not legitimate users (https://community.instructure.com/en/kb/articles/387052-canvas-account-comparison, https://www.instructure.com/policies/canvas-lite-terms-conditions); co-teacher roles exist; lost Free-for-Teacher courses cannot be recovered; Instructure's free guide recommends a free cartridge viewer (https://community.instructure.com/en/kb/articles/664584-exporting-and-moving-canvas-content)."
+      },
+      {
+        "title": "ESA Vendor Passport (applying to many state programmes)",
+        "total": 16,
+        "reason": "Not selected: mostly information work close to free guides (EduBracket, Outschool's ESA guides) and free state portals; no complaint about the application itself."
+      },
+      {
+        "title": "Youth Studio Clearance Log",
+        "total": 18,
+        "reason": "Not selected: the New York bill behind it (S5257-C) is not law, most supporting pages are older than 180 days, and the clearance checks themselves are free public searches, so the product is record-keeping a spreadsheet does; willingnessToPay 3 from the spend pass did not lift it past the selected ideas."
+      },
+      {
+        "title": "Reasonable Steps File for UK harassment trainers",
+        "total": 16,
+        "reason": "Not selected: free official EHRC and Acas guidance covers the steps, HR suites cover the records, and no trainer complaint was found."
+      },
+      {
+        "title": "SGO Donor Desk (federal scholarship tax credit)",
+        "total": 14,
+        "reason": "Not selected: the buyer is a small nonprofit rather than a business, the official IRS portal does the core step, and donor CRMs exist."
+      },
+      {
+        "title": "Web Lab Feedback Desk for Code.org teachers",
+        "total": 18,
+        "reason": "Not selected: school teachers do not pay for it themselves, CodeHS gives free feedback tools, Code.org has no teacher API and may restore the feature, and the work involves minors' projects; willingnessToPay stayed weak (2 to 3) after the spend pass."
+      },
+      {
+        "title": "Speed Pack for DanceStudio-Pro users",
+        "total": 15,
+        "reason": "Not selected: real, recent complaints on the vendor's idea board about a slower interface after an update (https://dancestudio-pro.ideas.aha.io/ideas/DSPRO-I-5368, 2026-11-19), but posters show as 'Guest', the fix belongs to the vendor, and a third-party add-on has no API to build on."
+      },
+      {
+        "title": "p5.js Class Move Kit",
+        "total": 16,
+        "reason": "Not selected: no customer complaint yet, only the announcement and alpha bugs; the Editor's own sketch download is free and the move is promised to 'look and work as before'."
+      },
+      {
+        "title": "Open edX Upgrade Preflight",
+        "total": 15,
+        "reason": "Not selected: the posters are developer-operators and service providers rather than plainly customers, and providers already sell upgrades."
+      },
+      {
+        "title": "Safety-Training Register for Tutor LMS and LearnPress (Italy)",
+        "total": 16,
+        "reason": "Not selected: a free register web app is reported (search result only, not fetched), and no recent complaint from a training provider was found."
+      },
+      {
+        "title": "Academy LMS Exit to Tutor or LearnPress",
+        "total": 17,
+        "reason": "Not selected: overlaps the rejected area of course-platform exit and migration (free vendor migrations); willingnessToPay 2 after the spend pass."
+      },
+      {
+        "title": "GDC CPD Records for dental CPD providers",
+        "total": 14,
+        "reason": "Not selected: no customer complaint, free CPD-record plugins for Tutor LMS already exist, and the rule dates were not verified."
+      },
+      {
+        "title": "Studio Software Contract Exit (Mindbody)",
+        "total": 17,
+        "reason": "Not selected: the reviewers are mostly fitness and spa businesses rather than lesson studios, the pain is contractual, and paid migration services already exist (spend pass)."
+      },
+      {
+        "title": "Click-to-Cancel Kit for NYC lesson studios",
+        "total": 15,
+        "reason": "Rejection rule: research ended this idea on 2026-11-23 (NYC's rule accepts email cancellation), and nothing new changes that."
+      },
+      {
+        "title": "Course Repo Alt-Text Fixer",
+        "total": 21,
+        "reason": "Rejection rule: a duplicate of Alt Text Studio for CS Courses (2026-10-21), the same customer and problem."
+      },
+      {
+        "title": "Beamer to ltx-talk helper",
+        "total": 15,
+        "reason": "Rejection rule: the same customer and problem as Tagging Doctor for LaTeX Courses; ltx-talk and the LaTeX tagging project are free."
+      },
+      {
+        "title": "Accessibility Statement Kit for course sellers (EAA)",
+        "total": 16,
+        "reason": "Not selected: no complaint found, the microenterprise exemption removes most solo sellers, and it may overlap Student Journey Check."
+      },
+      {
+        "title": "SEB Accommodation Check for lockdown exams",
+        "total": 17,
+        "reason": "The first wildcard choice (testing with assistive technology): research sent it to review at 19, and wildcard review 1 of 2 killed it. The relaxed competitor kill did not fire, but the first sale needs institutional procurement: every Safe Exam Browser user found who writes their own exam config is a public institution or a vendor (https://safeexambrowser.org/alliance/members.html), and exam providers ship the config to test centres (https://secure-media.collegeboard.org/accuplacer/pdf/safe-exam-browser-setup-instructions.pdf). The evidence was partly misread: the 2026-09-14 item on https://github.com/SafeExamBrowser/seb-win-refactoring/issues/1284 confirms a fix, the Windows problem was fixed free in SEB 3.10.3 on 2026-11-02 (https://safeexambrowser.org/news_en.html), and the one complaint within 90 days (https://github.com/SafeExamBrowser/seb-mac/issues/664) comes from a test-taker on a beta build."
+      }
+    ],
+    "watchlist": [],
+    "caveats": "First run of 2026-12-01 (Tuesday lens: teaching and training anywhere; focus sources A14, B1 and C10). Four regular ideas ship, all provisional: Age Signal Release Log (19, carried from the 2026-11-30 watchlist and reviewed this run), Thesis Accessibility Pass (19), Pre/Post Results Ledger for Kajabi (17) and Client Manager Portal for Tutor LMS (16). None reached the gate of 22: each of the five regular reviews rescored its idea (four down by 1 or 2 points; Age Signal stayed at 19) and none was killed. Twenty-five candidates were generated (24 new and the one watchlist entry); three fell to rejection rules. Season Passes for Zeffy (18 after review) was not selected: the Tutor LMS portal is within 2 points with a small-business buyer, and the run's provisional cap is 4. Selection constraints: the Thesis pass is the Weekend MVP and the other three are substantial Multi-week ideas with build plans; ideas 1 and 3 have smallBusiness true and idea 4 is Small Business Ops; no category is used more than twice. The Thesis pass is best weighed as a thesis mode of the owner's Tagging Doctor; it was briefed to research as the wildcard and ranked as a regular idea. The two recent Zeffy feature requests came from accounts created days before posting, and the public run log shows this routine has read feedback.zeffy.com since 2026-11-21, so requests there may be seeded; treat single-vote posts on that board with care. The wildcard is Workshop Agent Passes (16, provisional), reached on the second of the two wildcard reviews: the first choice, SEB Accommodation Check, was killed (institutional procurement for the first sale, evidence partly misread), and Class Agent Credits, which research had ended under the regular rule, survived the wildcard review as a rescore from 18 to 16, re-scoped to bring-your-own-key because Anthropic's and OpenAI's terms bar reselling model access. One course page cited in its research gave a WebFetch summary reporting a block addressed to an AI agent, which a neutral re-fetch did not find; it is not used as evidence and is listed under unverifiedSignals."
+  }
+}

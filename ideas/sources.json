@@ -25,9 +25,19 @@
       "group": "A",
       "name": "LMS idea boards",
       "evidence": "complaint",
-      "status": "blocked",
-      "lastVerified": "2026-11-20",
+      "status": "ok-curl",
+      "lastVerified": "2026-12-01",
       "paths": [
+        {
+          "url": "https://community.instructure.com/en/instructure/discussion/{id}/{slug}",
+          "client": "curl",
+          "verified": "2026-12-01",
+          "result": "The Instructure Community moved to a new forum platform. Category pages (/en/instructure/categories/{name}) and discussion pages read in full through the fetch helper, with embedded JSON carrying discussionID and dateInserted; signed-out readers see about the first 300 characters of each post plus the accepted answer. WebFetch returned empty pages for the same URLs. Old /t5/ thread URLs still answered 200 through the helper.",
+          "probeUrl": "https://community.instructure.com/en/instructure/categories/canvas-lite-question-forum",
+          "expect": "dateInserted",
+          "probeOutcome": "ok",
+          "probeDetail": "HTTP 200, 614720B (fetch helper, 2026-12-01 run)"
+        },
         {
           "url": "https://community.instructure.com/t5/forums/searchpage/tab/message?q={q}",
           "client": "both",
@@ -49,8 +59,7 @@
           "probeDetail": "218B"
         }
       ],
-      "notes": "A 2026-10-31 run reported that a Canvas Community API 'worked' but did not record the path, so it cannot be reused. If a path is found, record it here. Until then this source is a dead end.",
-      "blockedBecause": "Canvas Community 403s and renders title-only; the Moodle Jira path is HTTP 410."
+      "notes": "2026-12-01: a working path was found on the new Instructure Community platform (first path): the Canvas Lite Question Forum gave eight dated complaint threads from November 2026, read with the fetch helper. The old /t5/ search path is still HTTP 403 (second path), and the Moodle Jira path is HTTP 410. Earlier: a 2026-10-31 run reported that a Canvas Community API 'worked' but did not record the path."
     },
     {
       "id": "A2",

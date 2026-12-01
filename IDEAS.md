@@ -710,3 +710,8 @@
 | 2026-11-30 | PLSL Returns for Xero Payroll AU | Small Business Ops | Multi-week | 18 | provisional |  |
 | 2026-11-30 | Storyline Journeys: Screen-Reader Evidence for Every Course Republish | Accessibility & Compliance | Multi-week | 18 | provisional |  |
 | 2026-11-30 | Acceptance Pack: Accessibility Evidence for Consultants' Public-Agency Deliverables | Accessibility & Compliance | Multi-week | 17 | provisional, wildcard |  |
+| 2026-12-01 | Age Signal Release Log for Small App Studios | Developer Tool | Multi-week | 19 | provisional |  |
+| 2026-12-01 | Thesis Accessibility Pass: Acrobat Report Explainer for LaTeX Theses | Accessibility & Compliance | Weekend MVP | 19 | provisional |  |
+| 2026-12-01 | Pre/Post Results Ledger for Kajabi Training Programmes | Micro-SaaS | Multi-week | 17 | provisional |  |
+| 2026-12-01 | Client Manager Portal for Tutor LMS Training Sellers | Small Business Ops | Multi-week | 16 | provisional |  |
+| 2026-12-01 | Workshop Agent Passes: Capped, Expiring Coding-Assistant Keys for a Whole Class | EdTech: Higher Ed | Multi-week | 16 | provisional, wildcard |  |

@@ -796,3 +796,7 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-01 [code] Released the Studio navigation redesign (owner: "Studio deploy yes"): main moved 0751611 to c09f0be at 09:44Z UTC; the ten live checks of review round 4 pass.
 
 2026-12-01 [doc] README: run scripts/studio_thumbs.py after studio_media.js (review R4-2).
+
+2026-12-01 [doc] Created ideas/2026-12-01.json (schemaVersion 3, 5 ideas): Age Signal (19, prov.), Thesis (19, prov.), Kajabi (17, prov.), Tutor Portal (16, prov.), Agent Passes (16, prov., wildcard)
+
+2026-12-01 [doc] ideas/sources.json A1: the Instructure Community moved platforms; its pages read in full through the fetch helper (ok-curl), path recorded; the old /t5/ search path is still 403.
