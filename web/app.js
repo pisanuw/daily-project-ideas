@@ -779,7 +779,14 @@
 
   // The facets are drawn once; each change updates their ticks and counts in
   // place, so focus, scroll and the open topic groups stay where they are.
-  var UI = { checks: [], builtChip: null, builtN: null, families: [] };
+  var UI = { checks: [], builtChip: null, builtN: null, families: [], pillXs: [] };
+
+  // The pills and the pager are redrawn after each change, so the button that
+  // was pressed is gone: put focus somewhere sensible instead of on <body>.
+  function focusCount() {
+    var c = document.getElementById('result-count');
+    if (c) c.focus();
+  }
 
   function check(key, value, label) {
     var box = el('input', { type: 'checkbox', 'data-facet': key, value: value });
@@ -835,26 +842,32 @@
     host.appendChild(group('Size of a first version', (DATA.sizes || []).map(function (s) { return check('size', s.key, s.label); })));
 
     var done = el('button', { class: 'btn btn--small facets__done', type: 'button', id: 'facets-done', text: 'Show results' });
-    done.addEventListener('click', function () { setFiltersOpen(false); document.getElementById('result-count').scrollIntoView({ block: 'start' }); });
+    done.addEventListener('click', function () { setFiltersOpen(false); });
     host.appendChild(done);
   }
 
+  // On a narrow screen the filters open above the Filters button, which they
+  // push far down the page: opening moves focus to the first filter, and
+  // closing with "Show N ideas" brings it back to the button.
   function setFiltersOpen(open) {
     var aside = document.getElementById('facets');
     var btn = document.getElementById('filterbtn');
     if (aside) aside.setAttribute('data-open', open ? 'true' : 'false');
     if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && UI.builtChip) UI.builtChip.focus();
+    else if (!open && btn) btn.focus();
   }
 
   function renderActive(st) {
     var host = document.getElementById('activebar');
     host.innerHTML = '';
+    UI.pillXs = [];
     var pills = [];
     if (st.q) pills.push(['q', '', 'Search: “' + st.q + '”']);
     if (st.built) pills.push(['built', '', 'Built only']);
     MULTI.forEach(function (key) { st[key].forEach(function (v) { pills.push([key, v, labelOf(key, v)]); }); });
     if (!pills.length) return;
-    pills.forEach(function (p) {
+    pills.forEach(function (p, at) {
       var x = el('button', { type: 'button', class: 'pill__x', 'aria-label': 'Remove ' + p[2], text: '×' });
       x.addEventListener('click', function () {
         var s = readState();
@@ -864,7 +877,11 @@
         s.page = 1;
         writeState(s);
         syncFromUrl();
+        // The pill that took its place, else the one before, else the count.
+        if (UI.pillXs.length) UI.pillXs[Math.min(at, UI.pillXs.length - 1)].focus();
+        else focusCount();
       });
+      UI.pillXs.push(x);
       host.appendChild(el('span', { class: 'pill' }, [el('span', { text: p[2] }), x]));
     });
     var clear = el('button', { class: 'link-btn', type: 'button', id: 'reset', text: 'Clear all' });
@@ -873,6 +890,7 @@
       s.sort = readState().sort;
       writeState(s);
       syncFromUrl();
+      focusCount();
     });
     host.appendChild(clear);
   }
@@ -893,6 +911,7 @@
         syncFromUrl();
         var top = document.getElementById('result-count');
         if (top) top.scrollIntoView({ block: 'start' });
+        focusCount();
       });
       return b;
     }

@@ -764,3 +764,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-01 [code] HintWise light and dark switch on every page: hw-theme.js and head snippet copied unchanged from claude-built-apps; styles.css dark set under :root[data-theme="dark"].
 
 2026-12-01 [code] Idea pages (review R1-1,2,3,6): a built idea shows only its public copy, not the original write-up; no cut-off or repeated leads; no empty topic links; Built tag contrast.
+
+2026-12-01 [code] Catalog focus (review R1-4,5,7): removing a pill, Clear all and the pager keep focus in place; Filters moves focus into the panel and back; focus ring without :has().

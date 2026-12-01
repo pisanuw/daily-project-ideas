@@ -976,7 +976,8 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
 .idea-row__title a { color: var(--text); }
 .idea-row__title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .idea-row__title a:hover { text-decoration: none; }
-.idea-row__title a:focus-visible { outline: none; }
+/* The row draws the focus ring where :has() works; elsewhere the link keeps its own. */
+@supports selector(:has(a)) { .idea-row__title a:focus-visible { outline: none; } }
 .idea-row:has(.idea-row__title a:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
 .idea-row__summary {
   margin: 0; color: var(--text-dim); font-size: 0.95rem; max-width: none;
@@ -991,7 +992,7 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
 .card__title a { color: var(--text); }
 .card__title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .card__title a:hover { text-decoration: none; }
-.card__title a:focus-visible { outline: none; }
+@supports selector(:has(a)) { .card__title a:focus-visible { outline: none; } }
 .card:has(.card__title a:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 /* One idea */
@@ -1064,7 +1065,7 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
 
 .results { min-width: 0; }
 .toolbar { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; }
-.toolbar__count { margin: 0; font-weight: 700; }
+.toolbar__count { margin: 0; font-weight: 700; border-radius: 6px; }
 .toolbar__sort { margin-left: auto; display: flex; gap: 8px; align-items: center; color: var(--text-faint); font-size: 0.9rem; }
 .sort-select { min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--text-faint); background: var(--card); color: var(--text); font: inherit; font-size: 0.95rem; }
 .activebar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 16px; }
