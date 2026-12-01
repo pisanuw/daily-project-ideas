@@ -355,6 +355,7 @@ console.log(`${structureOk ? 'PASS' : 'FAIL'}  structure: ${famKeys.size} famili
 const ideaDirs = fs.readdirSync(path.join(DIST, 'ideas'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const notesData = JSON.parse(notesRaw.slice(notesRaw.indexOf('{'), notesRaw.lastIndexOf('}') + 1));
 const pageProblems = [];
+let builtPages = 0;
 if (ideaDirs.length !== built.ideas.length) pageProblems.push(`${ideaDirs.length} pages for ${built.ideas.length} ideas`);
 for (const idea of built.ideas) {
   const file = path.join(DIST, 'ideas', idea.id, 'index.html');
@@ -372,10 +373,27 @@ for (const idea of built.ideas) {
   const full = notesData.ideas.find((x) => x.id === idea.id) || {};
   const secret = [].concat((full.competitors || []).map((c) => c.url), (full.problemEvidence || []).map((e) => e.url)).filter(Boolean);
   for (const u of secret) if (h.includes(u)) pageProblems.push(`${idea.id}: shows a working-notes link ${u}`);
+  // A built idea's original write-up (description, key features) is the
+  // owner's notes, as in the public pop-up: it often names the tech stack.
+  // Its page shows the summary, the app's public notes and the public copy.
+  if (idea.implemented) {
+    builtPages += 1;
+    const text = h.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+    const flat = (x) => String(x || '').replace(/\s+/g, ' ').trim();
+    const desc = flat(full.description);
+    const shownAnyway = [flat(full.summary), flat(full.public && full.public.summary), flat(full.publicNotes)];
+    if (desc.length > 40 && text.includes(desc) && !shownAnyway.some((x) => x.includes(desc))) pageProblems.push(`${idea.id}: built page shows the description`);
+    for (const f of full.keyFeatures || []) {
+      const ft = flat(typeof f === 'string' ? f : (f && (f.name || f.title)));
+      if (ft.length > 20 && text.includes(ft) && !shownAnyway.some((x) => x.includes(ft))) pageProblems.push(`${idea.id}: built page shows a key feature`);
+    }
+    if (/What the idea asked for|The features it asked for/.test(h)) pageProblems.push(`${idea.id}: built page has the write-up headings`);
+  }
 }
 const pagesOk = pageProblems.length === 0;
 if (!pagesOk) failures += 1;
-console.log(`${pagesOk ? 'PASS' : 'FAIL'}  idea pages: ${ideaDirs.length} written, ${pageProblems.length} problems` +
+console.log(`${pagesOk ? 'PASS' : 'FAIL'}  idea pages: ${ideaDirs.length} written (${builtPages} built: no original write-up allowed), ${pageProblems.length} problems` +
   (pageProblems.length ? `: ${pageProblems.slice(0, 4).join('; ')}` : ''));
 
 // The HintWise light and dark switch, copied unchanged from claude-built-apps

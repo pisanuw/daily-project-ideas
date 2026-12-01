@@ -463,6 +463,42 @@ function clip(text, max) {
   return s.length <= max ? s : `${s.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
 }
 
+const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+// The sentences of a text, each with its end offset.
+function sentenceEnds(text) {
+  const ends = [];
+  const re = /[.!?]+(?=\s|$)/g;
+  let m;
+  while ((m = re.exec(text))) ends.push(m.index + m[0].length);
+  return ends;
+}
+
+// A summary that build.js cut short ends in an ellipsis: keep its whole
+// sentences, or all of it when it has none.
+function wholeSentences(summary) {
+  const s = norm(summary);
+  if (!s.endsWith('\u2026')) return s;
+  const ends = sentenceEnds(s);
+  return ends.length ? s.slice(0, ends[ends.length - 1]) : s;
+}
+
+// When the summary is taken from the description (the older ideas: build.js
+// takes their first sentences, cut at 240 characters, and its sentence split
+// can start mid-sentence after "Phaser.js" or "e.g." and skip a fragment),
+// lead with the description from its start to the end of the sentence where
+// the summary stops (found by the summary's last words), and return the rest.
+function splitLead(summary, description) {
+  const s = norm(summary);
+  const d = norm(description);
+  const stem = s.replace(/\u2026$/, '').trim();
+  if (!d) return { lead: wholeSentences(s), rest: '' };
+  const tail = stem.slice(-30);
+  const at = tail ? d.indexOf(tail) : -1;
+  if (at < 0) return { lead: wholeSentences(s), rest: d === s ? '' : d };
+  const end = sentenceEnds(d).find((e) => e >= at + tail.length) || d.length;
+  return { lead: d.slice(0, end).trim(), rest: d.slice(end).trim() };
+}
+
 // Newest first, as the browse page sorts by default.
 function byNewest(a, b) {
   return (b.date || '').localeCompare(a.date || '') || (b.n || 0) - (a.n || 0) || a.id.localeCompare(b.id);
@@ -497,26 +533,46 @@ function ideaPage(idea, ctx) {
   const built = !!(idea.implemented && idea.url);
   const app = built ? appBySlug.get(slugOf(idea.url)) : null;
   const fam = L.family[idea.family];
-  const summary = pub.summary || idea.summary || '';
   const p = (text) => String(text).split(/\n{2,}/).map((t) => `<p>${esc(t.trim())}</p>`).join('\n            ');
   const list = (items) => `<ul>${items.map((t) => `<li>${esc(typeof t === 'string' ? t : (t && (t.name || t.title)) || '')}</li>`).join('')}</ul>`;
+  const benefits = Array.isArray(pub.benefits) && pub.benefits.length ? pub.benefits : null;
 
   const sections = [];
-  const problem = pub.problem || idea.problemStatement;
-  if (problem) sections.push(`<section><h2>The problem</h2>\n            ${p(problem)}</section>`);
-  const forWhom = pub.forWhom || idea.targetCustomer;
-  if (forWhom) sections.push(`<section><h2>Who it is for</h2>\n            ${p(forWhom)}</section>`);
-  const benefits = Array.isArray(pub.benefits) && pub.benefits.length ? pub.benefits : null;
-  const what = benefits ? list(benefits)
-    : idea.description && idea.description !== summary ? p(idea.description) : '';
-  if (what) sections.push(`<section><h2>${built ? 'What the idea asked for' : 'What it would do'}</h2>\n            ${what}</section>`);
-  const features = (idea.keyFeatures && idea.keyFeatures.length ? idea.keyFeatures
-    : (idea.mvpScope && idea.mvpScope.features) || []).filter(Boolean);
-  if (features.length) sections.push(`<section><h2>${built ? 'The features it asked for' : 'Key features'}</h2>\n            ${list(features)}</section>`);
+  let lead;
+  if (built) {
+    // A built idea shows what the public pop-up showed: the summary, the app's
+    // public notes, and the idea's customer-facing copy if it has some. The
+    // original write-up (description, key features) is the owner's notes: it
+    // often names the tech stack.
+    // A summary still cut off mid-sentence is left out; What it does leads.
+    lead = wholeSentences(pub.summary || idea.summary);
+    if (lead.endsWith('\u2026')) lead = '';
+    if (idea.publicNotes) sections.push(`<section><h2>What it does</h2>\n            ${p(idea.publicNotes)}</section>`);
+    if (pub.problem) sections.push(`<section><h2>The problem</h2>\n            ${p(pub.problem)}</section>`);
+    if (pub.forWhom) sections.push(`<section><h2>Who it is for</h2>\n            ${p(pub.forWhom)}</section>`);
+    if (benefits) sections.push(`<section><h2>What you get</h2>\n            ${list(benefits)}</section>`);
+  } else {
+    // An older idea's summary is its description cut short; lead with the
+    // description's opening sentences instead and go on with the rest, so
+    // the page does not say the same thing twice, once cut off.
+    const split = splitLead(pub.summary || idea.summary, pub.summary ? '' : idea.description);
+    lead = split.lead;
+    const problem = pub.problem || idea.problemStatement;
+    if (problem) sections.push(`<section><h2>The problem</h2>\n            ${p(problem)}</section>`);
+    const forWhom = pub.forWhom || idea.targetCustomer;
+    if (forWhom) sections.push(`<section><h2>Who it is for</h2>\n            ${p(forWhom)}</section>`);
+    const what = benefits ? list(benefits) : split.rest ? p(split.rest) : '';
+    if (what) sections.push(`<section><h2>What it would do</h2>\n            ${what}</section>`);
+    const features = (idea.keyFeatures && idea.keyFeatures.length ? idea.keyFeatures
+      : (idea.mvpScope && idea.mvpScope.features) || []).filter(Boolean);
+    if (features.length) sections.push(`<section><h2>Key features</h2>\n            ${list(features)}</section>`);
+  }
+  const summary = lead || norm(idea.publicNotes) || idea.title;
 
   // Previous and next in the same topic, newest first; then up to four more,
-  // the ones for the same people first, then the nearest in date.
-  const same = byTopic.get(idea.topic) || [idea];
+  // the ones for the same people first, then the nearest in date. An idea
+  // with no topic yet (tag_topics.py has not run) gets none of these.
+  const same = idea.topic ? byTopic.get(idea.topic) || [idea] : [idea];
   const at = same.indexOf(idea);
   const prev = at > 0 ? same[at - 1] : null;
   const next = at >= 0 && at < same.length - 1 ? same[at + 1] : null;
@@ -567,12 +623,12 @@ function ideaPage(idea, ctx) {
           <p class="eyebrow">${built ? 'Built idea' : 'Idea'} &middot; ${esc(fmtDate(idea.date))}</p>
           <h1 class="ideapage__title">${esc(idea.title)}</h1>
           ${banner}
-          <p class="ideapage__lead">${esc(summary)}</p>
+          ${lead ? `<p class="ideapage__lead">${esc(lead)}</p>` : ''}
           ${sections.join('\n          ')}
-          <nav class="prevnext" aria-label="More in ${esc(idea.topic || 'this topic')}">
+          ${prev || next ? `<nav class="prevnext" aria-label="More in ${esc(idea.topic)}">
           ${step(prev, 'prev')}
           ${step(next, 'next')}
-          </nav>
+          </nav>` : ''}
         </article>
         <aside class="side">
           <div class="side__box">
