@@ -454,9 +454,25 @@ for (const f of htmlFiles.filter((x) => !path.relative(DIST, x).startsWith('note
     if (!SIZE_WORDS.includes(word) || DURATIONS.includes(word)) sizeProblems.push(`${path.relative(DIST, f)}: size "${word}"`);
   }
 }
+// The keys too (review R2-1): the effort tier (weekend, 1-2-weeks,
+// multi-week) is the owner's notes, so no public file outside dist/notes/
+// carries it as a size value or in a link.
+const TIER_KEYS = /"size"\s*:\s*"(weekend|1-2-weeks|multi-week)"|[?&]size=[^"'&\s]*\b(weekend|1-2-weeks|multi-week)\b|"key"\s*:\s*"(weekend|1-2-weeks|multi-week)"/;
+let tierFiles = 0;
+(function walkPublic(dir) {
+  for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
+    const f = path.join(dir, d.name);
+    if (d.isDirectory()) { if (path.relative(DIST, f) !== 'notes') walkPublic(f); continue; }
+    if (!/\.(html|js|json|xml|txt)$/.test(d.name)) continue;
+    tierFiles += 1;
+    const m = fs.readFileSync(f, 'utf8').match(TIER_KEYS);
+    if (m) sizeProblems.push(`${path.relative(DIST, f)}: tier key ${m[0]}`);
+  }
+})(DIST);
+for (const s of built.sizes || []) if (!['small', 'medium', 'large', 'research'].includes(s.key)) sizeProblems.push(`data.js size key "${s.key}"`);
 const sizeOk = sizeProblems.length === 0 && sizeLabels > 0;
 if (!sizeOk) failures += 1;
-console.log(`${sizeOk ? 'PASS' : 'FAIL'}  sizes in scope words: ${sizeLabels} size labels on public pages, ${sizeProblems.length} durations` +
+console.log(`${sizeOk ? 'PASS' : 'FAIL'}  sizes in scope words: ${sizeLabels} size labels on public pages, ${tierFiles} public files without tier keys, ${sizeProblems.length} problems` +
   (sizeProblems.length ? `: ${sizeProblems.slice(0, 4).join('; ')}` : ''));
 
 // The HintWise Studio pages are static HTML written by build-studio.js.

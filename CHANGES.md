@@ -770,3 +770,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-01 [code] Apps page audience buttons let go on a second click and show all apps again, like the browse chips (same complaint as the Built chip).
 
 2026-12-01 [code] Size labels in scope words (owner default): Small, Medium, Large, Research replace the durations on public pages; smoke test checks it; BRIEFING line added.
+
+2026-12-01 [code] Size keys in scope words too (review R2-1): data.js and ?size= links say small, medium, large, research, not the effort tier; smoke test fails on a tier key outside /notes/.

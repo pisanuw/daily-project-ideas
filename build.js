@@ -130,14 +130,17 @@ const KINDS = [
 
 // The size of a first version, from the complexity tier. A built idea has none.
 // Public pages say it in scope words, never as a duration (owner's default,
-// 2026-12-01): an effort label tells a possible client the work is quick and
-// cheap. The keys stay the tier keys, so browse links keep working.
+// 2026-12-01; confirmed "scope words good"): an effort label tells a possible
+// client the work is quick and cheap. The keys are scope words too, since they
+// show in data.js and in ?size= links; the tier stays in the owner's notes.
 const SIZES = [
-  { key: 'weekend', label: 'Small' },
-  { key: '1-2-weeks', label: 'Medium' },
-  { key: 'multi-week', label: 'Large' },
+  { key: 'small', label: 'Small' },
+  { key: 'medium', label: 'Medium' },
+  { key: 'large', label: 'Large' },
   { key: 'research', label: 'Research' },
 ];
+// The complexity tier each size comes from (build.js only).
+const SIZE_OF_TIER = { weekend: 'small', '1-2-weeks': 'medium', 'multi-week': 'large', research: 'research' };
 
 function kindOf(category) {
   const cat = String(category || '');
@@ -172,7 +175,7 @@ function applyStructure(ideas, studio) {
     const fromApp = app ? [...new Set((app.audiences || []).map((a) => APP_FOR[a]).filter(Boolean))] : [];
     idea.for = fromApp.length ? fromApp : [forOfIdea(idea, idea.kind)];
     if (built) delete idea.size;
-    else idea.size = SIZES.some((s) => s.key === idea.tierKey) ? idea.tierKey : 'multi-week';
+    else idea.size = SIZE_OF_TIER[idea.tierKey] || 'large';
     if (idea.topic && FAMILY_OF[idea.topic]) idea.family = FAMILY_OF[idea.topic];
   }
   return ideas;
