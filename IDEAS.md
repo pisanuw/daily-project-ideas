@@ -715,3 +715,5 @@
 | 2026-12-01 | Pre/Post Results Ledger for Kajabi Training Programmes | Micro-SaaS | Multi-week | 17 | provisional |  |
 | 2026-12-01 | Client Manager Portal for Tutor LMS Training Sellers | Small Business Ops | Multi-week | 16 | provisional |  |
 | 2026-12-01 | Workshop Agent Passes: Capped, Expiring Coding-Assistant Keys for a Whole Class | EdTech: Higher Ed | Multi-week | 16 | provisional, wildcard |  |
+| 2026-12-01 | Every Call on the Client Timeline: RingCentral to Karbon for Small Accounting Firms | Small Business Ops | Multi-week | 16 | provisional |  |
+| 2026-12-01 | Term Puzzle Season: Per-Player Coding Puzzles on Your Own Calendar | EdTech: Higher Ed | Multi-week | 17 | provisional |  |

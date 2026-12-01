@@ -800,3 +800,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-01 [doc] Created ideas/2026-12-01.json (schemaVersion 3, 5 ideas): Age Signal (19, prov.), Thesis (19, prov.), Kajabi (17, prov.), Tutor Portal (16, prov.), Agent Passes (16, prov., wildcard)
 
 2026-12-01 [doc] ideas/sources.json A1: the Instructure Community moved platforms; its pages read in full through the fetch helper (ok-curl), path recorded; the old /t5/ search path is still 403.
+
+2026-12-01 [doc] Extra run (random sources A15 A4 B6 C1 B2) added 2 ideas to ideas/2026-12-01.json: Every Call on the Client Timeline (16, prov.), Term Puzzle Season (17, prov., fun)

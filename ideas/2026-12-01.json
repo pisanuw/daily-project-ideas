@@ -1217,6 +1217,506 @@
           "acceptance": "Posit Assistant and one coding-agent CLI work through a voucher; 100 concurrent streamed requests complete without errors on the Render plan."
         }
       ]
+    },
+    {
+      "n": 6,
+      "title": "Every Call on the Client Timeline: RingCentral to Karbon for Small Accounting Firms",
+      "slug": "every-call-on-the-client-timeline",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Keeps the firm's phone index, a ledger of every call already logged, the review queue and the number-to-client rules staff have taught it.",
+          "connected": "Holds the firm's RingCentral connection and its own Karbon API keys, reads the company call log and writes notes to Karbon timelines.",
+          "unattended": "A scheduled job polls the RingCentral call log and logs new calls and voicemails with nobody watching; a daily digest lists what waits in the queue.",
+          "engine": "Normalises numbers to E.164, matches them across Karbon contacts and organisations, applies shared-number rules and never logs a call twice, since Karbon notes cannot be edited or deleted.",
+          "shared": "One review queue is shared by the firm's staff, and one call can be filed on several clients' timelines."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One firm, one call, one note",
+          "delivers": "A firm connects its Karbon keys and RingCentral account; a scheduled job polls the company call log, matches a caller exactly against Karbon contacts and posts a note on that client's timeline.",
+          "acceptance": "A seeded call from a known number produces exactly one Karbon note, recorded in the ledger by RingCentral call id; a second poll posts nothing; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Phone index",
+          "delivers": "Full and incremental sync of Karbon contacts and organisations with their business cards into a normalised phone index, with multi-match detection.",
+          "acceptance": "A fixture of 200 contacts with mixed number formats resolves every number to one E.164 form; a number shared by two clients is flagged as a multi-match."
+        },
+        {
+          "n": 3,
+          "title": "Review queue",
+          "delivers": "Staff assign unknown or shared-number calls to one or more clients, and set remember, always-ask and ignore rules.",
+          "acceptance": "A queued call assigned to two clients posts one note carrying both timelines; a remembered number is filed automatically on the next call."
+        },
+        {
+          "n": 4,
+          "title": "Note content",
+          "delivers": "Notes carry direction, duration, missed or voicemail status, the RingCentral recording link, the staff member mapped from the extension, and a transcript or summary only where the firm holds that licence.",
+          "acceptance": "Inbound, outbound, missed and voicemail fixtures each render the right note; a call with no recording still logs."
+        },
+        {
+          "n": 5,
+          "title": "Reliability and digest",
+          "delivers": "Rate-limit handling and retries, a backfill window, a daily digest email of the queue, and an alert when a connection expires.",
+          "acceptance": "A simulated 429 from Karbon retries without a duplicate note; an expired token sends one alert; the digest lists queued calls."
+        },
+        {
+          "n": 6,
+          "title": "Onboarding, security page and polish",
+          "delivers": "Trial and per-firm billing, a data-handling page that states only business cards are read, retention settings, phone layout and an accessibility pass.",
+          "acceptance": "A walkthrough test runs connect to first logged call; axe reports no serious issues; the app never requests contact accounting details."
+        }
+      ],
+      "summary": "For small accounting firms on Karbon and RingCentral: every call and voicemail, recorded or not, lands on the right client's timeline, and calls from shared or unknown numbers wait in a review queue instead of being lost or misfiled.",
+      "public": {
+        "summary": "Every client call and voicemail lands on the right client's record, without anyone typing it in.",
+        "problem": "Your team takes client calls all day, and unless someone stops to write a note, the call never reaches the client's record. Note-taking tools only catch the calls that were recorded, and calls from a shared number, a front desk or a spouse end up on the wrong client or nowhere.",
+        "forWhom": "Owners and office leads of small accounting and bookkeeping firms.",
+        "benefits": [
+          "Every call and voicemail on the client's record",
+          "Calls from shared or unknown numbers sorted by your team, never lost",
+          "No call logged twice",
+          "Keep the phone system you already have"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "A growing CPA firm that runs its practice in Karbon and takes client calls on RingCentral wants to 'Eliminate manual logging of client communications': every call and voicemail should reach the client's Karbon timeline by phone number, unmatched items should go to 'an exception queue for manual review', and 'No communication should be be discarded'. Today staff log calls by hand or not at all.",
+      "description": "The firm connects RingCentral and pastes its Karbon API keys. A backend job polls the company call log every few minutes, normalises each caller's number and looks it up in the app's own phone index of the firm's Karbon contacts and organisations. A clean match becomes a note on that client's timeline with direction, duration, missed or voicemail status and the recording link; a shared or unknown number goes to a review queue where staff file it on one or more clients and teach the app to remember. A ledger keyed on the RingCentral call id guarantees nothing is logged twice, which matters because Karbon notes cannot be edited or deleted through the API.",
+      "targetCustomer": "Owners and operations leads of US accounting and bookkeeping firms of about 3 to 30 people on Karbon's Business plan who take client calls on RingCentral and do not want to switch phone systems or buy a per-user AI note-taker.",
+      "buyer": "The firm owner, from the firm's software budget, paying per firm by card.",
+      "whyNow": "Karbon's own directory has only two phone-related apps, and both leave this firm out: Ping Assistant added RingCentral in February 2026 but processes only recorded calls and gives a number to one contact, and VXT requires replacing the phone system. RingCentral's AI notes have no API (RingCentral staff, 2026-08-05), and Zapier's Karbon app cannot write a note. Meanwhile Kallio sells exactly this logging for six other CRMs, so the pattern is proven.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.make.com/t/hire-a-pro-ringcentral-to-karbon/111889",
+          "source": "community.make.com",
+          "author": "poster A",
+          "date": "2026-07-09",
+          "kind": "spend",
+          "summary": "A growing US CPA firm (Karbon, RingCentral, QuickBooks Online) posts a fixed-fee request for proposals to log calls, voicemails and recording links on Karbon timelines by phone number with an exception queue; freelancers bid $1,200 to $4,800 fixed and $120 to $350 a month for monitoring; no award shown."
+        },
+        {
+          "url": "https://community.zapier.com/code-webhooks-52/ring-central-sms-to-karbon-contact-automation-40834",
+          "source": "community.zapier.com",
+          "author": "poster B",
+          "date": "2024-07-08",
+          "kind": "complaint",
+          "summary": "A user wants RingCentral calls and texts logged on Karbon contact records; Karbon told them to use webhooks and they were 'still clueless'; the thread closed unsolved. Older than 180 days: supporting only."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Ping Assistant",
+          "url": "https://www.pingassistant.com/pricing",
+          "price": "$28 a user a month billed yearly, or $35 monthly",
+          "gap": "Processes only recorded RingCentral calls and assigns a phone number to a single contact (https://www.pingassistant.com/help-center/integrations/ringcentral-integration); priced per user as an AI note-taker."
+        },
+        {
+          "name": "VXT",
+          "url": "https://www.vxt.ai/pricing",
+          "price": "$80 a user a month plus $5 a number",
+          "gap": "Logs every call to Karbon only if the firm replaces RingCentral with VXT's phone system."
+        },
+        {
+          "name": "Kallio",
+          "url": "https://www.ringcentral.com/apps/kallio",
+          "price": "$50 a month per workspace, or $41.67 billed yearly",
+          "gap": "Logs every answered, missed and outbound RingCentral call and voicemail, but to six other CRMs; no Karbon today, though it invites requests."
+        },
+        {
+          "name": "RingCentral App Connect",
+          "url": "https://appconnect.labs.ringcentral.com/",
+          "price": "unknown",
+          "gap": "About 20 CRM connectors and an open connector framework, none for Karbon."
+        },
+        {
+          "name": "Karbon on Zapier",
+          "url": "https://zapier.com/apps/karbon/integrations/ringcentral",
+          "price": "Zapier plan, unknown for this use",
+          "gap": "Karbon's Zapier app only creates or updates contacts: no note action, and contact search by name or email only, not phone."
+        },
+        {
+          "name": "Freelance Make or Zapier build",
+          "url": "https://community.make.com/t/hire-a-pro-ringcentral-to-karbon/111889",
+          "price": "$1,200 to $4,800 fixed, plus $120 to $350 a month (bids)",
+          "gap": "A one-off scenario per firm, with no review queue or duplicate protection unless built in."
+        }
+      ],
+      "keyFeatures": [
+        "Logs every inbound, outbound and missed call and every voicemail, recorded or not",
+        "Phone index across Karbon contacts and organisations, kept in sync",
+        "Review queue for shared and unknown numbers, with remember and always-ask rules",
+        "One call filed on several clients' timelines when a line is shared",
+        "Ledger keyed on the call id, so nothing is logged twice",
+        "Recording links, and transcripts only where the firm already has RingCentral's AI licence"
+      ],
+      "mvpScope": {
+        "features": [
+          "Connect RingCentral and Karbon",
+          "Scheduled call-log polling",
+          "Exact match on contacts and organisations",
+          "Notes with direction, duration, missed and voicemail status and recording link",
+          "Review queue",
+          "Duplicate-proof ledger",
+          "Daily digest email"
+        ],
+        "outOfScope": [
+          "SMS logging (the one buyer wanted it; a later milestone)",
+          "Transcripts and AI summaries beyond RingCentral's own licensed API",
+          "Other phone systems (Dialpad, Quo, Zoom Phone)",
+          "Other practice-management systems"
+        ],
+        "buildEstimate": "About 6 build days on the platform, plus access to a Karbon Business tenant for testing"
+      },
+      "techStack": "React + Vite front end, Supabase (accounts, phone index, ledger, queue), a backend-hub worker for RingCentral OAuth, call-log polling and Karbon API calls, scheduled jobs, transactional email.",
+      "pricing": {
+        "model": "Per firm, monthly",
+        "pricePoint": "$49 a firm a month (to be tested)",
+        "rationale": "Below Kallio's $50 per workspace for the same job on other CRMs, below one seat of VXT, and a fraction of the $120 to $350 monthly retainers freelancers bid on the one request; the firm already pays Karbon Business at $89 to $99 a user a month."
+      },
+      "revenueSketch": "Estimate: 40 firms at $49 a month is about $1,960 a month. The market is Karbon Business firms that use RingCentral, a number not known.",
+      "distribution": "A listing in Karbon's integrations directory through its technology-partner 'Express Interest' form (https://karbonhq.com/partnerships; rule unknown: check before posting), a RingCentral App Gallery listing (rule unknown: check before posting), and search ads on 'Karbon RingCentral' terms. The Karbon community sits behind a sign-in (rule unknown: check before posting). On community.make.com, \"'Hire a Pro' is the ONLY place for promotion\" (https://community.make.com/faq); never post in the evidence thread.",
+      "validationTest": {
+        "method": "A landing page, 'Every RingCentral call on the right Karbon client, $49 a firm a month', with a waitlist form asking for the firm's Karbon plan and staff count and a 'Start trial' price button; a three-week search-ad test on 'karbon ringcentral', 'karbon phone integration' and 'log calls in karbon'; and a passive 60-day count of new phone-to-Karbon hire requests on the Make and Zapier communities. No outreach, and nobody in the evidence threads is contacted.",
+        "successCriteria": "10 or more waitlist sign-ups, at least 5 of them on Karbon Business, or 3 or more price-button clicks; and 2 or more new independent hire requests in 60 days.",
+        "cost": "About $150 to $300 in ads, a domain, and a day for the page."
+      },
+      "moat": "Thin: the multi-match review queue, the duplicate-proof ledger for notes Karbon cannot edit, and a listing in Karbon's small directory. Kallio could add Karbon as one more adapter.",
+      "compliance": [
+        "GLBA and the FTC Safeguards Rule: tax and accounting firms must 'Select service providers that can maintain appropriate safeguards' (IRS IR-2026-92, https://www.irs.gov/newsroom/irs-security-summit-remind-tax-pros-they-need-a-written-information-security-plan-to-protect-client-data); expect security questionnaires.",
+        "Karbon's API key is unscoped and can read client SSNs, tax IDs, birth dates and bank details (https://karbonhq.github.io/karbon-api-reference/KarbonAPI.json): store it encrypted, read only business cards, and say so.",
+        "Call recording consent: 13 all-party states (https://ktslaw.com/en/blog/globalprivacy-and-cybersecuritylaw/2024/7/wiretap-laws-in-the-united-states); the product only links to recordings RingCentral already made.",
+        "Privacy: client phone numbers and call metadata under US state law, and GDPR or UK GDPR for any EU or UK client.",
+        "Accessibility: WCAG 2.1 AA for the review queue and settings."
+      ],
+      "risks": [
+        {
+          "risk": "Kallio adds Karbon, or Ping adds unrecorded calls and shared numbers.",
+          "mitigation": "Compete on the shared-number queue and per-firm pricing; watch both changelogs before building."
+        },
+        {
+          "risk": "Testing needs a Karbon Business tenant, likely an annual commitment.",
+          "mitigation": "Ask Karbon's partner programme for a sandbox first; build against the published OpenAPI spec and fixtures."
+        },
+        {
+          "risk": "Firms' security reviews slow every sale.",
+          "mitigation": "A one-page data-handling statement: business cards only, keys encrypted, no recordings stored."
+        },
+        {
+          "risk": "Only one firm has asked, and it wanted a build it owns.",
+          "mitigation": "Run the validation test before building; offer a self-serve trial."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 3,
+        "feasibility": 3,
+        "complianceBurden": 2,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "One firm's request to 'Eliminate manual logging of client communications' (https://community.make.com/t/hire-a-pro-ringcentral-to-karbon/111889, 2026-07-09) and an older unsolved request (https://community.zapier.com/code-webhooks-52/ring-central-sms-to-karbon-contact-automation-40834, 2024); no recent second firm.",
+        "willingnessToPay": "One dated paid job with eight priced bids of $1,200 to $4,800 (https://community.make.com/t/hire-a-pro-ringcentral-to-karbon/111889), and Kallio sells the same job for other CRMs at $50 a workspace (https://www.ringcentral.com/apps/kallio).",
+        "reachability": "Self-serve only: a listing in Karbon's integrations directory through its partner form (https://karbonhq.com/partnerships), whose process is unknown, plus search ads.",
+        "competitiveGap": "Ping logs only recorded calls and one number per contact (https://www.pingassistant.com/help-center/integrations/ringcentral-integration), VXT needs a new phone system (https://www.vxt.ai/pricing), Kallio has no Karbon; fragile, since Kallio is one adapter away.",
+        "feasibility": "The APIs support it (https://developers.ringcentral.com/guide/voice/call-log), but Karbon notes cannot be edited or deleted, organisations cannot be searched by phone, and testing needs a Karbon Business tenant (https://developers.karbonhq.com/llms.txt).",
+        "complianceBurden": "The product holds an unscoped Karbon key that reads client SSNs and bank details (https://karbonhq.github.io/karbon-api-reference/KarbonAPI.json) for firms that must vet their providers under GLBA (https://www.irs.gov/newsroom/irs-security-summit-remind-tax-pros-they-need-a-written-information-security-plan-to-protect-client-data)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Research kept it at 17 and re-scoped it to firms staying on RingCentral: Ping Assistant handles only recorded calls and one number per contact, VXT replaces the phone system, Kallio and RingCentral App Connect have no Karbon, and Karbon's notes are create-only. The reviewer rescored 17 to 16 (complianceBurden 3 to 2: the product must hold the firm's single unscoped Karbon API key, which reads client SSNs, tax IDs, birth dates and bank details, for firms that are GLBA financial institutions). Not killed: no free or cheaper product logs every RingCentral call to Karbon, Zapier's Karbon app has no note action or phone search, and the buyer is a real firm. The evidence is thin: one firm in 180 days (a second Make topic, unreadable, appears to be the same firm), nothing within 90 days, and the firm wanted SMS and a build it owns. Kallio could close the gap with one adapter."
+      },
+      "inspiredBy": "https://community.make.com/t/hire-a-pro-ringcentral-to-karbon/111889",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 3 is below 4",
+          "no evidence item dated within 90 days",
+          "only one independent page within 180 days (the 2024 request is older)",
+          "competitiveGap 3 is fragile: Kallio sells the same job for other CRMs"
+        ],
+        "closedBy": "The validation test: 10 waitlist sign-ups with at least 5 Karbon Business firms, or 3 price-button clicks, would support pain 4; two new independent hire requests on Make or Zapier within 60 days would add the recent, independent evidence the gate needs."
+      }
+    },
+    {
+      "n": 7,
+      "title": "Term Puzzle Season: Per-Player Coding Puzzles on Your Own Calendar",
+      "slug": "term-puzzle-season",
+      "category": "EdTech: Higher Ed",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Games & Puzzles",
+      "fun": true,
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each player's seasons, solved stages, streaks and history are kept, and an organiser's groups and seasons are saved for the next term.",
+          "unattended": "Scheduled jobs unlock each puzzle on the organiser's calendar, close stages, recompute streaks and send a weekly digest.",
+          "engine": "Seeded generators give every player their own input with one verified answer, answers are checked stage by stage, and the board scores days solved and streaks rather than speed.",
+          "shared": "The organiser runs a season and every player in the group sees the same board, with a read-only share link."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "scheduled",
+        "email"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One puzzle, one group",
+          "delivers": "A player joins a group by code and nickname, fetches their own generated input for one original puzzle, submits an answer and appears on the group board.",
+          "acceptance": "Two players get different inputs from the same seed rule and each correct answer is accepted only for its own input; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Seasons on the organiser's calendar",
+          "delivers": "The organiser picks puzzles, a daily or weekly cadence and open and close times in the group's time zone; a stage-1 answer unlocks stage 2.",
+          "acceptance": "A seeded season unlocks puzzles at the scheduled times in a test clock, and a closed puzzle refuses answers."
+        },
+        {
+          "n": 3,
+          "title": "Streak board",
+          "delivers": "A board ranked by days solved and streaks, with optional time shown, a read-only share link and CSV export for the organiser.",
+          "acceptance": "A fixture of 20 players over 7 days produces the expected ranks; the share link shows no player email."
+        },
+        {
+          "n": 4,
+          "title": "Puzzle library",
+          "delivers": "10 to 15 original puzzles at three levels, with small inputs at the lowest level that block-language coders can handle.",
+          "acceptance": "Each puzzle's reference solver agrees with its checker on 1,000 seeds, and every seed has exactly one accepted answer."
+        },
+        {
+          "n": 5,
+          "title": "Organiser's own puzzles",
+          "delivers": "An organiser uploads their own puzzle statement with a set of input and answer pairs, assigned to players in turn, and previews it as a test player.",
+          "acceptance": "An uploaded set of 30 pairs is handed out without repeats to 30 players and each pair checks correctly."
+        },
+        {
+          "n": 6,
+          "title": "Digests and policies",
+          "delivers": "Weekly email digests, a stated AI-use policy for each season, end-of-season deletion of player data, and a privacy page.",
+          "acceptance": "A season's close triggers one digest per organiser and deletes player rows after the set retention; the policy shows on every puzzle page."
+        },
+        {
+          "n": 7,
+          "title": "Polish",
+          "delivers": "Instructor README, phone layout, keyboard and screen-reader pass, and a walkthrough test from creating a season to the final board.",
+          "acceptance": "The walkthrough test passes; axe reports no serious issues on the puzzle page and the board."
+        }
+      ],
+      "summary": "Run a short, friendly coding-puzzle season for your class or club when it suits your term: every player gets their own puzzle input, puzzles unlock on your calendar, and the board rewards days solved and streaks instead of speed.",
+      "public": {
+        "summary": "Run your own coding-puzzle season for your class or club, at your students' level and on your calendar.",
+        "problem": "The big puzzle events run once a year, for a couple of weeks, and the later puzzles quickly get too hard for most students. Speed boards reward the few who stay up late or lean on AI, and the rest drift away. You would like the same fun at a pace and level that fits your own group.",
+        "forWhom": "University computing instructors and the advisers of student coding clubs.",
+        "benefits": [
+          "Every player gets their own puzzle input",
+          "Puzzles unlock on your schedule, any time of the term",
+          "A board that rewards showing up, not just speed",
+          "Ready-made puzzles at three levels, or your own"
+        ],
+        "audience": "education"
+      },
+      "problemStatement": "Players enjoy puzzle seasons with their own inputs ('it was pretty fun figuring it out'), but the big free events run once a year and get too hard: in the Advent of Code 2026 thread, players say that after the early days 'the rest of them required knowledge of specific algorithms' and 'I myself cannot finish all the days'. An organiser who wants a season at their own group's level and time has to build it, as n8n's community team did for its weekly challenge.",
+      "description": "An instructor or club adviser creates a group and a season, picks puzzles from a library of original puzzles at three levels or uploads their own input and answer pairs, and sets the unlock calendar. Each player joins with a code and a nickname and gets their own generated input for each puzzle; answers are checked stage by stage. The board ranks days solved and streaks, so steady players are rewarded and answers pasted from an AI at midnight win little. Scheduled jobs unlock puzzles, close stages and send a weekly digest.",
+      "targetCustomer": "University CS instructors and the advisers of university and community coding clubs (adults) who want an opt-in, ungraded puzzle season during term; bootcamp leads and meetup organisers second.",
+      "buyer": "The instructor or club adviser, by personal card or a small club budget; players are free.",
+      "whyNow": "Advent of Code removed its global board and in 2026 runs only 1 to 12 December, and players in its 2026 thread say the later days need specific algorithms; one comment says most participants now use AI, which makes speed boards meaningless. n8n's community team built the same per-player, first-fetch season format for its own forum in September 2026 and has run 13 challenges since.",
+      "founderFit": "He teaches CS at a university and could run a season in his own courses first; his SIGCSE connections can supply instructors as design partners.",
+      "problemEvidence": [
+        {
+          "url": "https://community.n8n.io/t/introducing-the-n8n-community-weekly-challenge-a-new-automation-problem-every-monday/311603",
+          "source": "community.n8n.io",
+          "author": "poster B",
+          "date": "2026-09-07",
+          "kind": "complaint",
+          "summary": "In n8n's staff-run weekly challenge (per-user data, a clock from first fetch), members asked for a two-week cadence and a Monday deadline and one complained the first round closed early: players engaging with a season format. The organiser is vendor staff."
+        },
+        {
+          "url": "https://community.n8n.io/t/weekly-challenge-00-the-ledger-never-forgets-closed/311602",
+          "source": "community.n8n.io",
+          "author": "poster C",
+          "date": "2026-09-07",
+          "kind": "complaint",
+          "summary": "A member who played the first round: 'it was pretty fun figuring it out!', and asked for the timer to start on download; six people completed it."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=50709459",
+          "source": "news.ycombinator.com",
+          "author": "poster D",
+          "date": "2026-12-01",
+          "kind": "complaint",
+          "summary": "In the Advent of Code 2026 thread, commenters say that after the early days 'the rest of them required knowledge of specific algorithms' and that they cannot finish all the days: players who want puzzles at a gentler level."
+        },
+        {
+          "url": "https://forum.snap.berkeley.edu/t/22862.json",
+          "source": "forum.snap.berkeley.edu",
+          "author": "poster E",
+          "date": "2026-12-01",
+          "kind": "complaint",
+          "summary": "A Snap! forum member opens an Advent of Code 2026 thread and shares a Day 1 solution written in Snap!: block-language coders playing a text-language puzzle event."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Advent of Code (with its archive)",
+          "url": "https://adventofcode.com/2026/about",
+          "price": "Free",
+          "gap": "Per-player inputs and private boards, and past years stay solvable at any time (https://en.wikipedia.org/wiki/Advent_of_Code), but one author's puzzles at one difficulty curve, speed-ordered boards, no unlocks on the organiser's calendar, and 'free to use, not free to copy'."
+        },
+        {
+          "name": "Everybody Codes",
+          "url": "https://everybody.codes/assets/rss.xml",
+          "price": "Free as far as seen",
+          "gap": "Another fixed author-run season (2026 event from 26 October); the organiser cannot choose level or timing."
+        },
+        {
+          "name": "CTFd",
+          "url": "https://ctfd.io/pricing/",
+          "price": "Core free to self-host; hosted $50 to $300 a month billed yearly, education discount",
+          "gap": "Own puzzles and a private board, but every player gets the same static answer, and it is built for security contests."
+        },
+        {
+          "name": "PrairieLearn",
+          "url": "https://www.prairielearn.com/pricing",
+          "price": "Free up to 20 students a term, then $8 or $16 a student",
+          "gap": "Per-student question variants for coursework, with no season, streak board or game framing."
+        },
+        {
+          "name": "Kattis contests",
+          "url": "https://open.kattis.com/contests/otbykn",
+          "price": "unknown",
+          "gap": "Short judged programming contests, not multi-week answer puzzles with per-player inputs."
+        },
+        {
+          "name": "CS50x Puzzle Day",
+          "url": "https://cs50.harvard.edu/x/puzzles",
+          "price": "Free",
+          "gap": "A once-a-year team day of logic puzzles that needs no programming, with no per-player inputs."
+        }
+      ],
+      "keyFeatures": [
+        "Per-player generated inputs with one verified answer each",
+        "Unlocks on the organiser's own calendar and time zone",
+        "Board ranked by days solved and streaks, not speed",
+        "Library of original puzzles at three levels, small inputs at the lowest",
+        "Upload your own puzzle with input and answer pairs",
+        "Stated AI-use policy and end-of-season deletion"
+      ],
+      "mvpScope": {
+        "features": [
+          "Groups by code and nickname",
+          "Seasons with scheduled unlocks",
+          "Per-player inputs and staged answer checks",
+          "Streak board with share link",
+          "A starter library of original puzzles"
+        ],
+        "outOfScope": [
+          "Organiser-written generators (untrusted code needs a sandbox)",
+          "A clock that starts at first fetch",
+          "Grade sync with a learning platform",
+          "Players under 13"
+        ],
+        "buildEstimate": "About 2 to 3 weeks, most of it writing and verifying original puzzles"
+      },
+      "techStack": "React + Vite front end, Supabase (groups, players, seasons, answers), deterministic seeded generators in TypeScript shared by front end and checker, scheduled jobs for unlocks and digests, transactional email.",
+      "pricing": {
+        "model": "Free for players; per organiser",
+        "pricePoint": "Free public seasons; $29 a private season, or $9 a month for custom puzzles (to be tested)",
+        "rationale": "Well below CTFd's hosted plans ($50 a month and up) and PrairieLearn's per-student fees; instructors may pay from a personal card or club budget. As a fun idea it may stay mostly free."
+      },
+      "revenueSketch": "Estimate, and modest by design: 50 private seasons a year at $29 is about $1,450 a year; the value is in use by classes and clubs.",
+      "distribution": "The owner's own courses and club first, then CS instructors he knows. A Show HN once a public mini-season is playable: Show HN 'is for something you've made that other people can play with', with 'Don't post landing pages or fundraisers' and 'Please don't ask friends to upvote or comment' (https://news.ycombinator.com/showhn.html). The breakpoint.games seasonal directory (https://breakpoint.games/seasonal; rule unknown: check before posting). The Snap! forum and forum.code.org later (rule unknown: check before posting); never post in the Advent of Code threads or the n8n challenge threads, which are evidence.",
+      "validationTest": {
+        "method": "Build milestones 1 to 3 and run a free public 7-day warm-up season of original beginner puzzles in early January 2027, after Advent of Code ends; each player gets their own input and the board counts days solved and streaks. Add a 'Run a private season for your group' button with a visible price leading to a waitlist. Share it in the owner's own classes and as a Show HN once playable. No outreach to anyone in the evidence.",
+        "successCriteria": "At least 10 private groups created by people other than the owner; at least 3 groups with 5 or more players active on 4 of 7 days; at least 40% of day-1 solvers back on day 3; at least 5 price-button clicks that leave an email.",
+        "cost": "About 3 build days and a domain; no ads."
+      },
+      "moat": "A library of original, level-tuned puzzles with verified per-player generators is slow to copy, and organisers' own puzzle sets accumulate in the app.",
+      "compliance": [
+        "FERPA: keep seasons opt-in and ungraded, with no grade sync, so the app holds no education records.",
+        "Privacy: nickname, progress and an optional email only; GDPR and UK GDPR for EU and UK players; delete player data at season end.",
+        "Children: scope to players aged 13 and over (university courses and clubs); block-language clubs for younger children only behind COPPA safeguards later.",
+        "Intellectual property: original puzzles only; Advent of Code is 'free to use, not free to copy' and asks that sites not look like it or use a similar name (https://adventofcode.com/2026/about).",
+        "Accessibility: WCAG 2.1 AA for puzzle pages and the board, no colour-only cues."
+      ],
+      "risks": [
+        {
+          "risk": "The free Advent of Code archive is good enough for most organisers.",
+          "mitigation": "Lead with what it cannot do: level choice, the organiser's calendar, streak scoring and the organiser's own puzzles."
+        },
+        {
+          "risk": "Writing 10 to 15 original puzzles with verified generators takes most of the build.",
+          "mitigation": "Ship 5 to 7 puzzles first and let organisers upload their own pairs."
+        },
+        {
+          "risk": "Players solve with AI.",
+          "mitigation": "Score days solved rather than speed, state the season's AI policy, and keep seasons ungraded."
+        },
+        {
+          "risk": "Only players, not organisers, have shown appetite.",
+          "mitigation": "The January warm-up and the private-season button test organiser demand before more building."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 4,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "Appetite comes from players only: n8n members playing and asking for changes to a vendor-run season (https://community.n8n.io/t/weekly-challenge-00-the-ledger-never-forgets-closed/311602) and Advent of Code players who find the later days too hard (https://news.ycombinator.com/item?id=50709459); no organiser asked within 180 days.",
+        "willingnessToPay": "No organiser seen paying for a coding-puzzle season; the nearest paid plan is CTFd's hosted security-contest service, whose core is free to self-host (https://ctfd.io/pricing/). Not held against a fun idea.",
+        "reachability": "The lead buyers are university CS instructors, the owner's stated network, plus Show HN for a playable season (https://news.ycombinator.com/showhn.html); bootcamps and meetups are self-serve only.",
+        "competitiveGap": "The free Advent of Code archive gives per-player inputs and private boards at any time (https://en.wikipedia.org/wiki/Advent_of_Code) and CTFd's free core hosts own puzzles (https://ctfd.io/pricing/); left are level choice, the organiser's calendar, streak scoring and own puzzles.",
+        "feasibility": "Puzzles must be original (https://adventofcode.com/2026/about) and each needs a verified generator, so content dominates a multi-week build; the platform part is simple.",
+        "complianceBurden": "Adults with nicknames, opt-in and ungraded, so no education records; minors and coursework would raise it (https://www.prairielearn.com/pricing shows how course tools handle per-student data instead)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Research kept it at 21 and re-scoped it to organisers of groups aged 13 and over running a level-chosen season any time of year. The reviewer rescored 21 to 17: pain 3 to 2 (every appetite item is from players; the n8n challenge is the vendor's own community programme, with six players in its first round, and no organiser asked within 180 days), willingnessToPay 3 to 2 (CTFd sells hosting of security contests, not puzzle seasons), competitiveGap 3 to 2 (the free Advent of Code archive keeps per-user inputs and private boards solvable at any time; CTFd's free core hosts own puzzles), feasibility 4 to 3 (original puzzles with verified generators, and organisers' generators would need a sandbox, so they are out of the first build). Not killed under the fun-idea rule: players want it, no free product gives level-chosen puzzles on the organiser's calendar with a streak board, and it is not a duplicate of Algorithm Race, Bug Olympics or TypeScript Type Puzzle Arena, which are live races or solo puzzles."
+      },
+      "inspiredBy": "https://community.n8n.io/t/introducing-the-n8n-community-weekly-challenge-a-new-automation-problem-every-monday/311603",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4: appetite from players only",
+          "willingnessToPay 2 is below 3",
+          "no request from an organiser (the buyer) within 180 days"
+        ],
+        "closedBy": "The January warm-up season: 10 private groups created by other organisers, with 3 groups active on 4 of 7 days, would show organiser demand and lift pain to 3 or more; 5 price-button clicks that leave an email would support willingnessToPay 3."
+      }
     }
   ],
   "runNotes": {
@@ -1225,7 +1725,13 @@
     "focusSources": [
       "A14 Plugin and add-on support forums",
       "B1 Teachers Pay Teachers and Etsy",
-      "C10 Change events: shutdowns, price rises, removed free tiers"
+      "C10 Change events: shutdowns, price rises, removed free tiers",
+      "A15 No-code automation communities",
+      "A4 GitHub Education and Classroom discussions",
+      "B6 Verified revenue dashboards",
+      "C1 SBIR and STTR solicitations",
+      "B2 AppSumo",
+      "A13 Discourse forums, any niche (in place of A4, whose probe failed; fun niches: intfiction.org, forum.snap.berkeley.edu, forum.makecode.com, forum.arduino.cc and others)"
     ],
     "searches": [
       "boards-gatherer: \"canny.io feature request course platform students certificate 2026\" (A16): 0 useful.",
@@ -1460,7 +1966,171 @@
       "agent-credits-review: teacher workshop students GitHub Education verification pending Copilot Student class tomorrow cannot access github community discussion 2026: 1 useful (GitHub students doc); no instructor complaint",
       "agent-credits-review: free hosted LLM gateway virtual keys per-key budget limit free plan Portkey OR Helicone OR \"Vercel AI Gateway\" OR \"Cloudflare AI Gateway\" spend limit per user 2026: 2 useful (ngrok, LLM Gateway); neither confirms per-key caps",
       "agent-credits-review: university purchasing card policy AI tools software subscription prohibited without IT review \"P-Card\" generative AI API credits faculty 2026: 1 useful (Cortland fetched); Willamette redirected",
-      "agent-credits-review: bootcamp OR \"workshop\" instructor students each need API key paid Claude Code OR Codex OR Cursor \"each student\" cost setup billing problem 2026 forum discussion (extended mode): 0 useful (pricing blogs only)"
+      "agent-credits-review: bootcamp OR \"workshop\" instructor students each need API key paid Claude Code OR Codex OR Cursor \"each student\" cost setup billing problem 2026 forum discussion (extended mode): 0 useful (pricing blogs only)",
+      "spend-gatherer: \"appsumo.com course builder e-learning quiz lifetime deal category\" (B2): 2 useful.",
+      "spend-gatherer: \"ED/IES SBIR solicitation fiscal year 2027 educational technology games\" (C1): 1 useful.",
+      "spend-gatherer: \"gumroad pub quiz trivia night question pack hosts download\" (B6): 0 useful. spend search beyond B6 and B2 (fun).",
+      "spend-gatherer: \"itch.io programming puzzle game learn to code paid ratings\" (B6): 1 useful. spend search beyond B6 and B2 (fun).",
+      "spend-gatherer: \"laser engraving photo to line art AI tool for engraving shops subscription price\" (B6): 1 useful. spend search beyond B6 and B2.",
+      "spend-gatherer: \"wedding guest photo scavenger hunt app QR code price per event reviews\" (B6): 0 useful. spend search beyond B6 and B2 (fun); showed crowding only.",
+      "nocode-gatherer: \"trivia game team employees daily question automation Slack (Zapier, Make, n8n)\" (A15): 0 useful.",
+      "nocode-gatherer: \"forum.bubble.io how to build a game 2026 kids learning quiz app stuck\" (A15): 0 useful.",
+      "nocode-gatherer: \"\"I own a small\" OR \"my small business\" doing this manually every week zap help 2026 (Zapier)\" (A15): 1 useful.",
+      "nocode-gatherer: \"n8n discord bot game daily challenge leaderboard community members\" (A15): 3 useful.",
+      "nocode-gatherer: \"quiz game for our team or students zap Typeform score leaderboard help\" (A15): 0 useful.",
+      "nocode-gatherer: \"Bubble forum need help turn-based game players rooms real-time score 2026\" (A15): 0 useful.",
+      "nocode-gatherer: \"Kahoot alternative build live quiz classroom Bubble app 2026\" (A15): 0 useful.",
+      "nocode-gatherer: \"community.zapier.com 2026 owner \"we are a small\" bakery OR salon OR landscaping OR cleaning OR plumbing business zap\" (A15): 0 useful.",
+      "fun-forums-gatherer: \"\"I wish there was a game\" learn programming 2026\" (A13): 0 useful. the gatherer's report gives the query shortened with ....",
+      "fun-forums-gatherer: \"forum.audiogames.net looking for game request 2026\" (A13): 2 useful. the gatherer's report gives the query shortened with ....",
+      "fun-forums-gatherer: \"advent of code 2026 too hard for my students ...\" (A13): 1 useful. the gatherer's report gives the query shortened with ....",
+      "fun-forums-gatherer: \"blind student screen reader accessible coding game ...\" (A13): 3 useful. the gatherer's report gives the query shortened with ....",
+      "fun-forums-gatherer: \"teacher asks AI literacy game ...\" (A13): 0 useful. the gatherer's report gives the query shortened with ....",
+      "fun-forums-gatherer: \"\"Hour of AI\" 2026 ...\" (A13): 0 useful. the gatherer's report gives the query shortened with ....",
+      "fun-forums-gatherer: \"site:forum.audiogames.net 2026 \"is there\" ...\" (A13): 0 useful. the gatherer's report gives the query shortened with ....",
+      "fun-forums-gatherer: \"teacher classroom quiz buzzer scoreboard ...\" (A13): 3 useful. the gatherer's report gives the query shortened with ....",
+      "fun-forums-gatherer: \"\"advent of code\" alternative for kids ...\" (A13): 1 useful. the gatherer's report gives the query shortened with ....",
+      "fun-forums-gatherer: \"\"is there a game\" that teaches how AI works ...\" (A13): 0 useful. the gatherer's report gives the query shortened with ....",
+      "fun-forums-gatherer: \"College Board AP CSP redesign text-based ...\" (A13): 1 useful. the gatherer's report gives the query shortened with ....",
+      "fun-forums-gatherer: \"browser quiz buzzer game using USB game controllers ...\" (A13): 0 useful. the gatherer's report gives the query shortened with ....",
+      "billing-run-research: \"mail merge personalized attachments Google Drive file per recipient invoice PDF Gmail add-on\" (follow-up): 3 useful.",
+      "billing-run-research: \"\"DispatchOnce\" invoice Make n8n\" (follow-up): 0 useful.",
+      "billing-run-research: \"YAMM personalized attachments Google Drive pricing per recipient\" (follow-up): 2 useful.",
+      "billing-run-research: \"\"Mail Merge with Attachments\" Google Sheets Drive file each recipient pricing Digital Inspiration\" (follow-up): 2 useful.",
+      "billing-run-research: \"community.make.com OR community.n8n.io email existing PDF invoices… 2026\" (follow-up): 2 useful.",
+      "billing-run-research: \"bulk email existing PDF invoices to clients each its own attachment… forum\" (follow-up): 1 useful.",
+      "billing-run-research: \"community.zapier.com send PDF invoice from Google Drive folder…\" (follow-up): 2 useful.",
+      "billing-run-research: \"cleaning business invoices Word template PDF… reddit 2026\" (follow-up): 0 useful.",
+      "billing-run-research: \"Gmail mail merge different attachment for each recipient…\" (follow-up): 1 useful.",
+      "billing-run-research: \"Outlook mail merge with individual PDF attachments… 2026\" (follow-up): 2 useful.",
+      "billing-run-research: \"\"invoices\" \"one by one\" attach PDF… 2026 small business owner\" (follow-up): 1 useful.",
+      "billing-run-research: \"batch send invoices QuickBooks Online Jobber… Swept\" (follow-up): 1 useful.",
+      "game-show-research: \"quiz buzzer web app USB game controllers Gamepad API classroom\" (follow-up): 5 useful.",
+      "game-show-research: \"classroom points reward shop app students bank points spend rewards no student devices\" (follow-up): 3 useful.",
+      "game-show-research: \"TriviaMaker buzzers game controllers classroom game show app pricing\" (follow-up): 2 useful.",
+      "game-show-research: \"Buzzonk OR Digibuzzer quiz buzzer software game controllers\" (follow-up): 4 useful.",
+      "game-show-research: \"Kahoot! Unplugged blog 2026 no student devices\" (follow-up): 3 useful.",
+      "game-show-research: \"Eggspert wireless buzzer staples.ca\" (follow-up): 2 useful.",
+      "game-show-research: \"ClassDojo redeem points rewards teacher help\" (follow-up): 2 useful.",
+      "game-show-research: \"Chrome Gamepad API maximum number of gamepads 4 limit navigator.getGamepads more than four controllers\" (follow-up): 3 useful.",
+      "game-show-research: \"chromium gamepad kItemsLengthCap support more than 4 gamepads issue\" (follow-up): 3 useful.",
+      "game-show-research: \"teacher asks buzzer system for classroom quiz 10 students names scoreboard forum 2026 (extended)\" (follow-up): 4 useful.",
+      "game-show-research: \"ESL young learners class points saved each lesson reward shop teacher forum buzzers game \"points\" (extended)\" (follow-up): 1 useful.",
+      "game-show-research: \"quiz buzzer classroom students teacher project 2026 (domains incl. reddit.com): refused by the search tool, error 400\" (follow-up): 0 useful.",
+      "game-show-research: \"quiz buzzer classroom students teacher project 2026 (forum.arduino.cc, community.element14.com, forums.raspberrypi.com, eslcafe.com)\" (follow-up): 1 useful.",
+      "engrave-ready-research: \"xTool Studio AI photo engraving feature update 2026\" (follow-up): 5 useful.",
+      "engrave-ready-research: \"laser engraving business customer proof approval app mockup\" (follow-up): 5 useful.",
+      "engrave-ready-research: \"photo to laser engraving AI app pet portrait engrave-ready 2026 alternative Imag-R\" (follow-up): 4 useful.",
+      "engrave-ready-research: \"Etsy seller personalized engraving send proof customer approve before engraving reddit\" (follow-up): 2 useful.",
+      "engrave-ready-research: \"\"customer\" sent blurry photo engraving laser business frustrated 2026 forum\" (follow-up): 0 useful.",
+      "engrave-ready-research: \"community.etsy.com customer won't approve proof personalized order 2026\" (follow-up): 2 useful.",
+      "engrave-ready-research: \"Glowforge Premium price per month Magic Canvas Smart Filters photo engrave\" (follow-up): 1 useful.",
+      "engrave-ready-research: \"proof approval tool for Etsy sellers personalized orders link customer approve app 2026\" (follow-up): 3 useful.",
+      "engrave-ready-research: \"Etsy Open API v3 receipt transaction custom options file upload buyer image personalization field\" (follow-up): 2 useful.",
+      "engrave-ready-research: \"Glowforge community forum rules self-promotion advertising commercial posts guidelines\" (follow-up): 1 useful.",
+      "engrave-ready-research: \"LightBurn forum rules advertising self promotion software announce\" (follow-up): 1 useful.",
+      "engrave-ready-research: \"engraving shop customer approved proof then wanted refund photo engraving complaint 2026\" (follow-up): 0 useful.",
+      "story-quest-research: \"choose your own adventure story builder for teachers with student progress tracking class code 2026\" (follow-up): 1 useful.",
+      "story-quest-research: \"Storyfall interactive story platform free classroom teachers\" (follow-up): 0 useful.",
+      "story-quest-research: \"Lumi H5P branching scenario share link student results report without LMS\" (follow-up): 2 useful.",
+      "story-quest-research: \"teacher wants Twine story to record student choices answers send results to teacher\" (follow-up): 2 useful.",
+      "story-quest-research: \"intfiction.org 2026 teacher classroom students interactive fiction tool track progress (intfiction.org)\" (follow-up): 1 useful.",
+      "story-quest-research: \"reddit teachers \"choose your own adventure\" Google Forms branching quiz students escape room 2026\" (follow-up): 2 useful.",
+      "story-quest-research: \"Classcraft quests discontinued alternative gamified quest builder for teachers storyline\" (follow-up): 2 useful.",
+      "story-quest-research: \"ChoiceScript license noncommercial use choiceofgames (choiceofgames.com)\" (follow-up): 1 useful.",
+      "story-quest-research: \"Supabase anonymous sign-ins signInAnonymously docs RLS is_anonymous (supabase.com)\" (follow-up): 1 useful.",
+      "story-quest-research: \"intfiction.org forum community rules self-promotion advertising tools (intfiction.org)\" (follow-up): 3 useful.",
+      "story-quest-research: \"h5p.org branching scenario keep score variables between scenes carry over 2026 (h5p.org)\" (follow-up): 1 useful.",
+      "story-quest-research: \"teacher looking for tool to make branching choose your own adventure lesson that tracks student answers (reddit.com): refused by the search tool\" (follow-up): 0 useful.",
+      "story-quest-research: \"forum teacher students classroom choicescript OR twine school project track students stats 2026 (three forum domains)\" (follow-up): 0 useful.",
+      "puzzle-season-research: \"host your own Advent of Code style puzzle event per-player input platform for teachers clubs\" (follow-up): 2 useful.",
+      "puzzle-season-research: \"Everybody Codes private leaderboard events 2026 school\" (follow-up): 0 useful.",
+      "puzzle-season-research: \"\"Everybody Codes\" puzzle event quests private league\" (follow-up): 2 useful.",
+      "puzzle-season-research: \"teacher running \"Advent of Code\" with students class coding club too hard easier alternative 2026\" (follow-up): 0 useful.",
+      "puzzle-season-research: \"create your own coding advent calendar puzzles for your class or company, each participant gets unique input, leaderboard, platform\" (follow-up): 2 useful.",
+      "puzzle-season-research: \"Advent of Code alternatives for beginners and students 2026 easier coding puzzle events Coding Quest Codyssi\" (follow-up): 1 useful.",
+      "puzzle-season-research: \"CTFd hosted pricing plans classroom club CTF\" (follow-up): 1 useful.",
+      "puzzle-season-research: \"PrairieLearn pricing per student hosted course instructors without institution\" (follow-up): 1 useful.",
+      "puzzle-season-research: \"host a free private programming contest for your students HackerRank community contests Kattis open contest create\" (follow-up): 1 useful.",
+      "puzzle-season-research: \"reddit CSEducation \"advent of code\" students class leaderboard 2025 OR 2026 too hard\" (follow-up): 0 useful.",
+      "puzzle-season-research: \"\"for teachers\" coding puzzle calendar platform 2026 students unique inputs instructors write own puzzles class leaderboard launch\" (follow-up): 0 useful.",
+      "puzzle-season-research: \"Hacker News Show HN guidelines rules showhn.html\" (follow-up): 1 useful.",
+      "call-timeline-research: \"Karbon practice management RingCentral integration call logging timeline\" (follow-up): 3 useful.",
+      "call-timeline-research: \"Karbon integrations phone system Aircall Dialpad Zoom Phone log calls client timeline accounting firm\" (follow-up): 6 useful.",
+      "call-timeline-research: \"\"Ping Assistant\" Karbon call transcripts pricing accounting firms\" (follow-up): 3 useful.",
+      "call-timeline-research: \"Zapier Karbon RingCentral integration create note find contact\" (follow-up): 1 useful.",
+      "call-timeline-research: \"Karbon API developer documentation Notes endpoint timeline Contacts filter PhoneNumber\" (follow-up): 2 useful.",
+      "call-timeline-research: \"RingCentral developer API call log recordings webhook ... which plans API access\" (follow-up): 2 useful.",
+      "call-timeline-research: \"RingCentral API RingSense insights call transcript summary API license ...\" (follow-up): 3 useful.",
+      "call-timeline-research: \"accounting firm Karbon log client phone calls manually timeline RingCentral reddit OR community 2026 (extended)\" (follow-up): 1 useful.",
+      "call-timeline-research: \"Reddit-restricted query: refused by the search tool\" (follow-up): 0 useful.",
+      "call-timeline-research: \"Karbon phone-calls query restricted to Zapier, n8n and Make communities\" (follow-up): 2 useful.",
+      "call-timeline-research: \"IRS Publication 4557 FTC Safeguards Rule tax preparers written information security plan service providers oversight\" (follow-up): 2 useful.",
+      "call-timeline-research: \"call recording consent laws by state all-party two-party consent list\" (follow-up): 2 useful.",
+      "dj-leads-research: \"Gig Buddy import leads The Bash GigSalad WeddingWire\" (follow-up): 2 useful.",
+      "dj-leads-research: \"DJEP lead import Eventective auto responder\" (follow-up): 2 useful.",
+      "dj-leads-research: \"AI lead responder for wedding vendors 2026\" (follow-up): 2 useful.",
+      "dj-leads-research: \"Check Cherry lead import AI\" (follow-up): 1 useful.",
+      "dj-leads-research: \"The Knot Pro inbox auto-reply AI 2026\" (follow-up): 3 useful.",
+      "dj-leads-research: \"HoneyBook AI inquiry reply 2026\" (follow-up): 1 useful.",
+      "dj-leads-research: \"AI assistant replies to GigSalad and The Bash leads\" (follow-up): 4 useful.",
+      "dj-leads-research: \"Eventective vendor leads auto responder\" (follow-up): 1 useful.",
+      "dj-leads-research: \"DJ forum 2026 leads respond fast (extended)\" (follow-up): 0 useful.",
+      "dj-leads-research: \"Reddit-restricted DJ leads query: refused by the search tool\" (follow-up): 0 useful.",
+      "dj-leads-research: \"Gmail API scopes sensitivity\" (follow-up): 1 useful.",
+      "rental-jobs-research: \"party rental software pricing delivery pickup routes bounce house 2026\" (follow-up): 4 useful.",
+      "rental-jobs-research: \"Goodshuffle Pro pricing plans per month\" (follow-up): 1 useful.",
+      "rental-jobs-research: \"InflatableOffice pricing TapGoods pricing Event Rental Systems pricing\" (follow-up): 0 useful.",
+      "rental-jobs-research: \"Booqable pricing plans delivery route planning feature\" (follow-up): 2 useful.",
+      "rental-jobs-research: \"InflatableOffice Event Rental Systems pricing plans delivery routes drivers (three vendor domains)\" (follow-up): 3 useful.",
+      "rental-jobs-research: \"bounce house rental business owner scheduling deliveries pickups spreadsheet double booked help reddit\" (follow-up): 0 useful.",
+      "rental-jobs-research: \"the same topic limited to reddit.com and the Zapier, n8n and Make communities: refused by the search tool\" (follow-up): 0 useful.",
+      "rental-jobs-research: \"party rental business schedule deliveries pickups google calendar sheets automation (Zapier, n8n, Make, facebook.com, partyrentalforum.com)\" (follow-up): 2 useful.",
+      "rental-jobs-research: \"WhatsApp Business Platform pricing per-message utility template rates 2026 (Meta's domains)\" (follow-up): 1 useful.",
+      "rental-jobs-research: \"tent table chair event rental company crew delivery schedule manually spreadsheet automate (Zapier, n8n, Make, Google, Airtable communities)\" (follow-up): 0 useful.",
+      "puzzle-season-review: \"host your own Advent of Code style puzzle event per-user input private leaderboard open source\" (follow-up): 3 useful.",
+      "puzzle-season-review: \"free platform for coding club to host private programming contest own problems 2026 (Codeforces/Kattis/CodeChef/HackerRank)\" (follow-up): 1 useful.",
+      "puzzle-season-review: \"\"Coding Quest\" codingquest.io schools puzzles unique input teacher\" (follow-up): 0 useful.",
+      "puzzle-season-review: \"everybody.codes private leaderboard company school group\" (follow-up): 1 useful.",
+      "puzzle-season-review: \"teacher running Advent of Code style challenge for students class club \"private leaderboard\" 2026\" (follow-up): 2 useful.",
+      "puzzle-season-review: \"platform to run your own Advent of Code-like event for team or class any time of year custom puzzles 2026\" (follow-up): 1 useful.",
+      "puzzle-season-review: \"open.kattis.com create your own contest free private contest problems\" (follow-up): 1 useful.",
+      "puzzle-season-review: \"Codeforces groups gym mashup create private contest for students own problems Polygon free coach\" (follow-up): 0 useful.",
+      "puzzle-season-review: \"\"advent of code\" too hard for my students coding club alternative easier puzzles beginners 2026\" (follow-up): 0 useful.",
+      "puzzle-season-review: \"open source self-hosted puzzle platform like Advent of Code \"input generator\" per-user inputs university club custom puzzles\" (follow-up): 1 useful.",
+      "call-timeline-review: \"Karbon practice management RingCentral integration call logging timeline\" (follow-up): 2 useful.",
+      "call-timeline-review: \"\"Karbon\" RingCentral calls automatically logged client timeline app 2026 (extended)\" (follow-up): 1 useful.",
+      "call-timeline-review: \"Karbon API developer notes endpoint create note timeline AccessKey bearer token register application\" (follow-up): 3 useful.",
+      "call-timeline-review: \"site:ringcentral.com/apps Karbon\" (follow-up): 0 useful.",
+      "call-timeline-review: \"Karbon log phone calls feature request accounting firm reddit OR community \"Karbon\" calls timeline (extended)\" (follow-up): 2 useful.",
+      "call-timeline-review: \"community.karbonhq.com RingCentral\" (follow-up): 0 useful.",
+      "call-timeline-review: \"Karbon phone integration accounting firms Dialpad OR Quo OR \"Zoom Phone\" OR Aircall call notes Karbon timeline\" (follow-up): 2 useful.",
+      "call-timeline-review: \"RingCentral developer app graduation production public app review other accounts \"app gallery\" requirements\" (follow-up): 1 useful.",
+      "call-timeline-review: \"make.com integrations karbon modules \"Create a Note\" RingCentral\" (follow-up): 1 useful.",
+      "call-timeline-review: \"Karbon RingCentral CPA firm developer needed (community.make.com)\" (follow-up): 2 useful.",
+      "game-show-review: \"free online classroom buzzer keyboard keys 12 players names scores lockout\" (follow-up): 3 useful.",
+      "game-show-review: \"ClassDojo redeem points rewards students spend points\" (follow-up): 1 useful.",
+      "game-show-review: \"keepthescore classroom points leaderboard students buzzer\" (follow-up): 2 useful.",
+      "game-show-review: \"quiz buzzer software USB arcade buttons encoder keyboard 12 players classroom free\" (follow-up): 3 useful.",
+      "game-show-review: \"ESL teacher young learners buzzers class game points saved spend reward shop no tablets\" (follow-up): 0 useful.",
+      "game-show-review: \"reddit teacher looking for buzzer system individual students whole class not teams 2026\" (follow-up): 1 useful.",
+      "game-show-review: \"zero delay USB encoder arcade buttons kit gamepad 12 buttons price\" (follow-up): 1 useful.",
+      "game-show-review: \"free jeopardy game show maker teachers keyboard buzz-in individual players more than 8 saved scores\" (follow-up): 0 useful.",
+      "a11y-quest-research: \"web accessibility game learn ARIA keyboard screen reader levels fix broken page\" (follow-up): 3 useful.",
+      "a11y-quest-research: \"\"A11y Quest\"\" (follow-up): 2 useful.",
+      "a11y-quest-research: \"accessibility game for developers like Flexbox Froggy CSS Diner ... 2026\" (follow-up): 3 useful.",
+      "a11y-quest-research: \"accessibility escape room OR CTF OR \"advent calendar\" developers a11y challenge 2026\" (follow-up): 1 useful.",
+      "a11y-quest-research: \"Accessibility Learning Labs RIT free labs instructors repair code accessibility\" (follow-up): 1 useful.",
+      "a11y-quest-research: \"Deque University pricing subscription ...\" (follow-up): 0 useful.",
+      "a11y-quest-research: \"freeCodeCamp curriculum accessibility module workshop \"Accessibility Quiz\" ...\" (follow-up): 0 useful.",
+      "a11y-quest-research: \"\"AccessQuest\" game-based approach digital accessibility education\" (follow-up): 0 useful.",
+      "a11y-quest-research: \"a reddit-only query: refused by the search tool\" (follow-up): 0 useful.",
+      "a11y-quest-research: \"teaching web accessibility students game \"fix\" inaccessible website ... 2026 new tool\" (follow-up): 1 useful.",
+      "a11y-quest-research: \"dom-accessibility-api computeAccessibleName getRole ...\" (follow-up): 1 useful.",
+      "main: freelancer.com active projects API, query=python%20blocks%20scratch%20lessons (B11, spend pass for Blocks-to-Python fade puzzles): 0 useful; no paid job for the task.",
+      "main: freelancer.com active projects API, query=interactive%20fiction%20accessible%20screen%20reader%20game (B11, spend pass for screen-reader-first story maker): 0 useful; no paid job for the task.",
+      "main: freelancer.com active projects API, query=party%20rental%20booking%20delivery%20schedule (B11, spend pass for party-rental job sheet): 0 useful; no paid job for the task.",
+      "main: freelancer.com active projects API, query=arcade%20kiosk%20game%20launcher%20school (B11, spend pass for school arcade kiosk): 0 useful; no paid job for the task."
     ],
     "unverifiedSignals": [
       {
@@ -1978,6 +2648,106 @@
       {
         "url": "https://www.getaiperks.com/en/ai/claude-code-for-students",
         "reason": "affiliate site, not fetched. (agent-credits-review)"
+      },
+      {
+        "url": "https://api.github.com/search/issues?q=repo%3Acommunity%2Fcommunity+classroom&per_page=5",
+        "reason": "A4 probe: empty to WebFetch, HTTP 422 to the helper (GitHub issue search now needs is:issue or is:pull-request). (fun-forums-gatherer)"
+      },
+      {
+        "url": "https://llllllll.co/search.json",
+        "reason": "HTTP 403. (fun-forums-gatherer)"
+      },
+      {
+        "url": "https://forum.audiogames.net/topic/60674/",
+        "reason": "HTTP 403. (fun-forums-gatherer)"
+      },
+      {
+        "url": "https://www.applevis.com/comment/217711",
+        "reason": "HTTP 403. (fun-forums-gatherer)"
+      },
+      {
+        "url": "https://club.tidalcycles.org/search.json",
+        "reason": "Redirect to another host, not followed. (fun-forums-gatherer)"
+      },
+      {
+        "url": "https://forum.godotengine.org/search.json",
+        "reason": "HTTP 5xx on two queries. (fun-forums-gatherer)"
+      },
+      {
+        "url": "https://community.zapier.com/search?q=trivia+game",
+        "reason": "A JavaScript shell with no results to the helper. (nocode-gatherer)"
+      },
+      {
+        "url": "https://community.make.com/t/make-com-developer-needed-karbon-ringcentral-google-workspace-integration-for-cpa-firm/115741",
+        "reason": "HTTP 404 on every form; from search, apparently the same CPA firm. (call-timeline research and review)"
+      },
+      {
+        "url": "https://community.karbonhq.com/ask-a-peer-6/anyone-have-their-cloud-phone-intergrated-to-karbon-in-any-way-1507",
+        "reason": "Redirects to a sign-in page. (call-timeline-research)"
+      },
+      {
+        "url": "https://help.karbonhq.com/en/articles/7993567-vxt-integration",
+        "reason": "HTTP 404. (call-timeline-research)"
+      },
+      {
+        "url": "https://justia.com/50-state-surveys/recording-phone-calls-and-conversations",
+        "reason": "HTTP 403. (call-timeline-research)"
+      },
+      {
+        "url": "https://help.classdojo.com/hc/en-us/articles/205647205-How-to-Redeem-Class-Points",
+        "reason": "HTTP 403; ClassDojo's redeem feature seen only in search results. (game-show research and review)"
+      },
+      {
+        "url": "https://support.kahoot.com/hc/en-us/articles/38672366832669",
+        "reason": "HTTP 403. (game-show-research)"
+      },
+      {
+        "url": "https://www.twinkl.com/resource/virtual-rewards-shop-t-eal-118",
+        "reason": "Bot challenge to the helper. (game-show-research)"
+      },
+      {
+        "url": "https://dredyson.com/?p=209554",
+        "reason": "A derivative rewrite of the Arduino evidence thread with affiliate links; not independent. (game-show-review)"
+      },
+      {
+        "url": "https://everybody.codes/events",
+        "reason": "Client-rendered page, empty to WebFetch. (puzzle-season-review)"
+      },
+      {
+        "url": "https://codeforces.com/blog/entry/82914",
+        "reason": "HTTP 403; free Codeforces group mashups unverified. (puzzle-season-review)"
+      },
+      {
+        "url": "https://mirror.codeforces.com/blog/entry/120346",
+        "reason": "HTTP 5xx. (puzzle-season-review)"
+      },
+      {
+        "url": "https://codingquest.io/",
+        "reason": "Host did not resolve (proxy 502); its 2026 status unknown. (puzzle-season-research)"
+      },
+      {
+        "url": "https://www.capterra.com/p/135628/InflatableOffice/pricing/",
+        "reason": "HTTP 403. (rental-jobs-research)"
+      },
+      {
+        "url": "https://www.reddit.com/r/laserengraving/search.json",
+        "reason": "Refused by WebFetch's allowlist, then HTTP 403 to the helper. (engrave-ready-research)"
+      },
+      {
+        "url": "https://community.etsy.com/t5/Technical-Issues/Not-getting-answers-to-messages-for-custom-item-purchased-by/m-p/146191889",
+        "reason": "Sign-in wall. (engrave-ready-research)"
+      },
+      {
+        "url": "https://cuttingforbusiness.com/?p=4306",
+        "reason": "Redirect to another host, not followed. (engrave-ready-research)"
+      },
+      {
+        "url": "https://djintelligence.com/integrations/",
+        "reason": "HTTP 5xx. (dj-leads-research)"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/answers/questions/5787050/can-you-do-a-mail-merge-with-excel-and-word-where",
+        "reason": "Older than 180 days and not about invoices. (billing-run-research)"
       }
     ],
     "rejectedCandidates": [
@@ -2080,9 +2850,89 @@
         "title": "SEB Accommodation Check for lockdown exams",
         "total": 17,
         "reason": "The first wildcard choice (testing with assistive technology): research sent it to review at 19, and wildcard review 1 of 2 killed it. The relaxed competitor kill did not fire, but the first sale needs institutional procurement: every Safe Exam Browser user found who writes their own exam config is a public institution or a vendor (https://safeexambrowser.org/alliance/members.html), and exam providers ship the config to test centres (https://secure-media.collegeboard.org/accuplacer/pdf/safe-exam-browser-setup-instructions.pdf). The evidence was partly misread: the 2026-09-14 item on https://github.com/SafeExamBrowser/seb-win-refactoring/issues/1284 confirms a fix, the Windows problem was fixed free in SEB 3.10.3 on 2026-11-02 (https://safeexambrowser.org/news_en.html), and the one complaint within 90 days (https://github.com/SafeExamBrowser/seb-mac/issues/664) comes from a test-taker on a beta build."
+      },
+      {
+        "title": "Billing-Run Dispatcher for recurring-service firms",
+        "total": 16,
+        "reason": "Research ended it (20 to 16): Mail Merge with Attachments (9M+ installs, $49.95 a year) documents per-client invoice PDFs by file name with a status column and a drafts dry run (https://digitalinspiration.com/docs/mail-merge/attachments), and DispatchOnce ($19 one-time, posted in the evidence thread) does the exact spec; one poster who never returned in 66 replies (https://community.make.com/t/112489.json). Extra run 2026-12-01#2."
+      },
+      {
+        "title": "Engrave-Ready: photo-to-engraving prep and proofs for personalisation sellers",
+        "total": 15,
+        "reason": "Research ended it (18 to 15): the photo step is free or near free in the machine makers' own software (Glowforge Studio Smart Filters, 2026-11-10, https://community.glowforge.com/t/something-new-and-free-design-tools-like-youve-never-seen-before/144473; xTool Studio V1.10, https://support.xtool.com/article/3996) and in free browser tools (https://wavespeed.ai/free-tools/laser-engraving); 2026 Shopify proof apps with free tiers name engravers (https://apps.shopify.com/makeapproved); no seller complaint found. Extra run 2026-12-01#2."
+      },
+      {
+        "title": "Marketplace Lead Replier for mobile DJs and event vendors",
+        "total": 16,
+        "reason": "Research ended it (17 to 16): WeddingPro's inbox auto-replies with AI replies in beta (https://pros.weddingpro.com/blog/news-and-events/products-updates/community-update-whats-new-at-weddingpro-summer-2026/), Eventective has a subscriber Reply Assistant (https://eventective.com/pros/how-it-works/lead-generation), Mikla has a free inbox tier (https://mikla.ai/pricing); one poster whose thread drew 28 seller replies (https://community.make.com/t/113000.json). Extra run 2026-12-01#2."
+      },
+      {
+        "title": "Booking-to-Job Sheet for small party-rental firms",
+        "total": 16,
+        "reason": "Research ended it (17 to 16): InflatableOffice's Starter is free for three years for up to 10 items with delivery routing and double-booking checks (https://inflatableoffice.com/pricing/), Reservety Starter at $59 has quotes, phone orders and staff SMS (https://reservety.com/pricing.html); one owner's July thread, who said she would look at rental software (https://community.make.com/t/112106.json). Extra run 2026-12-01#2."
+      },
+      {
+        "title": "Class Game-Show Board: device-free buzzers and a points bank (fun)",
+        "total": 15,
+        "reason": "Researched (21 to 18) and killed in review: the one poster, a language-school co-owner in a 424-post Arduino thread, requires wireless buzzers, turned down a web page on the TV for 7-segment scoreboards, and is building the hardware himself (https://forum.arduino.cc/t/1459529.json); no second teacher found; Leaderboarded's free tier keeps per-child points on a TV across lessons (https://leaderboarded.com/classroom-leaderboard/). Extra run 2026-12-01#2."
+      },
+      {
+        "title": "Stripe Payout Splitter for multi-fund charities on QuickBooks",
+        "total": 14,
+        "reason": "Not researched: the same problem for the same customer (small charities turning payment payouts into fund journals) as Zeffy Payout Journals for Xero (2026-11-24), on another platform, so the duplicate rule applies; one charity's paid job (https://community.make.com/t/stripe-to-quickbooks-integration/111764). Extra run 2026-12-01#2."
+      },
+      {
+        "title": "Heritage Language Game Night (fun)",
+        "total": 18,
+        "reason": "Not researched: spend only (Speak Silq's verified revenue, https://trustmrr.com/startup/speak-silq), no request from a heritage-language school found, so pain was capped; the run's one fun slot went to a researched and reviewed candidate. Extra run 2026-12-01#2."
+      },
+      {
+        "title": "Blocks-to-Python fade puzzles for AP CSP and middle-school classes (fun)",
+        "total": 18,
+        "reason": "Not researched: a real mandate (AP CSP moves to text-based languages, https://apcentral.collegeboard.org/help-center/what-changing-2028-29-about-programming-languages-used-ap-computer-science-principles) but the College Board promises a free transition curriculum and Snap!'s developers plan a text mode (https://forum.snap.berkeley.edu/t/22415.json); the spend search found no paid job. Extra run 2026-12-01#2."
+      },
+      {
+        "title": "Screen-reader-first story maker for blind beginners (fun)",
+        "total": 18,
+        "reason": "Not researched: requests on intfiction.org (https://intfiction.org/t/80637.json, 2026-06-12) but several free accessible authoring tools already exist (Inform 7 with an NVDA add-on, ChoiceScript, Quest Viva's accessibility pass), and the spoken-error angle is near Speakable Error Messages (2026-10-17); no paid job found. Extra run 2026-12-01#2."
+      },
+      {
+        "title": "School Arcade Night kiosk for student-made games (fun)",
+        "total": 17,
+        "reason": "Not researched: a teacher's Christmas-market request (https://forum.makecode.com/t/46963.json, 2026-11-05) is answered by MakeCode's free Kiosk Mode; no paid job found. Extra run 2026-12-01#2."
+      },
+      {
+        "title": "Mission Season builder for sports clubs (fun)",
+        "total": 15,
+        "reason": "Not researched: one founder's paid Bubble job for a gamified sports-language pilot (https://forum.bubble.io/t/looking-for-bubble-developer-gamified-sports-language-learning-mvp/399264), price unknown, and many gamified learning tools already exist. Extra run 2026-12-01#2."
+      },
+      {
+        "title": "Wait Arcade: mini-games during long AI jobs (fun)",
+        "total": 13,
+        "reason": "Dropped at gathering: one thread of builders enjoying shared mini-games (https://forum.bubble.io/t/using-code-in-bubble-with-an-html-element/398764), no request. Extra run 2026-12-01#2."
+      },
+      {
+        "title": "Audio micro:bit game cards for blind students (fun)",
+        "total": 12,
+        "reason": "Rejection rule: a game with no sign that anyone wants it; MakeCode's screen-reader mode launched with six activities, none of them games (https://microbit.org/news/2026-07-13/makecode-screen-reader-support/), and no request was found. Extra run 2026-12-01#2."
+      },
+      {
+        "title": "Cozy Game Companion trackers (fun)",
+        "total": 13,
+        "reason": "Dropped at gathering: revenue for one game companion (TrustMRR home page) but no request found, and it depends on another game's names and data. Extra run 2026-12-01#2."
+      },
+      {
+        "title": "Story Quest Chapters: skill-gated interactive stories for subject teachers (fun)",
+        "total": 17,
+        "reason": "Researched (19 to 17, re-scoped to exam-style answer gates, a class report of which gate stops students and a character sheet across chapters) but not reviewed: Storyfall is free with variables, typed input, no student accounts and heatmaps (https://storyfall.com/educators) and Deck.Toys covers answer locks (https://deck.toys/pricing); one teacher's thread (https://intfiction.org/t/82742.json, 2026-11-06). The run's one fun slot went to Term Puzzle Season, which ranks higher without willingnessToPay (15 against 14). Extra run 2026-12-01#2."
+      },
+      {
+        "title": "A11y Quest: a coding adventure that teaches web accessibility (fun)",
+        "total": 17,
+        "reason": "Research ended it (20 to 17): the same problem for the same customer as Accessibility Challenge Arena (2026-06-27), gamified broken-component levels checked with axe-core for CS students; no dated request found; a11yphant is free with saved progress (https://a11yphant.vercel.app/) and RIT's Accessible Learning Labs have group codes and progress (https://all.rit.edu/); the name a11y.quest is taken (https://a11y.quest/). Extra run 2026-12-01#2."
       }
     ],
     "watchlist": [],
-    "caveats": "First run of 2026-12-01 (Tuesday lens: teaching and training anywhere; focus sources A14, B1 and C10). Four regular ideas ship, all provisional: Age Signal Release Log (19, carried from the 2026-11-30 watchlist and reviewed this run), Thesis Accessibility Pass (19), Pre/Post Results Ledger for Kajabi (17) and Client Manager Portal for Tutor LMS (16). None reached the gate of 22: each of the five regular reviews rescored its idea (four down by 1 or 2 points; Age Signal stayed at 19) and none was killed. Twenty-five candidates were generated (24 new and the one watchlist entry); three fell to rejection rules. Season Passes for Zeffy (18 after review) was not selected: the Tutor LMS portal is within 2 points with a small-business buyer, and the run's provisional cap is 4. Selection constraints: the Thesis pass is the Weekend MVP and the other three are substantial Multi-week ideas with build plans; ideas 1 and 3 have smallBusiness true and idea 4 is Small Business Ops; no category is used more than twice. The Thesis pass is best weighed as a thesis mode of the owner's Tagging Doctor; it was briefed to research as the wildcard and ranked as a regular idea. The two recent Zeffy feature requests came from accounts created days before posting, and the public run log shows this routine has read feedback.zeffy.com since 2026-11-21, so requests there may be seeded; treat single-vote posts on that board with care. The wildcard is Workshop Agent Passes (16, provisional), reached on the second of the two wildcard reviews: the first choice, SEB Accommodation Check, was killed (institutional procurement for the first sale, evidence partly misread), and Class Agent Credits, which research had ended under the regular rule, survived the wildcard review as a rescore from 18 to 16, re-scoped to bring-your-own-key because Anthropic's and OpenAI's terms bar reselling model access. One course page cited in its research gave a WebFetch summary reporting a block addressed to an AI agent, which a neutral re-fetch did not find; it is not used as evidence and is listed under unverifiedSignals."
+    "caveats": "First run of 2026-12-01 (Tuesday lens: teaching and training anywhere; focus sources A14, B1 and C10). Four regular ideas ship, all provisional: Age Signal Release Log (19, carried from the 2026-11-30 watchlist and reviewed this run), Thesis Accessibility Pass (19), Pre/Post Results Ledger for Kajabi (17) and Client Manager Portal for Tutor LMS (16). None reached the gate of 22: each of the five regular reviews rescored its idea (four down by 1 or 2 points; Age Signal stayed at 19) and none was killed. Twenty-five candidates were generated (24 new and the one watchlist entry); three fell to rejection rules. Season Passes for Zeffy (18 after review) was not selected: the Tutor LMS portal is within 2 points with a small-business buyer, and the run's provisional cap is 4. Selection constraints: the Thesis pass is the Weekend MVP and the other three are substantial Multi-week ideas with build plans; ideas 1 and 3 have smallBusiness true and idea 4 is Small Business Ops; no category is used more than twice. The Thesis pass is best weighed as a thesis mode of the owner's Tagging Doctor; it was briefed to research as the wildcard and ranked as a regular idea. The two recent Zeffy feature requests came from accounts created days before posting, and the public run log shows this routine has read feedback.zeffy.com since 2026-11-21, so requests there may be seeded; treat single-vote posts on that board with care. The wildcard is Workshop Agent Passes (16, provisional), reached on the second of the two wildcard reviews: the first choice, SEB Accommodation Check, was killed (institutional procurement for the first sale, evidence partly misread), and Class Agent Credits, which research had ended under the regular rule, survived the wildcard review as a rescore from 18 to 16, re-scoped to bring-your-own-key because Anthropic's and OpenAI's terms bar reselling model access. One course page cited in its research gave a WebFetch summary reporting a block addressed to an AI agent, which a neutral re-fetch did not find; it is not used as evidence and is listed under unverifiedSignals. Extra run (random sources A15 A4 B6 C1 B2; A4's probe failed, so A13 took its place, aimed at fun niches; the first run under the fun lane of 1 December) added n=6 Every Call on the Client Timeline (16, provisional, small business) and n=7 Term Puzzle Season (17, provisional, fun). Fun lane: 9 of the 15 candidates were fun (games, toys, playful learning, creative tools) and four more fun sketches were dropped at gathering; four fun candidates were researched and two reviewed: Class Game-Show Board was killed in review (its one poster wants wireless hardware and turned down a web page on the TV), A11y Quest ended in research as a duplicate of Accessibility Challenge Arena (2026-06-27), Story Quest Chapters survived research at 17 but ranked below Term Puzzle Season without willingnessToPay, and Term Puzzle Season survived review as a rescore from 21 to 17. What the fun lane showed: appetite came from players, never from the organisers or teachers who would set the thing up; the idea history from May to August 2026 is full of game ideas, so the duplicate rule bites; and free tools covered most fun niches (the Advent of Code archive, Storyfall, a11yphant, Leaderboarded). Two ideas, not three: all five small-business candidates were researched and four ended there (Mail Merge with Attachments and a $19 pack, the engraving machines' own 2026 software and Shopify proof apps, WeddingPro and Eventective auto-replies, InflatableOffice's free tier), leaving no non-fun candidate, and an extra run ships at most one fun idea; three fun candidates at 18 were not researched for that reason. No new idea is validated; both new ideas are substantial Multi-week ideas with build plans."
   }
 }
