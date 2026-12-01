@@ -14,7 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { buildStudio, fillShell, hintwiseLinks } = require('./build-studio');
+const { buildStudio, fillShell, hintwiseLinks, loadStudio, slugOf } = require('./build-studio');
 
 const ROOT = __dirname;
 const IDEAS_DIR = path.join(ROOT, 'ideas');
@@ -69,6 +69,121 @@ function applyTopics(ideas) {
   }
   if (off) console.warn(`  warning: ${off} ideas name a topic outside the list`);
   return ideas;
+}
+
+// ---- One structure for every idea (navigation redesign, 1 Dec 2026) -------
+// Old and new ideas get the same five labels, so the browse page can filter
+// them together: topic (a tree: family, then topic), who it is for, kind,
+// size and status (built or not). The old free-text category decides kind
+// and, for the older ideas, who it is for; a built idea takes its app's
+// audiences from studio.json.
+
+// The family list lives in ideas/topic-families.json, beside the taxonomy,
+// which stays the one list of topics the Python scripts read.
+const FAMILIES_FILE = path.join(IDEAS_DIR, 'topic-families.json');
+
+function loadFamilies() {
+  const known = new Set(TOPIC_NAMES);
+  const raw = JSON.parse(fs.readFileSync(FAMILIES_FILE, 'utf8')).families || [];
+  const seen = new Set();
+  const families = raw.map((f) => ({
+    key: f.key,
+    name: f.name,
+    topics: (f.topics || []).filter((t) => {
+      if (!known.has(t)) { console.warn(`  warning: ${FAMILIES_FILE} names "${t}", which is not in the taxonomy`); return false; }
+      if (seen.has(t)) { console.warn(`  warning: "${t}" is in two families; the first keeps it`); return false; }
+      seen.add(t);
+      return true;
+    }),
+  }));
+  const homeless = TOPIC_NAMES.filter((t) => !seen.has(t));
+  if (homeless.length) {
+    console.warn(`  warning: no family for ${homeless.join(', ')}; add them to ideas/topic-families.json`);
+    families.push({ key: 'more', name: 'More topics', topics: homeless });
+  }
+  return families;
+}
+
+const FAMILIES = loadFamilies();
+const FAMILY_OF = {};
+for (const f of FAMILIES) for (const t of f.topics) FAMILY_OF[t] = f.key;
+
+// Who it is for: one list for apps and ideas.
+const FOR = [
+  { key: 'small-business', label: 'Small businesses' },
+  { key: 'teams', label: 'Software teams' },
+  { key: 'educators', label: 'Educators' },
+  { key: 'learners', label: 'Learners' },
+  { key: 'researchers', label: 'Researchers' },
+  { key: 'makers', label: 'Makers and hobbyists' },
+];
+// studio.json's app audiences, in the words above.
+const APP_FOR = { 'small-business': 'small-business', developers: 'teams', educators: 'educators', learners: 'learners' };
+
+const KINDS = [
+  { key: 'product', label: 'Product for a business' },
+  { key: 'teaching', label: 'Teaching tool' },
+  { key: 'assignment', label: 'Class assignment' },
+  { key: 'side', label: 'Side project' },
+  { key: 'research', label: 'Research direction' },
+];
+
+// The size of a first version, from the complexity tier. A built idea has none.
+const SIZES = [
+  { key: 'weekend', label: 'A weekend' },
+  { key: '1-2-weeks', label: 'One to two weeks' },
+  { key: 'multi-week', label: 'Several weeks' },
+  { key: 'research', label: 'Open-ended' },
+];
+
+function kindOf(category) {
+  const cat = String(category || '');
+  if (/Classroom Assignment/.test(cat)) return 'assignment';
+  if (/Research/.test(cat)) return 'research';
+  if (/Side Project|Game Development/.test(cat)) return 'side';
+  if (/Teaching Tool|CS Education|Student Resource/.test(cat)) return 'teaching';
+  return 'product';
+}
+
+// Ideas with a commercial audience keep it; the older ones (audience "more")
+// are placed by their kind, then by their category.
+function forOfIdea(idea, kind) {
+  if (idea.audience === 'small-business') return 'small-business';
+  if (idea.audience === 'teams') return 'teams';
+  if (idea.audience === 'education') return 'educators';
+  if (kind === 'research') return 'researchers';
+  if (kind === 'side') return 'makers';
+  if (kind === 'assignment' || kind === 'teaching') return 'educators';
+  const cat = idea.category || '';
+  if (/Micro-SaaS|Developer Tool/.test(cat)) return 'teams';
+  if (/Small Business|Creative|Civic/.test(cat)) return 'small-business';
+  return 'educators';
+}
+
+function applyStructure(ideas, studio) {
+  const apps = studio.apps || {};
+  for (const idea of ideas) {
+    const built = idea.implemented && !idea.placeholder;
+    idea.kind = built ? 'product' : kindOf(idea.category);
+    const app = built && idea.url ? apps[slugOf(idea.url)] : null;
+    const fromApp = app ? [...new Set((app.audiences || []).map((a) => APP_FOR[a]).filter(Boolean))] : [];
+    idea.for = fromApp.length ? fromApp : [forOfIdea(idea, idea.kind)];
+    if (built) delete idea.size;
+    else idea.size = SIZES.some((s) => s.key === idea.tierKey) ? idea.tierKey : 'multi-week';
+    if (idea.topic && FAMILY_OF[idea.topic]) idea.family = FAMILY_OF[idea.topic];
+  }
+  return ideas;
+}
+
+// The family tree with live topic counts, for the browse page and data.js.
+function familyTree(live) {
+  return FAMILIES.map((f) => ({
+    key: f.key,
+    name: f.name,
+    topics: f.topics.map((name) => ({
+      name, slug: topicSlug(name), count: live.filter((i) => i.topic === name).length,
+    })),
+  }));
 }
 
 // Complexity tiers shown on the landing page, in display order. The first
@@ -214,6 +329,7 @@ const PUBLIC_KEYS = [
   'id', 'date', 'n', 'title', 'category', 'audience', 'summary', 'description',
   'keyFeatures', 'implemented', 'implementedOn', 'placeholder', 'url', 'repo',
   'notes', 'topic', 'topicSlug', 'problemStatement', 'targetCustomer', 'public',
+  'for', 'kind', 'size', 'family',
 ];
 
 function publicIdea(idea) {
@@ -407,6 +523,10 @@ function build() {
   })).filter((t) => t.count > 0);
 
   for (const i of ideas) i.audience = audienceOf(i);
+  applyStructure(ideas, loadStudio(ROOT));
+
+  // The labels every idea now carries, for the browse page's facets.
+  const structure = { families: familyTree(live), for: FOR, kinds: KINDS, sizes: SIZES };
 
   const payload = {
     generatedAt: new Date().toISOString(),
@@ -414,6 +534,7 @@ function build() {
     tiers: TIERS,
     audiences: AUDIENCES,
     topics,
+    ...structure,
     total: live.length,
     ideas,
   };
@@ -422,6 +543,7 @@ function build() {
     meta: META,
     audiences: AUDIENCES,
     topics,
+    ...structure,
     total: live.length,
     ideas: ideas.filter((i) => !i.placeholder).map(publicIdea),
   };
@@ -441,6 +563,12 @@ function build() {
   for (const a of AUDIENCES) counts[a.key] = ideas.filter((i) => i.audience === a.key && !i.placeholder).length;
   console.log(`Built dist/ from ${ideas.length} ideas.`);
   console.log('  Per audience:', counts);
+  const tally = (key) => {
+    const m = {};
+    for (const i of live) for (const v of [].concat(i[key] || 'none')) m[v] = (m[v] || 0) + 1;
+    return Object.entries(m).map(([k, n]) => `${k} ${n}`).join(', ');
+  };
+  console.log(`  Structure: for (${tally('for')}); kind (${tally('kind')}); size (${tally('size')}); family (${tally('family')})`);
   const tagged = payload.ideas.filter((i) => i.topic && !i.placeholder).length;
   console.log(`  Topics: ${payload.topics.length} in use, ${tagged}/${payload.total} ideas tagged`);
   if (tagged < payload.total) {

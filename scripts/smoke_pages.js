@@ -263,6 +263,21 @@ const leakOk = leaked.length === 0 && notesRaw.includes('"scores"');
 if (!leakOk) failures += 1;
 console.log(`${leakOk ? 'PASS' : 'FAIL'}  public data has no working notes (${leaked.length} leaking), notes data keeps them`);
 
+// One structure for every idea: who it is for, kind, size (unless built) and
+// a topic family, and every topic in exactly one family.
+const keysOf = (list) => new Set((list || []).map((x) => x.key));
+const forKeys = keysOf(built.for), kindKeys = keysOf(built.kinds), sizeKeys = keysOf(built.sizes);
+const famKeys = keysOf(built.families);
+const famTopics = (built.families || []).flatMap((f) => f.topics.map((t) => t.name));
+const unlabelled = built.ideas.filter((i) => !Array.isArray(i.for) || !i.for.length ||
+  !i.for.every((f) => forKeys.has(f)) || !kindKeys.has(i.kind) || !famKeys.has(i.family) ||
+  (i.implemented ? 'size' in i : !sizeKeys.has(i.size)));
+const structureOk = unlabelled.length === 0 && famKeys.size >= 4 && !famKeys.has('more') &&
+  famTopics.length === new Set(famTopics).size && (built.topics || []).every((t) => famTopics.includes(t.name));
+if (!structureOk) failures += 1;
+console.log(`${structureOk ? 'PASS' : 'FAIL'}  structure: ${famKeys.size} families, every idea has for, kind, family and size (${unlabelled.length} missing)` +
+  (unlabelled.length ? `: ${unlabelled.slice(0, 3).map((i) => i.id).join(', ')}` : ''));
+
 // The HintWise Studio pages are static HTML written by build-studio.js.
 const home = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 const appsHtml = fs.readFileSync(path.join(DIST, 'apps', 'index.html'), 'utf8');

@@ -460,4 +460,4 @@ function buildStudio({ root, dist, ideas }) {
   return apps;
 }
 
-module.exports = { buildStudio, fillShell, hintwiseLinks, splitNotes, SITE };
+module.exports = { buildStudio, fillShell, hintwiseLinks, splitNotes, loadStudio, slugOf, SITE };
