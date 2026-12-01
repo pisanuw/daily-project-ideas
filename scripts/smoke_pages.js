@@ -378,6 +378,45 @@ if (!pagesOk) failures += 1;
 console.log(`${pagesOk ? 'PASS' : 'FAIL'}  idea pages: ${ideaDirs.length} written, ${pageProblems.length} problems` +
   (pageProblems.length ? `: ${pageProblems.slice(0, 4).join('; ')}` : ''));
 
+// The HintWise light and dark switch, copied unchanged from claude-built-apps
+// platform/src/theme (README, "The values"; scripts/theme-audit.mjs there
+// checks the live site against the same two values). On every page: the head
+// snippet first in <head>, before any stylesheet; hw-theme.js; the button in
+// the header. And the stylesheet's two dark blocks are the same.
+const crypto = require('crypto');
+const HW_THEME_SHA256 = '8e78682bb6c0f0a30c20687122363ec3a5bf020df14faaa5235a99d065d71d9c';
+const THEME_INIT_CSP = "'sha256-GhyjaPQKUCt6Zif2GMbTG7M6cUY6iW77/obk7CBvquk='";
+const sha = (buf, enc) => crypto.createHash('sha256').update(buf).digest(enc);
+const themeProblems = [];
+if (sha(fs.readFileSync(path.join(DIST, 'hw-theme.js')), 'hex') !== HW_THEME_SHA256) themeProblems.push('hw-theme.js differs from the platform copy');
+const htmlFiles = [];
+(function walk(dir) {
+  for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
+    const f = path.join(dir, d.name);
+    if (d.isDirectory()) walk(f); else if (d.name.endsWith('.html')) htmlFiles.push(f);
+  }
+})(DIST);
+for (const f of htmlFiles) {
+  const h = fs.readFileSync(f, 'utf8');
+  const head = h.slice(0, h.indexOf('</head>'));
+  const m = head.match(/<script>([^<]*'hw-theme'[^<]*)<\/script>/);
+  const rel = path.relative(DIST, f);
+  if (!m || `'sha256-${sha(m[1], 'base64')}'` !== THEME_INIT_CSP) { themeProblems.push(`${rel}: head snippet missing or changed`); continue; }
+  const sheet = head.search(/<link[^>]+stylesheet|<style/);
+  if (sheet !== -1 && head.indexOf(m[0]) > sheet) themeProblems.push(`${rel}: head snippet after a stylesheet`);
+  if (!head.includes('<script defer src="/hw-theme.js"></script>')) themeProblems.push(`${rel}: no hw-theme.js`);
+  if (!/<header class="site-nav">[\s\S]*?<hw-theme-toggle><\/hw-theme-toggle>[\s\S]*?<\/header>/.test(h)) themeProblems.push(`${rel}: no switch in the header`);
+}
+const cssSrc = fs.readFileSync(path.join(DIST, 'styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const darkBlock = (re) => (cssSrc.match(re) || [])[1];
+const attrDark = darkBlock(/@media screen \{\s*:root\[data-theme="dark"\]\s*\{([^}]*)\}/);
+const deviceDark = darkBlock(/@media screen and \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/);
+if (!attrDark || attrDark.replace(/\s+/g, ' ') !== (deviceDark || '').replace(/\s+/g, ' ')) themeProblems.push('styles.css: the two dark blocks differ or are missing');
+const themeOk = themeProblems.length === 0;
+if (!themeOk) failures += 1;
+console.log(`${themeOk ? 'PASS' : 'FAIL'}  theme switch on ${htmlFiles.length} pages, ${themeProblems.length} problems` +
+  (themeProblems.length ? `: ${themeProblems.slice(0, 4).join('; ')}` : ''));
+
 // The HintWise Studio pages are static HTML written by build-studio.js.
 const home = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 const appsHtml = fs.readFileSync(path.join(DIST, 'apps', 'index.html'), 'utf8');

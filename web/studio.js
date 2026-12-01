@@ -1,6 +1,7 @@
 /* HintWise Studio: the little the studio pages do in the browser.
    - Demo videos stop for visitors who ask for reduced motion.
    - The Apps page filters by audience (?for=) and by a search box (?q=).
+   - The browser toolbar colour follows the light and dark switch.
    Without this script every app is still listed and every link works. */
 (function () {
   'use strict';
@@ -16,6 +17,16 @@
   }
   settleVideos();
   if (still && still.addEventListener) still.addEventListener('change', settleVideos);
+
+  // The browser's toolbar colour (theme-color) follows the page's theme, which
+  // the light and dark switch sets on <html>, not only the device setting.
+  var chrome = document.querySelectorAll('meta[name="theme-color"]');
+  function paintChrome() {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    chrome.forEach(function (m) { m.setAttribute('content', dark ? '#12141a' : '#fcfbf8'); });
+  }
+  paintChrome();
+  document.addEventListener('hw-themechange', paintChrome);
 
   var grid = document.getElementById('appgrid');
   var bar = document.getElementById('appbar');

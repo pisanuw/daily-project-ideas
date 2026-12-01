@@ -38,8 +38,20 @@ canonical and carries Open Graph and Twitter card tags with `web/og-image.png`.
 - **Apps** (`/apps/`): every built app, filtered by audience (`?for=`) and
   searched (`?q=`), and one page per app at `/apps/<slug>/`.
 - **Next up** (`/next-up.html`, `browse.html`, `topics.html`): the daily ideas,
-  grouped by who they are for, searchable and by topic.
+  grouped by who they are for, and by topic. Since 2026-12-01 `browse.html` is a
+  catalog: search and filters with live counts (built, who it is for, topic by
+  family, kind, size), several values per filter in the query string
+  (`?for=small-business,teams&topic=accessibility`).
+- **Idea pages** (`/ideas/<id>/`, since 2026-12-01): one page per idea; cards
+  link there, and old `?idea=<id>` links redirect there.
 - **Notes** (`/notes/`): the owner's view of the ideas, behind `NOTES_PASSWORD`.
+
+Every page has the HintWise light and dark switch in its header: `web/hw-theme.js`
+and `web/hw-theme-init.js` (inlined first in each page's `<head>`) are copies of
+claude-built-apps `platform/src/theme/`, kept unchanged (the smoke test pins their
+hashes; claude-built-apps `scripts/theme-audit.mjs` checks the live site).
+Colours are tokens in `web/styles.css`, with the dark set under
+`:root[data-theme="dark"]`.
 
 `node build.js` (zero dependencies) writes all of it to `dist/`. The app pages
 come from `implemented.json` plus `studio.json` (public names, one-line blurbs,

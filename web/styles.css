@@ -1,8 +1,11 @@
-/* HintWise Studio. One brand colour (--accent), light by default, dark when
-   the visitor's system asks for it. The ideas pages (Next up, browse, topics,
-   the owner's notes) share these tokens with the studio pages. */
+/* HintWise Studio. One brand colour (--accent). Colours are tokens: the light
+   set on :root, the dark set twice, for data-theme="dark" (the HintWise switch
+   in the header, whose head snippet always sets data-theme on <html>) and for
+   a dark device when scripts do not run. Both dark sets are for screens only,
+   so a printout uses the light set. The ideas pages (Next up, browse, topics,
+   the idea pages, the owner's notes) share these tokens with the studio pages. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #fcfbf8;
   --bg-soft: #f4f2ec;
   --card: #ffffff;
@@ -33,8 +36,32 @@
   --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: "Nunito", "Atkinson Hyperlegible Next", ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #12141a;
+    --bg-soft: #1a1d25;
+    --card: #1c1f28;
+    --card-hover: #21252f;
+    --border: #2e323d;
+    --text: #eef0f5;
+    --text-dim: #bfc6d3;
+    --text-faint: #9ea6b6;
+    --accent: #a9b8ff;
+    --accent-hover: #c2ceff;
+    --accent-ink: #12141a;
+    --accent-soft: #a9b8ff1f;
+    --accent-tint: #a9b8ff17;
+    --built: #6fd3a0;
+    --built-soft: #6fd3a01f;
+    --week12: #f0c060;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 28px rgba(0, 0, 0, 0.3);
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --bg: #12141a;
     --bg-soft: #1a1d25;
     --card: #1c1f28;
@@ -1063,3 +1090,29 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
 .hero__search .search__input { flex: 1 1 240px; width: auto; }
 /* .wrap's phone padding (above) also wiped the page head's top and bottom space. */
 .pagehead.wrap { padding-top: 34px; padding-bottom: 10px; }
+
+/* ---- The light and dark switch (2026-12-01) ----
+   <hw-theme-toggle> at the right of the header (hw-theme.js, copied
+   unchanged). Its space is kept before the script defines it, so the header
+   does not shift; it is left out of printouts, which use the light set. */
+hw-theme-toggle:not([hidden]) { display: inline-flex; flex: none; width: var(--hw-theme-toggle-size, 44px); height: var(--hw-theme-toggle-size, 44px); }
+.site-nav__inner { justify-content: flex-start; }
+.site-nav__links { margin-left: auto; }
+.site-nav hw-theme-toggle { margin-left: 4px; color: var(--text); }
+@media (max-width: 560px) {
+  .site-nav__inner { gap: 6px; }
+  .site-nav__links a { padding: 8px 8px; }
+  .site-nav__links .site-nav__cta { padding: 8px 12px; margin-left: 2px; }
+  .site-nav hw-theme-toggle { margin-left: 0; }
+}
+/* The smallest phones: the links take a second row under the wordmark and
+   the switch, so nothing runs off the side. */
+@media (max-width: 359px) {
+  :root { --nav-h: 108px; }
+  .site-nav__inner { flex-wrap: wrap; row-gap: 0; padding-top: 4px; padding-bottom: 4px; }
+  .site-nav hw-theme-toggle { margin-left: auto; }
+  .site-nav__links { order: 3; width: 100%; margin-left: 0; justify-content: space-between; }
+}
+@media print {
+  hw-theme-toggle { display: none !important; }
+}

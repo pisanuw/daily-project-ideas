@@ -112,11 +112,22 @@ function collectApps(ideas, studio, mediaDir) {
 
 // ---- Page shell -------------------------------------------------------------
 
+// The HintWise light and dark switch (claude-built-apps platform/src/theme,
+// copied unchanged into web/: hw-theme.js and its head snippet, theme-init.js,
+// as web/hw-theme-init.js). The snippet goes inline, first in <head>, so the
+// page's first paint already has the visitor's theme; the button script loads
+// deferred; <hw-theme-toggle> sits at the right of the header. claude-built-apps
+// scripts/theme-audit.mjs hashes both on the live site, so neither is edited.
+const THEME_INIT = fs.readFileSync(path.join(__dirname, 'web', 'hw-theme-init.js'), 'utf8');
+const THEME_HEAD = `<script>${THEME_INIT}</script>`;
+const THEME_SCRIPT = '<script defer src="/hw-theme.js"></script>';
+
 const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232443c9'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23fff'%3EH%3C/text%3E%3C/svg%3E";
 
 function head({ title, description, pathname, noindex }) {
   const url = SITE + pathname;
-  return `<meta charset="UTF-8" />
+  return `${THEME_HEAD}
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}" />${noindex ? '\n  <meta name="robots" content="noindex, nofollow" />' : ''}
@@ -139,7 +150,8 @@ function head({ title, description, pathname, noindex }) {
   <link rel="icon" href="${FAVICON}" />
   <link rel="preload" href="/fonts/atkinson-next-latin-var.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/nunito-latin-var.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/styles.css" />`;
+  <link rel="stylesheet" href="/styles.css" />
+  ${THEME_SCRIPT}`;
 }
 
 function nav(active) {
@@ -154,6 +166,7 @@ function nav(active) {
         <a class="nav-about" href="/#about">About</a>
         <a class="site-nav__cta" href="${esc(mailto('Project idea (via HintWise Studio)'))}">Contact</a>
       </nav>
+      <hw-theme-toggle></hw-theme-toggle>
     </div>
   </header>`;
 }
@@ -615,10 +628,12 @@ function loadStudio(root) {
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { apps: {}, featured: [], audiences: [] };
 }
 
-// Fill the <!-- @nav:<page> --> and <!-- @footer --> markers in the pages
-// copied from web/.
+// Fill the <!-- @theme -->, <!-- @nav:<page> --> and <!-- @footer --> markers
+// in the pages copied from web/.
 function fillShell(html) {
   return html
+    .replace('<!-- @theme -->', THEME_HEAD)
+    .replace('<!-- @theme-script -->', THEME_SCRIPT)
     .replace(/<!-- @nav:([a-z-]+) -->/, (_, k) => nav(k))
     .replace('<!-- @footer -->', footer())
     .replace('<!-- @favicon -->', `<link rel="icon" href="${FAVICON}" />`);

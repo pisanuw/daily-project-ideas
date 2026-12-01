@@ -479,7 +479,7 @@ function writeNotes(payload) {
   // Built from the Next up page after build() has filled in its nav and footer.
   let html = fs.readFileSync(path.join(DIST_DIR, 'next-up.html'), 'utf8');
   html = html
-    .replace('<head>', '<head>\n  <meta name="robots" content="noindex, nofollow" />')
+    .replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n  <meta name="robots" content="noindex, nofollow" />')
     .replace('href="styles.css"', 'href="../styles.css"')
     .replace('<script src="data.js"></script>', '<script>window.NOTES_MODE = true;</script>\n  <script src="data.js"></script>')
     .replace('<script src="app.js"></script>', '<script src="../app.js"></script>')
