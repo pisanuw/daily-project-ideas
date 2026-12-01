@@ -5,8 +5,9 @@
 // Reads project ideas from ideas/YYYY-MM-DD.{json,md}, merges the curated
 // implemented.json overlay, and emits dist/: the studio pages (home, apps,
 // one page per app; see build-studio.js), the Next up pages that list the
-// ideas (web/next-up.html, browse.html, topics.html + app.js + data.js), and
-// the owner's notes at /notes/.
+// ideas (web/next-up.html, the topic map; browse.html; topics.html; with
+// app.js, data.js and apps-data.js), and the owner's notes at /notes/
+// (templates/notes.html).
 //
 // Data precedence per date: ideas/<date>.json (if present) overrides
 // ideas/<date>.md. The daily routine may emit either format; markdown is the
@@ -14,7 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { buildStudio, fillShell, hintwiseLinks, loadStudio, slugOf } = require('./build-studio');
+const { buildStudio, fillShell, hintwiseLinks, loadStudio, slugOf, APP_FOR } = require('./build-studio');
 
 const ROOT = __dirname;
 const IDEAS_DIR = path.join(ROOT, 'ideas');
@@ -117,8 +118,7 @@ const FOR = [
   { key: 'researchers', label: 'Researchers' },
   { key: 'makers', label: 'Makers and hobbyists' },
 ];
-// studio.json's app audiences, in the words above.
-const APP_FOR = { 'small-business': 'small-business', developers: 'teams', educators: 'educators', learners: 'learners' };
+// studio.json's app audiences map onto these words by APP_FOR (build-studio.js).
 
 const KINDS = [
   { key: 'product', label: 'Product for a business' },
@@ -482,18 +482,20 @@ function dataJs(payload) {
 
 // The owner's notes: the same page with every field, at /notes/, which the
 // edge function netlify/edge-functions/notes-auth.js puts behind a password.
+const NOTES_TEMPLATE = path.join(ROOT, 'templates', 'notes.html');
 function writeNotes(payload) {
   const dir = path.join(DIST_DIR, 'notes');
   fs.mkdirSync(dir, { recursive: true });
-  // Built from the Next up page after build() has filled in its nav and footer.
-  let html = fs.readFileSync(path.join(DIST_DIR, 'next-up.html'), 'utf8');
+  // The old Next up page (sections by audience, a pop-up per idea), which the
+  // public site replaced with the topic map on 1 Dec 2026.
+  let html = fillShell(fs.readFileSync(NOTES_TEMPLATE, 'utf8'));
   html = html
     .replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n  <meta name="robots" content="noindex, nofollow" />')
     .replace('href="styles.css"', 'href="../styles.css"')
     .replace('<script src="data.js"></script>', '<script>window.NOTES_MODE = true;</script>\n  <script src="data.js"></script>')
     .replace('<script src="app.js"></script>', '<script src="../app.js"></script>')
     .replace(/(href|action)="(next-up|browse|topics)\.html/g, '$1="../$2.html');
-  if (!html.includes('window.NOTES_MODE')) throw new Error('notes page: script tags not found in web/next-up.html');
+  if (!html.includes('window.NOTES_MODE')) throw new Error('notes page: script tags not found in templates/notes.html');
   fs.writeFileSync(path.join(dir, 'index.html'), html);
   fs.writeFileSync(path.join(dir, 'data.js'), dataJs(payload));
 }

@@ -144,15 +144,32 @@ function makeDocument(html) {
 
 // ---- Run one page ---------------------------------------------------------
 
+// Each page: its file in dist/, the data scripts it loads before app.js, and
+// what runs first (the notes page sets NOTES_MODE inline).
+const PAGES = {
+  'next-up': { file: 'next-up.html', data: ['data.js', 'apps-data.js'] },
+  browse: { file: 'browse.html', data: ['data.js'] },
+  topics: { file: 'topics.html', data: ['data.js'] },
+  notes: { file: 'notes/index.html', data: ['notes/data.js'], pre: 'window.NOTES_MODE = true;' },
+};
+
 function runPage(name, query, act) {
-  const html = fs.readFileSync(path.join(DIST, `${name}.html`), 'utf8');
+  const spec = PAGES[name];
+  const html = fs.readFileSync(path.join(DIST, spec.file), 'utf8');
   const document = makeDocument(html);
-  const url = `https://example.test/${name}.html${query || ''}`;
+  let cur = new URL(`https://example.test/${spec.file}${query || ''}`);
   let replaced = null;
   // pushState and replaceState move the address, as in a browser, so a
   // scenario can click twice and see the second click read the first.
-  const location = { href: url, replace(u) { replaced = String(u); } };
-  const go = (_s, _t, u) => { if (u != null) location.href = String(new URL(String(u), location.href)); };
+  const location = {
+    get href() { return cur.href; },
+    set href(v) { cur = new URL(String(v), cur.href); },
+    get pathname() { return cur.pathname; },
+    get search() { return cur.search; },
+    get hash() { return cur.hash; },
+    replace(u) { replaced = String(u); },
+  };
+  const go = (_s, _t, u) => { if (u != null) cur = new URL(String(u), cur.href); };
 
   const sandbox = {
     document,
@@ -181,18 +198,24 @@ function runPage(name, query, act) {
   sandbox.window.window = sandbox.window;
   sandbox.window.document = document;
 
-  // data.js assigns to window.IDEAS_DATA; app.js reads it.
-  const dataSrc = fs.readFileSync(path.join(DIST, 'data.js'), 'utf8');
+  // data.js assigns to window.IDEAS_DATA, apps-data.js to window.APPS_DATA;
+  // app.js reads them.
+  const dataSrc = spec.data.map((f) => fs.readFileSync(path.join(DIST, f), 'utf8')).join('\n;\n');
   const appSrc = fs.readFileSync(path.join(DIST, 'app.js'), 'utf8');
 
   const names = Object.keys(sandbox);
-  const run = new Function(...names, `${dataSrc}\n;\n${appSrc}`);
+  const run = new Function(...names, `${spec.pre || ''}\n${dataSrc}\n;\n${appSrc}`);
   run(...names.map((k) => sandbox[k]));
   const log = act ? act(document, location) : undefined;
 
   // What did it build?
-  const counts = { card: 0, row: 0, check: 0, chip: 0, pill: 0, topiccard: 0, section: 0, jumpbarLink: 0, pagerBtn: 0, ideaLink: 0 };
+  const counts = { card: 0, row: 0, check: 0, chip: 0, pill: 0, topiccard: 0, section: 0, jumpbarLink: 0, pagerBtn: 0, ideaLink: 0,
+    ttile: 0, whoBtn: 0, whoOn: 0, fam: 0, topicLink: 0 };
   document.body.walk((n) => {
+    if (n.classList.contains('ttile')) counts.ttile += 1;
+    if (n.classList.contains('who__btn')) { counts.whoBtn += 1; if (n.getAttribute('aria-pressed') === 'true') counts.whoOn += 1; }
+    if (n.classList.contains('fam')) counts.fam += 1;
+    if (n.tagName === 'A' && /^\/topics\/[^/]+\/$/.test(n.getAttribute('href') || '')) counts.topicLink += 1;
     if (n.classList.contains('idea-row')) counts.row += 1;
     if (n.tagName === 'INPUT' && n.getAttribute('type') === 'checkbox') counts.check += 1;
     if (n.classList.contains('pill')) counts.pill += 1;
@@ -212,6 +235,8 @@ function runPage(name, query, act) {
   counts.title = document.getElementById('browse-title')
     ? document.getElementById('browse-title').textContent : '';
   counts.total = parseInt(counts.resultText, 10);
+  counts.meta = document.getElementById('map-meta') ? document.getElementById('map-meta').textContent : '';
+  counts.doc = document;
   counts.href = location.href;
   counts.log = log;
   return counts;
@@ -228,7 +253,13 @@ const page1 = (n) => Math.min(24, n);
 // ---- Expectations --------------------------------------------------------
 
 const EXPECT = {
-  'next-up': (c) => c.section >= 3 && c.card > 0 && c.jumpbarLink > 0 && c.ideaLink === c.card,
+  // The topic map: six who buttons, four families, a tile and a page link
+  // per topic, the six newest ideas.
+  'next-up': (c) => c.whoBtn === built.for.length && c.fam === built.families.length && c.ttile === built.topics.length &&
+    c.topicLink === built.topics.length && c.row === 6 && c.ideaLink === 6 && c.whoOn === 0 &&
+    c.meta === `${apps.apps.length} apps and ${built.ideas.length} ideas, in ${built.topics.length} topics`,
+  // The owner's notes keep the old Next up page: sections by audience.
+  notes: (c) => c.section >= 3 && c.card > 0 && c.jumpbarLink > 0,
   // Rows, the Built only chip, a box for every facet value, a pager.
   browse: (c) => c.row === 24 && c.chip === 1 && c.check === built.for.length + built.topics.length +
     built.kinds.length + built.sizes.length && c.pagerBtn > 0 && c.ideaLink === c.row && c.total === built.ideas.length,
@@ -286,6 +317,36 @@ const SCENARIOS = [
       return [on, loc.href];
     },
     check: (c) => /topic=music-and-audio/.test(c.log[0]) && !/topic=/.test(c.log[1]), why: 'expected the topic in and out of the address' },
+  // The topic map: who it is for narrows every count and every link.
+  { name: 'next-up ?for=small-business', page: 'next-up', query: '?for=small-business',
+    act: (doc) => {
+      const hrefs = [];
+      doc.body.walk((n) => { if (n.tagName === 'A' && n.parentNode && n.parentNode.classList.contains('ttile__nums')) hrefs.push(n.getAttribute('href')); });
+      return { hrefs, hidden: [doc.getElementById('hero-for').value, doc.getElementById('hero-for').disabled], all: doc.getElementById('browse-all').getAttribute('href') };
+    },
+    check: (c) => c.whoOn === 1 && c.row === 6 &&
+      c.meta === `${apps.apps.filter((a) => a.for.includes('small-business')).length} apps and ${expected((i) => i.for.includes('small-business'))} ideas for small businesses` &&
+      c.log.hrefs.length > 0 && c.log.hrefs.every((h) => /[?&]topic=[a-z-]+&for=small-business$/.test(h)) &&
+      c.log.hidden[0] === 'small-business' && c.log.hidden[1] === false && c.log.all === 'browse.html?for=small-business',
+    why: 'expected the counts and every link narrowed to small businesses' },
+  { name: 'next-up two who buttons, then off', page: 'next-up', query: '',
+    act: (doc, loc) => {
+      const btns = []; doc.body.walk((n) => { if (n.classList.contains('who__btn')) btns.push(n); });
+      fire(btns[2], 'click'); fire(btns[0], 'click');
+      const two = [loc.href, doc.getElementById('map-meta').textContent];
+      fire(btns[2], 'click'); fire(btns[0], 'click');
+      return [two, loc.href];
+    },
+    check: (c) => /\?for=small-business,educators$/.test(c.log[0][0]) && / for small businesses or educators$/.test(c.log[0][1]) &&
+      !/for=/.test(c.log[1]) && c.whoOn === 0,
+    why: 'expected two groups in the address in list order, then none' },
+  // Links to the old page's sections (before 1 Dec 2026).
+  { name: 'next-up #tier-small-business (old)', page: 'next-up', query: '#tier-small-business',
+    check: (c) => /\/next-up\.html\?for=small-business$/.test(c.href) && c.whoOn === 1, why: 'expected the map for small businesses' },
+  { name: 'next-up #tier-more (old)', page: 'next-up', query: '#tier-more',
+    check: (c) => c.replaced === 'browse.html?kind=teaching,assignment,side,research', why: 'expected the older kinds on browse' },
+  { name: 'notes ?idea=<first>', page: 'notes', query: null, deepLink: true,
+    check: (c) => c.modalOpen && c.replaced === null, why: 'expected the notes pop-up to open' },
   // Links shared before each idea had its own page go to that page.
   { name: 'next-up ?idea=<first>', page: 'next-up', query: null, deepLink: true,
     check: (c, id) => c.replaced === `/ideas/${id}/` && !c.modalOpen, why: 'expected a redirect to the idea page' },
@@ -294,24 +355,26 @@ const SCENARIOS = [
   { name: 'topics ?idea=<first>', page: 'topics', query: null, deepLink: true,
     check: (c, id) => c.replaced === `/ideas/${id}/`, why: 'expected a redirect to the idea page' },
   { name: 'next-up ?idea=nosuchidea', page: 'next-up', query: '?idea=nosuchidea',
-    check: (c) => c.replaced === null && c.card > 0, why: 'expected an unknown id to stay on the page' },
+    check: (c) => c.replaced === null && c.ttile > 0, why: 'expected an unknown id to stay on the page' },
 ];
 
 // The built data: the expected counts and the deep-link scenarios read it.
-const built = JSON.parse((() => {
-  const raw = fs.readFileSync(path.join(DIST, 'data.js'), 'utf8');
-  return raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
-})());
+const readData = (f) => {
+  const raw = fs.readFileSync(path.join(DIST, f), 'utf8');
+  return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+};
+const built = readData('data.js');
+const apps = readData('apps-data.js');
 const firstId = built.ideas.filter((i) => !i.placeholder)[0].id;
 
 let failures = 0;
-for (const page of ['next-up', 'browse', 'topics']) {
+for (const page of ['next-up', 'browse', 'topics', 'notes']) {
   try {
     const counts = runPage(page);
     const ok = EXPECT[page](counts);
     if (!ok) failures += 1;
     const detail = Object.entries(counts)
-      .filter(([, v]) => v > 0)
+      .filter(([k, v]) => v > 0 && typeof v !== 'object')
       .map(([k, v]) => `${k} ${v}`)
       .join(', ') || 'nothing rendered';
     console.log(`${ok ? 'PASS' : 'FAIL'}  ${page.padEnd(7)} ${detail}`);
@@ -534,7 +597,7 @@ for (const s of SCENARIOS) {
     const counts = runPage(s.page, query, s.act);
     const ok = s.check(counts, firstId);
     if (!ok) failures += 1;
-    const shown = (c) => (s.page === 'browse' ? `${c.total} ideas, ${c.row} rows` : `card ${c.card}`);
+    const shown = (c) => (s.page === 'browse' ? `${c.total} ideas, ${c.row} rows` : s.page === 'next-up' ? `${c.ttile} tiles, ${c.meta}` : `card ${c.card}`);
     const detail = ok ? (counts.replaced ? `to ${counts.replaced}` : shown(counts)) : `${s.why}; got ${shown(counts)}, ` +
       `title ${JSON.stringify(counts.title)}, modal ${counts.modalOpen}, redirect ${counts.replaced}, address ${counts.href}, log ${JSON.stringify(counts.log)}`;
     console.log(`${ok ? 'PASS' : 'FAIL'}  ${s.name.padEnd(30)} ${detail}`);

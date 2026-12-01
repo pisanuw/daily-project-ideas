@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- The owner's notes page (dist/notes/), written by build.js (writeNotes)
+     behind a password: every idea in sections by audience, each opening a
+     pop-up with the working notes. Until 1 Dec 2026 this was the public Next
+     up page, which is now the topic map (web/next-up.html). Not in web/, so
+     it is never published as a page of its own. -->
+<html lang="en">
+<head>
+  <!-- @theme -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notes · Next up · HintWise Studio</title>
+  <meta name="description" content="Problems small businesses, startups and educators have told the world about, written up as software HintWise could build next. New ones every morning." />
+  <link rel="canonical" href="https://studio.hintwise.org/next-up.html" />
+  <meta name="theme-color" content="#fcfbf8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)" />
+  <meta property="og:site_name" content="HintWise Studio" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Next up · HintWise Studio" />
+  <meta property="og:description" content="Problems small businesses, startups and educators have told the world about, written up as software HintWise could build next. New ones every morning." />
+  <meta property="og:url" content="https://studio.hintwise.org/next-up.html" />
+  <meta property="og:image" content="https://studio.hintwise.org/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="HintWise Studio: small, focused software for small businesses, startups and educators" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Next up · HintWise Studio" />
+  <meta name="twitter:description" content="Problems small businesses, startups and educators have told the world about, written up as software HintWise could build next. New ones every morning." />
+  <meta name="twitter:image" content="https://studio.hintwise.org/og-image.png" />
+  <!-- @favicon -->
+  <link rel="stylesheet" href="styles.css" />
+  <!-- @theme-script -->
+</head>
+<body data-page="index">
+  <!-- @nav:next-up -->
+  <main id="main">
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Next up</p>
+      <h1 class="hero__title">What we could build next</h1>
+      <p class="hero__tagline" id="tagline"></p>
+      <p class="hero__desc" id="description"></p>
+      <p class="hero__meta" id="hero-meta"></p>
+      <!-- Search and every filter live on the browse page: say so up front. -->
+      <form class="hero__search" action="browse.html" method="get" role="search">
+        <label class="visually-hidden" for="hero-q">Search all ideas</label>
+        <input type="search" id="hero-q" name="q" class="search__input" placeholder="Search all ideas" autocomplete="off" />
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <p class="hero__cta">
+        <a class="btn" href="browse.html">Browse and filter all ideas</a>
+        <a class="btn btn--quiet" href="topics.html">Browse by topic</a>
+        <a class="btn btn--quiet" href="mailto:builder@hintwise.org?subject=Project%20idea%20(via%20HintWise%20Studio%2C%20Next%20up)">Want one built?</a>
+      </p>
+    </div>
+  </div>
+
+  <nav class="jumpbar" id="jumpbar" aria-label="Sections" hidden>
+    <div class="wrap jumpbar__inner" id="jumpbar-links"></div>
+  </nav>
+
+  <div class="wrap" id="sections">
+    <!-- Audience sections injected by app.js -->
+  </div>
+  </main>
+
+  <!-- @footer -->
+
+  <!-- Detail modal -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal__close" data-close aria-label="Close">&times;</button>
+      <div class="modal__body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="/studio.js" defer></script>
+</body>
+</html>

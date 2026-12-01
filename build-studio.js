@@ -45,6 +45,9 @@ const slugOf = (url) => String(url).replace(/^https?:\/\//, '').split(/[./]/)[0]
 const IDEA_AUDIENCE = {
   'small-business': 'small-business', education: 'educators', teams: 'developers', more: 'learners',
 };
+// studio.json's app audiences in the words of "Who it is for", the one list
+// apps and ideas share (build.js, FOR): developers are software teams.
+const APP_FOR = { 'small-business': 'small-business', developers: 'teams', educators: 'educators', learners: 'learners' };
 
 function firstSentences(text, n) {
   const parts = String(text || '').match(/[^.!?]+[.!?]+(\s|$)/g) || [String(text || '')];
@@ -58,6 +61,36 @@ function splitNotes(notes) {
   if (!m) return { what: String(notes || '').trim(), limits: '' };
   const limits = m[2].trim();
   return { what: m[1].trim(), limits: limits.charAt(0).toUpperCase() + limits.slice(1) };
+}
+
+// Each app's topic and kind are set by hand in studio.json (navigation
+// redesign, 1 Dec 2026), not guessed at build time; the build only checks
+// them. The topic places the app in a family (ideas/topic-families.json).
+function topicIndex(structure) {
+  const byName = new Map();
+  for (const f of (structure && structure.families) || []) {
+    for (const t of f.topics) byName.set(t.name, { name: t.name, slug: t.slug, family: f.key });
+  }
+  return byName;
+}
+
+function placeApps(apps, studio, structure) {
+  const topics = topicIndex(structure);
+  const kinds = new Set((studio.kinds || []).map((k) => k.key));
+  const entries = studio.apps || {};
+  const off = [];
+  for (const a of apps) {
+    const e = entries[a.slug] || {};
+    const t = topics.get(e.topic);
+    a.for = [...new Set(a.audiences.map((k) => APP_FOR[k]).filter(Boolean))];
+    a.topic = t ? t.name : '';
+    a.topicSlug = t ? t.slug : '';
+    a.family = t ? t.family : '';
+    a.kind = kinds.has(e.kind) ? e.kind : '';
+    if (!t || !a.kind) off.push(`${a.slug} (${!t ? `topic "${e.topic || ''}"` : ''}${!t && !a.kind ? ', ' : ''}${!a.kind ? `kind "${e.kind || ''}"` : ''})`);
+  }
+  if (off.length) console.warn(`  warning: studio.json needs a topic and a kind for ${off.join('; ')}`);
+  return apps;
 }
 
 function collectApps(ideas, studio, mediaDir) {
@@ -736,9 +769,40 @@ function fillShell(html) {
     .replace('<!-- @favicon -->', `<link rel="icon" href="${FAVICON}" />`);
 }
 
+// What the browser needs to know about the apps, for the topic map and the
+// Apps page catalog (/apps-data.js; the ideas are in /data.js): the public
+// fields only, as on the app cards.
+function appsData(apps, studio, structure) {
+  return {
+    families: ((structure && structure.families) || []).map((f) => ({
+      key: f.key, name: f.name, topics: f.topics.map((t) => ({ name: t.name, slug: t.slug })),
+    })),
+    for: (structure && structure.for) || [],
+    kinds: studio.kinds || [],
+    apps: apps.map((a) => ({
+      slug: a.slug, title: a.title, blurb: a.blurb, url: a.url, image: a.image,
+      for: a.for, topic: a.topic, topicSlug: a.topicSlug, family: a.family, kind: a.kind,
+    })),
+  };
+}
+
+// The topic map (web/next-up.html) is drawn by app.js; until then, and for a
+// visitor or a crawler without scripts, it is a plain list of the topics.
+function topicLinks(structure) {
+  return ((structure && structure.families) || []).map((f) => `<section class="fam" id="family-${esc(f.key)}">
+      <h2 class="fam__title">${esc(f.name)}</h2>
+      <ul class="fam__list">${f.topics.map((t) => `<li><a href="/topics/${esc(t.slug)}/">${esc(t.name)}</a></li>`).join('')}</ul>
+    </section>`).join('\n    ');
+}
+
 function buildStudio({ root, dist, ideas, structure }) {
   const studio = loadStudio(root);
-  const apps = collectApps(ideas, studio, path.join(root, 'web', 'media'));
+  const apps = placeApps(collectApps(ideas, studio, path.join(root, 'web', 'media')), studio, structure);
+  fs.writeFileSync(path.join(dist, 'apps-data.js'), `window.APPS_DATA = ${hintwiseLinks(JSON.stringify(appsData(apps, studio, structure)))};\n`);
+  const mapFile = path.join(dist, 'next-up.html');
+  const map = fs.readFileSync(mapFile, 'utf8');
+  if (!map.includes('<!-- @topiclinks -->')) throw new Error('web/next-up.html: no <!-- @topiclinks --> marker');
+  fs.writeFileSync(mapFile, map.replace('<!-- @topiclinks -->', topicLinks(structure)));
   fs.writeFileSync(path.join(dist, 'index.html'), homePage(apps, studio));
   fs.mkdirSync(path.join(dist, 'apps'), { recursive: true });
   fs.writeFileSync(path.join(dist, 'apps', 'index.html'), appsPage(apps, studio));
@@ -754,4 +818,4 @@ function buildStudio({ root, dist, ideas, structure }) {
   return apps;
 }
 
-module.exports = { buildStudio, fillShell, hintwiseLinks, splitNotes, loadStudio, slugOf, SITE };
+module.exports = { buildStudio, fillShell, hintwiseLinks, splitNotes, loadStudio, slugOf, SITE, APP_FOR };

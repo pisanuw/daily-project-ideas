@@ -1,5 +1,5 @@
 {
-  "_comment": "HintWise Studio catalog (see build.js, studio section). implemented.json says which apps exist; this file adds the public name, a one-line blurb, the audiences used by the Apps filters, and apps built outside the daily-ideas routine (entries with a url). An app in implemented.json with no entry here still appears, with its audience guessed from the idea category and its blurb from publicNotes.",
+  "_comment": "HintWise Studio catalog (see build.js, studio section). implemented.json says which apps exist; this file adds the public name, a one-line blurb, the audiences used by the Apps filters, and apps built outside the daily-ideas routine (entries with a url). An app in implemented.json with no entry here still appears, with its audience guessed from the idea category and its blurb from publicNotes. Each app also names its topic (one of ideas/topics-taxonomy.json, which places it in a family through ideas/topic-families.json) and its kind (a key of kinds below); both are set here by hand and drive the Apps page facets and the topic map (navigation redesign, 1 Dec 2026).",
   "featured": [
     "stepwise",
     "poincare-paint",
@@ -30,13 +30,37 @@
       "blurb": "Students and the curious: interactive lessons, puzzles and games."
     }
   ],
+  "kinds": [
+    {
+      "key": "explore",
+      "label": "Interactive explainer"
+    },
+    {
+      "key": "game",
+      "label": "Game"
+    },
+    {
+      "key": "check",
+      "label": "Checker or audit"
+    },
+    {
+      "key": "make",
+      "label": "Maker or generator"
+    },
+    {
+      "key": "assistant",
+      "label": "Assistant"
+    }
+  ],
   "apps": {
     "accessibility-fleet-log": {
       "title": "Accessibility Fleet Log",
       "audiences": [
         "small-business"
       ],
-      "blurb": "For agencies looking after many client sites: everyone's accessibility status on one screen, a dated log of problems found and fixed, a statement per site and a monthly report under your name."
+      "blurb": "For agencies looking after many client sites: everyone's accessibility status on one screen, a dated log of problems found and fixed, a statement per site and a monthly report under your name.",
+      "topic": "Accessibility",
+      "kind": "check"
     },
     "accessibility-lens": {
       "title": "Accessibility Lens",
@@ -44,7 +68,9 @@
         "small-business",
         "developers"
       ],
-      "blurb": "Scan a public page against WCAG 2.1, then see it the way low-vision, color-blind, keyboard-only and screen-reader users do."
+      "blurb": "Scan a public page against WCAG 2.1, then see it the way low-vision, color-blind, keyboard-only and screen-reader users do.",
+      "topic": "Accessibility",
+      "kind": "check"
     },
     "acr-draft": {
       "title": "ACR Draft",
@@ -52,14 +78,18 @@
         "developers",
         "small-business"
       ],
-      "blurb": "Write the accessibility report (VPAT) a university asks for before it buys your software: scans plus a guided review, exported to Word."
+      "blurb": "Write the accessibility report (VPAT) a university asks for before it buys your software: scans plus a guided review, exported to Word.",
+      "topic": "Accessibility",
+      "kind": "make"
     },
     "agent-blast-radius": {
       "title": "Agent Blast Radius",
       "audiences": [
         "developers"
       ],
-      "blurb": "Drop in MCP configs and agent settings to see what each AI tool on your machine can reach."
+      "blurb": "Drop in MCP configs and agent settings to see what each AI tool on your machine can reach.",
+      "topic": "AI Literacy & Ethics",
+      "kind": "explore"
     },
     "assignment-stress-test": {
       "title": "Assignment Stress Test",
@@ -67,7 +97,9 @@
         "learners",
         "educators"
       ],
-      "blurb": "Every output the scheduler could produce for a fork/wait snippet, and why the others are impossible."
+      "blurb": "Every output the scheduler could produce for a fork/wait snippet, and why the others are impossible.",
+      "topic": "Assessment & Grading",
+      "kind": "check"
     },
     "bombe-bench": {
       "title": "Bombe Bench",
@@ -76,7 +108,9 @@
         "educators"
       ],
       "blurb": "Step through an Enigma rotor by rotor, then break it with a working Bombe.",
-      "featuredBlurb": "An Enigma you can open up, and a working Turing-Welchman Bombe that breaks messages from a guessed word."
+      "featuredBlurb": "An Enigma you can open up, and a working Turing-Welchman Bombe that breaks messages from a guessed word.",
+      "topic": "Math & Cryptography",
+      "kind": "explore"
     },
     "brocot-gear-finder": {
       "title": "Brocot Gear Finder",
@@ -84,7 +118,9 @@
         "learners",
         "educators"
       ],
-      "blurb": "Gear trains for any ratio with continued fractions and the Stern-Brocot tree."
+      "blurb": "Gear trains for any ratio with continued fractions and the Stern-Brocot tree.",
+      "topic": "Math & Cryptography",
+      "kind": "make"
     },
     "cache-miss-theater": {
       "title": "Cache Miss Theater",
@@ -93,7 +129,9 @@
         "educators"
       ],
       "blurb": "Watch a C loop nest's exact address trace run through a configurable cache.",
-      "featuredBlurb": "Watch a C loop's memory accesses run through a cache you configure, with every miss labelled."
+      "featuredBlurb": "Watch a C loop's memory accesses run through a cache you configure, with every miss labelled.",
+      "topic": "Systems & Hardware",
+      "kind": "explore"
     },
     "chess-td": {
       "title": "Chess TD",
@@ -102,7 +140,9 @@
       ],
       "url": "https://chesstd.hintwise.org/",
       "blurb": "Run a chess tournament from your browser, even offline: Swiss and round-robin pairings by FIDE and US Chess rules, results by keyboard, standings with tiebreaks.",
-      "description": "Run a chess tournament from your browser, even offline. Swiss and round-robin pairings follow FIDE and US Chess rules, each pairing comes with an explanation, results go in by keyboard, and standings come with tiebreaks."
+      "description": "Run a chess tournament from your browser, even offline. Swiss and round-robin pairings follow FIDE and US Chess rules, each pairing comes with an explanation, results go in by keyboard, and standings come with tiebreaks.",
+      "topic": "Games & Puzzles",
+      "kind": "make"
     },
     "cipher-ladder": {
       "title": "Cipher Ladder",
@@ -110,14 +150,18 @@
         "learners",
         "educators"
       ],
-      "blurb": "Climb from Caesar to Vigenère to homophonic ciphers with live cryptanalysis tools."
+      "blurb": "Climb from Caesar to Vigenère to homophonic ciphers with live cryptanalysis tools.",
+      "topic": "Math & Cryptography",
+      "kind": "explore"
     },
     "code-analogy-forge": {
       "title": "Code Analogy Forge",
       "audiences": [
         "educators"
       ],
-      "blurb": "Three analogies for a piece of code or a CS concept, pitched at the audience you choose."
+      "blurb": "Three analogies for a piece of code or a CS concept, pitched at the audience you choose.",
+      "topic": "Writing & Language",
+      "kind": "assistant"
     },
     "code-review-gauntlet": {
       "title": "Code Review Gauntlet",
@@ -125,28 +169,36 @@
         "learners",
         "educators"
       ],
-      "blurb": "Race the clock to spot planted bugs and security holes."
+      "blurb": "Race the clock to spot planted bugs and security holes.",
+      "topic": "Games & Puzzles",
+      "kind": "game"
     },
     "code-viva": {
       "title": "Code Viva",
       "audiences": [
         "educators"
       ],
-      "blurb": "Short oral checks on each student's own submission, with questions anchored to their functions."
+      "blurb": "Short oral checks on each student's own submission, with questions anchored to their functions.",
+      "topic": "Assessment & Grading",
+      "kind": "assistant"
     },
     "consent-leak-watch": {
       "title": "Consent Leak Watch",
       "audiences": [
         "small-business"
       ],
-      "blurb": "Check that your shop's cookie banner really blocks trackers, and which plugin broke it."
+      "blurb": "Check that your shop's cookie banner really blocks trackers, and which plugin broke it.",
+      "topic": "Small Business Operations",
+      "kind": "check"
     },
     "cron-cartographer": {
       "title": "Cron Cartographer",
       "audiences": [
         "developers"
       ],
-      "blurb": "Any cron expression, RRULE or GitHub Actions schedule as a calendar heatmap of when it fires."
+      "blurb": "Any cron expression, RRULE or GitHub Actions schedule as a calendar heatmap of when it fires.",
+      "topic": "Developer Tooling",
+      "kind": "explore"
     },
     "data-structure-city": {
       "title": "Data Structure City",
@@ -154,21 +206,27 @@
         "learners",
         "educators"
       ],
-      "blurb": "A hash map, B-tree, skip list and LRU cache side by side, driven by one Redis-like console."
+      "blurb": "A hash map, B-tree, skip list and LRU cache side by side, driven by one Redis-like console.",
+      "topic": "Algorithms & Data Structures",
+      "kind": "explore"
     },
     "delivery-canary": {
       "title": "Delivery Canary",
       "audiences": [
         "small-business"
       ],
-      "blurb": "For Shopify shops that sell digital files: a free test order on a schedule tells you when your download email lands in spam, never arrives, or its link stops working, before a customer does."
+      "blurb": "For Shopify shops that sell digital files: a free test order on a schedule tells you when your download email lands in spam, never arrives, or its link stops working, before a customer does.",
+      "topic": "Small Business Operations",
+      "kind": "check"
     },
     "diagram-layout-engine": {
       "title": "Diagram Layout Engine",
       "audiences": [
         "developers"
       ],
-      "blurb": "A from-scratch layout engine for Mermaid flowcharts, with every stage of the pipeline visible."
+      "blurb": "A from-scratch layout engine for Mermaid flowcharts, with every stage of the pipeline visible.",
+      "topic": "Algorithms & Data Structures",
+      "kind": "make"
     },
     "digital-student-assistant": {
       "title": "Digital Student Assistant",
@@ -178,21 +236,27 @@
       ],
       "url": "https://digital-student-assistant.com/",
       "blurb": "An AI teaching assistant that asks before it tells and won’t hand over homework. Yusuf Pisan’s data structures students at UW Bothell use it now.",
-      "description": "Digital Student Assistant is the AI teaching assistant for data structures courses at UW Bothell, and students are using it now. It guides rather than answers: it asks before it tells, it will not hand over homework solutions, and it teaches from the instructor’s own lectures and recordings rather than the internet. To look around, sign in with the demo account demo@hintwise.org (no code needed); student accounts are limited to UW addresses for now."
+      "description": "Digital Student Assistant is the AI teaching assistant for data structures courses at UW Bothell, and students are using it now. It guides rather than answers: it asks before it tells, it will not hand over homework solutions, and it teaches from the instructor’s own lectures and recordings rather than the internet. To look around, sign in with the demo account demo@hintwise.org (no code needed); student accounts are limited to UW addresses for now.",
+      "topic": "Teaching Operations",
+      "kind": "assistant"
     },
     "donation-receipts": {
       "title": "Donation Receipts",
       "audiences": [
         "small-business"
       ],
-      "blurb": "For small charities, churches and community groups: numbered donation receipts with your ABN and the right tax wording, and one 30 June statement per donor, straight from your Xero or bank export."
+      "blurb": "For small charities, churches and community groups: numbered donation receipts with your ABN and the right tax wording, and one 30 June statement per donor, straight from your Xero or bank export.",
+      "topic": "Nonprofit Operations",
+      "kind": "make"
     },
     "dossier-comment-reflector": {
       "title": "Dossier Comment Reflector",
       "audiences": [
         "educators"
       ],
-      "blurb": "Years of student evaluation comments in; themes, before-and-after evidence for your course changes, fair quotes and a page-limited tenure reflection draft out."
+      "blurb": "Years of student evaluation comments in; themes, before-and-after evidence for your course changes, fair quotes and a page-limited tenure reflection draft out.",
+      "topic": "Teaching Operations",
+      "kind": "assistant"
     },
     "edit-graph-lab": {
       "title": "Edit Graph Lab",
@@ -200,7 +264,9 @@
         "learners",
         "educators"
       ],
-      "blurb": "Diff as a shortest-path search, with Myers' algorithm animated."
+      "blurb": "Diff as a shortest-path search, with Myers' algorithm animated.",
+      "topic": "Algorithms & Data Structures",
+      "kind": "explore"
     },
     "elevator-algorithm-lab": {
       "title": "Elevator Algorithm Lab",
@@ -208,7 +274,9 @@
         "learners",
         "educators"
       ],
-      "blurb": "Write an elevator dispatch policy in JavaScript and run it against seeded traffic."
+      "blurb": "Write an elevator dispatch policy in JavaScript and run it against seeded traffic.",
+      "topic": "Algorithms & Data Structures",
+      "kind": "explore"
     },
     "emoji-lingua": {
       "title": "Emoji Lingua",
@@ -216,7 +284,9 @@
         "learners"
       ],
       "blurb": "English to emoji and back.",
-      "url": "https://emoji-lingua.hintwise.org/"
+      "url": "https://emoji-lingua.hintwise.org/",
+      "topic": "Writing & Language",
+      "kind": "make"
     },
     "fork-count": {
       "title": "Fork Count",
@@ -224,7 +294,9 @@
         "learners",
         "educators"
       ],
-      "blurb": "Every process, pipe and possible output of a fork/wait/pipe C snippet, deadlocks included."
+      "blurb": "Every process, pipe and possible output of a fork/wait/pipe C snippet, deadlocks included.",
+      "topic": "Systems & Hardware",
+      "kind": "explore"
     },
     "four-ghosts": {
       "title": "Four Ghosts, Four Targets",
@@ -232,14 +304,18 @@
         "learners",
         "educators"
       ],
-      "blurb": "Watch four maze chasers pick their target tiles, one decision at a time, and race the greedy rule against BFS and A*."
+      "blurb": "Watch four maze chasers pick their target tiles, one decision at a time, and race the greedy rule against BFS and A*.",
+      "topic": "Games & Puzzles",
+      "kind": "game"
     },
     "game-palette-inspector": {
       "title": "Game Palette Inspector",
       "audiences": [
         "developers"
       ],
-      "blurb": "Check a palette against WCAG contrast and 8 kinds of color blindness, with replacements that keep the art style."
+      "blurb": "Check a palette against WCAG contrast and 8 kinds of color blindness, with replacements that keep the art style.",
+      "topic": "Accessibility",
+      "kind": "check"
     },
     "gpu-parallel-puzzler": {
       "title": "GPU Parallel Puzzler",
@@ -247,21 +323,27 @@
         "learners",
         "educators"
       ],
-      "blurb": "Twelve kernel puzzles on a simulated GPU: warps, divergence, coalescing, bank conflicts."
+      "blurb": "Twelve kernel puzzles on a simulated GPU: warps, divergence, coalescing, bank conflicts.",
+      "topic": "Systems & Hardware",
+      "kind": "game"
     },
     "har-detective": {
       "title": "HAR Detective",
       "audiences": [
         "developers"
       ],
-      "blurb": "Drag in a browser HAR file for a waterfall and a ranked, plain-English performance report."
+      "blurb": "Drag in a browser HAR file for a waterfall and a ranked, plain-English performance report.",
+      "topic": "Developer Tooling",
+      "kind": "check"
     },
     "health-page-tracker-watch": {
       "title": "Health Page Tracker Watch",
       "audiences": [
         "small-business"
       ],
-      "blurb": "For therapists, clinics, med spas and wellness studios: every outside tool on your booking, intake and service pages, what it receives, whether its maker signs a BAA, and what is new since last month."
+      "blurb": "For therapists, clinics, med spas and wellness studios: every outside tool on your booking, intake and service pages, what it receives, whether its maker signs a BAA, and what is new since last month.",
+      "topic": "Small Business Operations",
+      "kind": "check"
     },
     "heap-arena-replay": {
       "title": "Heap Arena Replay",
@@ -269,7 +351,9 @@
         "learners",
         "educators"
       ],
-      "blurb": "Replay a malloc/free trace on a word-accurate heap under different allocator policies."
+      "blurb": "Replay a malloc/free trace on a word-accurate heap under different allocator policies.",
+      "topic": "Systems & Hardware",
+      "kind": "explore"
     },
     "leap-second-lab": {
       "title": "Leap Second Lab",
@@ -277,14 +361,18 @@
         "learners",
         "educators"
       ],
-      "blurb": "TAI, UTC, GPS, Unix and UT1 on one timeline, and what 23:59:60 does to your code."
+      "blurb": "TAI, UTC, GPS, Unix and UT1 on one timeline, and what 23:59:60 does to your code.",
+      "topic": "Systems & Hardware",
+      "kind": "explore"
     },
     "letter-ledger": {
       "title": "Letter Ledger",
       "audiences": [
         "educators"
       ],
-      "blurb": "Recommendation-letter requests: a request link with your policy and FERPA release, encrypted packets, a deadline dashboard."
+      "blurb": "Recommendation-letter requests: a request link with your policy and FERPA release, encrypted packets, a deadline dashboard.",
+      "topic": "Teaching Operations",
+      "kind": "make"
     },
     "lockstep-lab": {
       "title": "Lockstep Lab",
@@ -292,28 +380,36 @@
         "learners",
         "educators"
       ],
-      "blurb": "Watch deterministic lockstep and rollback netcode work, and fail."
+      "blurb": "Watch deterministic lockstep and rollback netcode work, and fail.",
+      "topic": "Systems & Hardware",
+      "kind": "explore"
     },
     "migration-diff-narrator": {
       "title": "Migration Diff Narrator",
       "audiences": [
         "developers"
       ],
-      "blurb": "Two versions of a schema in, every change marked safe, caution or breaking out."
+      "blurb": "Two versions of a schema in, every change marked safe, caution or breaking out.",
+      "topic": "Developer Tooling",
+      "kind": "explore"
     },
     "misrepresentation-preflight": {
       "title": "Misrepresentation Preflight",
       "audiences": [
         "small-business"
       ],
-      "blurb": "Suspended by Google Shopping for “Misrepresentation”? See every place your store contradicts itself (contact details, shipping and return times, prices, your feed) before your next review request."
+      "blurb": "Suspended by Google Shopping for “Misrepresentation”? See every place your store contradicts itself (contact details, shipping and return times, prices, your feed) before your next review request.",
+      "topic": "Small Business Operations",
+      "kind": "check"
     },
     "modulo-bias-microscope": {
       "title": "Modulo Bias Microscope",
       "audiences": [
         "developers"
       ],
-      "blurb": "Paste a random sampling function and see exactly how biased it is."
+      "blurb": "Paste a random sampling function and see exactly how biased it is.",
+      "topic": "Math & Cryptography",
+      "kind": "explore"
     },
     "mult-streak": {
       "title": "Mult Streak",
@@ -321,7 +417,9 @@
         "learners"
       ],
       "blurb": "Ten multiplications in a row wins a 24-hour crown.",
-      "url": "https://mult-streak.hintwise.org/"
+      "url": "https://mult-streak.hintwise.org/",
+      "topic": "Games & Puzzles",
+      "kind": "game"
     },
     "mychessmaster": {
       "title": "MyChessMaster",
@@ -330,21 +428,27 @@
       ],
       "url": "https://mychessmaster.net/",
       "blurb": "For tournament players preparing for a specific opponent: where games went wrong, why, and drills from your own mistakes.",
-      "description": "A chess coach for tournament players preparing for a specific opponent. It finds where each of your games went wrong, explains why, and turns your own mistakes into preparation sheets and spaced-repetition drills."
+      "description": "A chess coach for tournament players preparing for a specific opponent. It finds where each of your games went wrong, explains why, and turns your own mistakes into preparation sheets and spaced-repetition drills.",
+      "topic": "Games & Puzzles",
+      "kind": "game"
     },
     "net-units": {
       "title": "Net Units",
       "audiences": [
         "developers"
       ],
-      "blurb": "Measure how much code a change adds in syntax-level units instead of lines."
+      "blurb": "Measure how much code a change adds in syntax-level units instead of lines.",
+      "topic": "Developer Tooling",
+      "kind": "explore"
     },
     "outguess-me": {
       "title": "Outguess Me",
       "audiences": [
         "learners"
       ],
-      "blurb": "Press F or J as randomly as you can while an oracle predicts you. You are less random than you think."
+      "blurb": "Press F or J as randomly as you can while an oracle predicts you. You are less random than you think.",
+      "topic": "Games & Puzzles",
+      "kind": "game"
     },
     "pathfinding-playground": {
       "title": "Pathfinding Playground",
@@ -352,7 +456,9 @@
         "learners",
         "educators"
       ],
-      "blurb": "Draw a grid and race BFS, Dijkstra, A* and friends across it."
+      "blurb": "Draw a grid and race BFS, Dijkstra, A* and friends across it.",
+      "topic": "Algorithms & Data Structures",
+      "kind": "explore"
     },
     "pluck-lab": {
       "title": "Pluck Lab",
@@ -360,7 +466,9 @@
         "learners",
         "educators"
       ],
-      "blurb": "A keyboard guitar synthesized live by Karplus-Strong, with the filter on screen."
+      "blurb": "A keyboard guitar synthesized live by Karplus-Strong, with the filter on screen.",
+      "topic": "Music & Audio",
+      "kind": "explore"
     },
     "poincare-paint": {
       "title": "Poincaré Paint",
@@ -368,14 +476,18 @@
         "learners"
       ],
       "blurb": "Draw in the hyperbolic disk and watch every stroke tile to infinity.",
-      "featuredBlurb": "Draw in the hyperbolic disk and watch every stroke tile to infinity, the way Escher’s Circle Limit prints do."
+      "featuredBlurb": "Draw in the hyperbolic disk and watch every stroke tile to infinity, the way Escher’s Circle Limit prints do.",
+      "topic": "Math & Cryptography",
+      "kind": "make"
     },
     "popup-check": {
       "title": "Popup Check",
       "audiences": [
         "small-business"
       ],
-      "blurb": "A free bookmark that tests your email popup, age gate, cookie banner and chat button with the keyboard and a screen-reader view, and keeps a dated report with a message for the app’s support."
+      "blurb": "A free bookmark that tests your email popup, age gate, cookie banner and chat button with the keyboard and a screen-reader view, and keeps a dated report with a message for the app’s support.",
+      "topic": "Accessibility",
+      "kind": "check"
     },
     "program-alarm-1202": {
       "title": "Program Alarm 1202",
@@ -383,21 +495,27 @@
         "learners",
         "educators"
       ],
-      "blurb": "A playable model of the Apollo Guidance Computer's executive during the lunar descent."
+      "blurb": "A playable model of the Apollo Guidance Computer's executive during the lunar descent.",
+      "topic": "Systems & Hardware",
+      "kind": "explore"
     },
     "prompt-genome": {
       "title": "Prompt Genome",
       "audiences": [
         "developers"
       ],
-      "blurb": "Split a prompt into color-coded parts (role, task, constraint, format...) and lint it."
+      "blurb": "Split a prompt into color-coded parts (role, task, constraint, format...) and lint it.",
+      "topic": "AI Literacy & Ethics",
+      "kind": "explore"
     },
     "prompt-shrink-ray": {
       "title": "Prompt Shrink Ray",
       "audiences": [
         "developers"
       ],
-      "blurb": "Compress an LLM prompt with a live token estimate and a check that the keywords survived."
+      "blurb": "Compress an LLM prompt with a live token estimate and a check that the keywords survived.",
+      "topic": "AI Literacy & Ethics",
+      "kind": "make"
     },
     "pull-the-pin": {
       "title": "Pull the Pin",
@@ -405,35 +523,45 @@
         "learners",
         "educators"
       ],
-      "blurb": "An 8-bit SAP-1 computer where the instructor breaks a chip and students find the fault."
+      "blurb": "An 8-bit SAP-1 computer where the instructor breaks a chip and students find the fault.",
+      "topic": "Systems & Hardware",
+      "kind": "game"
     },
     "qualified-overtime-checker": {
       "title": "Qualified Overtime Checker",
       "audiences": [
         "small-business"
       ],
-      "blurb": "For owners of small businesses with hourly staff and the bookkeepers who run their payroll: check the new overtime figure on your staff's W-2s (Box 12, code TT) and see exactly which ones are wrong and by how much."
+      "blurb": "For owners of small businesses with hourly staff and the bookkeepers who run their payroll: check the new overtime figure on your staff's W-2s (Box 12, code TT) and see exactly which ones are wrong and by how much.",
+      "topic": "Small Business Operations",
+      "kind": "check"
     },
     "repo-weight-map": {
       "title": "Repo Weight Map",
       "audiences": [
         "developers"
       ],
-      "blurb": "Drop a project folder in and see what is bloating it, with the .gitignore lines to fix it."
+      "blurb": "Drop a project folder in and see what is bloating it, with the .gitignore lines to fix it.",
+      "topic": "Developer Tooling",
+      "kind": "explore"
     },
     "reverse-minesweeper-studio": {
       "title": "Reverse Minesweeper Studio",
       "audiences": [
         "learners"
       ],
-      "blurb": "Paint a picture with mines and find out if it can be solved without guessing."
+      "blurb": "Paint a picture with mines and find out if it can be solved without guessing.",
+      "topic": "Games & Puzzles",
+      "kind": "game"
     },
     "schema-storyteller": {
       "title": "Schema Storyteller",
       "audiences": [
         "developers"
       ],
-      "blurb": "Paste a SQL, Prisma or JSON schema, get the data model in plain English plus missing keys and indexes."
+      "blurb": "Paste a SQL, Prisma or JSON schema, get the data model in plain English plus missing keys and indexes.",
+      "topic": "Developer Tooling",
+      "kind": "explore"
     },
     "shortcut-sprint": {
       "title": "Shortcut Sprint",
@@ -441,14 +569,18 @@
         "developers",
         "learners"
       ],
-      "blurb": "Spaced-repetition drills for keyboard shortcuts in VS Code, Vim, Figma, Excel and more."
+      "blurb": "Spaced-repetition drills for keyboard shortcuts in VS Code, Vim, Figma, Excel and more.",
+      "topic": "Developer Tooling",
+      "kind": "explore"
     },
     "sound-sketchpad": {
       "title": "Sound Sketchpad",
       "audiences": [
         "learners"
       ],
-      "blurb": "Describe a sound effect in words and get playable audio with WAV export."
+      "blurb": "Describe a sound effect in words and get playable audio with WAV export.",
+      "topic": "Music & Audio",
+      "kind": "make"
     },
     "sql-replay": {
       "title": "SQL Replay",
@@ -456,7 +588,9 @@
         "learners",
         "educators"
       ],
-      "blurb": "Watch a SELECT execute step by step, each stage narrated."
+      "blurb": "Watch a SELECT execute step by step, each stage narrated.",
+      "topic": "Systems & Hardware",
+      "kind": "explore"
     },
     "state-space-atlas": {
       "title": "State Space Atlas",
@@ -464,7 +598,9 @@
         "learners",
         "educators"
       ],
-      "blurb": "Every reachable state of Hanoi, sliding tiles, Klotski and Rush Hour, drawn as one graph."
+      "blurb": "Every reachable state of Hanoi, sliding tiles, Klotski and Rush Hour, drawn as one graph.",
+      "topic": "Algorithms & Data Structures",
+      "kind": "explore"
     },
     "stepwise": {
       "title": "StepWise",
@@ -475,7 +611,9 @@
       "blurb": "100+ data structures and algorithms, every step narrated with its pseudocode line and variables; step back, share as a link, embed in Canvas.",
       "url": "https://stepwise.hintwise.org/",
       "description": "Pick any of more than 100 data structures and algorithms used in university courses, run operations on it, and every step comes with a plain explanation, the pseudocode line that is running and the variables. Step backwards as far as you like, share what you built as a link, or embed it in Canvas.",
-      "featuredBlurb": "100+ data structures and algorithms for university courses, one narrated step at a time. Step back, share as a link, embed in Canvas."
+      "featuredBlurb": "100+ data structures and algorithms for university courses, one narrated step at a time. Step back, share as a link, embed in Canvas.",
+      "topic": "Algorithms & Data Structures",
+      "kind": "explore"
     },
     "student-journey-check": {
       "title": "Student Journey Check",
@@ -483,35 +621,45 @@
         "small-business",
         "educators"
       ],
-      "blurb": "A test student walks your online course after every update and tells you which step your students would get stuck on."
+      "blurb": "A test student walks your online course after every update and tells you which step your students would get stuck on.",
+      "topic": "Small Business Operations",
+      "kind": "check"
     },
     "study-buddy-matchmaker": {
       "title": "Study Buddy Matchmaker",
       "audiences": [
         "educators"
       ],
-      "blurb": "Upload a gradebook CSV and get complementary study pairs with shared agendas."
+      "blurb": "Upload a gradebook CSV and get complementary study pairs with shared agendas.",
+      "topic": "Teaching Operations",
+      "kind": "assistant"
     },
     "summit-navigator": {
       "title": "Summit Navigator",
       "audiences": [
         "small-business"
       ],
-      "blurb": "A conference program you can use in a hallway: day tabs, track filters, search, a starred personal agenda and a now-and-next banner in your own time zone."
+      "blurb": "A conference program you can use in a hallway: day tabs, track filters, search, a starred personal agenda and a now-and-next banner in your own time zone.",
+      "topic": "Teaching Operations",
+      "kind": "assistant"
     },
     "tamerlane-board": {
       "title": "Tamerlane Board",
       "audiences": [
         "learners"
       ],
-      "blurb": "Timur's 14th-century chess with giraffes, war engines and citadels."
+      "blurb": "Timur's 14th-century chess with giraffes, war engines and citadels.",
+      "topic": "Games & Puzzles",
+      "kind": "game"
     },
     "tetromino-arcade": {
       "title": "Tetromino Arcade",
       "audiences": [
         "learners"
       ],
-      "blurb": "A falling-block puzzle game with modern rules, seven modes, a computer opponent, replays and a daily challenge."
+      "blurb": "A falling-block puzzle game with modern rules, seven modes, a computer opponent, replays and a daily challenge.",
+      "topic": "Games & Puzzles",
+      "kind": "game"
     },
     "tiny-brains-league": {
       "title": "Tiny Brains League",
@@ -519,35 +667,45 @@
         "learners",
         "educators"
       ],
-      "blurb": "Train the smallest Connect Four network you can and climb a ladder."
+      "blurb": "Train the smallest Connect Four network you can and climb a ladder.",
+      "topic": "AI Literacy & Ethics",
+      "kind": "game"
     },
     "type-witness": {
       "title": "Type Witness",
       "audiences": [
         "developers"
       ],
-      "blurb": "Watch the TypeScript compiler infer types, expression by expression."
+      "blurb": "Watch the TypeScript compiler infer types, expression by expression.",
+      "topic": "Developer Tooling",
+      "kind": "check"
     },
     "ui-diff-lens": {
       "title": "UI Diff Lens",
       "audiences": [
         "developers"
       ],
-      "blurb": "Two screenshots in, every changed region classified as layout, spacing, color, text and so on."
+      "blurb": "Two screenshots in, every changed region classified as layout, spacing, color, text and so on.",
+      "topic": "Developer Tooling",
+      "kind": "check"
     },
     "us-duty-price-sheet": {
       "title": "US Duty Price Sheet",
       "audiences": [
         "small-business"
       ],
-      "blurb": "For UK makers who post to US customers duty paid: a US code for every product, a US price and postage table with the duty included, and a list of which prices to change when US duty changes."
+      "blurb": "For UK makers who post to US customers duty paid: a US code for every product, a US price and postage table with the duty included, and a list of which prices to change when US duty changes.",
+      "topic": "Small Business Operations",
+      "kind": "make"
     },
     "where-does-it-say": {
       "title": "Where Does It Say",
       "audiences": [
         "educators"
       ],
-      "blurb": "Questions about the syllabus answered only with verbatim quotes, or a refusal."
+      "blurb": "Questions about the syllabus answered only with verbatim quotes, or a refusal.",
+      "topic": "Teaching Operations",
+      "kind": "explore"
     },
     "research-map": {
       "title": "Research Map",
@@ -557,7 +715,9 @@
       ],
       "url": "https://research-map.hintwise.org/",
       "blurb": "A map of a school's faculty where people with similar research sit close together; paste a project idea to find possible advisors or collaborators.",
-      "description": "Every faculty member of a school is a point, and people who describe similar research sit close together. Click someone to see their research and the ten people closest to them, search a name or topic, or paste a project idea or call for proposals to find people to work with. Maps are built from public directory pages and published papers, one school at a time; UW Bothell's School of STEM and UW Tacoma are live."
+      "description": "Every faculty member of a school is a point, and people who describe similar research sit close together. Click someone to see their research and the ten people closest to them, search a name or topic, or paste a project idea or call for proposals to find people to work with. Maps are built from public directory pages and published papers, one school at a time; UW Bothell's School of STEM and UW Tacoma are live.",
+      "topic": "Data & Visualization",
+      "kind": "make"
     },
     "photo2pgn": {
       "title": "Photo to PGN",
@@ -567,28 +727,36 @@
       ],
       "url": "https://photo2pgn.hintwise.org/",
       "blurb": "Photograph a handwritten chess scoresheet and get a PGN file: every move checked for legality, doubtful ones flagged for you to fix on a board.",
-      "description": "Take a photo of a handwritten tournament scoresheet and get the game as a PGN file. Every move is checked against the rules of chess, unclear or impossible moves are flagged for you to fix on an analysis board, and the finished game exports to Lichess, email or a file. Signed in, your games are kept in My games."
+      "description": "Take a photo of a handwritten tournament scoresheet and get the game as a PGN file. Every move is checked against the rules of chess, unclear or impossible moves are flagged for you to fix on an analysis board, and the finished game exports to Lichess, email or a file. Signed in, your games are kept in My games.",
+      "topic": "Games & Puzzles",
+      "kind": "make"
     },
     "screen-reader-journeys": {
       "title": "Screen Reader Journeys",
       "audiences": [
         "developers"
       ],
-      "blurb": "Give a public page and a journey such as its Tab order; a real browser walks it by keyboard and tells you what a screen reader would announce at every stop."
+      "blurb": "Give a public page and a journey such as its Tab order; a real browser walks it by keyboard and tells you what a screen reader would announce at every stop.",
+      "topic": "Accessibility",
+      "kind": "check"
     },
     "tagging-doctor": {
       "title": "Tagging Doctor",
       "audiences": [
         "educators"
       ],
-      "blurb": "Drop a LaTeX course project and see, line by line, what stops it from becoming a tagged, accessible PDF, with fixes you can accept and a side-by-side PDF/UA-2 check."
+      "blurb": "Drop a LaTeX course project and see, line by line, what stops it from becoming a tagged, accessible PDF, with fixes you can accept and a side-by-side PDF/UA-2 check.",
+      "topic": "Accessibility",
+      "kind": "check"
     },
     "heard-as-check": {
       "title": "Heard-As Check",
       "audiences": [
         "developers"
       ],
-      "blurb": "Drop a tagged PDF and read what a screen reader is actually handed, beside the veraPDF verdict, with every place the reading differs from what the tags intend."
+      "blurb": "Drop a tagged PDF and read what a screen reader is actually handed, beside the veraPDF verdict, with every place the reading differs from what the tags intend.",
+      "topic": "Accessibility",
+      "kind": "check"
     }
   }
 }

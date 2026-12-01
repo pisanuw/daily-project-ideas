@@ -612,7 +612,9 @@
         closeModal(true);
       }
     }
-    if (document.body.getAttribute('data-page') === 'browse') syncFromUrl();
+    var page = document.body.getAttribute('data-page');
+    if (page === 'browse') syncFromUrl();
+    if (page === 'map') drawMap();
   });
 
   // A shared link that names an idea opens straight into it: the notes view
@@ -763,7 +765,7 @@
   }
 
   // One result row; build-studio.js writes the same markup on the idea pages.
-  function ideaRow(idea) {
+  function ideaRow(idea, level) {
     var tags = [];
     if (idea.implemented) tags.push(el('span', { class: 'tag tag--built', text: 'Built' }));
     if (idea.topic) tags.push(el('span', { class: 'tag', text: idea.topic }));
@@ -771,7 +773,7 @@
     if (idea.size) tags.push(el('span', { class: 'tag tag--size', text: labelOf('size', idea.size) }));
     tags.push(el('span', { class: 'idea-row__date', text: fmtDate(idea.date) }));
     return el('article', { class: 'idea-row' }, [
-      el('h2', { class: 'idea-row__title' }, [el('a', { href: ideaHref(idea), text: idea.title })]),
+      el('h' + (level || 2), { class: 'idea-row__title' }, [el('a', { href: ideaHref(idea), text: idea.title })]),
       el('p', { class: 'idea-row__summary', text: (idea.public && idea.public.summary) || idea.summary || '' }),
       el('p', { class: 'idea-row__meta' }, tags),
     ]);
@@ -1060,6 +1062,145 @@
     });
   }
 
+  // ---- The topic map: the Ideas front page (Next up, since 1 Dec 2026) ----
+  // Who it is for narrows every count on the page, as ?for= in the address
+  // (any of several: ?for=small-business,teams), so the back button and a
+  // shared link keep the view. A topic's name opens its page; its counts
+  // open the Apps page and the browse page filtered to that topic and those
+  // people. The apps come from apps-data.js.
+  var APPS = window.APPS_DATA || { apps: [], families: [], for: [], kinds: [] };
+  var MAP = { buttons: [] };
+
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  function mapFor() {
+    var asked = (params().get('for') || '').split(',').map(function (v) { return v.trim(); });
+    return (DATA.for || []).map(function (f) { return f.key; }).filter(function (k) { return asked.indexOf(k) > -1; });
+  }
+
+  function forMatch(item, sel) {
+    return !sel.length || (item.for || []).some(function (f) { return sel.indexOf(f) > -1; });
+  }
+
+  // "small businesses", "small businesses or software teams", ...
+  function forWords(sel) {
+    var w = sel.map(function (k) {
+      var f = (DATA.for || []).filter(function (x) { return x.key === k; })[0];
+      return (f ? f.label : k).toLowerCase();
+    });
+    return w.length > 1 ? w.slice(0, -1).join(', ') + ' or ' + w[w.length - 1] : (w[0] || '');
+  }
+
+  function withFor(base, sel, first) {
+    var parts = [];
+    if (first) parts.push(first);
+    if (sel.length) parts.push('for=' + sel.join(','));
+    return base + (parts.length ? '?' + parts.join('&') : '');
+  }
+
+  // Links to the old page's sections (#tier-small-business and the rest,
+  // before 1 Dec 2026) open the same ideas here or on the browse page.
+  function redirectOldSection() {
+    var m = /^#tier-([\w-]+)$/.exec(window.location.hash || '');
+    var q = m && AUDIENCE_QUERY[m[1]];
+    if (!q) return false;
+    if (q.built) { window.location.replace('/apps/'); return true; }
+    if (!q.for) {
+      var st = blankState();
+      MULTI.forEach(function (k) { st[k] = (q[k] || []).slice(); });
+      window.location.replace('browse.html' + queryOf(st));
+      return true;
+    }
+    window.history.replaceState({}, '', withFor(window.location.pathname, q.for));
+    return false;
+  }
+
+  function initMap() {
+    if (redirectOldSection()) return;
+    var box = document.getElementById('who');
+    var live = DATA.ideas.filter(function (i) { return !i.placeholder; });
+    (DATA.for || []).forEach(function (f) {
+      var na = APPS.apps.filter(function (a) { return forMatch(a, [f.key]); }).length;
+      var ni = live.filter(function (i) { return forMatch(i, [f.key]); }).length;
+      var b = el('button', { type: 'button', class: 'who__btn', 'aria-pressed': 'false' }, [
+        el('span', { class: 'who__label', text: f.label }),
+        el('span', { class: 'who__n', text: plural(na, 'app', 'apps') + ' \u00b7 ' + plural(ni, 'idea', 'ideas') }),
+      ]);
+      b.addEventListener('click', function () {
+        var sel = mapFor();
+        var at = sel.indexOf(f.key);
+        if (at > -1) sel.splice(at, 1); else sel.push(f.key);
+        sel = (DATA.for || []).map(function (x) { return x.key; }).filter(function (k) { return sel.indexOf(k) > -1; });
+        window.history.pushState({}, '', withFor(window.location.pathname, sel));
+        drawMap();
+      });
+      MAP.buttons.push({ key: f.key, node: b });
+      box.appendChild(b);
+    });
+    document.getElementById('who-box').hidden = false;
+    document.getElementById('newest-box').hidden = false;
+    drawMap();
+  }
+
+  function topicTile(t, apps, ni, sel) {
+    var mine = apps.filter(function (a) { return a.topicSlug === t.slug; });
+    var na = mine.length;
+    var thumbs = mine.filter(function (a) { return a.image; }).slice(0, 3);
+    var nums = el('p', { class: 'ttile__nums' }, [
+      na ? el('a', { href: withFor('/apps/', sel, 'topic=' + t.slug), text: plural(na, 'app', 'apps') }) : el('span', { text: '0 apps' }),
+      ni ? el('a', { href: withFor('browse.html', sel, 'topic=' + t.slug), text: plural(ni, 'idea', 'ideas') }) : el('span', { text: '0 ideas' }),
+    ]);
+    return el('article', { class: 'ttile' + (na || ni ? '' : ' is-zero') }, [
+      el('h3', { class: 'ttile__name' }, [el('a', { href: '/topics/' + t.slug + '/', text: t.name })]),
+      nums,
+      thumbs.length ? el('div', { class: 'ttile__thumbs', 'aria-hidden': 'true' }, thumbs.map(function (a) {
+        return el('img', { src: a.image, alt: '', width: '160', height: '100', loading: 'lazy', decoding: 'async' });
+      })) : null,
+    ]);
+  }
+
+  function drawMap() {
+    var sel = mapFor();
+    var ideas = DATA.ideas.filter(function (i) { return !i.placeholder && forMatch(i, sel); });
+    var apps = APPS.apps.filter(function (a) { return forMatch(a, sel); });
+    var ti = tally(ideas, function (i) { return i.topicSlug; });
+    MAP.buttons.forEach(function (b) { b.node.setAttribute('aria-pressed', sel.indexOf(b.key) > -1 ? 'true' : 'false'); });
+
+    var nTopics = (DATA.families || []).reduce(function (a, f) { return a + f.topics.length; }, 0);
+    document.getElementById('map-meta').textContent = plural(apps.length, 'app', 'apps') + ' and ' + plural(ideas.length, 'idea', 'ideas') +
+      (sel.length ? ' for ' + forWords(sel) : ', in ' + nTopics + ' topics');
+
+    var host = document.getElementById('topicmap');
+    host.innerHTML = '';
+    (DATA.families || []).forEach(function (f) {
+      var fa = 0, fi = 0;
+      f.topics.forEach(function (t) {
+        fa += apps.filter(function (a) { return a.topicSlug === t.slug; }).length;
+        fi += ti[t.slug] || 0;
+      });
+      host.appendChild(el('section', { class: 'fam', id: 'family-' + f.key, 'aria-labelledby': 'fam-' + f.key }, [
+        el('div', { class: 'fam__head' }, [
+          el('h2', { class: 'fam__title', id: 'fam-' + f.key, text: f.name }),
+          el('p', { class: 'fam__n', text: plural(fa, 'app', 'apps') + ' \u00b7 ' + plural(fi, 'idea', 'ideas') }),
+        ]),
+        el('div', { class: 'fam__topics' }, f.topics.map(function (t) { return topicTile(t, apps, ti[t.slug] || 0, sel); })),
+      ]));
+    });
+
+    var rows = document.getElementById('newest');
+    rows.innerHTML = '';
+    ideas.slice().sort(byDateDesc).slice(0, 6).forEach(function (i) { rows.appendChild(ideaRow(i, 3)); });
+    document.getElementById('newest-title').textContent = 'Newest ideas' + (sel.length ? ' for ' + forWords(sel) : '');
+
+    var all = withFor('browse.html', sel);
+    ['browse-all', 'browse-all-2', 'newest-all'].forEach(function (id) {
+      var a = document.getElementById(id);
+      if (a) a.setAttribute('href', all);
+    });
+    var hidden = document.getElementById('hero-for');
+    if (hidden) { hidden.value = sel.join(','); hidden.disabled = !sel.length; }
+  }
+
   function markNav() {
     var page = document.body.getAttribute('data-page');
     var link = document.querySelector('[data-nav="' + page + '"]');
@@ -1072,6 +1213,8 @@
   var PAGE = document.body.getAttribute('data-page');
   if (PAGE === 'browse') {
     initBrowse();
+  } else if (PAGE === 'map') {
+    initMap();
   } else if (PAGE === 'topics') {
     initTopics();
   } else {
