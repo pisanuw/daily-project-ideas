@@ -58,7 +58,9 @@ come from `implemented.json` plus `studio.json` (public names, one-line blurbs,
 audiences, the featured order, and apps built outside the routine);
 `build-studio.js` renders them. Images live in `web/media/` and are made by
 `node scripts/studio_media.js <claude-built-apps dir>` (ffmpeg, plus Playwright
-for apps without a demo GIF). `node scripts/smoke_pages.js` checks the build.
+for apps without a demo GIF); after it, `python3 scripts/studio_thumbs.py <slug>`
+makes the small copy in `web/media/thumbs/` (Pillow) that the topic map and the
+small app cards show. `node scripts/smoke_pages.js` checks the build.
 See [DEPLOY.md](DEPLOY.md) for Netlify setup.
 
 ## Structure

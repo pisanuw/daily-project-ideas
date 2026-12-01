@@ -794,3 +794,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-01 [code] Small app images (owner default): web/media/thumbs/ (400 x 250, q70, scripts/studio_thumbs.py, committed) on the map tiles and app cards (srcset); map images 2.5 MB to 0.43 MB.
 
 2026-12-01 [code] Released the Studio navigation redesign (owner: "Studio deploy yes"): main moved 0751611 to c09f0be at 09:44Z UTC; the ten live checks of review round 4 pass.
+
+2026-12-01 [doc] README: run scripts/studio_thumbs.py after studio_media.js (review R4-2).
