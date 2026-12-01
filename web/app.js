@@ -690,8 +690,10 @@
       what: 'apps', one: 'app', many: 'apps', items: A.apps, multi: ['for', 'topic', 'kind'], built: false, sorts: false, perPage: 0,
       lists: { for: A.for || [], kind: A.kinds || [] },
       families: A.families || [], legacy: { developers: { for: ['teams'] } }, other: '/browse.html',
+      // As before 1 Dec 2026, the search also reads the "who it is for"
+      // sentence on each app's page (review R3-2).
       hay: function (a) {
-        return a.title + ' ' + a.blurb + ' ' + a.topic + ' ' + labelOf('kind', a.kind) + ' ' +
+        return a.title + ' ' + a.blurb + ' ' + (a.forWhom || '') + ' ' + a.topic + ' ' + labelOf('kind', a.kind) + ' ' +
           (a.for || []).map(function (f) { return labelOf('for', f); }).join(' ');
       },
       row: appCard,

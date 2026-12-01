@@ -914,7 +914,8 @@ function fillShell(html) {
 
 // What the browser needs to know about the apps, for the topic map and the
 // Apps page catalog (/apps-data.js; the ideas are in /data.js): the public
-// fields only, as on the app cards.
+// fields only, as on the app cards, and the "who it is for" sentence from
+// each app's page, which the Apps search looks in as it did before 1 Dec 2026.
 function appsData(apps, studio, structure) {
   return {
     families: ((structure && structure.families) || []).map((f) => ({
@@ -924,7 +925,7 @@ function appsData(apps, studio, structure) {
     kinds: studio.kinds || [],
     apps: apps.map((a) => ({
       slug: a.slug, title: a.title, blurb: a.blurb, url: a.url, image: a.image,
-      for: a.for, topic: a.topic, topicSlug: a.topicSlug, family: a.family, kind: a.kind,
+      for: a.for, topic: a.topic, topicSlug: a.topicSlug, family: a.family, kind: a.kind, forWhom: a.forWhom || '',
     })),
   };
 }

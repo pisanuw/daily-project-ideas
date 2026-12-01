@@ -336,6 +336,14 @@ const SCENARIOS = [
     check: (c) => c.total === apps.apps.filter((a) => a.topicSlug === 'accessibility' && a.kind === 'check').length && c.total > 0 &&
       c.pill === 2 && c.tab === '/browse.html?topic=accessibility',
     why: 'expected the accessibility checkers, and the tab to carry the topic but not the kind' },
+  // The search reads each app's "who it is for" sentence too, as on main
+  // before the redesign (review R3-2): the same counts as main 0751611.
+  { name: 'apps ?q=shop', page: 'apps', query: '?q=shop',
+    check: (c) => c.total === 5 && c.appCard === 5, why: 'expected the 5 apps main found' },
+  { name: 'apps ?q=students', page: 'apps', query: '?q=students',
+    check: (c) => c.total === 4 && c.appCard === 4, why: 'expected the 4 apps main found' },
+  { name: 'apps ?q=teachers', page: 'apps', query: '?q=teachers',
+    check: (c) => c.total === 1 && c.appCard === 1, why: 'expected the 1 app main found' },
   { name: 'apps ?q=chess', page: 'apps', query: '?q=chess',
     check: (c) => c.total > 0 && c.total < apps.apps.length && c.tab === '/browse.html?q=chess', why: 'expected a few chess apps' },
   { name: 'apps ?for=researchers (from ideas)', page: 'apps', query: '?for=researchers',
@@ -442,7 +450,7 @@ const leaked = built.ideas.filter((i) => PRIVATE_KEYS.some((k) => k in i) ||
   (i.mvpScope && ('buildEstimate' in i.mvpScope || 'outOfScope' in i.mvpScope)));
 const notesRaw = fs.readFileSync(path.join(DIST, 'notes', 'data.js'), 'utf8');
 // apps-data.js carries the app cards' public fields and nothing else.
-const APP_KEYS = ['slug', 'title', 'blurb', 'url', 'image', 'for', 'topic', 'topicSlug', 'family', 'kind'];
+const APP_KEYS = ['slug', 'title', 'blurb', 'url', 'image', 'for', 'topic', 'topicSlug', 'family', 'kind', 'forWhom'];
 for (const a of apps.apps) if (Object.keys(a).some((k) => !APP_KEYS.includes(k)) || !a.topic || !a.kind || !a.for.length) leaked.push(a);
 const leakOk = leaked.length === 0 && notesRaw.includes('"scores"');
 if (!leakOk) failures += 1;
