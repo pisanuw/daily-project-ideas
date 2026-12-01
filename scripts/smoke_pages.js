@@ -144,17 +144,21 @@ function makeDocument(html) {
 
 // ---- Run one page ---------------------------------------------------------
 
-function runPage(name, query) {
+function runPage(name, query, act) {
   const html = fs.readFileSync(path.join(DIST, `${name}.html`), 'utf8');
   const document = makeDocument(html);
   const url = `https://example.test/${name}.html${query || ''}`;
   let replaced = null;
+  // pushState and replaceState move the address, as in a browser, so a
+  // scenario can click twice and see the second click read the first.
+  const location = { href: url, replace(u) { replaced = String(u); } };
+  const go = (_s, _t, u) => { if (u != null) location.href = String(new URL(String(u), location.href)); };
 
   const sandbox = {
     document,
     window: {
-      location: { href: url, replace(u) { replaced = String(u); } },
-      history: { pushState() {}, replaceState() {}, back() {} },
+      location,
+      history: { pushState: go, replaceState: go, back() {} },
       addEventListener() {},
       scrollTo() {},
     },
@@ -184,10 +188,14 @@ function runPage(name, query) {
   const names = Object.keys(sandbox);
   const run = new Function(...names, `${dataSrc}\n;\n${appSrc}`);
   run(...names.map((k) => sandbox[k]));
+  const log = act ? act(document, location) : undefined;
 
   // What did it build?
-  const counts = { card: 0, chip: 0, topiccard: 0, section: 0, jumpbarLink: 0, pagerBtn: 0, ideaLink: 0 };
+  const counts = { card: 0, row: 0, check: 0, chip: 0, pill: 0, topiccard: 0, section: 0, jumpbarLink: 0, pagerBtn: 0, ideaLink: 0 };
   document.body.walk((n) => {
+    if (n.classList.contains('idea-row')) counts.row += 1;
+    if (n.tagName === 'INPUT' && n.getAttribute('type') === 'checkbox') counts.check += 1;
+    if (n.classList.contains('pill')) counts.pill += 1;
     if (n.tagName === 'A' && /^\/ideas\/[^/]+\/$/.test(n.getAttribute('href') || '')) counts.ideaLink += 1;
     if (n.classList.contains('card')) counts.card += 1;
     if (n.classList.contains('chip')) counts.chip += 1;
@@ -203,14 +211,27 @@ function runPage(name, query) {
     ? document.getElementById('result-count').textContent : '';
   counts.title = document.getElementById('browse-title')
     ? document.getElementById('browse-title').textContent : '';
+  counts.total = parseInt(counts.resultText, 10);
+  counts.href = location.href;
+  counts.log = log;
   return counts;
 }
+
+// Fire a stub element's listeners, as a click or a change would.
+function fire(node, type) { (node._listeners[type] || []).forEach((fn) => fn({ target: node })); }
+function find(document, pred) { let hit = null; document.body.walk((n) => { if (!hit && pred(n)) hit = n; }); return hit; }
+
+// How many public ideas a filter should find, worked out here from data.js.
+const expected = (fn) => built.ideas.filter((i) => !i.placeholder && fn(i)).length;
+const page1 = (n) => Math.min(24, n);
 
 // ---- Expectations --------------------------------------------------------
 
 const EXPECT = {
   'next-up': (c) => c.section >= 3 && c.card > 0 && c.jumpbarLink > 0 && c.ideaLink === c.card,
-  browse: (c) => c.card > 0 && c.chip > 0 && c.pagerBtn > 0,
+  // Rows, the Built only chip, a box for every facet value, a pager.
+  browse: (c) => c.row === 24 && c.chip === 1 && c.check === built.for.length + built.topics.length +
+    built.kinds.length + built.sizes.length && c.pagerBtn > 0 && c.ideaLink === c.row && c.total === built.ideas.length,
   topics: (c) => c.topiccard > 0,
 };
 
@@ -218,14 +239,53 @@ const EXPECT = {
 // string, and the deep link that makes the back button and sharing work.
 const SCENARIOS = [
   { name: 'browse ?topic=music-and-audio', page: 'browse', query: '?topic=music-and-audio',
-    check: (c) => c.card === 9 && c.title === 'Music & Audio',
-    why: 'expected the 9 Music & Audio ideas and a topic heading' },
+    check: (c) => c.row === 9 && c.title === 'Music & Audio' && c.pill === 1,
+    why: 'expected the 9 Music & Audio ideas, a topic heading and one pill' },
   { name: 'browse ?q=chess', page: 'browse', query: '?q=chess',
-    check: (c) => c.card > 0 && c.card < 24, why: 'expected a narrowed set of search hits' },
-  { name: 'browse ?for=more&page=2', page: 'browse', query: '?for=more&page=2',
-    check: (c) => c.card === 24 && /page 2 of/.test(c.resultText), why: 'expected a full second page' },
+    check: (c) => c.row > 0 && c.row < 24, why: 'expected a narrowed set of search hits' },
   { name: 'browse ?q=zzzznomatch', page: 'browse', query: '?q=zzzznomatch',
-    check: (c) => c.card === 0, why: 'expected no cards' },
+    check: (c) => c.row === 0, why: 'expected no rows' },
+  // Several values in one facet are any-of; facets combine.
+  { name: 'browse ?for=small-business,teams', page: 'browse', query: '?for=small-business,teams',
+    check: (c) => c.total === expected((i) => i.for.includes('small-business') || i.for.includes('teams')) && c.pill === 2,
+    why: 'expected small businesses or software teams' },
+  { name: 'browse ?built=1&topic=accessibility', page: 'browse', query: '?built=1&topic=accessibility',
+    check: (c) => c.total === expected((i) => i.implemented && i.topicSlug === 'accessibility') && c.total > 0,
+    why: 'expected the built accessibility ideas' },
+  { name: 'browse ?kind=research&size=research', page: 'browse', query: '?kind=research&size=research',
+    check: (c) => c.total === expected((i) => i.kind === 'research' && i.size === 'research') && c.total > 0,
+    why: 'expected open-ended research directions' },
+  { name: 'browse ?sort=az', page: 'browse', query: '?sort=az',
+    check: (c) => c.total === built.ideas.length && c.log && c.log[0] <= c.log[1], why: 'expected A to Z',
+    act: (doc) => { const t = []; doc.body.walk((n) => { if (n.classList.contains('idea-row__title')) t.push(n.children[0].textContent); }); return t; } },
+  // Links from before 1 Dec 2026 keep working, rewritten to the new filters.
+  { name: 'browse ?for=more&page=2 (old)', page: 'browse', query: '?for=more&page=2',
+    check: (c) => c.row === 24 && /page 2 of/.test(c.resultText) && /kind=teaching,assignment,side,research/.test(c.href),
+    why: 'expected a full second page of the older kinds' },
+  { name: 'browse ?status=implemented (old)', page: 'browse', query: '?status=implemented',
+    check: (c) => c.total === expected((i) => i.implemented) && /built=1/.test(c.href) && !/status=/.test(c.href),
+    why: 'expected the built ideas and a rewritten address' },
+  // The Built chip: a second click turns it off again (owner, 1 Dec 2026).
+  { name: 'browse Built chip twice', page: 'browse', query: '',
+    act: (doc, loc) => {
+      const chip = find(doc, (n) => n.classList.contains('chip'));
+      fire(chip, 'click');
+      const on = [chip.getAttribute('aria-pressed'), loc.href];
+      fire(chip, 'click');
+      return [on, [chip.getAttribute('aria-pressed'), loc.href]];
+    },
+    check: (c) => c.log[0][0] === 'true' && /built=1/.test(c.log[0][1]) && c.log[1][0] === 'false' &&
+      !/built=/.test(c.log[1][1]) && c.total === built.ideas.length,
+    why: 'expected on after one click, off and every idea after two' },
+  { name: 'browse tick and untick a topic', page: 'browse', query: '',
+    act: (doc, loc) => {
+      const box = find(doc, (n) => n.getAttribute('data-facet') === 'topic' && n.getAttribute('value') === 'music-and-audio');
+      box.checked = true; fire(box, 'change');
+      const on = loc.href;
+      box.checked = false; fire(box, 'change');
+      return [on, loc.href];
+    },
+    check: (c) => /topic=music-and-audio/.test(c.log[0]) && !/topic=/.test(c.log[1]), why: 'expected the topic in and out of the address' },
   // Links shared before each idea had its own page go to that page.
   { name: 'next-up ?idea=<first>', page: 'next-up', query: null, deepLink: true,
     check: (c, id) => c.replaced === `/ideas/${id}/` && !c.modalOpen, why: 'expected a redirect to the idea page' },
@@ -236,6 +296,13 @@ const SCENARIOS = [
   { name: 'next-up ?idea=nosuchidea', page: 'next-up', query: '?idea=nosuchidea',
     check: (c) => c.replaced === null && c.card > 0, why: 'expected an unknown id to stay on the page' },
 ];
+
+// The built data: the expected counts and the deep-link scenarios read it.
+const built = JSON.parse((() => {
+  const raw = fs.readFileSync(path.join(DIST, 'data.js'), 'utf8');
+  return raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
+})());
+const firstId = built.ideas.filter((i) => !i.placeholder)[0].id;
 
 let failures = 0;
 for (const page of ['next-up', 'browse', 'topics']) {
@@ -255,12 +322,6 @@ for (const page of ['next-up', 'browse', 'topics']) {
   }
 }
 
-// The deep-link scenario needs a real idea id out of the built data.
-const built = JSON.parse((() => {
-  const raw = fs.readFileSync(path.join(DIST, 'data.js'), 'utf8');
-  return raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
-})());
-const firstId = built.ideas.filter((i) => !i.placeholder)[0].id;
 
 // The public data must carry no working notes: those ship only in
 // dist/notes/data.js, behind the password (netlify/edge-functions/notes-auth.js).
@@ -335,11 +396,12 @@ console.log('');
 for (const s of SCENARIOS) {
   const query = s.deepLink ? `?idea=${encodeURIComponent(firstId)}` : s.query;
   try {
-    const counts = runPage(s.page, query);
+    const counts = runPage(s.page, query, s.act);
     const ok = s.check(counts, firstId);
     if (!ok) failures += 1;
-    const detail = ok ? (counts.replaced ? `to ${counts.replaced}` : `card ${counts.card}`) : `${s.why}; got card ${counts.card}, ` +
-      `title ${JSON.stringify(counts.title)}, modal ${counts.modalOpen}, redirect ${counts.replaced}`;
+    const shown = (c) => (s.page === 'browse' ? `${c.total} ideas, ${c.row} rows` : `card ${c.card}`);
+    const detail = ok ? (counts.replaced ? `to ${counts.replaced}` : shown(counts)) : `${s.why}; got ${shown(counts)}, ` +
+      `title ${JSON.stringify(counts.title)}, modal ${counts.modalOpen}, redirect ${counts.replaced}, address ${counts.href}, log ${JSON.stringify(counts.log)}`;
     console.log(`${ok ? 'PASS' : 'FAIL'}  ${s.name.padEnd(30)} ${detail}`);
   } catch (err) {
     failures += 1;

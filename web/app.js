@@ -128,11 +128,13 @@
 
     var shown = Math.min(INITIAL, sorted.length);
     var more = el('button', { class: 'fold-btn', type: 'button' });
-    var browseLink = el('a', {
+    // The catalog holds the older ideas too, so its count can be larger.
+    var target = browseLinkFor(tier.key);
+    var browseLink = target ? el('a', {
       class: 'fold-link',
-      href: 'browse.html?for=' + encodeURIComponent(tier.key),
-      text: 'Search and filter all ' + sorted.length + ' \u2192',
-    });
+      href: target.href,
+      text: 'Browse and filter all ' + target.count + ' ' + target.words + ' \u2192',
+    }) : null;
     // The notes page has no browse view of its own; browse shows public data.
     var foot = el('div', { class: 'section__foot' }, NOTES_MODE ? [more] : [more, browseLink]);
 
@@ -642,74 +644,237 @@
     });
   }
 
-  // ---- Browse page ----
-  // Filter state lives in the query string, so every change is a history entry,
-  // the back button works, and any view can be shared as a link.
-  var FILTERS = [
-    { key: 'for', label: 'For', options: function () {
-        return DATA.audiences.map(function (a) { return { value: a.key, label: a.icon + ' ' + a.label }; });
-      } },
-    { key: 'topic', label: 'Topic', options: function () {
-        return (DATA.topics || []).map(function (t) { return { value: t.slug, label: t.name + ' (' + t.count + ')' }; });
-      } },
-    { key: 'status', label: 'Status', options: function () {
-        var opts = [{ value: 'implemented', label: '\ud83d\ude80 Built' }];
-        if (NOTES_MODE) opts.push({ value: 'validated', label: 'Validated' }, { value: 'provisional', label: 'Provisional' });
-        return opts;
-      } },
-  ];
+  // ---- Browse page: the catalog ----
+  // Search and every filter sit in one sidebar, with live counts. Filters
+  // combine: any of the values ticked within a facet, and every facet.
+  // State lives in the query string (each change is a history entry, so the
+  // back button works and any view is a shareable link), with several values
+  // per facet as a comma list: ?for=small-business,teams&topic=accessibility.
+  var MULTI = ['for', 'topic', 'kind', 'size'];
+  var SORTS = { new: true, old: true, az: true };
   var PER_PAGE = 24;
+  // What the Next up sections link to, and what the old ?for=<audience>
+  // links (before 1 Dec 2026) mean now.
+  var AUDIENCE_QUERY = {
+    'small-business': { for: ['small-business'], words: 'ideas for small businesses, old and new' },
+    teams: { for: ['teams'], words: 'ideas for software teams, old and new' },
+    education: { for: ['educators'], words: 'ideas for educators, old and new' },
+    more: { kind: ['teaching', 'assignment', 'side', 'research'], words: 'teaching tools, class assignments, side projects and research directions' },
+    implemented: { built: true, words: 'built ideas' },
+  };
 
   function params() { return new URL(window.location.href).searchParams; }
 
-  function setParams(changes, replace) {
-    var url = new URL(window.location.href);
-    Object.keys(changes).forEach(function (k) {
-      if (changes[k]) url.searchParams.set(k, changes[k]);
-      else url.searchParams.delete(k);
-    });
-    url.searchParams.delete('idea');
-    window.history[replace ? 'replaceState' : 'pushState']({}, '', url);
+  function facetValues(key) {
+    if (key === 'topic') return (DATA.topics || []).map(function (t) { return t.slug; });
+    var list = { for: DATA.for, kind: DATA.kinds, size: DATA.sizes }[key] || [];
+    return list.map(function (x) { return x.key; });
   }
 
-  function matches(idea, q, p) {
+  function blankState() { return { q: '', built: false, for: [], topic: [], kind: [], size: [], sort: 'new', page: 1 }; }
+
+  // The state the URL describes, with unknown values dropped and the old
+  // parameters (?status=implemented, ?for=more and the other audiences) read
+  // as their new equivalents. `legacy` says the URL needs rewriting.
+  function readState() {
+    var p = params();
+    var st = blankState();
+    st.q = (p.get('q') || '').trim();
+    st.built = p.get('built') === '1' || p.get('status') === 'implemented';
+    st.legacy = p.has('status');
+    MULTI.forEach(function (key) {
+      var ok = facetValues(key);
+      (p.get(key) || '').split(',').forEach(function (v) {
+        v = v.trim();
+        if (!v) return;
+        if (key === 'for' && AUDIENCE_QUERY[v] && ok.indexOf(v) === -1) {
+          var q = AUDIENCE_QUERY[v];
+          st.legacy = true;
+          if (q.built) st.built = true;
+          MULTI.forEach(function (k) { (q[k] || []).forEach(function (x) { if (st[k].indexOf(x) === -1) st[k].push(x); }); });
+          return;
+        }
+        if (ok.indexOf(v) > -1 && st[key].indexOf(v) === -1) st[key].push(v);
+        else st.legacy = true;
+      });
+    });
+    st.sort = SORTS[p.get('sort')] ? p.get('sort') : 'new';
+    st.page = Math.max(1, parseInt(p.get('page'), 10) || 1);
+    return st;
+  }
+
+  // Commas stay literal, so a shared link reads ?for=small-business,teams.
+  function queryOf(st) {
+    var parts = [];
+    if (st.q) parts.push('q=' + encodeURIComponent(st.q));
+    if (st.built) parts.push('built=1');
+    MULTI.forEach(function (key) {
+      if (st[key].length) parts.push(key + '=' + st[key].map(encodeURIComponent).join(','));
+    });
+    if (st.sort !== 'new') parts.push('sort=' + st.sort);
+    if (st.page > 1) parts.push('page=' + st.page);
+    return parts.length ? '?' + parts.join('&') : '';
+  }
+
+  function writeState(st, replace) {
+    var url = new URL(window.location.href);
+    var next = url.pathname + queryOf(st) + url.hash;
+    window.history[replace ? 'replaceState' : 'pushState']({}, '', next);
+  }
+
+  function words(q) { return q.toLowerCase().split(/\s+/).filter(Boolean); }
+
+  function matches(idea, st, skip, qWords) {
     if (idea.placeholder) return false;
-    var aud = p.get('for');
-    if (aud && idea.audience !== aud) return false;
-    var topic = p.get('topic');
-    if (topic && idea.topicSlug !== topic) return false;
-    var status = p.get('status');
-    if (status === 'implemented' && !idea.implemented) return false;
-    if (status === 'validated' && idea.confidence !== 'validated') return false;
-    if (status === 'provisional' && idea.confidence !== 'provisional') return false;
-    if (q) {
-      var hay = (idea.title + ' ' + (idea.summary || '') + ' ' + (idea.description || '') + ' ' +
-                 (idea.topic || '') + ' ' + (idea.category || '')).toLowerCase();
-      if (hay.indexOf(q) === -1) return false;
+    if (skip !== 'built' && st.built && !idea.implemented) return false;
+    if (skip !== 'for' && st.for.length && !(idea.for || []).some(function (f) { return st.for.indexOf(f) > -1; })) return false;
+    if (skip !== 'topic' && st.topic.length && st.topic.indexOf(idea.topicSlug) === -1) return false;
+    if (skip !== 'kind' && st.kind.length && st.kind.indexOf(idea.kind) === -1) return false;
+    if (skip !== 'size' && st.size.length && st.size.indexOf(idea.size) === -1) return false;
+    if (qWords.length) {
+      var pub = idea.public || {};
+      var hay = (idea.title + ' ' + (idea.summary || '') + ' ' + (pub.summary || '') + ' ' + (idea.description || '') + ' ' +
+                 (idea.topic || '')).toLowerCase();
+      for (var i = 0; i < qWords.length; i++) if (hay.indexOf(qWords[i]) === -1) return false;
     }
     return true;
   }
 
-  function renderFilters() {
-    var host = document.getElementById('filters');
-    if (!host || host.childNodes.length) return;
-    FILTERS.forEach(function (f) {
-      var opts = f.options();
-      if (!opts.length) return;
-      var row = el('div', { class: 'filterrow' }, [el('span', { class: 'filterrow__label', text: f.label })]);
-      opts.forEach(function (o) {
-        var chip = el('button', { class: 'chip', type: 'button', 'aria-pressed': 'false', 'data-key': f.key, 'data-value': o.value, text: o.label });
-        chip.addEventListener('click', function () {
-          var change = {};
-          change[f.key] = params().get(f.key) === o.value ? '' : o.value;
-          change.page = '';
-          setParams(change);
-          syncFromUrl();
-        });
-        row.appendChild(chip);
-      });
-      host.appendChild(row);
+  function tally(list, fn) {
+    var m = {};
+    list.forEach(function (x) { [].concat(fn(x)).forEach(function (v) { if (v != null) m[v] = (m[v] || 0) + 1; }); });
+    return m;
+  }
+
+  function labelOf(key, value) {
+    if (key === 'topic') {
+      var t = (DATA.topics || []).filter(function (x) { return x.slug === value; })[0];
+      return t ? t.name : value;
+    }
+    var list = { for: DATA.for, kind: DATA.kinds, size: DATA.sizes }[key] || [];
+    var hit = list.filter(function (x) { return x.key === value; })[0];
+    return hit ? hit.label : value;
+  }
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function fmtDate(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
+    return m ? MONTHS[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1] : '';
+  }
+
+  // One result row; build-studio.js writes the same markup on the idea pages.
+  function ideaRow(idea) {
+    var tags = [];
+    if (idea.implemented) tags.push(el('span', { class: 'tag tag--built', text: 'Built' }));
+    if (idea.topic) tags.push(el('span', { class: 'tag', text: idea.topic }));
+    if (idea.kind) tags.push(el('span', { class: 'tag', text: labelOf('kind', idea.kind) }));
+    if (idea.size) tags.push(el('span', { class: 'tag tag--size', text: labelOf('size', idea.size) }));
+    tags.push(el('span', { class: 'idea-row__date', text: fmtDate(idea.date) }));
+    return el('article', { class: 'idea-row' }, [
+      el('h2', { class: 'idea-row__title' }, [el('a', { href: ideaHref(idea), text: idea.title })]),
+      el('p', { class: 'idea-row__summary', text: (idea.public && idea.public.summary) || idea.summary || '' }),
+      el('p', { class: 'idea-row__meta' }, tags),
+    ]);
+  }
+
+  // The facets are drawn once; each change updates their ticks and counts in
+  // place, so focus, scroll and the open topic groups stay where they are.
+  var UI = { checks: [], builtChip: null, builtN: null, families: [] };
+
+  function check(key, value, label) {
+    var box = el('input', { type: 'checkbox', 'data-facet': key, value: value });
+    var n = el('span', { class: 'check__n', text: '0' });
+    var row = el('label', { class: 'check' }, [box, el('span', { class: 'check__label', text: label }), n]);
+    box.addEventListener('change', function () {
+      var st = readState();
+      var at = st[key].indexOf(value);
+      if (box.checked && at === -1) st[key].push(value);
+      if (!box.checked && at > -1) st[key].splice(at, 1);
+      st.page = 1;
+      writeState(st);
+      syncFromUrl();
     });
+    UI.checks.push({ key: key, value: value, box: box, n: n, row: row });
+    return row;
+  }
+
+  function group(title, children, cls) {
+    return el('fieldset', { class: 'facet' + (cls ? ' ' + cls : '') }, [el('legend', { class: 'facet__label', text: title })].concat(children));
+  }
+
+  function renderFacets() {
+    var host = document.getElementById('facet-groups');
+    if (!host || host.childNodes.length) return;
+
+    UI.builtN = el('span', { class: 'chip__n', text: '0' });
+    UI.builtChip = el('button', { class: 'chip', type: 'button', 'aria-pressed': 'false' }, ['Built only ', UI.builtN]);
+    UI.builtChip.addEventListener('click', function () {
+      var st = readState();
+      st.built = !st.built;
+      st.page = 1;
+      writeState(st);
+      syncFromUrl();
+    });
+    host.appendChild(group('Status', [el('div', { class: 'chips' }, [UI.builtChip])]));
+
+    host.appendChild(group('Who it is for', (DATA.for || []).map(function (f) { return check('for', f.key, f.label); })));
+
+    var families = (DATA.families || []).map(function (f) {
+      var n = el('span', { class: 'family__n', text: '0' });
+      var topics = f.topics.map(function (t) { return check('topic', t.slug, t.name); });
+      var box = el('details', { class: 'family' }, [
+        el('summary', { class: 'family__name' }, [el('span', { text: f.name }), n]),
+        el('div', { class: 'family__topics' }, topics),
+      ]);
+      UI.families.push({ slugs: f.topics.map(function (t) { return t.slug; }), node: box, n: n });
+      return box;
+    });
+    host.appendChild(group('Topic', families, 'facet--topic'));
+
+    host.appendChild(group('Kind', (DATA.kinds || []).map(function (k) { return check('kind', k.key, k.label); })));
+    host.appendChild(group('Size of a first version', (DATA.sizes || []).map(function (s) { return check('size', s.key, s.label); })));
+
+    var done = el('button', { class: 'btn btn--small facets__done', type: 'button', id: 'facets-done', text: 'Show results' });
+    done.addEventListener('click', function () { setFiltersOpen(false); document.getElementById('result-count').scrollIntoView({ block: 'start' }); });
+    host.appendChild(done);
+  }
+
+  function setFiltersOpen(open) {
+    var aside = document.getElementById('facets');
+    var btn = document.getElementById('filterbtn');
+    if (aside) aside.setAttribute('data-open', open ? 'true' : 'false');
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function renderActive(st) {
+    var host = document.getElementById('activebar');
+    host.innerHTML = '';
+    var pills = [];
+    if (st.q) pills.push(['q', '', 'Search: “' + st.q + '”']);
+    if (st.built) pills.push(['built', '', 'Built only']);
+    MULTI.forEach(function (key) { st[key].forEach(function (v) { pills.push([key, v, labelOf(key, v)]); }); });
+    if (!pills.length) return;
+    pills.forEach(function (p) {
+      var x = el('button', { type: 'button', class: 'pill__x', 'aria-label': 'Remove ' + p[2], text: '×' });
+      x.addEventListener('click', function () {
+        var s = readState();
+        if (p[0] === 'q') s.q = '';
+        else if (p[0] === 'built') s.built = false;
+        else s[p[0]] = s[p[0]].filter(function (v) { return v !== p[1]; });
+        s.page = 1;
+        writeState(s);
+        syncFromUrl();
+      });
+      host.appendChild(el('span', { class: 'pill' }, [el('span', { text: p[2] }), x]));
+    });
+    var clear = el('button', { class: 'link-btn', type: 'button', id: 'reset', text: 'Clear all' });
+    clear.addEventListener('click', function () {
+      var s = blankState();
+      s.sort = readState().sort;
+      writeState(s);
+      syncFromUrl();
+    });
+    host.appendChild(clear);
   }
 
   function renderPager(total, page) {
@@ -719,87 +884,145 @@
     if (pages <= 1) return;
     function pageBtn(n, label, disabled) {
       var b = el('button', { class: 'pager__btn' + (n === page ? ' is-current' : ''), type: 'button', text: label || String(n) });
+      if (n === page && !label) b.setAttribute('aria-current', 'page');
       if (disabled) b.disabled = true;
       else b.addEventListener('click', function () {
-        setParams({ page: n === 1 ? '' : String(n) });
+        var st = readState();
+        st.page = n;
+        writeState(st);
         syncFromUrl();
-        window.scrollTo(0, 0);
+        var top = document.getElementById('result-count');
+        if (top) top.scrollIntoView({ block: 'start' });
       });
       return b;
     }
-    host.appendChild(pageBtn(page - 1, '\u2190 Prev', page === 1));
+    host.appendChild(pageBtn(page - 1, '← Prev', page === 1));
     var from = Math.max(1, page - 2), to = Math.min(pages, page + 2);
     if (from > 1) host.appendChild(pageBtn(1, '1'));
-    if (from > 2) host.appendChild(el('span', { class: 'pager__gap', text: '\u2026' }));
+    if (from > 2) host.appendChild(el('span', { class: 'pager__gap', text: '…' }));
     for (var n = from; n <= to; n++) host.appendChild(pageBtn(n));
-    if (to < pages - 1) host.appendChild(el('span', { class: 'pager__gap', text: '\u2026' }));
+    if (to < pages - 1) host.appendChild(el('span', { class: 'pager__gap', text: '…' }));
     if (to < pages) host.appendChild(pageBtn(pages, String(pages)));
-    host.appendChild(pageBtn(page + 1, 'Next \u2192', page === pages));
+    host.appendChild(pageBtn(page + 1, 'Next →', page === pages));
+  }
+
+  function sortIdeas(list, how) {
+    if (how === 'az') return list.sort(function (a, b) { return a.title.localeCompare(b.title); });
+    list.sort(byDateDesc);
+    return how === 'old' ? list.reverse() : list;
   }
 
   function syncFromUrl() {
-    var p = params();
-    var q = (p.get('q') || '').trim().toLowerCase();
-    var page = Math.max(1, parseInt(p.get('page'), 10) || 1);
+    var st = readState();
+    if (st.legacy) writeState(st, true);
+    var qWords = words(st.q);
+    var ideas = DATA.ideas;
 
     var box = document.getElementById('q');
-    if (box && box.value !== (p.get('q') || '')) box.value = p.get('q') || '';
-    var clear = document.getElementById('q-clear');
-    if (clear) clear.hidden = !q;
+    if (box && box.value.trim() !== st.q) box.value = st.q;
+    var clearQ = document.getElementById('q-clear');
+    if (clearQ) clearQ.hidden = !st.q;
+    var sort = document.getElementById('sort');
+    if (sort && sort.value !== st.sort) sort.value = st.sort;
 
-    document.querySelectorAll('.chip').forEach(function (chip) {
-      var on = p.get(chip.getAttribute('data-key')) === chip.getAttribute('data-value');
-      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+    // Live counts: each facet counts what its values would show with every
+    // other filter in place.
+    var counts = {};
+    MULTI.forEach(function (key) {
+      counts[key] = tally(ideas.filter(function (i) { return matches(i, st, key, qWords); }), function (i) {
+        return key === 'topic' ? i.topicSlug : i[key];
+      });
     });
+    UI.checks.forEach(function (c) {
+      var on = st[c.key].indexOf(c.value) > -1;
+      var n = counts[c.key][c.value] || 0;
+      c.box.checked = on;
+      c.n.textContent = String(n);
+      c.row.classList.toggle('is-zero', n === 0 && !on);
+    });
+    UI.families.forEach(function (f) {
+      var sum = 0, any = false;
+      f.slugs.forEach(function (s) { sum += counts.topic[s] || 0; if (st.topic.indexOf(s) > -1) any = true; });
+      f.n.textContent = String(sum);
+      if (any) f.node.open = true;
+    });
+    if (UI.builtChip) {
+      UI.builtChip.setAttribute('aria-pressed', st.built ? 'true' : 'false');
+      UI.builtN.textContent = String(ideas.filter(function (i) { return i.implemented && matches(i, st, 'built', qWords); }).length);
+    }
+    var nFilters = (st.built ? 1 : 0) + MULTI.reduce(function (a, k) { return a + st[k].length; }, 0);
+    var fbtn = document.getElementById('filterbtn');
+    if (fbtn) fbtn.textContent = 'Filters' + (nFilters ? ' (' + nFilters + ')' : '');
 
-    var hits = DATA.ideas.filter(function (i) { return matches(i, q, p); }).sort(byDateDesc);
+    var hits = sortIdeas(ideas.filter(function (i) { return matches(i, st, null, qWords); }), st.sort);
     var pages = Math.max(1, Math.ceil(hits.length / PER_PAGE));
-    if (page > pages) page = pages;
+    var page = Math.min(st.page, pages);
 
     var grid = document.getElementById('results');
     grid.innerHTML = '';
-    hits.slice((page - 1) * PER_PAGE, page * PER_PAGE).forEach(function (i) { grid.appendChild(card(i)); });
+    hits.slice((page - 1) * PER_PAGE, page * PER_PAGE).forEach(function (i) { grid.appendChild(ideaRow(i)); });
     document.getElementById('no-results').hidden = hits.length > 0;
-
-    var active = ['for', 'topic', 'status'].filter(function (k) { return p.get(k); });
     document.getElementById('result-count').textContent =
       hits.length + (hits.length === 1 ? ' idea' : ' ideas') +
-      (hits.length > PER_PAGE ? ' \u00b7 page ' + page + ' of ' + pages : '');
-    document.getElementById('reset').hidden = !active.length && !q;
+      (hits.length > PER_PAGE ? ' · page ' + page + ' of ' + pages : '');
+    var done = document.getElementById('facets-done');
+    if (done) done.textContent = 'Show ' + hits.length + (hits.length === 1 ? ' idea' : ' ideas');
+    renderActive(st);
 
-    var topic = p.get('topic');
-    var named = (DATA.topics || []).filter(function (t) { return t.slug === topic; })[0];
+    var named = st.topic.length === 1 && (DATA.topics || []).filter(function (t) { return t.slug === st.topic[0]; })[0];
     document.getElementById('browse-title').textContent = named ? named.name : 'Browse all ideas';
     document.getElementById('browse-sub').textContent = named
-      ? 'Every idea filed under ' + named.name + '. Each idea has exactly one topic.'
-      : 'Search every idea, or narrow by who it is for and by topic.';
+      ? 'Every idea filed under ' + named.name + ', built or not. Narrow it further with the filters.'
+      : 'Every idea, new and old, in one list. Search, then narrow by status, who it is for, topic, kind and size.';
 
     renderPager(hits.length, page);
   }
 
   function initBrowse() {
-    renderFilters();
+    renderFacets();
     var box = document.getElementById('q');
     var timer = null;
     box.addEventListener('input', function () {
       clearTimeout(timer);
       timer = setTimeout(function () {
-        setParams({ q: box.value.trim(), page: '' }, true);
+        var st = readState();
+        st.q = box.value.trim();
+        st.page = 1;
+        writeState(st, true);
         syncFromUrl();
       }, 180);
     });
     document.getElementById('q-clear').addEventListener('click', function () {
       box.value = '';
-      setParams({ q: '', page: '' });
+      var st = readState();
+      st.q = '';
+      st.page = 1;
+      writeState(st);
       syncFromUrl();
       box.focus();
     });
-    document.getElementById('reset').addEventListener('click', function () {
-      setParams({ q: '', for: '', topic: '', status: '', page: '' });
+    document.getElementById('sort').addEventListener('change', function (e) {
+      var st = readState();
+      st.sort = SORTS[e.target.value] ? e.target.value : 'new';
+      st.page = 1;
+      writeState(st);
       syncFromUrl();
     });
+    document.getElementById('filterbtn').addEventListener('click', function () {
+      setFiltersOpen(document.getElementById('facets').getAttribute('data-open') !== 'true');
+    });
     syncFromUrl();
-    openFromUrl();
+  }
+
+  // Where a Next up section's "all of these" link points, and how many it finds.
+  function browseLinkFor(audienceKey) {
+    var q = AUDIENCE_QUERY[audienceKey];
+    if (!q) return null;
+    var st = blankState();
+    st.built = !!q.built;
+    MULTI.forEach(function (k) { st[k] = (q[k] || []).slice(); });
+    var n = DATA.ideas.filter(function (i) { return matches(i, st, null, []); }).length;
+    return { href: 'browse.html' + queryOf(st), count: n, words: q.words };
   }
 
   // ---- Topics page ----

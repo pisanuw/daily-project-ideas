@@ -483,7 +483,7 @@ function writeNotes(payload) {
     .replace('href="styles.css"', 'href="../styles.css"')
     .replace('<script src="data.js"></script>', '<script>window.NOTES_MODE = true;</script>\n  <script src="data.js"></script>')
     .replace('<script src="app.js"></script>', '<script src="../app.js"></script>')
-    .replace(/href="(next-up|browse|topics)\.html/g, 'href="../$1.html');
+    .replace(/(href|action)="(next-up|browse|topics)\.html/g, '$1="../$2.html');
   if (!html.includes('window.NOTES_MODE')) throw new Error('notes page: script tags not found in web/next-up.html');
   fs.writeFileSync(path.join(dir, 'index.html'), html);
   fs.writeFileSync(path.join(dir, 'data.js'), dataJs(payload));

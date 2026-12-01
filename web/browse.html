@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Browse ideas · Next up · HintWise Studio</title>
-  <meta name="description" content="Search and filter every idea by who it is for and by topic. Each one is software HintWise could build for you." />
+  <meta name="description" content="Search and filter every idea by topic, who it is for, kind and size. Each one is software HintWise could build for you." />
   <link rel="canonical" href="https://studio.hintwise.org/browse.html" />
   <meta name="theme-color" content="#fcfbf8" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)" />
   <meta property="og:site_name" content="HintWise Studio" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Browse ideas · Next up · HintWise Studio" />
-  <meta property="og:description" content="Search and filter every idea by who it is for and by topic. Each one is software HintWise could build for you." />
+  <meta property="og:description" content="Search and filter every idea by topic, who it is for, kind and size. Each one is software HintWise could build for you." />
   <meta property="og:url" content="https://studio.hintwise.org/browse.html" />
   <meta property="og:image" content="https://studio.hintwise.org/og-image.png" />
   <meta property="og:image:width" content="1200" />
@@ -19,47 +19,57 @@
   <meta property="og:image:alt" content="HintWise Studio: small, focused software for small businesses, startups and educators" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Browse ideas · Next up · HintWise Studio" />
-  <meta name="twitter:description" content="Search and filter every idea by who it is for and by topic. Each one is software HintWise could build for you." />
+  <meta name="twitter:description" content="Search and filter every idea by topic, who it is for, kind and size. Each one is software HintWise could build for you." />
   <meta name="twitter:image" content="https://studio.hintwise.org/og-image.png" />
   <!-- @favicon -->
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-page="browse">
   <!-- @nav:next-up -->
+  <main id="main">
   <div class="pagehead wrap">
     <p class="eyebrow"><a href="next-up.html">Next up</a></p>
     <h1 class="pagehead__title" id="browse-title">Browse all ideas</h1>
     <p class="pagehead__sub" id="browse-sub"></p>
   </div>
 
-  <div class="controls">
-    <div class="wrap">
-      <div class="search">
-        <input type="search" id="q" class="search__input" placeholder="Search titles, summaries and descriptions"
-               autocomplete="off" aria-label="Search ideas" />
-        <button class="search__clear" id="q-clear" type="button" aria-label="Clear search" hidden>&times;</button>
+  <!-- The catalog: search and every filter in the sidebar, with live counts.
+       On a narrow screen the filters fold behind the Filters button; the
+       search box stays in view. app.js fills the facets and the results. -->
+  <div class="wrap catalog">
+    <aside class="facets" id="facets" data-open="false" aria-label="Search and filters">
+      <div class="facet facet--search" role="search">
+        <label class="facet__label" for="q">Search</label>
+        <div class="search">
+          <input type="search" id="q" class="search__input" placeholder="Search ideas"
+                 autocomplete="off" />
+          <button class="search__clear" id="q-clear" type="button" aria-label="Clear search" hidden>&times;</button>
+        </div>
       </div>
-      <div class="filters" id="filters"></div>
-      <p class="controls__meta"><span id="result-count"></span><button class="link-btn" id="reset" type="button" hidden>Clear all filters</button></p>
-    </div>
-  </div>
+      <div class="facets__body" id="facet-groups"></div>
+    </aside>
 
-  <main class="wrap" id="main">
-    <div class="grid" id="results"></div>
-    <p class="empty" id="no-results" hidden>No ideas match. Try fewer filters or a shorter search.</p>
-    <nav class="pager" id="pager" aria-label="Pagination"></nav>
+    <section class="results" aria-label="Results">
+      <div class="toolbar">
+        <button class="btn btn--quiet btn--small filterbtn" id="filterbtn" type="button" aria-expanded="false" aria-controls="facet-groups">Filters</button>
+        <p class="toolbar__count" id="result-count" aria-live="polite"></p>
+        <label class="toolbar__sort" for="sort">Sort
+          <select id="sort" class="sort-select">
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+            <option value="az">A to Z</option>
+          </select>
+        </label>
+      </div>
+      <div class="activebar" id="activebar"></div>
+      <div class="idea-rows" id="results"></div>
+      <p class="empty" id="no-results" hidden>No ideas match. Remove a filter, or try a shorter search.</p>
+      <nav class="pager" id="pager" aria-label="Pagination"></nav>
+    </section>
+  </div>
   </main>
 
   <!-- @footer -->
-
-  <!-- Detail modal -->
-  <div class="modal" id="modal" hidden>
-    <div class="modal__backdrop" data-close></div>
-    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button class="modal__close" data-close aria-label="Close">&times;</button>
-      <div class="modal__body" id="modal-body"></div>
-    </div>
-  </div>
 
   <script src="data.js"></script>
   <script src="app.js"></script>

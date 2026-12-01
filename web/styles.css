@@ -1001,3 +1001,65 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
 @media (forced-colors: active) {
   .idea-row, .prevnext__link { border: 1px solid CanvasText; }
 }
+
+/* ---- The catalog (browse page, 2026-12-01) ----
+   Search on top of a sidebar of facets with live counts; results beside it.
+   Below 860px the facets fold behind the Filters button and the search box
+   stays in view. */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.catalog { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 36px; align-items: start; margin-top: 22px; }
+.facets { position: sticky; top: calc(var(--nav-h) + 16px); max-height: calc(100vh - var(--nav-h) - 32px); overflow: auto; overscroll-behavior: contain; padding: 4px 6px 16px 4px; display: grid; gap: 22px; align-content: start; }
+.facets__body { display: grid; gap: 22px; align-content: start; }
+.facet { border: 0; margin: 0; padding: 0; min-width: 0; }
+.facet__label { display: block; margin: 0 0 6px; padding: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); }
+.facet .search { max-width: none; }
+.facet .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip__n { font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--text-faint); }
+.chip[aria-pressed="true"] .chip__n { color: inherit; }
+.check { display: flex; gap: 10px; align-items: center; min-height: 40px; padding: 4px 8px; border-radius: 10px; cursor: pointer; font-size: 0.95rem; line-height: 1.3; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { .check:hover { background: var(--bg-soft); } }
+.check input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.check__label { min-width: 0; }
+.check__n { margin-left: auto; padding-left: 8px; font-size: 0.82rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.check.is-zero .check__label { color: var(--text-faint); }
+.family { border-top: 1px solid var(--border); }
+.family:last-of-type { border-bottom: 1px solid var(--border); }
+.family__name { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px; cursor: pointer; font-weight: 700; list-style: none; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+.family__name::-webkit-details-marker { display: none; }
+.family__name::before { content: ""; flex: none; width: 0; height: 0; border-left: 6px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; transition: transform 0.15s; }
+.family[open] > .family__name::before { transform: rotate(90deg); }
+@media (hover: hover) { .family__name:hover { background: var(--bg-soft); } }
+.family__n { margin-left: auto; font-weight: 400; font-size: 0.82rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.family__topics { padding: 0 0 8px 12px; }
+.facets__done { display: none; }
+
+.results { min-width: 0; }
+.toolbar { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; }
+.toolbar__count { margin: 0; font-weight: 700; }
+.toolbar__sort { margin-left: auto; display: flex; gap: 8px; align-items: center; color: var(--text-faint); font-size: 0.9rem; }
+.sort-select { min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--text-faint); background: var(--card); color: var(--text); font: inherit; font-size: 0.95rem; }
+.activebar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 16px; }
+.activebar:empty { display: none; }
+.pill { display: inline-flex; align-items: center; gap: 2px; padding: 2px 2px 2px 12px; border-radius: 999px; background: var(--accent-tint); color: var(--text); font-size: 0.88rem; max-width: 100%; }
+.pill > span { overflow-wrap: anywhere; }
+.pill__x { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--text-dim); font-size: 1.15rem; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { .pill__x:hover { background: var(--accent-soft); color: var(--text); } }
+.activebar .link-btn { min-height: 36px; padding: 0 6px; }
+.filterbtn { display: none; }
+.results .pager { justify-content: center; }
+.idea-row__title { font-size: 1.08rem; }
+
+@media (max-width: 860px) {
+  .catalog { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+  .facets { position: static; max-height: none; overflow: visible; padding: 0; gap: 14px; }
+  .facets[data-open="false"] .facets__body { display: none; }
+  .facets[data-open="true"] .facets__body { background: var(--bg-soft); border-radius: var(--radius); padding: 16px; }
+  .facets__done { display: inline-flex; justify-self: start; }
+  .filterbtn { display: inline-flex; }
+}
+
+/* Next up: a search box into the catalog, up front. */
+.hero__search { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 0; max-width: 620px; }
+.hero__search .search__input { flex: 1 1 240px; width: auto; }
+/* .wrap's phone padding (above) also wiped the page head's top and bottom space. */
+.pagehead.wrap { padding-top: 34px; padding-bottom: 10px; }

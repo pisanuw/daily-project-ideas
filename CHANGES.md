@@ -758,3 +758,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-01 [code] One structure for old and new ideas: build.js adds for, kind, size, family to each idea in data.js; 4 families in new ideas/topic-families.json (taxonomy unchanged).
 
 2026-12-01 [code] A page per idea at /ideas/<id>/ (709), with breadcrumb, labels, build-this email, previous/next and more in topic; cards link there; old ?idea= links redirect.
+
+2026-12-01 [code] Browse is now a catalog: sidebar search and facets with live counts (status, for, topic by family, kind, size), pills, sort, Filters (n) on phones; Next up links to it.
