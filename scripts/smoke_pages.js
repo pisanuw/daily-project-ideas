@@ -356,6 +356,18 @@ const ideaDirs = fs.readdirSync(path.join(DIST, 'ideas'), { withFileTypes: true 
 const notesData = JSON.parse(notesRaw.slice(notesRaw.indexOf('{'), notesRaw.lastIndexOf('}') + 1));
 const pageProblems = [];
 let builtPages = 0;
+let leadsChecked = 0;
+const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<')
+  .replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+// Pages whose lead was a fragment or stopped at "vs." (review R2-2), and how
+// their description starts.
+const LEAD_CASES = {
+  '2026-05-25-2': 'An instructor creates structured "AI experiments" in a dashboard',
+  '2026-05-16-1': 'A web app where you paste or upload a lecture transcript',
+  '2026-06-14-1': 'A web app where you write a short snippet of code',
+  '2026-06-03-2': 'A web tool where professors upload 10-20 sample student submissions',
+  '2026-06-05-2': 'A classroom tool where students complete paired programming tasks',
+};
 if (ideaDirs.length !== built.ideas.length) pageProblems.push(`${ideaDirs.length} pages for ${built.ideas.length} ideas`);
 for (const idea of built.ideas) {
   const file = path.join(DIST, 'ideas', idea.id, 'index.html');
@@ -390,10 +402,36 @@ for (const idea of built.ideas) {
     }
     if (/What the idea asked for|The features it asked for/.test(h)) pageProblems.push(`${idea.id}: built page has the write-up headings`);
   }
+  // The lead is whole sentences (review R1-2, R2-2): it starts like a
+  // sentence, ends on . ! or ?, not on "vs." or "e.g.", and no section
+  // repeats it or starts mid-sentence. The five pages of round 2 by name.
+  const lm = h.match(/<p class="ideapage__lead">([\s\S]*?)<\/p>/);
+  const lead = lm ? plain(lm[1]) : '';
+  if (lead) {
+    leadsChecked += 1;
+    if (!/^["“'(A-Z0-9]/.test(lead)) pageProblems.push(`${idea.id}: lead starts mid-sentence: ${lead.slice(0, 20)}`);
+    if (!/[.!?]["”')\]]*$/.test(lead) || /\b(vs|e\.g|i\.e|etc)\.$/.test(lead)) pageProblems.push(`${idea.id}: lead stops mid-sentence: ${lead.slice(-20)}`);
+    for (const [, head, body] of h.matchAll(/<section><h2>([^<]*)<\/h2>([\s\S]*?)<\/section>/g)) {
+      const text = plain(body);
+      if (lead.length > 40 && text.includes(lead)) pageProblems.push(`${idea.id}: ${head} repeats the lead`);
+      if (/^(The problem|Who it is for|What it would do|What it does)$/.test(head) && /^[a-z]/.test(text)) pageProblems.push(`${idea.id}: ${head} starts mid-sentence`);
+    }
+  }
+  // A cut-down summary leads with the description's own opening, and the
+  // rest of the description follows once, not the whole of it again.
+  const desc = plain(String(full.description || ''));
+  if (lead && full.summaryDerived && !idea.implemented && !(idea.public && idea.public.summary) && desc) {
+    if (!desc.startsWith(lead)) pageProblems.push(`${idea.id}: lead is not the start of the description`);
+    const what = (h.match(/<section><h2>What it would do<\/h2>([\s\S]*?)<\/section>/) || [])[1];
+    if (what && plain(what).includes(desc.slice(0, 60))) pageProblems.push(`${idea.id}: What it would do repeats the description`);
+  }
+  const named = LEAD_CASES[idea.id];
+  if (named && !(lead.startsWith(named) && lead.length > named.length + 40)) pageProblems.push(`${idea.id}: lead is not the description's opening (${lead.slice(0, 40)})`);
 }
+for (const id of Object.keys(LEAD_CASES)) if (!built.ideas.some((i) => i.id === id)) pageProblems.push(`${id}: no such idea any more`);
 const pagesOk = pageProblems.length === 0;
 if (!pagesOk) failures += 1;
-console.log(`${pagesOk ? 'PASS' : 'FAIL'}  idea pages: ${ideaDirs.length} written (${builtPages} built: no original write-up allowed), ${pageProblems.length} problems` +
+console.log(`${pagesOk ? 'PASS' : 'FAIL'}  idea pages: ${ideaDirs.length} written (${builtPages} built: no original write-up allowed), ${leadsChecked} whole leads, ${pageProblems.length} problems` +
   (pageProblems.length ? `: ${pageProblems.slice(0, 4).join('; ')}` : ''));
 
 // The HintWise light and dark switch, copied unchanged from claude-built-apps

@@ -358,6 +358,9 @@ function normalizeIdea(raw, date, n) {
     complexity,
     tierKey: complexityKey(complexity),
     summary: (raw.summary && String(raw.summary).trim()) || summarize(description),
+    // True when the summary above is the description cut down, not written
+    // for the idea: the idea page then leads with the description itself.
+    summaryDerived: !(raw.summary && String(raw.summary).trim()),
     description,
     keyFeatures: Array.isArray(raw.keyFeatures) ? raw.keyFeatures : [],
     techStack: raw.techStack || '',

@@ -772,3 +772,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-01 [code] Size labels in scope words (owner default): Small, Medium, Large, Research replace the durations on public pages; smoke test checks it; BRIEFING line added.
 
 2026-12-01 [code] Size keys in scope words too (review R2-1): data.js and ?size= links say small, medium, large, research, not the effort tier; smoke test fails on a tier key outside /notes/.
+
+2026-12-01 [code] Whole leads on 5 more idea pages (review R2-2): no sentence ends in brackets, quotes or on vs./e.g.; a fragment summary leads with the description's opening; smoke checks all leads.

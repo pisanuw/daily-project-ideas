@@ -464,12 +464,42 @@ function clip(text, max) {
 }
 
 const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
-// The sentences of a text, each with its end offset.
+
+// Where the sentences of a text end (offsets just past each one). A sentence
+// ends at . ! or ? (with any closing quotes or brackets after it) followed by
+// a space and a word that does not start in lower case, outside brackets and
+// quotes, and not on an abbreviation: so not inside "(e.g., "Is it? Or")",
+// not at "agreement vs. disagreement" or "(.apkg)", not after "e.g.".
+const NOT_AN_END = /(?:^|[\s(])(?:vs|e\.g|i\.e|etc|cf|approx|incl|dr|mr|mrs|ms)\.$/i;
 function sentenceEnds(text) {
   const ends = [];
-  const re = /[.!?]+(?=\s|$)/g;
-  let m;
-  while ((m = re.exec(text))) ends.push(m.index + m[0].length);
+  let depth = 0;
+  let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i];
+    if (c === '(' || c === '[') depth += 1;
+    else if ((c === ')' || c === ']') && depth > 0) depth -= 1;
+    else if (c === '\u201c') quoted = true;
+    else if (c === '\u201d') quoted = false;
+    else if (c === '"') quoted = !quoted;
+    if (!/[.!?]/.test(c)) continue;
+    let j = i + 1;
+    while (j < text.length && /[.!?]/.test(text[j])) j += 1;
+    // Closing quotes and brackets belong to the sentence they close.
+    let d = depth;
+    let q = quoted;
+    while (j < text.length && /["\u201d')\]]/.test(text[j])) {
+      if (text[j] === ')' || text[j] === ']') d = Math.max(0, d - 1);
+      else if (text[j] === '"' || text[j] === '\u201d') q = false;
+      j += 1;
+    }
+    const after = text.slice(j);
+    const next = !after || /^\s+(?=[^\sa-z])/.test(after);
+    if (next && d === 0 && !q && !NOT_AN_END.test(text.slice(0, i + 1))) ends.push(j);
+    i = j - 1;
+    depth = d;
+    quoted = q;
+  }
   return ends;
 }
 
@@ -482,21 +512,32 @@ function wholeSentences(summary) {
   return ends.length ? s.slice(0, ends[ends.length - 1]) : s;
 }
 
-// When the summary is taken from the description (the older ideas: build.js
-// takes their first sentences, cut at 240 characters, and its sentence split
-// can start mid-sentence after "Phaser.js" or "e.g." and skip a fragment),
-// lead with the description from its start to the end of the sentence where
-// the summary stops (found by the summary's last words), and return the rest.
-function splitLead(summary, description) {
+// The lead of an idea page and the rest of its description, so the page does
+// not say the same thing twice, once cut off.
+// - When the description holds the summary's last words, the lead runs from
+//   the start of the description to the end of the sentence where the
+//   summary stops, and the rest follows under "What it would do". This is
+//   the usual case for the older ideas, whose summary is their description
+//   cut down by build.js (its sentence split can start mid-sentence after
+//   "Phaser.js" or "e.g.").
+// - When it does not, a cut-down summary (`summaryDerived`) is a fragment:
+//   build.js splits on any ". " and skips text without one, so a summary can
+//   be `, "Did the AI hallucinate a fact? ").` or end in a stray "apkg)."
+//   (review R2-2). The lead is then the description's own opening: two whole
+//   sentences when they fit in 300 characters, else one.
+// - A summary written for the idea and not found in its description leads as
+//   it is, and the whole description follows.
+function splitLead(summary, description, derived) {
   const s = norm(summary);
   const d = norm(description);
-  const stem = s.replace(/\u2026$/, '').trim();
   if (!d) return { lead: wholeSentences(s), rest: '' };
-  const tail = stem.slice(-30);
+  const ends = sentenceEnds(d);
+  const cut = (end) => ({ lead: d.slice(0, end || d.length).trim(), rest: d.slice(end || d.length).trim() });
+  const tail = s.replace(/\u2026$/, '').trim().slice(-30);
   const at = tail ? d.indexOf(tail) : -1;
-  if (at < 0) return { lead: wholeSentences(s), rest: d === s ? '' : d };
-  const end = sentenceEnds(d).find((e) => e >= at + tail.length) || d.length;
-  return { lead: d.slice(0, end).trim(), rest: d.slice(end).trim() };
+  if (at >= 0) return cut(ends.find((e) => e >= at + tail.length));
+  if (derived) return cut(ends[1] && ends[1] <= 300 ? ends[1] : ends[0]);
+  return { lead: wholeSentences(s), rest: d === s ? '' : d };
 }
 
 // Newest first, as the browse page sorts by default.
@@ -554,8 +595,8 @@ function ideaPage(idea, ctx) {
   } else {
     // An older idea's summary is its description cut short; lead with the
     // description's opening sentences instead and go on with the rest, so
-    // the page does not say the same thing twice, once cut off.
-    const split = splitLead(pub.summary || idea.summary, pub.summary ? '' : idea.description);
+    // the page does not say the same thing twice, once cut off (splitLead).
+    const split = pub.summary ? splitLead(pub.summary, '') : splitLead(idea.summary, idea.description, idea.summaryDerived);
     lead = split.lead;
     const problem = pub.problem || idea.problemStatement;
     if (problem) sections.push(`<section><h2>The problem</h2>\n            ${p(problem)}</section>`);
