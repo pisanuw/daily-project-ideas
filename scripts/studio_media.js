@@ -12,6 +12,8 @@
  *     (needs Playwright with Chromium; skipped with a warning otherwise).
  * Existing files are kept unless the slug is named on the command line.
  * Needs ffmpeg. The build itself never runs this: it only reads web/media/.
+ * Afterwards run python3 scripts/studio_thumbs.py for the small copies in
+ * web/media/thumbs/ (the topic map's tiles and the app cards use them).
  */
 const fs = require('fs');
 const path = require('path');

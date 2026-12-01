@@ -98,6 +98,32 @@ function placeApps(apps, studio, structure) {
   return apps;
 }
 
+// A JPEG's width in pixels, from its frame header (for an image's srcset
+// entry), or 0. The build has no image library and needs none for this.
+function jpegWidth(file) {
+  const b = fs.readFileSync(file);
+  let i = 2;
+  while (i + 9 < b.length && b[i] === 0xff) {
+    const m = b[i + 1];
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return b.readUInt16BE(i + 7);
+    i += 2 + b.readUInt16BE(i + 2);
+  }
+  return 0;
+}
+
+// The small images (web/media/thumbs/<slug>.jpg, 400 x 250, made by
+// scripts/studio_thumbs.py and committed): the topic map's tiles show them,
+// and an app card offers them with the full image (srcset), so a browser
+// takes the small one when the card is small enough. `sizes` is how wide a
+// card is: on the Apps page (two to four across, one on a phone) and in the
+// grids of the topic and app pages (one across below 648 px).
+const THUMB_W = 400;
+const CARD_SIZES = {
+  catalog: '(max-width: 559px) calc(100vw - 32px), 360px',
+  grid: '(max-width: 647px) calc(100vw - 32px), 400px',
+};
+const srcsetOf = (app) => (app.thumb && app.imageW > THUMB_W ? `${app.thumb} ${THUMB_W}w, ${app.image} ${app.imageW}w` : '');
+
 function collectApps(ideas, studio, mediaDir) {
   const entries = studio.apps || {};
   const apps = [];
@@ -136,7 +162,10 @@ function collectApps(ideas, studio, mediaDir) {
     });
   }
   for (const a of apps) {
-    a.image = fs.existsSync(path.join(mediaDir, `${a.slug}.jpg`)) ? `/media/${a.slug}.jpg` : '';
+    const jpg = path.join(mediaDir, `${a.slug}.jpg`);
+    a.image = fs.existsSync(jpg) ? `/media/${a.slug}.jpg` : '';
+    a.imageW = a.image ? jpegWidth(jpg) : 0;
+    a.thumb = a.image && fs.existsSync(path.join(mediaDir, 'thumbs', `${a.slug}.jpg`)) ? `/media/thumbs/${a.slug}.jpg` : '';
     a.video = fs.existsSync(path.join(mediaDir, `${a.slug}.mp4`)) ? `/media/${a.slug}.mp4` : '';
   }
   // Featured first, in the owner's order; then newest first; undated last.
@@ -256,11 +285,14 @@ function audienceLabel(studio, key) {
 
 // Decorative media: the title link next to it is the accessible link, so the
 // picture is hidden from assistive technology and skipped by the keyboard.
-function media(app, { video = false, eager = false } = {}) {
+// A card (`sizes` set) also offers the small image, for the browser to take
+// when the card does not need the full one.
+function media(app, { video = false, eager = false, sizes = '' } = {}) {
   if (!app.image) return '';
+  const set = sizes && srcsetOf(app);
   const inner = video && app.video
     ? `<video autoplay muted loop playsinline preload="metadata" poster="${app.image}" width="960" height="600"><source src="${app.video}" type="video/mp4"></video>`
-    : `<img src="${app.image}" alt="" width="960" height="600"${eager ? '' : ' loading="lazy"'} decoding="async">`;
+    : `<img src="${app.image}"${set ? ` srcset="${set}" sizes="${sizes}"` : ''} alt="" width="960" height="600"${eager ? '' : ' loading="lazy"'} decoding="async">`;
   return `<a class="media" href="/apps/${app.slug}/" tabindex="-1" aria-hidden="true">${inner}</a>`;
 }
 
@@ -281,14 +313,15 @@ function featureCard(app, studio) {
 
 // One app card: the picture, the title (the link), the blurb, its topic and
 // kind, and Open. app.js draws the same markup on the Apps page as the
-// filters change. `topic: false` leaves the topic out (on a topic's page).
-function appCard(app, studio, level = 3, { topic = true } = {}) {
+// filters change. `topic: false` leaves the topic out (on a topic's page);
+// `sizes` says how wide the card is (CARD_SIZES).
+function appCard(app, studio, level = 3, { topic = true, sizes = CARD_SIZES.grid } = {}) {
   const kind = (studio.kinds || []).find((k) => k.key === app.kind);
   const tags = [];
   if (topic && app.topic) tags.push(`<span class="tag">${esc(app.topic)}</span>`);
   if (kind) tags.push(`<span class="tag">${esc(kind.label)}</span>`);
   return `      <article class="app-card">
-        ${media(app)}
+        ${media(app, { sizes })}
         <div class="app-card__body">
           <h${level} class="app-card__title"><a href="/apps/${app.slug}/">${esc(app.title)}</a></h${level}>
           <p class="app-card__blurb">${esc(app.blurb)}</p>
@@ -431,7 +464,7 @@ function appsPage(apps, studio) {
         </div>
         <div class="activebar" id="activebar"></div>
         <div class="appgrid" id="results">
-${apps.map((a) => appCard(a, studio, 2)).join('\n')}
+${apps.map((a) => appCard(a, studio, 2, { sizes: CARD_SIZES.catalog })).join('\n')}
         </div>
         <p class="empty" id="no-results" hidden>No apps match. Remove a filter, try another word, or <a href="${esc(mailto('Project idea (via HintWise Studio)'))}">tell us what you need</a>.</p>
       </section>
@@ -925,8 +958,9 @@ function appsData(apps, studio, structure) {
     })),
     for: (structure && structure.for) || [],
     kinds: studio.kinds || [],
+    cardSizes: CARD_SIZES.catalog,
     apps: apps.map((a) => ({
-      slug: a.slug, title: a.title, blurb: a.blurb, url: a.url, image: a.image,
+      slug: a.slug, title: a.title, blurb: a.blurb, url: a.url, image: a.image, thumb: a.thumb, srcset: srcsetOf(a),
       for: a.for, topic: a.topic, topicSlug: a.topicSlug, family: a.family, kind: a.kind, forWhom: a.forWhom || '',
     })),
   };
@@ -961,8 +995,10 @@ function buildStudio({ root, dist, ideas, structure }) {
   const topicPages = writeTopicPages(dist, ideas, apps, structure || {}, studio);
   const mapped = writeSitemap(dist, sitemapPaths(apps, ideas, structure));
   const missing = apps.filter((a) => !a.image).map((a) => a.slug);
+  const noThumb = apps.filter((a) => a.image && !a.thumb).map((a) => a.slug);
   console.log(`  Studio: home, apps page and ${apps.length} app pages (${(studio.featured || []).length} featured), ${ideaPages} idea pages, ${topicPages} topic pages; sitemap.xml with ${mapped} pages`);
   if (missing.length) console.log(`    no image for ${missing.join(', ')}; run node scripts/studio_media.js <claude-built-apps>`);
+  if (noThumb.length) console.log(`    no small image for ${noThumb.join(', ')} (the full one is used); run python3 scripts/studio_thumbs.py`);
   return apps;
 }
 

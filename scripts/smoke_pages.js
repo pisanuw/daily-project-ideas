@@ -450,7 +450,7 @@ const leaked = built.ideas.filter((i) => PRIVATE_KEYS.some((k) => k in i) ||
   (i.mvpScope && ('buildEstimate' in i.mvpScope || 'outOfScope' in i.mvpScope)));
 const notesRaw = fs.readFileSync(path.join(DIST, 'notes', 'data.js'), 'utf8');
 // apps-data.js carries the app cards' public fields and nothing else.
-const APP_KEYS = ['slug', 'title', 'blurb', 'url', 'image', 'for', 'topic', 'topicSlug', 'family', 'kind', 'forWhom'];
+const APP_KEYS = ['slug', 'title', 'blurb', 'url', 'image', 'thumb', 'srcset', 'for', 'topic', 'topicSlug', 'family', 'kind', 'forWhom'];
 for (const a of apps.apps) if (Object.keys(a).some((k) => !APP_KEYS.includes(k)) || !a.topic || !a.kind || !a.for.length) leaked.push(a);
 const leakOk = leaked.length === 0 && notesRaw.includes('"scores"');
 if (!leakOk) failures += 1;
@@ -745,6 +745,30 @@ const tilesOk = tiles.length === 4 && !!teamsTile && teamsTile[0] === '/apps/?fo
 const studioOk = features === 6 && appCards >= built.ideas.filter((i) => i.implemented).length && appPages === appCards && tilesOk;
 if (!studioOk) failures += 1;
 console.log(`${studioOk ? 'PASS' : 'FAIL'}  studio: ${features} featured on home, ${appCards} app cards, ${appPages} app pages, audience tiles ${tiles.map((t) => t[1]).join(', ')}`);
+// The small images (web/media/thumbs/, made by scripts/studio_thumbs.py):
+// one per app image, the topic map's tiles show them, and every app card on
+// the Apps, topic and app pages offers them with the full image (srcset).
+const thumbProblems = [];
+for (const a of apps.apps) {
+  if (!a.image) continue;
+  if (a.thumb !== `/media/thumbs/${a.slug}.jpg` || !fs.existsSync(path.join(DIST, a.thumb))) thumbProblems.push(`${a.slug}: no small image`);
+  if (!a.srcset.startsWith(`${a.thumb} 400w, ${a.image} `)) thumbProblems.push(`${a.slug}: srcset`);
+}
+const tileImgs = [];
+runPage('next-up').doc.body.walk((n) => { if (n.tagName === 'IMG' && n.parentNode && n.parentNode.classList.contains('ttile__thumbs')) tileImgs.push(n.getAttribute('src')); });
+if (!tileImgs.length || !tileImgs.every((s) => /^\/media\/thumbs\/[a-z0-9-]+\.jpg$/.test(s))) thumbProblems.push(`map tiles: ${tileImgs.filter((s) => !s.startsWith('/media/thumbs/')).length} full images`);
+let cardImgs = 0;
+for (const f of htmlFiles.filter((x) => /^(apps|topics)\//.test(path.relative(DIST, x)))) {
+  for (const m of fs.readFileSync(f, 'utf8').matchAll(/<article class="app-card">\s*<a class="media"[^>]*>(<img [^>]*>)/g)) {
+    cardImgs += 1;
+    if (!/ srcset="\/media\/thumbs\/[a-z0-9-]+\.jpg 400w, \/media\/[a-z0-9-]+\.jpg \d+w" sizes="[^"]+"/.test(m[1])) thumbProblems.push(`${path.relative(DIST, f)}: a card without the small image`);
+  }
+}
+const thumbsOk = thumbProblems.length === 0 && cardImgs > 0;
+if (!thumbsOk) failures += 1;
+console.log(`${thumbsOk ? 'PASS' : 'FAIL'}  small images: ${apps.apps.filter((a) => a.thumb).length} apps, ${tileImgs.length} on the map's tiles, ${cardImgs} app cards with srcset, ${thumbProblems.length} problems` +
+  (thumbProblems.length ? `: ${thumbProblems.slice(0, 4).join('; ')}` : ''));
+
 const oldLinks = [home, appsHtml, fs.readFileSync(path.join(DIST, 'data.js'), 'utf8')]
   .join('\n').match(/https?:\/\/[a-z0-9-]+\.pisan\.me/g) || [];
 if (oldLinks.length) failures += 1;

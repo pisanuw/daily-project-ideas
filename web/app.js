@@ -830,9 +830,13 @@
   // One app card; build-studio.js writes the same markup on the Apps page
   // (before this script runs, and for visitors without scripts) and on the
   // topic and app pages. The picture is decorative: the title is the link.
+  // The same markup as build-studio.js appCard, the small image (srcset) too.
   function appCard(app) {
+    var img = { src: app.image };
+    if (app.srcset) { img.srcset = app.srcset; img.sizes = (window.APPS_DATA || {}).cardSizes || '100vw'; }
+    img.alt = ''; img.width = '960'; img.height = '600'; img.loading = 'lazy'; img.decoding = 'async';
     var media = app.image ? el('a', { class: 'media', href: '/apps/' + app.slug + '/', tabindex: '-1', 'aria-hidden': 'true' }, [
-      el('img', { src: app.image, alt: '', width: '960', height: '600', loading: 'lazy', decoding: 'async' }),
+      el('img', img),
     ]) : null;
     var tags = [];
     if (app.topic) tags.push(el('span', { class: 'tag', text: app.topic }));
@@ -1273,6 +1277,8 @@
     var mine = apps.filter(function (a) { return a.topicSlug === t.slug; });
     var na = mine.length;
     var thumbs = mine.filter(function (a) { return a.image; }).slice(0, 3);
+    // The small images (web/media/thumbs/, 400 px wide) are plenty for a
+    // picture a third of a tile wide.
     var nums = el('p', { class: 'ttile__nums' }, [
       na ? el('a', { href: withFor('/apps/', sel, 'topic=' + t.slug), text: plural(na, 'app', 'apps') }) : el('span', { text: '0 apps' }),
       ni ? el('a', { href: withFor('browse.html', sel, 'topic=' + t.slug), text: plural(ni, 'idea', 'ideas') }) : el('span', { text: '0 ideas' }),
@@ -1281,7 +1287,7 @@
       el('h3', { class: 'ttile__name' }, [el('a', { href: '/topics/' + t.slug + '/', text: t.name })]),
       nums,
       thumbs.length ? el('div', { class: 'ttile__thumbs', 'aria-hidden': 'true' }, thumbs.map(function (a) {
-        return el('img', { src: a.image, alt: '', width: '160', height: '100', loading: 'lazy', decoding: 'async' });
+        return el('img', { src: a.thumb || a.image, alt: '', width: '160', height: '100', loading: 'lazy', decoding: 'async' });
       })) : null,
     ]);
   }
