@@ -1191,3 +1191,20 @@ hw-theme-toggle:not([hidden]) { display: inline-flex; flex: none; width: var(--h
 .crumbs [aria-current="page"] { color: var(--text); }
 .topic-ideas__head { max-width: none; }
 .topic-ideas__head .band__sub a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* ---- The Apps page catalog and the Apps / Ideas tabs (2026-12-01) ----
+   /apps/ runs the browse page's catalog on the apps. Without scripts the
+   filters stay hidden and the cards take the full width. A facet value
+   that nothing carries is hidden unless a shared link ticked it. */
+.tabs { display: flex; gap: 4px; margin: 22px 0 0; border-bottom: 1px solid var(--border); }
+.tabs__tab { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; margin-bottom: -1px; border-bottom: 3px solid transparent; color: var(--text-dim); font-weight: 700; font-size: 1.02rem; border-radius: 10px 10px 0 0; -webkit-tap-highlight-color: transparent; }
+.tabs__tab:hover { text-decoration: none; color: var(--text); }
+@media (hover: hover) { .tabs__tab:not([aria-current="page"]):hover { background: var(--bg-soft); } }
+.tabs__tab[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
+.studio-head + .wrap .tabs { margin-top: 26px; }
+.facets[hidden] { display: none; }
+.catalog > .facets[hidden] + .results { grid-column: 1 / -1; }
+.facets[hidden] + .results .filterbtn { display: none; }
+.check[hidden], .family[hidden] { display: none; }
+.catalog .appgrid { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 32px 22px; }
+.app-card__meta .tag { white-space: nowrap; }

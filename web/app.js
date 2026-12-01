@@ -613,7 +613,7 @@
       }
     }
     var page = document.body.getAttribute('data-page');
-    if (page === 'browse') syncFromUrl();
+    if (page === 'browse' || page === 'studio-apps') syncFromUrl();
     if (page === 'map') drawMap();
   });
 
@@ -646,15 +646,18 @@
     });
   }
 
-  // ---- Browse page: the catalog ----
+  // ---- The catalog: the browse page (ideas) and the Apps page (apps) ----
   // Search and every filter sit in one sidebar, with live counts. Filters
   // combine: any of the values ticked within a facet, and every facet.
   // State lives in the query string (each change is a history entry, so the
   // back button works and any view is a shareable link), with several values
   // per facet as a comma list: ?for=small-business,teams&topic=accessibility.
+  // Both pages run the same code on their own list (CAT, below); the
+  // Apps / Ideas tabs carry the filters they share (search, who it is for,
+  // topic) from one to the other.
   var MULTI = ['for', 'topic', 'kind', 'size'];
+  var SHARED = ['for', 'topic'];
   var SORTS = { new: true, old: true, az: true };
-  var PER_PAGE = 24;
   // What the Next up sections link to, and what the old ?for=<audience>
   // links (before 1 Dec 2026) mean now.
   var AUDIENCE_QUERY = {
@@ -665,12 +668,49 @@
     implemented: { built: true, words: 'built ideas' },
   };
 
+  function ideasCatalog() {
+    return {
+      what: 'ideas', one: 'idea', many: 'ideas', items: DATA.ideas, multi: MULTI, built: true, sorts: true, perPage: 24,
+      lists: { for: DATA.for || [], kind: DATA.kinds || [], size: DATA.sizes || [] },
+      families: DATA.families || [], legacy: AUDIENCE_QUERY, other: '/apps/',
+      hay: function (i) {
+        var pub = i.public || {};
+        return i.title + ' ' + (i.summary || '') + ' ' + (pub.summary || '') + ' ' + (i.description || '') + ' ' + (i.topic || '');
+      },
+      row: function (i) { return ideaRow(i); },
+    };
+  }
+
+  // Apps: who it is for, topic and kind (their own kinds), and search; no
+  // status, size, sort or pages. /apps/?for=developers (the Apps page's word
+  // before 1 Dec 2026) means software teams.
+  function appsCatalog() {
+    var A = window.APPS_DATA || { apps: [], families: [], for: [], kinds: [] };
+    return {
+      what: 'apps', one: 'app', many: 'apps', items: A.apps, multi: ['for', 'topic', 'kind'], built: false, sorts: false, perPage: 0,
+      lists: { for: A.for || [], kind: A.kinds || [] },
+      families: A.families || [], legacy: { developers: { for: ['teams'] } }, other: '/browse.html',
+      hay: function (a) {
+        return a.title + ' ' + a.blurb + ' ' + a.topic + ' ' + labelOf('kind', a.kind) + ' ' +
+          (a.for || []).map(function (f) { return labelOf('for', f); }).join(' ');
+      },
+      row: appCard,
+    };
+  }
+
+  var CAT = ideasCatalog();
+
   function params() { return new URL(window.location.href).searchParams; }
 
+  function topicList() {
+    var out = [];
+    CAT.families.forEach(function (f) { f.topics.forEach(function (t) { out.push(t); }); });
+    return out;
+  }
+
   function facetValues(key) {
-    if (key === 'topic') return (DATA.topics || []).map(function (t) { return t.slug; });
-    var list = { for: DATA.for, kind: DATA.kinds, size: DATA.sizes }[key] || [];
-    return list.map(function (x) { return x.key; });
+    if (key === 'topic') return topicList().map(function (t) { return t.slug; });
+    return (CAT.lists[key] || []).map(function (x) { return x.key; });
   }
 
   function blankState() { return { q: '', built: false, for: [], topic: [], kind: [], size: [], sort: 'new', page: 1 }; }
@@ -682,39 +722,41 @@
     var p = params();
     var st = blankState();
     st.q = (p.get('q') || '').trim();
-    st.built = p.get('built') === '1' || p.get('status') === 'implemented';
-    st.legacy = p.has('status');
+    st.built = CAT.built && (p.get('built') === '1' || p.get('status') === 'implemented');
+    st.legacy = p.has('status') || (!CAT.built && p.has('built')) || (!CAT.sorts && p.has('sort')) || (!CAT.perPage && p.has('page'));
     MULTI.forEach(function (key) {
+      if (CAT.multi.indexOf(key) === -1) { if (p.has(key)) st.legacy = true; return; }
       var ok = facetValues(key);
       (p.get(key) || '').split(',').forEach(function (v) {
         v = v.trim();
         if (!v) return;
-        if (key === 'for' && AUDIENCE_QUERY[v] && ok.indexOf(v) === -1) {
-          var q = AUDIENCE_QUERY[v];
+        if (key === 'for' && CAT.legacy[v] && ok.indexOf(v) === -1) {
+          var q = CAT.legacy[v];
           st.legacy = true;
-          if (q.built) st.built = true;
-          MULTI.forEach(function (k) { (q[k] || []).forEach(function (x) { if (st[k].indexOf(x) === -1) st[k].push(x); }); });
+          if (q.built && CAT.built) st.built = true;
+          CAT.multi.forEach(function (k) { (q[k] || []).forEach(function (x) { if (st[k].indexOf(x) === -1) st[k].push(x); }); });
           return;
         }
         if (ok.indexOf(v) > -1 && st[key].indexOf(v) === -1) st[key].push(v);
         else st.legacy = true;
       });
     });
-    st.sort = SORTS[p.get('sort')] ? p.get('sort') : 'new';
-    st.page = Math.max(1, parseInt(p.get('page'), 10) || 1);
+    st.sort = CAT.sorts && SORTS[p.get('sort')] ? p.get('sort') : 'new';
+    st.page = CAT.perPage ? Math.max(1, parseInt(p.get('page'), 10) || 1) : 1;
     return st;
   }
 
   // Commas stay literal, so a shared link reads ?for=small-business,teams.
-  function queryOf(st) {
+  function queryOf(st, only) {
     var parts = [];
     if (st.q) parts.push('q=' + encodeURIComponent(st.q));
-    if (st.built) parts.push('built=1');
+    if (st.built && !only) parts.push('built=1');
     MULTI.forEach(function (key) {
+      if (only ? only.indexOf(key) === -1 : CAT.multi.indexOf(key) === -1) return;
       if (st[key].length) parts.push(key + '=' + st[key].map(encodeURIComponent).join(','));
     });
-    if (st.sort !== 'new') parts.push('sort=' + st.sort);
-    if (st.page > 1) parts.push('page=' + st.page);
+    if (!only && st.sort !== 'new') parts.push('sort=' + st.sort);
+    if (!only && st.page > 1) parts.push('page=' + st.page);
     return parts.length ? '?' + parts.join('&') : '';
   }
 
@@ -726,17 +768,17 @@
 
   function words(q) { return q.toLowerCase().split(/\s+/).filter(Boolean); }
 
-  function matches(idea, st, skip, qWords) {
-    if (idea.placeholder) return false;
-    if (skip !== 'built' && st.built && !idea.implemented) return false;
-    if (skip !== 'for' && st.for.length && !(idea.for || []).some(function (f) { return st.for.indexOf(f) > -1; })) return false;
-    if (skip !== 'topic' && st.topic.length && st.topic.indexOf(idea.topicSlug) === -1) return false;
-    if (skip !== 'kind' && st.kind.length && st.kind.indexOf(idea.kind) === -1) return false;
-    if (skip !== 'size' && st.size.length && st.size.indexOf(idea.size) === -1) return false;
+  function matches(item, st, skip, qWords) {
+    if (item.placeholder) return false;
+    if (CAT.built && skip !== 'built' && st.built && !item.implemented) return false;
+    for (var k = 0; k < CAT.multi.length; k++) {
+      var key = CAT.multi[k];
+      if (skip === key || !st[key].length) continue;
+      if (key === 'for') { if (!(item.for || []).some(function (f) { return st.for.indexOf(f) > -1; })) return false; }
+      else if (st[key].indexOf(key === 'topic' ? item.topicSlug : item[key]) === -1) return false;
+    }
     if (qWords.length) {
-      var pub = idea.public || {};
-      var hay = (idea.title + ' ' + (idea.summary || '') + ' ' + (pub.summary || '') + ' ' + (idea.description || '') + ' ' +
-                 (idea.topic || '')).toLowerCase();
+      var hay = CAT.hay(item).toLowerCase();
       for (var i = 0; i < qWords.length; i++) if (hay.indexOf(qWords[i]) === -1) return false;
     }
     return true;
@@ -750,11 +792,10 @@
 
   function labelOf(key, value) {
     if (key === 'topic') {
-      var t = (DATA.topics || []).filter(function (x) { return x.slug === value; })[0];
+      var t = topicList().filter(function (x) { return x.slug === value; })[0];
       return t ? t.name : value;
     }
-    var list = { for: DATA.for, kind: DATA.kinds, size: DATA.sizes }[key] || [];
-    var hit = list.filter(function (x) { return x.key === value; })[0];
+    var hit = (CAT.lists[key] || []).filter(function (x) { return x.key === value; })[0];
     return hit ? hit.label : value;
   }
 
@@ -769,13 +810,39 @@
     var tags = [];
     if (idea.implemented) tags.push(el('span', { class: 'tag tag--built', text: 'Built' }));
     if (idea.topic) tags.push(el('span', { class: 'tag', text: idea.topic }));
-    if (idea.kind) tags.push(el('span', { class: 'tag', text: labelOf('kind', idea.kind) }));
-    if (idea.size) tags.push(el('span', { class: 'tag tag--size', text: labelOf('size', idea.size) }));
+    if (idea.kind) tags.push(el('span', { class: 'tag', text: ideaLabel('kinds', idea.kind) }));
+    if (idea.size) tags.push(el('span', { class: 'tag tag--size', text: ideaLabel('sizes', idea.size) }));
     tags.push(el('span', { class: 'idea-row__date', text: fmtDate(idea.date) }));
     return el('article', { class: 'idea-row' }, [
       el('h' + (level || 2), { class: 'idea-row__title' }, [el('a', { href: ideaHref(idea), text: idea.title })]),
       el('p', { class: 'idea-row__summary', text: (idea.public && idea.public.summary) || idea.summary || '' }),
       el('p', { class: 'idea-row__meta' }, tags),
+    ]);
+  }
+
+  function ideaLabel(list, key) {
+    var hit = (DATA[list] || []).filter(function (x) { return x.key === key; })[0];
+    return hit ? hit.label : key;
+  }
+
+  // One app card; build-studio.js writes the same markup on the Apps page
+  // (before this script runs, and for visitors without scripts) and on the
+  // topic and app pages. The picture is decorative: the title is the link.
+  function appCard(app) {
+    var media = app.image ? el('a', { class: 'media', href: '/apps/' + app.slug + '/', tabindex: '-1', 'aria-hidden': 'true' }, [
+      el('img', { src: app.image, alt: '', width: '960', height: '600', loading: 'lazy', decoding: 'async' }),
+    ]) : null;
+    var tags = [];
+    if (app.topic) tags.push(el('span', { class: 'tag', text: app.topic }));
+    if (app.kind) tags.push(el('span', { class: 'tag', text: labelOf('kind', app.kind) }));
+    tags.push(el('a', { class: 'app-card__open', href: app.url, 'aria-label': 'Open ' + app.title, text: 'Open ↗' }));
+    return el('article', { class: 'app-card' }, [
+      media,
+      el('div', { class: 'app-card__body' }, [
+        el('h2', { class: 'app-card__title' }, [el('a', { href: '/apps/' + app.slug + '/', text: app.title })]),
+        el('p', { class: 'app-card__blurb', text: app.blurb || '' }),
+        el('p', { class: 'app-card__meta' }, tags),
+      ]),
     ]);
   }
 
@@ -803,7 +870,12 @@
       writeState(st);
       syncFromUrl();
     });
-    UI.checks.push({ key: key, value: value, box: box, n: n, row: row });
+    // A value nothing carries (no app is for researchers) is left out unless
+    // a shared link ticked it, so it can be unticked.
+    var empty = !CAT.items.some(function (i) {
+      return !i.placeholder && (key === 'for' ? (i.for || []).indexOf(value) > -1 : (key === 'topic' ? i.topicSlug : i[key]) === value);
+    });
+    UI.checks.push({ key: key, value: value, box: box, n: n, row: row, empty: empty });
     return row;
   }
 
@@ -815,33 +887,38 @@
     var host = document.getElementById('facet-groups');
     if (!host || host.childNodes.length) return;
 
-    UI.builtN = el('span', { class: 'chip__n', text: '0' });
-    UI.builtChip = el('button', { class: 'chip', type: 'button', 'aria-pressed': 'false' }, ['Built only ', UI.builtN]);
-    UI.builtChip.addEventListener('click', function () {
-      var st = readState();
-      st.built = !st.built;
-      st.page = 1;
-      writeState(st);
-      syncFromUrl();
-    });
-    host.appendChild(group('Status', [el('div', { class: 'chips' }, [UI.builtChip])]));
+    if (CAT.built) {
+      UI.builtN = el('span', { class: 'chip__n', text: '0' });
+      UI.builtChip = el('button', { class: 'chip', type: 'button', 'aria-pressed': 'false' }, ['Built only ', UI.builtN]);
+      UI.builtChip.addEventListener('click', function () {
+        var st = readState();
+        st.built = !st.built;
+        st.page = 1;
+        writeState(st);
+        syncFromUrl();
+      });
+      host.appendChild(group('Status', [el('div', { class: 'chips' }, [UI.builtChip])]));
+    }
 
-    host.appendChild(group('Who it is for', (DATA.for || []).map(function (f) { return check('for', f.key, f.label); })));
+    host.appendChild(group('Who it is for', (CAT.lists.for || []).map(function (f) { return check('for', f.key, f.label); })));
 
-    var families = (DATA.families || []).map(function (f) {
+    var families = CAT.families.map(function (f) {
       var n = el('span', { class: 'family__n', text: '0' });
+      var start = UI.checks.length;
       var topics = f.topics.map(function (t) { return check('topic', t.slug, t.name); });
       var box = el('details', { class: 'family' }, [
         el('summary', { class: 'family__name' }, [el('span', { text: f.name }), n]),
         el('div', { class: 'family__topics' }, topics),
       ]);
-      UI.families.push({ slugs: f.topics.map(function (t) { return t.slug; }), node: box, n: n });
+      UI.families.push({ slugs: f.topics.map(function (t) { return t.slug; }), node: box, n: n, checks: UI.checks.slice(start) });
       return box;
     });
     host.appendChild(group('Topic', families, 'facet--topic'));
 
-    host.appendChild(group('Kind', (DATA.kinds || []).map(function (k) { return check('kind', k.key, k.label); })));
-    host.appendChild(group('Size of a first version', (DATA.sizes || []).map(function (s) { return check('size', s.key, s.label); })));
+    host.appendChild(group('Kind', (CAT.lists.kind || []).map(function (k) { return check('kind', k.key, k.label); })));
+    if (CAT.multi.indexOf('size') > -1) {
+      host.appendChild(group('Size of a first version', (CAT.lists.size || []).map(function (s) { return check('size', s.key, s.label); })));
+    }
 
     var done = el('button', { class: 'btn btn--small facets__done', type: 'button', id: 'facets-done', text: 'Show results' });
     done.addEventListener('click', function () { setFiltersOpen(false); });
@@ -856,7 +933,8 @@
     var btn = document.getElementById('filterbtn');
     if (aside) aside.setAttribute('data-open', open ? 'true' : 'false');
     if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open && UI.builtChip) UI.builtChip.focus();
+    var first = UI.builtChip || (UI.checks.filter(function (c) { return !c.row.hidden; })[0] || {}).box;
+    if (open && first) first.focus();
     else if (!open && btn) btn.focus();
   }
 
@@ -867,7 +945,7 @@
     var pills = [];
     if (st.q) pills.push(['q', '', 'Search: “' + st.q + '”']);
     if (st.built) pills.push(['built', '', 'Built only']);
-    MULTI.forEach(function (key) { st[key].forEach(function (v) { pills.push([key, v, labelOf(key, v)]); }); });
+    CAT.multi.forEach(function (key) { st[key].forEach(function (v) { pills.push([key, v, labelOf(key, v)]); }); });
     if (!pills.length) return;
     pills.forEach(function (p, at) {
       var x = el('button', { type: 'button', class: 'pill__x', 'aria-label': 'Remove ' + p[2], text: '×' });
@@ -899,8 +977,9 @@
 
   function renderPager(total, page) {
     var host = document.getElementById('pager');
+    if (!host) return;
     host.innerHTML = '';
-    var pages = Math.ceil(total / PER_PAGE);
+    var pages = CAT.perPage ? Math.ceil(total / CAT.perPage) : 1;
     if (pages <= 1) return;
     function pageBtn(n, label, disabled) {
       var b = el('button', { class: 'pager__btn' + (n === page ? ' is-current' : ''), type: 'button', text: label || String(n) });
@@ -937,7 +1016,7 @@
     var st = readState();
     if (st.legacy) writeState(st, true);
     var qWords = words(st.q);
-    var ideas = DATA.ideas;
+    var items = CAT.items;
 
     var box = document.getElementById('q');
     if (box && box.value.trim() !== st.q) box.value = st.q;
@@ -949,8 +1028,8 @@
     // Live counts: each facet counts what its values would show with every
     // other filter in place.
     var counts = {};
-    MULTI.forEach(function (key) {
-      counts[key] = tally(ideas.filter(function (i) { return matches(i, st, key, qWords); }), function (i) {
+    CAT.multi.forEach(function (key) {
+      counts[key] = tally(items.filter(function (i) { return matches(i, st, key, qWords); }), function (i) {
         return key === 'topic' ? i.topicSlug : i[key];
       });
     });
@@ -960,47 +1039,59 @@
       c.box.checked = on;
       c.n.textContent = String(n);
       c.row.classList.toggle('is-zero', n === 0 && !on);
+      c.row.hidden = c.empty && !on;
     });
     UI.families.forEach(function (f) {
       var sum = 0, any = false;
       f.slugs.forEach(function (s) { sum += counts.topic[s] || 0; if (st.topic.indexOf(s) > -1) any = true; });
       f.n.textContent = String(sum);
       if (any) f.node.open = true;
+      f.node.hidden = f.checks.every(function (c) { return c.row.hidden; });
     });
     if (UI.builtChip) {
       UI.builtChip.setAttribute('aria-pressed', st.built ? 'true' : 'false');
-      UI.builtN.textContent = String(ideas.filter(function (i) { return i.implemented && matches(i, st, 'built', qWords); }).length);
+      UI.builtN.textContent = String(items.filter(function (i) { return i.implemented && matches(i, st, 'built', qWords); }).length);
     }
-    var nFilters = (st.built ? 1 : 0) + MULTI.reduce(function (a, k) { return a + st[k].length; }, 0);
+    var nFilters = (st.built ? 1 : 0) + CAT.multi.reduce(function (a, k) { return a + st[k].length; }, 0);
     var fbtn = document.getElementById('filterbtn');
     if (fbtn) fbtn.textContent = 'Filters' + (nFilters ? ' (' + nFilters + ')' : '');
 
-    var hits = sortIdeas(ideas.filter(function (i) { return matches(i, st, null, qWords); }), st.sort);
-    var pages = Math.max(1, Math.ceil(hits.length / PER_PAGE));
+    var hits = items.filter(function (i) { return matches(i, st, null, qWords); });
+    if (CAT.sorts) sortIdeas(hits, st.sort);
+    var per = CAT.perPage || hits.length || 1;
+    var pages = Math.max(1, Math.ceil(hits.length / per));
     var page = Math.min(st.page, pages);
+    var noun = function (n) { return n + ' ' + (n === 1 ? CAT.one : CAT.many); };
 
     var grid = document.getElementById('results');
     grid.innerHTML = '';
-    hits.slice((page - 1) * PER_PAGE, page * PER_PAGE).forEach(function (i) { grid.appendChild(ideaRow(i)); });
+    hits.slice((page - 1) * per, page * per).forEach(function (i) { grid.appendChild(CAT.row(i)); });
     document.getElementById('no-results').hidden = hits.length > 0;
-    document.getElementById('result-count').textContent =
-      hits.length + (hits.length === 1 ? ' idea' : ' ideas') +
-      (hits.length > PER_PAGE ? ' · page ' + page + ' of ' + pages : '');
+    document.getElementById('result-count').textContent = noun(hits.length) + (pages > 1 ? ' · page ' + page + ' of ' + pages : '');
     var done = document.getElementById('facets-done');
-    if (done) done.textContent = 'Show ' + hits.length + (hits.length === 1 ? ' idea' : ' ideas');
+    if (done) done.textContent = 'Show ' + noun(hits.length);
     renderActive(st);
 
-    var named = st.topic.length === 1 && (DATA.topics || []).filter(function (t) { return t.slug === st.topic[0]; })[0];
-    document.getElementById('browse-title').textContent = named ? named.name : 'Browse all ideas';
-    document.getElementById('browse-sub').textContent = named
-      ? 'Every idea filed under ' + named.name + ', built or not. Narrow it further with the filters.'
-      : 'Every idea, new and old, in one list. Search, then narrow by status, who it is for, topic, kind and size.';
+    // The other tab keeps the filters both lists have.
+    var other = document.getElementById('tab-other');
+    if (other) other.setAttribute('href', CAT.other + queryOf(st, SHARED));
+
+    var title = document.getElementById('browse-title');
+    if (title) {
+      var named = st.topic.length === 1 && topicList().filter(function (t) { return t.slug === st.topic[0]; })[0];
+      title.textContent = named ? named.name : 'Browse all ideas';
+      document.getElementById('browse-sub').textContent = named
+        ? 'Every idea filed under ' + named.name + ', built or not. Narrow it further with the filters.'
+        : 'Every idea, new and old, in one list. Search, then narrow by status, who it is for, topic, kind and size.';
+    }
 
     renderPager(hits.length, page);
   }
 
-  function initBrowse() {
+  function initCatalog() {
     renderFacets();
+    var aside = document.getElementById('facets');
+    if (aside) aside.hidden = false;
     var box = document.getElementById('q');
     var timer = null;
     box.addEventListener('input', function () {
@@ -1022,7 +1113,8 @@
       syncFromUrl();
       box.focus();
     });
-    document.getElementById('sort').addEventListener('change', function (e) {
+    var sort = document.getElementById('sort');
+    if (sort) sort.addEventListener('change', function (e) {
       var st = readState();
       st.sort = SORTS[e.target.value] ? e.target.value : 'new';
       st.page = 1;
@@ -1034,6 +1126,9 @@
     });
     syncFromUrl();
   }
+
+  function initBrowse() { CAT = ideasCatalog(); initCatalog(); }
+  function initApps() { CAT = appsCatalog(); initCatalog(); }
 
   // Where a Next up section's "all of these" link points, and how many it finds.
   function browseLinkFor(audienceKey) {
@@ -1225,6 +1320,8 @@
   var PAGE = document.body.getAttribute('data-page');
   if (PAGE === 'browse') {
     initBrowse();
+  } else if (PAGE === 'studio-apps') {
+    initApps();
   } else if (PAGE === 'map') {
     initMap();
   } else if (PAGE === 'topics') {

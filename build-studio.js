@@ -276,18 +276,32 @@ function featureCard(app, studio) {
       </article>`;
 }
 
-function appCard(app, studio, level = 3) {
-  const text = [app.title, app.blurb, app.forWhom, ...app.audiences.map((k) => audienceLabel(studio, k))]
-    .join(' ').toLowerCase();
-  return `      <article class="app-card" data-aud="${esc(app.audiences.join(' '))}" data-text="${esc(text)}">
+// One app card: the picture, the title (the link), the blurb, its topic and
+// kind, and Open. app.js draws the same markup on the Apps page as the
+// filters change. `topic: false` leaves the topic out (on a topic's page).
+function appCard(app, studio, level = 3, { topic = true } = {}) {
+  const kind = (studio.kinds || []).find((k) => k.key === app.kind);
+  const tags = [];
+  if (topic && app.topic) tags.push(`<span class="tag">${esc(app.topic)}</span>`);
+  if (kind) tags.push(`<span class="tag">${esc(kind.label)}</span>`);
+  return `      <article class="app-card">
         ${media(app)}
         <div class="app-card__body">
           <h${level} class="app-card__title"><a href="/apps/${app.slug}/">${esc(app.title)}</a></h${level}>
           <p class="app-card__blurb">${esc(app.blurb)}</p>
-          <p class="app-card__meta">${app.audiences.map((k) => `<span class="aud">${esc(audienceLabel(studio, k))}</span>`).join('')}
-            <a class="app-card__open" href="${esc(app.url)}" aria-label="Open ${esc(app.title)}">Open &#8599;</a></p>
+          <p class="app-card__meta">${tags.join('')}<a class="app-card__open" href="${esc(app.url)}" aria-label="Open ${esc(app.title)}">Open &#8599;</a></p>
         </div>
       </article>`;
+}
+
+// The Apps / Ideas tab pair at the top of /apps/ and of the browse page
+// (web/browse.html has the same markup). app.js points the other tab at the
+// other list with the filters both share: search, who it is for, topic.
+function tabs(current) {
+  const tab = (key, href, label) => (key === current
+    ? `<a class="tabs__tab" href="${href}" aria-current="page">${label}</a>`
+    : `<a class="tabs__tab" id="tab-other" href="${href}">${label}</a>`);
+  return `<nav class="tabs" aria-label="Apps or ideas">${tab('apps', '/apps/', 'Apps')}${tab('ideas', '/browse.html', 'Ideas')}</nav>`;
 }
 
 // ---- Pages ------------------------------------------------------------------
@@ -297,7 +311,7 @@ function homePage(apps, studio) {
   const featured = (studio.featured || []).map((s) => bySlug.get(s)).filter(Boolean);
   const tiles = (studio.audiences || []).map((a) => {
     const n = apps.filter((x) => x.audiences.includes(a.key)).length;
-    return `      <a class="tile" href="/apps/?for=${a.key}">
+    return `      <a class="tile" href="/apps/?for=${APP_FOR[a.key] || a.key}">
         <span class="tile__label">${esc(a.label)}</span>
         <span class="tile__blurb">${esc(a.blurb)}</span>
         <span class="tile__count">${n} apps &rarr;</span>
@@ -385,42 +399,52 @@ ${tiles}
   });
 }
 
+// Every app, with the catalog of the browse page (app.js, from apps-data.js):
+// search, who it is for, topic by family and kind, with live counts and
+// removable pills, and the Filters button on a phone. The cards are in the
+// page for visitors and crawlers without scripts; the filters then stay
+// hidden. Links from before 1 Dec 2026 (/apps/?for=developers) still work.
 function appsPage(apps, studio) {
-  const buttons = [['', 'All']].concat((studio.audiences || []).map((a) => [a.key, a.label]))
-    .map(([k, l]) => `<button type="button" data-for="${k}" aria-pressed="${k ? 'false' : 'true'}">${esc(l)}</button>`)
-    .join('');
   const body = `    <header class="studio-head wrap">
       <h1 class="studio-head__title">Apps</h1>
       <p class="studio-head__sub">Every app HintWise has built, all live. Open one and try it, or ask for one like it.</p>
     </header>
-    <div class="appbar" id="appbar" hidden>
-      <div class="wrap">
-        <div class="appbar__row">
+    <div class="wrap">${tabs('apps')}</div>
+    <div class="wrap catalog">
+      <aside class="facets" id="facets" data-open="false" aria-label="Search and filters" hidden>
+        <div class="facet facet--search" role="search">
+          <label class="facet__label" for="q">Search</label>
           <div class="search">
-            <input type="search" id="app-q" class="search__input" placeholder="Search apps" autocomplete="off" aria-label="Search apps" />
+            <input type="search" id="q" class="search__input" placeholder="Search apps" autocomplete="off" />
+            <button class="search__clear" id="q-clear" type="button" aria-label="Clear search" hidden>&times;</button>
           </div>
-          <div class="seg" role="group" aria-label="Who it's for">${buttons}</div>
         </div>
-        <p class="appbar__count" id="app-count" aria-live="polite">${apps.length} apps</p>
-      </div>
-    </div>
-    <div class="wrap">
-      <div class="appgrid" id="appgrid">
+        <div class="facets__body" id="facet-groups"></div>
+      </aside>
+      <section class="results" aria-label="Apps">
+        <div class="toolbar">
+          <button class="btn btn--quiet btn--small filterbtn" id="filterbtn" type="button" aria-expanded="false" aria-controls="facet-groups">Filters</button>
+          <p class="toolbar__count" id="result-count" aria-live="polite" tabindex="-1">${apps.length} apps</p>
+        </div>
+        <div class="activebar" id="activebar"></div>
+        <div class="appgrid" id="results">
 ${apps.map((a) => appCard(a, studio, 2)).join('\n')}
-      </div>
-      <p class="empty" id="app-none" hidden>No apps match. Try another word, or <a href="${esc(mailto('Project idea (via HintWise Studio)'))}">tell us what you need</a>.</p>
+        </div>
+        <p class="empty" id="no-results" hidden>No apps match. Remove a filter, try another word, or <a href="${esc(mailto('Project idea (via HintWise Studio)'))}">tell us what you need</a>.</p>
+      </section>
     </div>
 `;
   return page({
     title: 'Apps · HintWise Studio',
-    description: `All ${apps.length} apps HintWise has built, for small businesses, educators, developers and learners. Each one is live: open it and try it.`,
+    description: `All ${apps.length} apps HintWise has built, for small businesses, software teams, educators and learners. Each one is live: open it and try it.`,
     pathname: '/apps/',
     active: 'apps',
     body,
+    scripts: '\n  <script src="/apps-data.js"></script>\n  <script src="/app.js"></script>',
   });
 }
 
-function appPage(app, apps, studio) {
+function appPage(app, apps, studio, forLabels = {}) {
   const p = (text) => String(text).split(/\n{2,}/).map((t) => `<p>${esc(t.trim())}</p>`).join('\n          ');
   const sections = [];
   if (app.problem) sections.push(`<section><h2>The problem</h2>\n          ${p(app.problem)}</section>`);
@@ -432,6 +456,7 @@ function appPage(app, apps, studio) {
   const who = app.forWhom || `${app.audiences.map((k) => audienceLabel(studio, k)).join(' and ')}.`;
   const related = apps.filter((a) => a.slug !== app.slug && a.audiences.includes(app.audiences[0])).slice(0, 3);
   const like = esc(mailto(`Something like ${app.title} (via HintWise Studio)`));
+  const kind = (studio.kinds || []).find((k) => k.key === app.kind);
   const body = `    <div class="wrap">
       <p class="crumbs"><a href="/apps/">Apps</a> / ${esc(app.title)}</p>
       <header class="app-hero">
@@ -451,8 +476,12 @@ function appPage(app, apps, studio) {
           <div class="side__box">
             <h2>Who it's for</h2>
             <p>${esc(who)}</p>
-            <ul class="taglist">${app.audiences.map((k) => `<li><a href="/apps/?for=${k}">${esc(audienceLabel(studio, k))}</a></li>`).join('')}</ul>
+            <ul class="taglist">${app.for.map((k) => `<li><a href="/apps/?for=${k}">${esc(forLabels[k] || k)}</a></li>`).join('')}</ul>
           </div>
+          ${app.topic || kind ? `<div class="side__box">
+            <h2>About this app</h2>
+            <dl class="labels">${app.topic ? `<dt>Topic</dt><dd><a href="${topicPath(app.topicSlug)}">${esc(app.topic)}</a></dd>` : ''}${kind ? `<dt>Kind</dt><dd><a href="/apps/?kind=${esc(kind.key)}">${esc(kind.label)}</a></dd>` : ''}</dl>
+          </div>` : ''}
           <div class="side__box side__box--cta">
             <h2>Want one like this?</h2>
             <p>Email <a href="${like}">${CONTACT}</a> with a paragraph about your problem.</p>
@@ -786,7 +815,7 @@ function topicPage(t, fam, ctx) {
 ${mine.length ? `      <section class="band band--tight" aria-labelledby="apps-title">
         <div class="band__head"><h2 class="band__title" id="apps-title">Built and live</h2></div>
         <div class="appgrid">
-${mine.map((a) => appCard(a, studio)).join('\n')}
+${mine.map((a) => appCard(a, studio, 3, { topic: false })).join('\n')}
         </div>
       </section>
 ` : ''}      <section class="band band--tight" aria-labelledby="ideas-title">
@@ -892,7 +921,7 @@ function buildStudio({ root, dist, ideas, structure }) {
   for (const app of apps) {
     const dir = path.join(dist, 'apps', app.slug);
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'index.html'), appPage(app, apps, studio));
+    fs.writeFileSync(path.join(dir, 'index.html'), appPage(app, apps, studio, labelsOf(structure || {}).for));
   }
   const ideaPages = writeIdeaPages(dist, ideas, apps, structure || {});
   const topicPages = writeTopicPages(dist, ideas, apps, structure || {}, studio);

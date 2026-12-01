@@ -151,6 +151,7 @@ const PAGES = {
   browse: { file: 'browse.html', data: ['data.js'] },
   topics: { file: 'topics.html', data: ['data.js'] },
   notes: { file: 'notes/index.html', data: ['notes/data.js'], pre: 'window.NOTES_MODE = true;' },
+  apps: { file: 'apps/index.html', data: ['apps-data.js'] },
 };
 
 function runPage(name, query, act) {
@@ -210,8 +211,10 @@ function runPage(name, query, act) {
 
   // What did it build?
   const counts = { card: 0, row: 0, check: 0, chip: 0, pill: 0, topiccard: 0, section: 0, jumpbarLink: 0, pagerBtn: 0, ideaLink: 0,
-    ttile: 0, whoBtn: 0, whoOn: 0, fam: 0, topicLink: 0 };
+    ttile: 0, whoBtn: 0, whoOn: 0, fam: 0, topicLink: 0, appCard: 0, shownChecks: 0 };
   document.body.walk((n) => {
+    if (n.classList.contains('app-card')) counts.appCard += 1;
+    if (n.classList.contains('check') && !n.hidden) counts.shownChecks += 1;
     if (n.classList.contains('ttile')) counts.ttile += 1;
     if (n.classList.contains('who__btn')) { counts.whoBtn += 1; if (n.getAttribute('aria-pressed') === 'true') counts.whoOn += 1; }
     if (n.classList.contains('fam')) counts.fam += 1;
@@ -236,6 +239,7 @@ function runPage(name, query, act) {
     ? document.getElementById('browse-title').textContent : '';
   counts.total = parseInt(counts.resultText, 10);
   counts.meta = document.getElementById('map-meta') ? document.getElementById('map-meta').textContent : '';
+  counts.tab = document.getElementById('tab-other') ? document.getElementById('tab-other').getAttribute('href') : '';
   counts.doc = document;
   counts.href = location.href;
   counts.log = log;
@@ -258,6 +262,12 @@ const EXPECT = {
   'next-up': (c) => c.whoBtn === built.for.length && c.fam === built.families.length && c.ttile === built.topics.length &&
     c.topicLink === built.topics.length && c.row === 6 && c.ideaLink === 6 && c.whoOn === 0 &&
     c.meta === `${apps.apps.length} apps and ${built.ideas.length} ideas, in ${built.topics.length} topics`,
+  // The Apps page: every app as a card, a box for each facet value, the
+  // ones no app carries (researchers, makers, a topic with no app) hidden.
+  apps: (c) => c.appCard === apps.apps.length && c.total === apps.apps.length && c.pagerBtn === 0 && c.chip === 0 &&
+    c.check === apps.for.length + built.topics.length + apps.kinds.length &&
+    c.shownChecks === new Set(apps.apps.flatMap((a) => a.for)).size + new Set(apps.apps.map((a) => a.topicSlug)).size + new Set(apps.apps.map((a) => a.kind)).size &&
+    c.tab === '/browse.html',
   // The owner's notes keep the old Next up page: sections by audience.
   notes: (c) => c.section >= 3 && c.card > 0 && c.jumpbarLink > 0,
   // Rows, the Built only chip, a box for every facet value, a pager.
@@ -317,6 +327,36 @@ const SCENARIOS = [
       return [on, loc.href];
     },
     check: (c) => /topic=music-and-audio/.test(c.log[0]) && !/topic=/.test(c.log[1]), why: 'expected the topic in and out of the address' },
+  // The Apps page: the same catalog on the apps.
+  { name: 'apps ?for=developers (old)', page: 'apps', query: '?for=developers',
+    check: (c) => c.total === apps.apps.filter((a) => a.for.includes('teams')).length && c.total > 0 && c.appCard === c.total &&
+      /\/apps\/index\.html\?for=teams$/.test(c.href) && c.pill === 1 && c.tab === '/browse.html?for=teams',
+    why: 'expected the apps for software teams and a rewritten address' },
+  { name: 'apps ?topic=accessibility&kind=check', page: 'apps', query: '?topic=accessibility&kind=check',
+    check: (c) => c.total === apps.apps.filter((a) => a.topicSlug === 'accessibility' && a.kind === 'check').length && c.total > 0 &&
+      c.pill === 2 && c.tab === '/browse.html?topic=accessibility',
+    why: 'expected the accessibility checkers, and the tab to carry the topic but not the kind' },
+  { name: 'apps ?q=chess', page: 'apps', query: '?q=chess',
+    check: (c) => c.total > 0 && c.total < apps.apps.length && c.tab === '/browse.html?q=chess', why: 'expected a few chess apps' },
+  { name: 'apps ?for=researchers (from ideas)', page: 'apps', query: '?for=researchers',
+    check: (c) => c.total === 0 && c.pill === 1 && c.shownChecks > 0 && /for=researchers/.test(c.href),
+    why: 'expected no apps, the filter kept and shown so it can be removed' },
+  { name: 'apps ?built=1&size=small&sort=az (ideas only)', page: 'apps', query: '?built=1&size=small&sort=az&for=learners',
+    check: (c) => /\/apps\/index\.html\?for=learners$/.test(c.href) && c.total === apps.apps.filter((a) => a.for.includes('learners')).length,
+    why: 'expected the ideas-only filters dropped from the address' },
+  { name: 'apps tick and untick a kind', page: 'apps', query: '',
+    act: (doc, loc) => {
+      const box = find(doc, (n) => n.getAttribute('data-facet') === 'kind' && n.getAttribute('value') === 'game');
+      box.checked = true; fire(box, 'change');
+      const on = [loc.href, doc.getElementById('result-count').textContent];
+      box.checked = false; fire(box, 'change');
+      return [on, loc.href];
+    },
+    check: (c) => /kind=game$/.test(c.log[0][0]) && c.log[0][1] === `${apps.apps.filter((a) => a.kind === 'game').length} apps` &&
+      !/kind=/.test(c.log[1]) && c.total === apps.apps.length,
+    why: 'expected the games, then every app' },
+  { name: 'browse tab carries search, for, topic', page: 'browse', query: '?q=quiz&for=educators&topic=assessment-and-grading&size=small&built=1',
+    check: (c) => c.tab === '/apps/?q=quiz&for=educators&topic=assessment-and-grading', why: 'expected the shared filters on the Apps tab' },
   // The topic map: who it is for narrows every count and every link.
   { name: 'next-up ?for=small-business', page: 'next-up', query: '?for=small-business',
     act: (doc) => {
@@ -375,7 +415,7 @@ const apps = readData('apps-data.js');
 const firstId = built.ideas.filter((i) => !i.placeholder)[0].id;
 
 let failures = 0;
-for (const page of ['next-up', 'browse', 'topics', 'notes']) {
+for (const page of ['next-up', 'browse', 'topics', 'notes', 'apps']) {
   try {
     const counts = runPage(page);
     const ok = EXPECT[page](counts);
@@ -401,9 +441,12 @@ const PRIVATE_KEYS = ['scores', 'scoreRationale', 'problemEvidence', 'competitor
 const leaked = built.ideas.filter((i) => PRIVATE_KEYS.some((k) => k in i) ||
   (i.mvpScope && ('buildEstimate' in i.mvpScope || 'outOfScope' in i.mvpScope)));
 const notesRaw = fs.readFileSync(path.join(DIST, 'notes', 'data.js'), 'utf8');
+// apps-data.js carries the app cards' public fields and nothing else.
+const APP_KEYS = ['slug', 'title', 'blurb', 'url', 'image', 'for', 'topic', 'topicSlug', 'family', 'kind'];
+for (const a of apps.apps) if (Object.keys(a).some((k) => !APP_KEYS.includes(k)) || !a.topic || !a.kind || !a.for.length) leaked.push(a);
 const leakOk = leaked.length === 0 && notesRaw.includes('"scores"');
 if (!leakOk) failures += 1;
-console.log(`${leakOk ? 'PASS' : 'FAIL'}  public data has no working notes (${leaked.length} leaking), notes data keeps them`);
+console.log(`${leakOk ? 'PASS' : 'FAIL'}  public data has no working notes (${leaked.length} leaking), notes data keeps them; ${apps.apps.length} apps with a topic, kind and audience`);
 
 // One structure for every idea: who it is for, kind, size (unless built) and
 // a topic family, and every topic in exactly one family.
@@ -647,7 +690,8 @@ for (const s of SCENARIOS) {
     const counts = runPage(s.page, query, s.act);
     const ok = s.check(counts, firstId);
     if (!ok) failures += 1;
-    const shown = (c) => (s.page === 'browse' ? `${c.total} ideas, ${c.row} rows` : s.page === 'next-up' ? `${c.ttile} tiles, ${c.meta}` : `card ${c.card}`);
+    const shown = (c) => (s.page === 'browse' ? `${c.total} ideas, ${c.row} rows` : s.page === 'next-up' ? `${c.ttile} tiles, ${c.meta}`
+      : s.page === 'apps' ? `${c.total} apps, ${c.appCard} cards, tab ${c.tab}` : `card ${c.card}`);
     const detail = ok ? (counts.replaced ? `to ${counts.replaced}` : shown(counts)) : `${s.why}; got ${shown(counts)}, ` +
       `title ${JSON.stringify(counts.title)}, modal ${counts.modalOpen}, redirect ${counts.replaced}, address ${counts.href}, log ${JSON.stringify(counts.log)}`;
     console.log(`${ok ? 'PASS' : 'FAIL'}  ${s.name.padEnd(30)} ${detail}`);
