@@ -776,3 +776,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-01 [code] Whole leads on 5 more idea pages (review R2-2): no sentence ends in brackets, quotes or on vs./e.g.; a fragment summary leads with the description's opening; smoke checks all leads.
 
 2026-12-01 [code] Next up is the topic map: who it is for (6 buttons, ?for=) narrows every count; 4 families with topic tiles and app images; newest 6 ideas. App topic and kind set in studio.json.
+
+2026-12-01 [code] A page per topic at /topics/<slug>/ (15): breadcrumb, built apps first, newest 24 ideas, Filter these ideas into browse; topics.html links there, old ?topic= links redirect.

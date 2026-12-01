@@ -1047,7 +1047,19 @@
   }
 
   // ---- Topics page ----
+  // Every topic, linking to its own page (/topics/<slug>/, since 1 Dec 2026).
+  // An old link that names a topic (?topic=<slug or name>) goes to that page.
+  function redirectOldTopic() {
+    var want = (params().get('topic') || '').trim().toLowerCase();
+    if (!want) return false;
+    var hit = (DATA.topics || []).filter(function (t) { return t.slug === want || t.name.toLowerCase() === want; })[0];
+    if (!hit) return false;
+    window.location.replace('/topics/' + hit.slug + '/');
+    return true;
+  }
+
   function initTopics() {
+    if (redirectOldTopic()) return;
     var host = document.getElementById('topicgrid');
     var topics = DATA.topics || [];
     var total = topics.reduce(function (a, t) { return a + t.count; }, 0);
@@ -1055,7 +1067,7 @@
       ? total + ' ideas across ' + topics.length + ' topics. Each idea has exactly one topic, so the counts add up.'
       : 'Topics have not been assigned yet.';
     topics.forEach(function (t) {
-      host.appendChild(el('a', { class: 'topiccard', href: 'browse.html?topic=' + encodeURIComponent(t.slug) }, [
+      host.appendChild(el('a', { class: 'topiccard', href: '/topics/' + encodeURIComponent(t.slug) + '/' }, [
         el('span', { class: 'topiccard__count', text: String(t.count) }),
         el('span', { class: 'topiccard__name', text: t.name }),
       ]));

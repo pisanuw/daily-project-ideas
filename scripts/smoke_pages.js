@@ -263,7 +263,7 @@ const EXPECT = {
   // Rows, the Built only chip, a box for every facet value, a pager.
   browse: (c) => c.row === 24 && c.chip === 1 && c.check === built.for.length + built.topics.length +
     built.kinds.length + built.sizes.length && c.pagerBtn > 0 && c.ideaLink === c.row && c.total === built.ideas.length,
-  topics: (c) => c.topiccard > 0,
+  topics: (c) => c.topiccard === built.topics.length && c.topicLink === built.topics.length,
 };
 
 // Scenarios that exercise what was actually added: filtering from the query
@@ -352,6 +352,13 @@ const SCENARIOS = [
     check: (c, id) => c.replaced === `/ideas/${id}/` && !c.modalOpen, why: 'expected a redirect to the idea page' },
   { name: 'browse ?idea=<first>', page: 'browse', query: null, deepLink: true,
     check: (c, id) => c.replaced === `/ideas/${id}/`, why: 'expected a redirect to the idea page' },
+  // Old links that name a topic on the topics page go to its own page.
+  { name: 'topics ?topic=accessibility (old)', page: 'topics', query: '?topic=accessibility',
+    check: (c) => c.replaced === '/topics/accessibility/', why: 'expected the topic page' },
+  { name: 'topics ?topic=<name> (old)', page: 'topics', query: '?topic=Music%20%26%20Audio',
+    check: (c) => c.replaced === '/topics/music-and-audio/', why: 'expected the topic page' },
+  { name: 'topics ?topic=nosuchtopic', page: 'topics', query: '?topic=nosuchtopic',
+    check: (c) => c.replaced === null && c.topiccard === built.topics.length, why: 'expected the topics page' },
   { name: 'topics ?idea=<first>', page: 'topics', query: null, deepLink: true,
     check: (c, id) => c.replaced === `/ideas/${id}/`, why: 'expected a redirect to the idea page' },
   { name: 'next-up ?idea=nosuchidea', page: 'next-up', query: '?idea=nosuchidea',
@@ -496,6 +503,49 @@ const pagesOk = pageProblems.length === 0;
 if (!pagesOk) failures += 1;
 console.log(`${pagesOk ? 'PASS' : 'FAIL'}  idea pages: ${ideaDirs.length} written (${builtPages} built: no original write-up allowed), ${leadsChecked} whole leads, ${pageProblems.length} problems` +
   (pageProblems.length ? `: ${pageProblems.slice(0, 4).join('; ')}` : ''));
+
+// One static page per topic (/topics/<slug>/): the shell, the breadcrumb
+// (Ideas, the family on the map, the topic), the topic's apps first, as cards
+// linking to their pages, then its newest ideas and the way into the catalog
+// with ?topic= set. Nothing from the working notes.
+const topicProblems = [];
+const topicDirs = fs.existsSync(path.join(DIST, 'topics')) ? fs.readdirSync(path.join(DIST, 'topics')) : [];
+if (topicDirs.length !== built.topics.length) topicProblems.push(`${topicDirs.length} pages for ${built.topics.length} topics`);
+const liveIdeas = built.ideas.filter((i) => !i.placeholder);
+for (const f of built.families) {
+  for (const t of f.topics) {
+    const file = path.join(DIST, 'topics', t.slug, 'index.html');
+    if (!fs.existsSync(file)) { topicProblems.push(`no page for ${t.slug}`); continue; }
+    const h = fs.readFileSync(file, 'utf8');
+    const crumbs = (h.match(/<nav class="crumbs" aria-label="Breadcrumb">([\s\S]*?)<\/nav>/) || [])[1] || '';
+    const need = [
+      [`<link rel="canonical" href="https://studio.hintwise.org/topics/${t.slug}/" />`, 'canonical'],
+      ['class="site-nav"', 'nav'], ['class="site-footer"', 'footer'],
+      [`href="/browse.html?topic=${t.slug}"`, 'filter link'],
+    ];
+    for (const [text, what] of need) if (!h.includes(text)) topicProblems.push(`${t.slug}: no ${what}`);
+    if (!(crumbs.includes('href="/next-up.html">Ideas</a>') && crumbs.includes(`href="/next-up.html#family-${f.key}"`) &&
+      crumbs.includes(`<span aria-current="page">${t.name.replace(/&/g, '&amp;')}</span>`))) topicProblems.push(`${t.slug}: breadcrumb`);
+    const wantApps = apps.apps.filter((a) => a.topicSlug === t.slug).map((a) => a.slug);
+    const gotApps = [...h.matchAll(/<h3 class="app-card__title"><a href="\/apps\/([^/]+)\/">/g)].map((m) => m[1]);
+    if (gotApps.join() !== wantApps.join()) topicProblems.push(`${t.slug}: apps ${gotApps.length}, expected ${wantApps.length}`);
+    const ideasIn = liveIdeas.filter((i) => i.topicSlug === t.slug);
+    const rows = [...h.matchAll(/<h3 class="idea-row__title"><a href="\/ideas\/([^/]+)\/">/g)].map((m) => m[1]);
+    const newest = ideasIn.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.n || 0) - (a.n || 0)).slice(0, 24).map((i) => i.id);
+    if (rows.join() !== newest.join()) topicProblems.push(`${t.slug}: ${rows.length} idea rows, expected the newest ${newest.length}`);
+    if (wantApps.length && h.indexOf('id="apps-title"') > h.indexOf('id="ideas-title"')) topicProblems.push(`${t.slug}: ideas before apps`);
+    for (const i of ideasIn) {
+      const full = notesData.ideas.find((x) => x.id === i.id) || {};
+      for (const u of [].concat((full.competitors || []).map((c) => c.url), (full.problemEvidence || []).map((e) => e.url)).filter(Boolean)) {
+        if (h.includes(u)) topicProblems.push(`${t.slug}: shows a working-notes link`);
+      }
+    }
+  }
+}
+const topicsOk = topicProblems.length === 0;
+if (!topicsOk) failures += 1;
+console.log(`${topicsOk ? 'PASS' : 'FAIL'}  topic pages: ${topicDirs.length} written, apps first, newest ideas, filter link, ${topicProblems.length} problems` +
+  (topicProblems.length ? `: ${topicProblems.slice(0, 4).join('; ')}` : ''));
 
 // The HintWise light and dark switch, copied unchanged from claude-built-apps
 // platform/src/theme (README, "The values"; scripts/theme-audit.mjs there

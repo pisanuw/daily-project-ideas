@@ -4,6 +4,8 @@
 //   apps/<slug>/index.html one page per app
 //   ideas/<id>/index.html  one page per idea (since 2026-12-01; it used to
 //                          open in a pop-up on the Next up pages)
+//   topics/<slug>/index.html one page per topic: its apps, then its ideas
+//   apps-data.js           the apps, for the topic map (web/next-up.html)
 // plus the shared navigation and footer that build.js also puts into the
 // Next up pages (web/next-up.html, browse.html, topics.html).
 //
@@ -489,6 +491,7 @@ function fmtDate(d) {
 }
 
 const ideaPath = (idea) => `/ideas/${encodeURIComponent(idea.id)}/`;
+const topicPath = (slug) => `/topics/${encodeURIComponent(slug)}/`;
 const browseHref = (key, value) => `/browse.html?${key}=${encodeURIComponent(value)}`;
 
 function clip(text, max) {
@@ -664,10 +667,10 @@ function ideaPage(idea, ctx) {
           </a>` : '<span></span>');
 
   const topicSlug = idea.topicSlug || '';
-  const famTopics = fam ? fam.topics.map((t) => t.slug).join(',') : '';
-  const crumbs = [`<a href="/browse.html">Ideas</a>`];
-  if (fam) crumbs.push(`<a href="${browseHref('topic', famTopics)}">${esc(fam.name)}</a>`);
-  if (idea.topic) crumbs.push(`<a href="${browseHref('topic', topicSlug)}">${esc(idea.topic)}</a>`);
+  // Ideas (the topic map) › the family on the map › the topic's own page.
+  const crumbs = [`<a href="/next-up.html">Ideas</a>`];
+  if (fam) crumbs.push(`<a href="/next-up.html#family-${esc(fam.key)}">${esc(fam.name)}</a>`);
+  if (idea.topic) crumbs.push(`<a href="${topicPath(topicSlug)}">${esc(idea.topic)}</a>`);
 
   const dd = (pairs) => pairs.filter((x) => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   const link = (key, value, label) => `<a href="${browseHref(key, value)}">${esc(label)}</a>`;
@@ -751,6 +754,86 @@ function writeIdeaPages(dist, ideas, apps, structure) {
   return live.length;
 }
 
+// ---- One page per topic ---------------------------------------------------------
+// /topics/<slug>/ for each of the topics (navigation redesign, 1 Dec 2026):
+// the topic's built apps first, then its newest ideas. The filters stay on
+// the browse page: "Filter these ideas" opens it with ?topic= set, which is
+// simpler than a second copy of the catalog here, and keeps this page static.
+
+const TOPIC_ROWS = 24; // one browse page's worth
+
+function topicPage(t, fam, ctx) {
+  const { L, byTopic, apps, studio } = ctx;
+  const mine = apps.filter((a) => a.topicSlug === t.slug);
+  const ideas = byTopic.get(t.name) || [];
+  const filter = browseHref('topic', t.slug);
+  const word = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const lead = mine.length
+    ? `${word(mine.length, 'app', 'apps')} built and live, and ${word(ideas.length, 'idea', 'ideas')} for what could come next.`
+    : `${word(ideas.length, 'idea', 'ideas')} for what HintWise could build next. Nothing built here yet: want to be the first?`;
+  const siblings = fam.topics.filter((x) => x.slug !== t.slug);
+  const body = `    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/next-up.html">Ideas</a> <span aria-hidden="true">&rsaquo;</span> <a href="/next-up.html#family-${esc(fam.key)}">${esc(fam.name)}</a> <span aria-hidden="true">&rsaquo;</span> <span aria-current="page">${esc(t.name)}</span></nav>
+      <header class="topic-hero">
+        <p class="eyebrow">Topic &middot; ${esc(fam.name)}</p>
+        <h1 class="topic-hero__title">${esc(t.name)}</h1>
+        <p class="topic-hero__lead">${esc(lead)}</p>
+        <p class="studio-hero__cta">
+          <a class="btn" href="${filter}">Filter these ideas</a>
+          ${mine.length ? `<a class="btn btn--quiet" href="/apps/?topic=${esc(t.slug)}">${mine.length === 1 ? 'This app' : 'These apps'} on the Apps page</a>` : `<a class="btn btn--quiet" href="${esc(mailto(`Something in ${t.name} (via HintWise Studio)`))}">Tell us what you need</a>`}
+        </p>
+      </header>
+${mine.length ? `      <section class="band band--tight" aria-labelledby="apps-title">
+        <div class="band__head"><h2 class="band__title" id="apps-title">Built and live</h2></div>
+        <div class="appgrid">
+${mine.map((a) => appCard(a, studio)).join('\n')}
+        </div>
+      </section>
+` : ''}      <section class="band band--tight" aria-labelledby="ideas-title">
+        <div class="band__head topic-ideas__head">
+          <h2 class="band__title" id="ideas-title">Ideas in ${esc(t.name)}</h2>
+          <p class="band__sub">${ideas.length > TOPIC_ROWS ? `The newest ${TOPIC_ROWS} of ${ideas.length}, built or not.` : `${ideas.length === 1 ? 'The one idea' : `All ${ideas.length}`}, newest first, built or not.`} <a href="${filter}">Filter these ideas</a> by who they are for, kind and size.</p>
+        </div>
+${ideas.length ? `        <div class="idea-rows">
+        ${ideas.slice(0, TOPIC_ROWS).map((x) => ideaRow(x, L)).join('\n        ')}
+        </div>` : '        <p class="empty">No ideas in this topic yet.</p>'}
+        ${ideas.length > TOPIC_ROWS ? `<p class="band__more"><a class="btn" href="${filter}">Filter all ${ideas.length} ideas in ${esc(t.name)} &rarr;</a></p>` : ''}
+      </section>
+${siblings.length ? `      <section class="band band--tight" aria-labelledby="near-title">
+        <div class="band__head"><h2 class="band__title" id="near-title">More in ${esc(fam.name)}</h2></div>
+        <ul class="taglist">${siblings.map((x) => `<li><a href="${topicPath(x.slug)}">${esc(x.name)}</a></li>`).join('')}</ul>
+        <p class="band__more"><a class="btn btn--quiet" href="/next-up.html">Every topic &rarr;</a></p>
+      </section>
+` : ''}    </div>
+`;
+  return page({
+    title: `${t.name} · Ideas · ${NAME}`,
+    description: clip(`${t.name}: ${lead} Software HintWise could build for you.`, 160),
+    pathname: topicPath(t.slug),
+    active: 'next-up',
+    body,
+  });
+}
+
+function writeTopicPages(dist, ideas, apps, structure, studio) {
+  const byTopic = new Map();
+  for (const i of ideas.filter((x) => !x.placeholder).sort(byNewest)) {
+    if (!byTopic.has(i.topic)) byTopic.set(i.topic, []);
+    byTopic.get(i.topic).push(i);
+  }
+  const ctx = { L: labelsOf(structure), byTopic, apps, studio };
+  let n = 0;
+  for (const fam of structure.families || []) {
+    for (const t of fam.topics) {
+      const dir = path.join(dist, 'topics', t.slug);
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'index.html'), hintwiseLinks(topicPage(t, fam, ctx)));
+      n += 1;
+    }
+  }
+  return n;
+}
+
 // ---- Entry points -------------------------------------------------------------
 
 function loadStudio(root) {
@@ -812,8 +895,9 @@ function buildStudio({ root, dist, ideas, structure }) {
     fs.writeFileSync(path.join(dir, 'index.html'), appPage(app, apps, studio));
   }
   const ideaPages = writeIdeaPages(dist, ideas, apps, structure || {});
+  const topicPages = writeTopicPages(dist, ideas, apps, structure || {}, studio);
   const missing = apps.filter((a) => !a.image).map((a) => a.slug);
-  console.log(`  Studio: home, apps page and ${apps.length} app pages (${(studio.featured || []).length} featured), ${ideaPages} idea pages`);
+  console.log(`  Studio: home, apps page and ${apps.length} app pages (${(studio.featured || []).length} featured), ${ideaPages} idea pages, ${topicPages} topic pages`);
   if (missing.length) console.log(`    no image for ${missing.join(', ')}; run node scripts/studio_media.js <claude-built-apps>`);
   return apps;
 }
