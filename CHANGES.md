@@ -768,3 +768,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-01 [code] Catalog focus (review R1-4,5,7): removing a pill, Clear all and the pager keep focus in place; Filters moves focus into the panel and back; focus ring without :has().
 
 2026-12-01 [code] Apps page audience buttons let go on a second click and show all apps again, like the browse chips (same complaint as the Built chip).
+
+2026-12-01 [code] Size labels in scope words (owner default): Small, Medium, Large, Research replace the durations on public pages; smoke test checks it; BRIEFING line added.

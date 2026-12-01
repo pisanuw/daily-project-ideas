@@ -129,11 +129,14 @@ const KINDS = [
 ];
 
 // The size of a first version, from the complexity tier. A built idea has none.
+// Public pages say it in scope words, never as a duration (owner's default,
+// 2026-12-01): an effort label tells a possible client the work is quick and
+// cheap. The keys stay the tier keys, so browse links keep working.
 const SIZES = [
-  { key: 'weekend', label: 'A weekend' },
-  { key: '1-2-weeks', label: 'One to two weeks' },
-  { key: 'multi-week', label: 'Several weeks' },
-  { key: 'research', label: 'Open-ended' },
+  { key: 'weekend', label: 'Small' },
+  { key: '1-2-weeks', label: 'Medium' },
+  { key: 'multi-week', label: 'Large' },
+  { key: 'research', label: 'Research' },
 ];
 
 function kindOf(category) {

@@ -435,6 +435,30 @@ if (!themeOk) failures += 1;
 console.log(`${themeOk ? 'PASS' : 'FAIL'}  theme switch on ${htmlFiles.length} pages, ${themeProblems.length} problems` +
   (themeProblems.length ? `: ${themeProblems.slice(0, 4).join('; ')}` : ''));
 
+// Sizes are scope words on public pages, never a duration (owner's default,
+// 2026-12-01): the facet, the row tags and the labels box take their words
+// from data.js, and none of them may say "A weekend", "One to two weeks" or
+// "Several weeks". The owner's notes keep the effort tiers.
+const SIZE_WORDS = ['Small', 'Medium', 'Large', 'Research'];
+const DURATIONS = ['A weekend', 'One to two weeks', 'Several weeks'];
+const sizeProblems = [];
+for (const s of built.sizes || []) if (!SIZE_WORDS.includes(s.label)) sizeProblems.push(`data.js size label "${s.label}"`);
+const publicJs = fs.readFileSync(path.join(DIST, 'app.js'), 'utf8');
+for (const d of DURATIONS) if (publicJs.includes(d)) sizeProblems.push(`app.js says "${d}"`);
+let sizeLabels = 0;
+for (const f of htmlFiles.filter((x) => !path.relative(DIST, x).startsWith('notes'))) {
+  const h = fs.readFileSync(f, 'utf8');
+  for (const m of h.matchAll(/class="tag tag--size">([^<]*)<|href="\/browse\.html\?size=[^"]*">([^<]*)</g)) {
+    sizeLabels += 1;
+    const word = m[1] || m[2];
+    if (!SIZE_WORDS.includes(word) || DURATIONS.includes(word)) sizeProblems.push(`${path.relative(DIST, f)}: size "${word}"`);
+  }
+}
+const sizeOk = sizeProblems.length === 0 && sizeLabels > 0;
+if (!sizeOk) failures += 1;
+console.log(`${sizeOk ? 'PASS' : 'FAIL'}  sizes in scope words: ${sizeLabels} size labels on public pages, ${sizeProblems.length} durations` +
+  (sizeProblems.length ? `: ${sizeProblems.slice(0, 4).join('; ')}` : ''));
+
 // The HintWise Studio pages are static HTML written by build-studio.js.
 const home = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 const appsHtml = fs.readFileSync(path.join(DIST, 'apps', 'index.html'), 'utf8');
