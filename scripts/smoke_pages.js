@@ -737,9 +737,14 @@ const appsHtml = fs.readFileSync(path.join(DIST, 'apps', 'index.html'), 'utf8');
 const appCards = (appsHtml.match(/class="app-card"/g) || []).length;
 const appPages = fs.readdirSync(path.join(DIST, 'apps'), { withFileTypes: true }).filter((d) => d.isDirectory()).length;
 const features = (home.match(/class="feature"/g) || []).length;
-const studioOk = features === 6 && appCards >= built.ideas.filter((i) => i.implemented).length && appPages === appCards;
+// The home page's audience tiles use the catalogs' words (owner's default,
+// 1 Dec 2026): Software teams, not Developers, still linking to ?for=teams.
+const tiles = [...home.matchAll(/<a class="tile" href="([^"]*)">\s*<span class="tile__label">([^<]*)<\/span>/g)].map((m) => [m[1], m[2]]);
+const teamsTile = tiles.find((t) => t[1] === 'Software teams');
+const tilesOk = tiles.length === 4 && !!teamsTile && teamsTile[0] === '/apps/?for=teams' && !tiles.some((t) => t[1] === 'Developers');
+const studioOk = features === 6 && appCards >= built.ideas.filter((i) => i.implemented).length && appPages === appCards && tilesOk;
 if (!studioOk) failures += 1;
-console.log(`${studioOk ? 'PASS' : 'FAIL'}  studio: ${features} featured on home, ${appCards} app cards, ${appPages} app pages`);
+console.log(`${studioOk ? 'PASS' : 'FAIL'}  studio: ${features} featured on home, ${appCards} app cards, ${appPages} app pages, audience tiles ${tiles.map((t) => t[1]).join(', ')}`);
 const oldLinks = [home, appsHtml, fs.readFileSync(path.join(DIST, 'data.js'), 'utf8')]
   .join('\n').match(/https?:\/\/[a-z0-9-]+\.pisan\.me/g) || [];
 if (oldLinks.length) failures += 1;

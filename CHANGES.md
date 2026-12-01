@@ -788,3 +788,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-01 [code] Apps search reads each app's "who it is for" sentence again, as main did (review R3-2): shop finds 5 apps, students 4, teachers 1, the same as main; smoke checks all three.
 
 2026-12-01 [code] The menu says Ideas, not Next up (owner default): nav, footer, eyebrows, and the map's title and heading on every page; the address stays /next-up.html; smoke checks it.
+
+2026-12-01 [code] Home audience tile Developers is now Software teams, as in the catalogs (owner default), still linking to /apps/?for=teams; app pages say "More for software teams" too.
