@@ -6,6 +6,7 @@
 //                          open in a pop-up on the Next up pages)
 //   topics/<slug>/index.html one page per topic: its apps, then its ideas
 //   apps-data.js           the apps, for the topic map (web/next-up.html)
+//   sitemap.xml, robots.txt every public page, and where the sitemap is
 // plus the shared navigation and footer that build.js also puts into the
 // Next up pages (web/next-up.html, browse.html, topics.html).
 //
@@ -863,6 +864,36 @@ function writeTopicPages(dist, ideas, apps, structure, studio) {
   return n;
 }
 
+// ---- Sitemap and robots.txt --------------------------------------------------------
+// Every public page, so search engines find the idea, topic and app pages
+// (most are reached only through the catalog's scripts): home, the Apps page
+// and each app, Next up (the topic map), browse, topics and each topic, each
+// idea. Never the owner's notes (/notes/, behind a password and noindex),
+// which robots.txt does not name either.
+
+function sitemapPaths(apps, ideas, structure) {
+  const paths = ['/', '/apps/', ...apps.map((a) => `/apps/${a.slug}/`), '/next-up.html', '/browse.html', '/topics.html'];
+  for (const f of (structure && structure.families) || []) for (const t of f.topics) paths.push(topicPath(t.slug));
+  for (const i of ideas.filter((x) => !x.placeholder)) paths.push(ideaPath(i));
+  return paths;
+}
+
+function writeSitemap(dist, paths) {
+  const urls = paths.map((p) => `  <url><loc>${esc(SITE + p)}</loc></url>`).join('\n');
+  fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`);
+  fs.writeFileSync(path.join(dist, 'robots.txt'), `# ${NAME}
+User-agent: *
+Allow: /
+
+Sitemap: ${SITE}/sitemap.xml
+`);
+  return paths.length;
+}
+
 // ---- Entry points -------------------------------------------------------------
 
 function loadStudio(root) {
@@ -925,8 +956,9 @@ function buildStudio({ root, dist, ideas, structure }) {
   }
   const ideaPages = writeIdeaPages(dist, ideas, apps, structure || {});
   const topicPages = writeTopicPages(dist, ideas, apps, structure || {}, studio);
+  const mapped = writeSitemap(dist, sitemapPaths(apps, ideas, structure));
   const missing = apps.filter((a) => !a.image).map((a) => a.slug);
-  console.log(`  Studio: home, apps page and ${apps.length} app pages (${(studio.featured || []).length} featured), ${ideaPages} idea pages, ${topicPages} topic pages`);
+  console.log(`  Studio: home, apps page and ${apps.length} app pages (${(studio.featured || []).length} featured), ${ideaPages} idea pages, ${topicPages} topic pages; sitemap.xml with ${mapped} pages`);
   if (missing.length) console.log(`    no image for ${missing.join(', ')}; run node scripts/studio_media.js <claude-built-apps>`);
   return apps;
 }

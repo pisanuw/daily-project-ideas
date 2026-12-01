@@ -780,3 +780,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-01 [code] A page per topic at /topics/<slug>/ (15): breadcrumb, built apps first, newest 24 ideas, Filter these ideas into browse; topics.html links there, old ?topic= links redirect.
 
 2026-12-01 [code] Apps page gets the browse catalog: who it is for, topic by family, kind, search, counts, pills, Filters on phones; Apps / Ideas tabs carry search, for, topic; ?for=developers works.
+
+2026-12-01 [code] sitemap.xml with every public page (802: home, apps, Next up, browse, topics, each app, topic and idea) and robots.txt pointing at it; neither names /notes/; smoke checks both.

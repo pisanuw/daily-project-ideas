@@ -629,6 +629,35 @@ if (!themeOk) failures += 1;
 console.log(`${themeOk ? 'PASS' : 'FAIL'}  theme switch on ${htmlFiles.length} pages, ${themeProblems.length} problems` +
   (themeProblems.length ? `: ${themeProblems.slice(0, 4).join('; ')}` : ''));
 
+// sitemap.xml names every public page once, each one a file in dist/, and
+// never the owner's notes; robots.txt points at it and does not name them.
+const siteProblems = [];
+const sitemap = fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
+const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, '&'));
+if (!/^<\?xml version="1.0" encoding="UTF-8"\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/.test(sitemap)) siteProblems.push('not a sitemap');
+const fileOf = (u) => {
+  const p = decodeURIComponent(u.replace('https://studio.hintwise.org', ''));
+  return path.join(DIST, p.endsWith('/') ? `${p}index.html` : p);
+};
+for (const u of locs) {
+  if (!u.startsWith('https://studio.hintwise.org/')) siteProblems.push(`off-site ${u}`);
+  if (/\/notes(\/|$)/.test(u)) siteProblems.push(`names the notes: ${u}`);
+  if (!fs.existsSync(fileOf(u))) siteProblems.push(`no page for ${u}`);
+}
+if (new Set(locs).size !== locs.length) siteProblems.push('a page twice');
+const publicPages = htmlFiles.filter((f) => !path.relative(DIST, f).startsWith('notes'));
+const mappedFiles = new Set(locs.map(fileOf));
+for (const f of publicPages) if (!mappedFiles.has(f)) siteProblems.push(`not in the sitemap: ${path.relative(DIST, f)}`);
+const wantPages = 1 + 1 + apps.apps.length + 3 + built.topics.length + built.ideas.length;
+if (locs.length !== wantPages) siteProblems.push(`${locs.length} pages, expected ${wantPages}`);
+const robots = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
+if (!/^Sitemap: https:\/\/studio\.hintwise\.org\/sitemap\.xml$/m.test(robots)) siteProblems.push('robots.txt has no Sitemap line');
+if (/notes/i.test(robots) || /^Disallow: \/$/m.test(robots)) siteProblems.push('robots.txt names the notes or blocks the site');
+const siteOk = siteProblems.length === 0;
+if (!siteOk) failures += 1;
+console.log(`${siteOk ? 'PASS' : 'FAIL'}  sitemap.xml: ${locs.length} pages (${publicPages.length} public HTML files), robots.txt points at it, ${siteProblems.length} problems` +
+  (siteProblems.length ? `: ${siteProblems.slice(0, 4).join('; ')}` : ''));
+
 // Sizes are scope words on public pages, never a duration (owner's default,
 // 2026-12-01): the facet, the row tags and the labels box take their words
 // from data.js, and none of them may say "A weekend", "One to two weeks" or
