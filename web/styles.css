@@ -498,7 +498,15 @@ button { font-family: inherit; font-size: inherit; line-height: inherit; color: 
   letter-spacing: 0.05em;
   min-width: 56px;
 }
+/* Toggle chips. The old hover gave an off chip the accent border while the
+   pointer stayed on it, and a phone's tap highlight stayed blue, so a chip
+   clicked off still looked on (owner, 1 Dec 2026). Now hover applies only
+   where a pointer can hover, the tap highlight is off, and "on" is filled
+   with a tick, which no hover or focus state looks like. */
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: var(--bg-soft);
   color: var(--text-dim);
   border: 1px solid var(--border);
@@ -507,9 +515,14 @@ button { font-family: inherit; font-size: inherit; line-height: inherit; color: 
   font-size: 0.82rem;
   font-family: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.chip:hover { color: var(--text); border-color: var(--accent); }
-.chip.is-on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+@media (hover: hover) {
+  .chip:not([aria-pressed="true"]):hover { color: var(--text); border-color: var(--text-faint); }
+  .chip[aria-pressed="true"]:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+}
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.chip[aria-pressed="true"]::before { content: "\2713"; font-weight: 700; }
 
 .controls__meta {
   margin: 14px 0 0;
@@ -696,8 +709,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, video:focus-visible 
 .appbar .search { flex: 1 1 260px; max-width: 360px; }
 .appbar .search__input { width: 100%; }
 .seg { display: flex; gap: 6px; flex-wrap: wrap; }
-.seg button { background: transparent; color: var(--text-dim); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: 0.9rem; cursor: pointer; }
-.seg button:hover { color: var(--text); border-color: var(--text-faint); }
+.seg button { background: transparent; color: var(--text-dim); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: 0.9rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { .seg button:not([aria-pressed="true"]):hover { color: var(--text); border-color: var(--text-faint); } }
 .seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .appbar__count { color: var(--text-faint); font-size: 0.9rem; margin: 10px 0 0; }
 .appgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 40px 28px; }
@@ -877,7 +890,8 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
 .appbar { border-bottom-color: transparent; box-shadow: 0 1px 0 color-mix(in srgb, var(--border) 70%, transparent); }
 .search__input { border-radius: 999px; min-height: 46px; padding-left: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); border-color: transparent; }
 .seg button { min-height: 44px; padding: 8px 16px; background: var(--card); }
-.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.seg button[aria-pressed="true"]::before { content: "\2713"; margin-right: 6px; }
 .chip, .jumpbar__link, .section__toggle, .pager__btn { min-height: 40px; }
 .pager__btn, .fold-btn { border-radius: 999px; }
 

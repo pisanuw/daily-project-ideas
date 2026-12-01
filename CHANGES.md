@@ -752,3 +752,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-11-30 [doc] Created ideas/2026-11-30.json (schemaVersion 3, 5 ideas): Landlord (19, prov.), Code-Demo (19, prov.), PLSL (18, prov.), Storyline (18, prov.), Acceptance (17, prov., wildcard)
 
 2026-11-30 [code] Heard-As Check launched: implemented.json entry, studio.json app and web/media/heard-as-check.jpg (live at heard-as-check.hintwise.org since the combined release of m4 to m7).
+
+2026-12-01 [code] Chips fixed (owner: Built chip seemed stuck on): hover only where a pointer hovers, no tap highlight, on state filled with a tick; same for the Apps page buttons.

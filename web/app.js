@@ -672,7 +672,7 @@
       if (!opts.length) return;
       var row = el('div', { class: 'filterrow' }, [el('span', { class: 'filterrow__label', text: f.label })]);
       opts.forEach(function (o) {
-        var chip = el('button', { class: 'chip', type: 'button', 'data-key': f.key, 'data-value': o.value, text: o.label });
+        var chip = el('button', { class: 'chip', type: 'button', 'aria-pressed': 'false', 'data-key': f.key, 'data-value': o.value, text: o.label });
         chip.addEventListener('click', function () {
           var change = {};
           change[f.key] = params().get(f.key) === o.value ? '' : o.value;
@@ -723,7 +723,6 @@
 
     document.querySelectorAll('.chip').forEach(function (chip) {
       var on = p.get(chip.getAttribute('data-key')) === chip.getAttribute('data-value');
-      chip.classList.toggle('is-on', on);
       chip.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
 
