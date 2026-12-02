@@ -717,3 +717,8 @@
 | 2026-12-01 | Workshop Agent Passes: Capped, Expiring Coding-Assistant Keys for a Whole Class | EdTech: Higher Ed | Multi-week | 16 | provisional, wildcard |  |
 | 2026-12-01 | Every Call on the Client Timeline: RingCentral to Karbon for Small Accounting Firms | Small Business Ops | Multi-week | 16 | provisional |  |
 | 2026-12-01 | Term Puzzle Season: Per-Player Coding Puzzles on Your Own Calendar | EdTech: Higher Ed | Multi-week | 17 | provisional |  |
+| 2026-12-02 | Proof Pack: Before-and-After Evidence for Accessibility Fix Jobs | Accessibility & Compliance | Multi-week | 18 | provisional |  |
+| 2026-12-02 | Network Access Watch for Shopify App Developers | Developer Tool | Multi-week | 17 | provisional |  |
+| 2026-12-02 | Connect Money-Math Check for Marketplaces Built with AI App Builders | Small Business Ops | Multi-week | 17 | provisional |  |
+| 2026-12-02 | Legacy Key Readiness Check for Supabase Client Apps | Developer Tool | Weekend MVP | 15 | provisional |  |
+| 2026-12-02 | Spoken Playtest: Screen-Reader Transcripts for Web Story Engines | Creative & Prosumer | Multi-week | 17 | provisional, wildcard |  |
