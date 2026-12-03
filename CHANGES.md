@@ -804,3 +804,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-01 [doc] Extra run (random sources A15 A4 B6 C1 B2) added 2 ideas to ideas/2026-12-01.json: Every Call on the Client Timeline (16, prov.), Term Puzzle Season (17, prov., fun)
 
 2026-12-02 [doc] Created ideas/2026-12-02.json (schemaVersion 3, 5 ideas): Proof Pack (18, prov.), Host Watch (17, prov.), Money-Math (17, prov.), Key Check (15, prov.), Playtest (17, prov., wildcard)
+
+2026-12-03 [doc] Created ideas/2026-12-03.json (schemaVersion 3, 4 ideas): Square Statements (18, prov.), Manager Audit Pack (16, prov.), JobAdder Packs (15, prov.), Hard-Caller (17, prov., wildcard)

@@ -722,3 +722,7 @@
 | 2026-12-02 | Connect Money-Math Check for Marketplaces Built with AI App Builders | Small Business Ops | Multi-week | 17 | provisional |  |
 | 2026-12-02 | Legacy Key Readiness Check for Supabase Client Apps | Developer Tool | Weekend MVP | 15 | provisional |  |
 | 2026-12-02 | Spoken Playtest: Screen-Reader Transcripts for Web Story Engines | Creative & Prosumer | Multi-week | 17 | provisional, wildcard |  |
+| 2026-12-03 | Aging Statements and AP-Ready Invoices for Square Invoices Sellers | Small Business Ops | Multi-week | 18 | provisional |  |
+| 2026-12-03 | Audit Pack for Manager.io | Small Business Ops | Multi-week | 16 | provisional |  |
+| 2026-12-03 | Chase-and-Pack for Small Healthcare Recruitment Agencies on JobAdder | Accessibility & Compliance | Multi-week | 15 | provisional |  |
+| 2026-12-03 | Hard-Caller Check: Accessibility Test Calls for AI Phone Receptionists | Accessibility & Compliance | Multi-week | 17 | provisional, wildcard |  |

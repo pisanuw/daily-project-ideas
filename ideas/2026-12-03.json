@@ -1,0 +1,1431 @@
+{
+  "date": "2026-12-03",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Aging Statements and AP-Ready Invoices for Square Invoices Sellers",
+      "slug": "aging-statements-for-square-invoices",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Keeps each customer's statement history, statement day, accounts-payable address and PO number, and comes back to them every month.",
+          "connected": "Reads the seller's own Square invoices and customers through Square OAuth.",
+          "unattended": "A monthly statement run, a webhook-driven PDF delivery when an invoice is published, and token refresh every 7 days.",
+          "engine": "Statement maths: opening balance, partial payments, refunds, cancellations and payments recorded in the Dashboard, sorted into aging buckets.",
+          "shared": "The seller sets it up; the customer and its accounts-payable office receive the statements and PDFs."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One customer, one statement",
+          "delivers": "Connect Square by OAuth, pick a customer, and download a statement PDF of their open invoices in aging buckets.",
+          "acceptance": "On a sandbox seller with 5 invoices of mixed status, the statement totals match Square to the cent; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Statement engine",
+          "delivers": "Opening balance, partial payments, refunds, cancellations and payments recorded outside Square, with current, 1-30, 31-60, 61-90 and 90+ buckets.",
+          "acceptance": "Twelve edge-case fixtures pass, including a partial payment, a refund, a cancelled invoice and a check recorded in the Dashboard."
+        },
+        {
+          "n": 3,
+          "title": "Monthly statement run",
+          "delivers": "Opted-in customers get a statement email and PDF on their statement day, with pay links that go through the app and fetch a fresh Square link when clicked.",
+          "acceptance": "A scheduled sandbox run sends the statements, and an old statement's pay link still opens a working payment page."
+        },
+        {
+          "n": 4,
+          "title": "AP-ready invoice PDFs",
+          "delivers": "When an invoice is published, the app emails its own PDF of it, with the customer's PO number, to the customer's accounts-payable mailbox.",
+          "acceptance": "The email arrives within 15 minutes with the invoice number, lines, tax, total, due date, PO number and pay link."
+        },
+        {
+          "n": 5,
+          "title": "Customer settings and health",
+          "delivers": "Per-customer AP address, PO number, statement day and a link to the customer's Square project; token refresh and a failure email to the seller.",
+          "acceptance": "An expired token triggers the seller alert, and changing a customer's AP address changes the next delivery."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, phone layout, tagged and accessible PDFs, keyboard and screen-reader pass, walkthrough test on the sandbox.",
+          "acceptance": "The walkthrough runs from connecting Square to a sent statement; axe reports no serious issues; the PDFs pass a tagged-PDF check."
+        }
+      ],
+      "summary": "For small service businesses that invoice the same customers every month through Square: a monthly statement with aging for each customer, and each invoice sent as a PDF with its PO number to the customer's accounts-payable mailbox.",
+      "public": {
+        "summary": "A monthly statement for every customer you invoice again and again, and each new invoice delivered as a PDF to their accounts office.",
+        "problem": "Your regular customers keep asking what they owe. Each invoice goes out on its own, so you dig through old invoices and type up balances by hand, and the schools and offices you bill want a statement and a PDF with their purchase-order number, not a link.",
+        "forWhom": "Small service businesses and suppliers that invoice the same customers every month: cleaners, caterers, maintenance and trade firms, and tutors and studios billing schools, offices and property managers.",
+        "benefits": [
+          "A statement showing what is current and what is overdue goes out each month by itself",
+          "Accounts offices receive every invoice as a PDF with their purchase-order number",
+          "Every pay link in a statement still works when it is clicked",
+          "You keep invoicing exactly as you do now",
+          "Fewer 'what do we owe you?' calls and faster payment from institutions"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Square sellers who bill the same customers repeatedly have no customer statement: customers cannot see what they owe across invoices, institutions want a statement and a PDF invoice with their PO number, and sellers download PDFs and type up balances by hand.",
+      "description": "The seller connects Square once. Each month, every opted-in customer gets a statement PDF and email with a running balance and every open invoice in aging buckets (current, 1-30, 31-60, 61-90, 90+), with pay links that go through the app and fetch a fresh Square payment link when clicked. When an invoice is published, the app emails its own PDF of it, with the PO number the seller stored for that customer, to the customer's accounts-payable mailbox. For a live view of their invoices, customers are pointed to the seller's free Square project for them; the app builds no sign-in portal of its own.",
+      "targetCustomer": "Small service businesses and suppliers on Square Invoices that bill the same customers every month, often institutions, offices and property managers with accounts-payable offices.",
+      "buyer": "The owner or office manager, as a monthly subscription from the business's own budget.",
+      "whyNow": "Square shipped no customer statement or invoice portal in 2026 (its feature log and 'What's New' posts from May to November mention only surcharges, tipping and card checks for invoices), sellers asked again in September 2026, and Square's API still cannot attach a PDF to its invoice emails.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20depth%2C%20author.rank.name%2C%20kudos.sum(weight)%20FROM%20messages%20WHERE%20topic.id%20IN%20(%27849351%27%2C%27848866%27)%20ORDER%20BY%20post_time%20ASC%20LIMIT%2030",
+          "source": "community.squareup.com",
+          "author": "poster A",
+          "date": "2026-09-01",
+          "kind": "complaint",
+          "summary": "A seller asks for a portal where customers see all paid and unpaid Square invoices (6 kudos); four sellers agree, one of whom pays for BILL's portal for institutional clients (topic 848866)."
+        },
+        {
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20subject%2C%20body%2C%20post_time%2C%20author.id%2C%20author.rank.name%2C%20kudos.sum(weight)%20FROM%20messages%20WHERE%20id%20IN%20(%27852374%27%2C%27852519%27%2C%27850655%27%2C%27825581%27%2C%27694986%27%2C%27610235%27%2C%27852405%27)",
+          "source": "community.squareup.com",
+          "author": "poster B",
+          "date": "2026-10-08",
+          "kind": "complaint",
+          "summary": "A retailer on house accounts says adding an invoice cancels and merges the earlier open invoices, so customers are unsure what they owe (message 850655)."
+        },
+        {
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20author.rank.name%20FROM%20messages%20WHERE%20id%20IN%20(%27644527%27%2C%27833508%27%2C%27819329%27%2C%27799197%27%2C%27697640%27%2C%27813665%27)",
+          "source": "community.squareup.com",
+          "author": "poster C",
+          "date": "2026-01-31",
+          "kind": "complaint",
+          "summary": "The 'Customer Account Statements' idea, asked by 11 sellers from 2023-03-17 to 2026-01-31; Square staff wrote in 2023 that there is no specific feature to send an account statement (idea 644527)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Square Projects",
+          "url": "https://squareup.com/help/us/en/article/7677-create-projects-with-square-invoices-plus",
+          "price": "Included in Square Invoices Free and Plus",
+          "gap": "A shared page per project with optional customer sign-in, invoices and recurring series linked by hand; no statement, aging, PDF or AP delivery."
+        },
+        {
+          "name": "Square house accounts",
+          "url": "https://squareup.com/help/us/en/article/8034",
+          "price": "Free",
+          "gap": "Attaches a balance statement PDF to recurring invoices for house-account customers only; reissuing merges open invoices; no aging."
+        },
+        {
+          "name": "Square invoice additional recipients",
+          "url": "https://squareup.com/help/us/en/article/6105",
+          "price": "Free",
+          "gap": "Up to 8 recipients get a link, not a PDF attachment."
+        },
+        {
+          "name": "Square Invoices Plus",
+          "url": "https://squareup.com/us/en/invoices/pricing",
+          "price": "$49 a month per location",
+          "gap": "Payment schedules and templates; no customer statement in the plan list."
+        },
+        {
+          "name": "Zoho Invoice",
+          "url": "https://www.zoho.com/invoice/help/online-payments/square.html",
+          "price": "Free plan; no Zoho fee for Square payments",
+          "gap": "Has a customer portal, with Square only as the payment gateway: the seller must move invoicing off Square."
+        },
+        {
+          "name": "BILL",
+          "url": "https://www.bill.com/product/pricing",
+          "price": "From $49 per user a month",
+          "gap": "A separate invoicing system with a client portal; no Square integration listed."
+        }
+      ],
+      "keyFeatures": [
+        "Monthly statement PDF and email with aging buckets",
+        "Pay links that always open a fresh Square payment page",
+        "Each new invoice emailed as a PDF with the customer's PO number to its AP mailbox",
+        "Per-customer AP address, PO number and statement day",
+        "Works alongside Square Invoices with no change to how the seller invoices"
+      ],
+      "mvpScope": {
+        "features": [
+          "Square OAuth",
+          "Statement PDF with aging",
+          "Monthly statement email",
+          "AP-mailbox PDF delivery with PO number"
+        ],
+        "outOfScope": [
+          "A customer sign-in portal (Square Projects covers it)",
+          "Recording payments back into Square",
+          "Estimates and recurring invoice setup"
+        ],
+        "buildEstimate": "About 2 weeks"
+      },
+      "techStack": "React + Vite, Supabase (accounts and per-seller settings), backend-hub on Render for Square OAuth, webhooks and PDF rendering, scheduled jobs, transactional email.",
+      "pricing": {
+        "model": "Monthly subscription per Square location",
+        "pricePoint": "About $12 to $19 a month",
+        "rationale": "Well below BILL's $49 per user and Square Invoices Plus at $49 a location; one seller already pays BILL for a portal for institutional clients."
+      },
+      "revenueSketch": "Estimate: 150 sellers at $15 a month is about $2,250 MRR; depends on search traffic, since Square's community bars promotion and its App Marketplace is paused for new partners.",
+      "distribution": "Search: a small exact-match ad test and help pages answering 'customer statement Square invoices'. The Square Community is not a channel: its Code of Conduct says 'Don't promote your own products or services unprompted.' and 'Unsolicited private messages are a direct violation of this policy.' (https://community.squareup.com/t5/Community-Resources/Square-Community-Code-of-Conduct/ta-p/723469). Square's App Marketplace has paused new partners; an unlisted OAuth app needs no listing.",
+      "validationTest": {
+        "method": "With no outreach: a landing page with a waitlist and a price button, and a 3-week exact-match search-ad test on 'square invoice statement', 'square customer statement' and 'square house account statement', after checking their monthly volumes.",
+        "successCriteria": "8% or more of visitors join the waitlist with a business email and their invoice volume, 3 or more press the price button, and the query set has 500 or more monthly US searches.",
+        "cost": "About $150 in ads plus a domain."
+      },
+      "moat": "Thin: correct statement maths for Square's invoice states and AP-ready delivery; Square could ship statements, and a developer appears to be validating a PDF-attachment tool.",
+      "compliance": [
+        "Accessibility: statements and invoice PDFs should be tagged and readable, and the settings pages should meet WCAG 2.1 AA; public-school customers may ask for it.",
+        "Vendor terms: Square's Developer Terms apply (data use, token storage, no 'Square' in the product name).",
+        "GDPR: only if sellers outside the US are served.",
+        "FERPA and COPPA do not apply: invoices go to adults and institutions; keep student names out of line items."
+      ],
+      "risks": [
+        {
+          "risk": "Square ships customer statements.",
+          "mitigation": "Keep the build small; lead with aging and AP delivery, which go beyond a statement."
+        },
+        {
+          "risk": "Sellers find Square Projects or house accounts good enough.",
+          "mitigation": "The landing page shows automatic monthly statements and AP delivery; the price-button test measures demand."
+        },
+        {
+          "risk": "AP offices insist on Square's own PDF, which the API does not provide.",
+          "mitigation": "Match Square's layout and test acceptance with waitlist sellers."
+        },
+        {
+          "risk": "Square's pay links are temporary and its tokens expire.",
+          "mitigation": "Route pay links through the app to fetch a fresh one on click; refresh tokens every 7 days and alert the seller on failure."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "One five-seller thread inside 180 days (topic 848866, 2026-09-01) and one related complaint inside 90 days (message 850655, 2026-10-08), on top of requests since 2022 (https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20author.rank.name%20FROM%20messages%20WHERE%20id%20IN%20(%27644527%27%2C%27833508%27%2C%27819329%27%2C%27799197%27%2C%27697640%27%2C%27813665%27)); not 'multiple recent'.",
+        "willingnessToPay": "One seller in the 2026-09-01 thread pays for BILL's client portal for institutions (https://www.bill.com/product/pricing, from $49 per user a month); no paid job for Square sellers.",
+        "reachability": "The buyers are not CS educators; search only, since the community bars unprompted promotion (https://community.squareup.com/t5/Community-Resources/Square-Community-Code-of-Conduct/ta-p/723469) and the App Marketplace is paused.",
+        "competitiveGap": "Free Square Projects gives a signed-in page of linked invoices (https://squareup.com/help/us/en/article/7677-create-projects-with-square-invoices-plus), house accounts attach balance statements, and free Zoho Invoice has a portal with Square as gateway; nothing builds aging statements or AP PDFs from Square Invoices.",
+        "feasibility": "The Invoices API lists invoices with status, due dates and a temporary public link, but has no PDF download or attachment access, so the app renders its own PDFs (https://developer.squareup.com/docs/invoices-api/overview.md); tokens need refreshing every 7 days (https://developer.squareup.com/docs/oauth-api/refresh-revoke-limit-scope.md).",
+        "complianceBurden": "Business contacts and invoice amounts only, under Square's developer terms (https://developer.squareup.com/forums/t/28547.json); no students or minors."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 19 to 18 (competitiveGap 3 to 2). Square shipped no statement or customer invoice portal in 2026 (https://squareup.com/us/en/feature-log?audience=SERVICES and the What's New posts of May to November), so the statement gap is real. But free Square Projects already gives a customer a signed-in page of the invoices and recurring series linked to a project (https://squareup.com/help/us/en/article/7677-create-projects-with-square-invoices-plus), house accounts attach balance statements (https://squareup.com/help/us/en/article/8034), and free Zoho Invoice has a portal with Square as the gateway, so the idea drops its own portal and keeps monthly aging statements and AP-ready PDFs with PO numbers. The QuickBooks Freelancer job the research cited never mentions Square and was dropped; willingnessToPay rests on the seller who pays for BILL. Square's API cannot read invoice attachments or provide its PDF, and custom fields need Invoices Plus, so PDFs and PO numbers live in the app; pay links are temporary, so statements link through the app."
+      },
+      "inspiredBy": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20depth%2C%20author.rank.name%2C%20kudos.sum(weight)%20FROM%20messages%20WHERE%20topic.id%20IN%20(%27849351%27%2C%27848866%27)%20ORDER%20BY%20post_time%20ASC%20LIMIT%2030",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4",
+          "only one evidence page: the Square community's search API serves every item"
+        ],
+        "closedBy": "The search-ad and landing-page test: 3 or more price-button clicks and 8% waitlist conversion from Square sellers would support willingnessToPay 4 with the BILL user; two more dated seller complaints within 90 days, for example on the community's new site from 2026-12-16, would raise pain to 4."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Audit Pack for Manager.io",
+      "slug": "audit-pack-for-manager-io",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": false,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "connected": "Opens the customer's own Manager backup file (taken with attachments) in the browser; nothing is sent to a server.",
+          "engine": "Matches attachment records to transactions by object id and SHA-256, filters by period and type, flags larger transactions with no document, and reconciles files listed against files found in the backup.",
+          "shared": "The owner makes the pack and the outside accountant or auditor receives it, with an index they can follow."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Open a backup, see its documents",
+          "delivers": "In the browser, open a Manager Desktop backup taken with attachments and list one period's transactions with their attachment counts.",
+          "acceptance": "On a sample backup, every attachment record is listed and matched to a file by SHA-256, with unmatched records shown; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Period pack",
+          "delivers": "Download a zip for a chosen period and transaction types, foldered by type and reference, with an index CSV (date, reference, counterparty, amount, file names).",
+          "acceptance": "A sample period exports every matched file once, and the index rows match the transactions."
+        },
+        {
+          "n": 3,
+          "title": "Missing-document check",
+          "delivers": "A list of transactions above a chosen amount with no document, and of records whose file is absent from the backup.",
+          "acceptance": "A fixture with seeded gaps flags all of them and nothing else."
+        },
+        {
+          "n": 4,
+          "title": "Accountant-ready index",
+          "delivers": "A PDF cover sheet and index for the accountant, plus a reconciliation summary (records, files found, files missing).",
+          "acceptance": "The PDF lists every file in the zip with its transaction, and the totals match the CSV."
+        },
+        {
+          "n": 5,
+          "title": "Free scan, paid export",
+          "delivers": "Sign in, a free scan with the missing-document list, and a one-off purchase that unlocks the export for one business, with an emailed receipt.",
+          "acceptance": "A test purchase unlocks the export for that business only; the scan works without paying."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, streaming for large backups, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A 2 GB sample backup processes in a laptop browser without running out of memory; axe reports no serious issues; the walkthrough passes."
+        }
+      ],
+      "summary": "For small businesses on Manager.io and their accountants: every document behind a period's transactions in one indexed download, with a list of entries missing their paperwork.",
+      "public": {
+        "summary": "Pick a period and get every invoice, receipt and payment document from your accounts in one tidy download, with an index your accountant can follow.",
+        "problem": "Your auditor or accountant wants the supporting document for every transaction in the year. Your accounting program keeps each file on its own transaction, so you open, save and rename them one by one against a deadline, and still cannot be sure none are missing.",
+        "forWhom": "Small businesses whose accounting program stores documents on each transaction, and the outside accountants who review their books.",
+        "benefits": [
+          "One download for a whole period, foldered by transaction type and reference",
+          "An index of date, reference, customer or supplier, amount and file names",
+          "A list of larger transactions with no document, so you can fix the gaps first",
+          "Your files stay on your own computer"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "A Manager.io user with attachments on many invoices, payments and receipts must download them for an audit for one period; opening and saving each one would take too long and miss the deadline, and Manager has no bulk download.",
+      "description": "A browser-only tool that opens a Manager backup taken with attachments, matches each attachment to its transaction, and builds a zip for a chosen period, foldered by transaction type and reference, with a CSV and PDF index for the accountant. It lists transactions above a chosen amount that have no document and records whose file is missing from the backup. Files never leave the user's computer. A free scan shows the gaps; the export is a one-off purchase per business.",
+      "targetCustomer": "Small businesses on Manager.io Desktop or Server edition (and Cloud, once its backups download with their files), and their outside accountants, facing an audit, a tax inspection or a year-end review.",
+      "buyer": "The business owner or the outside accountant, as a one-off purchase per export from the business's own budget.",
+      "whyNow": "Manager's own Attachments page lost its View column (a moderator confirmed the bug on 2026-08-12 and users still reported it on 2026-11-13), its backup was rewritten in 2025-08 and Cloud backups have been reported missing files, and the API returns attachment metadata only, so there is still no way to get a period's documents out in bulk.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://forum.manager.io/t/69843.json",
+          "source": "forum.manager.io",
+          "author": "poster A",
+          "date": "2026-10-07",
+          "kind": "complaint",
+          "summary": "A Manager user must download the attachments on many invoices, payments and receipts for one period for an audit; one by one would miss the deadline; no staff reply."
+        },
+        {
+          "url": "https://forum.manager.io/t/69395.json",
+          "source": "forum.manager.io",
+          "author": "poster B",
+          "date": "2026-08-25",
+          "kind": "complaint",
+          "summary": "A Cloud user whose 14 GB backup will not download asks for a batch export where users can pick the files or attachments."
+        },
+        {
+          "url": "https://forum.manager.io/t/68855.json",
+          "source": "forum.manager.io",
+          "author": "poster C",
+          "date": "2026-07-07",
+          "kind": "complaint",
+          "summary": "A Cloud user finds the backup holds many attachment records but fewer files, and asks whether a full attachment export exists; no staff reply."
+        },
+        {
+          "url": "https://forum.manager.io/t/69322.json",
+          "source": "forum.manager.io",
+          "author": "poster D",
+          "date": "2026-11-13",
+          "kind": "complaint",
+          "summary": "Users report the Attachments page lost its View column in Desktop 26.10.10 and on Cloud, calling it unusable; a moderator confirmed the bug on 2026-08-12."
+        },
+        {
+          "url": "https://productideas.xero.com/forums/967130-contacts-documents/suggestions/44960626-document-bulk-export-print-attached-files",
+          "source": "productideas.xero.com",
+          "author": "poster E",
+          "date": "2026-11-25",
+          "kind": "complaint",
+          "summary": "On another platform, the same job: a Xero user needs attached files in bulk for a monthly audit; the idea has 701 votes and Xero said in 2025-11 it is not in its plans, while several paid one-off apps sell it."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Manager's own per-transaction download",
+          "url": "https://forum.manager.io/t/48824.json",
+          "price": "Included (Desktop free; Cloud paid)",
+          "gap": "One file at a time; no bulk download, no index, no missing-document check; a moderator wrote 'I have little hope this will be implemented'."
+        },
+        {
+          "name": "Manager backup with attachments",
+          "url": "https://forum.manager.io/t/64518.json",
+          "price": "Included",
+          "gap": "A restore file per business, not grouped or indexed; rewritten in 2025-08, reported unreliable for months, and large Cloud backups fail to download."
+        },
+        {
+          "name": "Manager API (api4) attachment endpoints",
+          "url": "https://www.manager.io/openapi/get-attachment.json",
+          "price": "Free",
+          "gap": "Returns metadata only (name, size, sha256, key); no route to the file contents, so an extension cannot fetch them."
+        },
+        {
+          "name": "Executive Dashboard & Ledger Auditor (community extension)",
+          "url": "https://forum.manager.io/t/70159.json",
+          "price": "Free",
+          "gap": "Read-only diagnostics; does not export or bundle attachments."
+        },
+        {
+          "name": "Manager.io Developer Toolkit (community)",
+          "url": "https://forum.manager.io/t/67697.json",
+          "price": "Free, open source",
+          "gap": "Generates read-only extensions; no attachment export and no file route, but makes a free copy of any metadata-only part cheap."
+        },
+        {
+          "name": "GrabReceipts",
+          "url": "https://grabreceipts.com/",
+          "price": "US$49 once for the ZIP; scan free",
+          "gap": "The same product for Xero organisations only."
+        }
+      ],
+      "keyFeatures": [
+        "Open a Manager backup in the browser; files stay on the computer",
+        "Period pack zip foldered by transaction type and reference",
+        "CSV and PDF index for the accountant",
+        "List of larger transactions with no document and of records missing their file",
+        "Free scan, one-off paid export"
+      ],
+      "mvpScope": {
+        "features": [
+          "Open a Desktop or Server backup",
+          "Match attachments to transactions",
+          "Period zip with an index CSV",
+          "Missing-document list"
+        ],
+        "outOfScope": [
+          "Cloud businesses whose backups do not download with their files",
+          "Writing anything back into Manager",
+          "Other accounting programs"
+        ],
+        "buildEstimate": "About 2 weeks, after a half-day spike that shows a current backup can be parsed in the browser"
+      },
+      "techStack": "React + Vite, a browser-side TAR and SQLite reader (for example sql.js), JSZip, pdf-lib; Supabase sign-in and a purchase record; transactional email for receipts.",
+      "pricing": {
+        "model": "Free scan; one-off price per business per export",
+        "pricePoint": "About US$29 to US$49 per export",
+        "rationale": "Matches the one-off model of the Xero tools for the same job (GrabReceipts US$49 once; BulkOps said US$29); Manager users are price-sensitive and the need comes once a year."
+      },
+      "revenueSketch": "Estimate: 150 exports a year at US$39 is about US$5,850 a year; it depends on search traffic from Manager users looking for bulk attachment downloads, which is unmeasured.",
+      "distribution": "Search: a landing page for people looking up how to download all Manager attachments for an audit or an accountant. forum.manager.io's guidelines say 'Be non-commercial.' and 'Do not offer or solicit products or services.' (https://forum.manager.io/guidelines), so no posts there; a free community extension might be tolerated, rule unclear: check before posting.",
+      "validationTest": {
+        "method": "First a half-day spike, with no outreach: show that a current Desktop backup (database, Blobs and Packs) can be parsed in the browser and its files matched by SHA-256. Then a landing page ('Every document behind a period's transactions, in one download, with an index for your accountant') with a one-off price button and a waitlist, and a 3-week search-ad test on Manager-specific attachment, audit and export queries.",
+        "successCriteria": "The spike parses a sample backup; then at least 5 price-button clicks or 15 waitlist sign-ups in 3 weeks. Fewer than 200 ad impressions means inconclusive, not a failure.",
+        "cost": "Half a day for the spike; about US$100 in ads plus a domain."
+      },
+      "moat": "Thin: knowledge of Manager's undocumented backup format and the reconciliation that a plain download would not give; a free community copy is likely once Manager exposes file contents through its API.",
+      "compliance": [
+        "GDPR: invoices and receipts carry customers' and suppliers' personal data; processing only in the browser keeps the files off any server.",
+        "Accessibility: the tool's own pages should meet WCAG 2.2 AA.",
+        "Vendor terms: Manager's terms for its backup format and extensions were not found; check them before building."
+      ],
+      "risks": [
+        {
+          "risk": "No documented route to the file contents: the backup format is undocumented, was rewritten in 2025-08 and changes often.",
+          "mitigation": "Run the spike first; ship the index and missing-document list even if some files cannot be read; test against each new Manager release."
+        },
+        {
+          "risk": "Cloud backups are reported missing files and large ones fail to download.",
+          "mitigation": "Start with Desktop and Server; report files listed but absent instead of failing quietly."
+        },
+        {
+          "risk": "Manager adds bulk download, or a free community extension appears once the API exposes files.",
+          "mitigation": "Keep the build small and price it as a one-off; lean on the index and the reconciliation."
+        },
+        {
+          "risk": "Manager users pay for little beyond Manager itself, and the forum bars promotion.",
+          "mitigation": "Validate with the price button before building; rely on search."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 4,
+        "feasibility": 2,
+        "complianceBurden": 4,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "One direct complaint in 180 days (https://forum.manager.io/t/69843.json, 2026-10-07); the other threads are about failed backups and missing files (https://forum.manager.io/t/69395.json, https://forum.manager.io/t/68855.json), and requests come about once a year.",
+        "willingnessToPay": "No payment evidence among Manager customers: every extension seen is free and the forum is non-commercial (https://forum.manager.io/guidelines); the paid one-off tools for the same job serve Xero (https://grabreceipts.com/).",
+        "reachability": "The buyers are not CS educators; the only channel is search, since the community bars offering products (https://forum.manager.io/guidelines).",
+        "competitiveGap": "No native feature, no API route to file bytes (https://www.manager.io/openapi/get-attachment.json) and no free extension does it (https://forum.manager.io/t/70159.json); not 5, because a free community copy is likely.",
+        "feasibility": "An extension cannot fetch file contents (https://forum.manager.io/t/69763.json), so the build must parse an undocumented, recently rewritten backup that is missing files on Cloud (https://forum.manager.io/t/64518.json): beyond 7 build days.",
+        "complianceBurden": "Business documents with counterparties' personal data, but no students or minors, and everything can run in the browser (https://www.manager.io/extend/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 19 to 16 (pain 3 to 2, willingnessToPay 3 to 2, feasibility 3 to 2). No free tool, native feature or duplicate does the job, so no kill. But an extension has no route to file contents (the API returns metadata only; https://www.manager.io/extend/openapi/), so the build must parse the backup, which was rewritten in 2025-08, has been unreliable for months and is missing older files on Cloud (https://forum.manager.io/t/64518.json, https://forum.manager.io/t/68855.json); there is one direct complaint in 180 days; the moderator's 'little hope' remark is not a vendor decision, and the admin has said the API should one day retrieve attachments (https://forum.manager.io/t/53295.json), which would let a free extension do it. Re-scoped to a browser-only backup reader for Desktop and Server businesses, Multi-week, gated by a half-day parsing spike."
+      },
+      "inspiredBy": "https://forum.manager.io/t/69843.json",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 2 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The validation test: if the spike parses a current backup and the landing page draws 5 or more price-button clicks from Manager users in 3 weeks, willingnessToPay rises to 3; a second dated complaint about bulk attachment export within 90 days would raise pain to 3."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Chase-and-Pack for Small Healthcare Recruitment Agencies on JobAdder",
+      "slug": "chase-and-pack-for-jobadder-agencies",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Keeps each candidate's status for each job, per-client pack templates and pack history.",
+          "connected": "Uses the agency's own JobAdder account through OAuth: jobs, applications, compliance requirements and attachments, with uploads written back as candidate documents.",
+          "unattended": "JobAdder webhooks start the check when an application moves, and reminder emails or texts go out on a schedule until the set is complete.",
+          "engine": "Matches each job's required documents and expiry dates against the candidate's files, runs the reminder schedule, and names files by each client's template.",
+          "shared": "The recruiter sets it up, the candidate receives the chase and uploads, and the admin receives the finished pack to submit."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Checklist, link, status",
+          "delivers": "An admin sets a role's document list, sends a candidate an upload link, and sees which items are present and missing, without JobAdder yet.",
+          "acceptance": "Deployed; a test candidate uploads two of four items for a 'Registered Nurse' list and the status page shows two missing."
+        },
+        {
+          "n": 2,
+          "title": "JobAdder connection",
+          "delivers": "Connect JobAdder by OAuth; webhooks for job and application events; read the job's compliance requirements where the API exposes them, and the candidate's attachments.",
+          "acceptance": "On a JobAdder test account, a new application on a doctor job shows its present and missing items within 2 minutes."
+        },
+        {
+          "n": 3,
+          "title": "Automatic chase",
+          "delivers": "A polite message that lists only the missing items with a secure upload link, reminders on a set schedule, uploads written back to the candidate record.",
+          "acceptance": "The missing item arrives on the JobAdder record, and reminders stop when the set is complete."
+        },
+        {
+          "n": 4,
+          "title": "Submission pack and board",
+          "delivers": "One merged PDF or zip per candidate named by per-client templates, and a board with Chasing, Ready to submit and Submitted.",
+          "acceptance": "The pack downloads with correct names for two client templates, and marking it Submitted moves the card."
+        },
+        {
+          "n": 5,
+          "title": "Expiry and audit",
+          "delivers": "Expiry dates on items, extra items per client, and an audit log of checklist changes.",
+          "acceptance": "An expired item moves the candidate back to Chasing, and every change is logged."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Owner README, mobile upload page, accessibility pass on the candidate page, a retention setting that deletes packs after a set number of days, walkthrough test on a doctor and a nurse role.",
+          "acceptance": "The walkthrough passes on a phone, axe reports no serious issues, and expired packs are gone."
+        }
+      ],
+      "summary": "For 1 to 4 person medical, nursing and allied-health recruitment agencies on JobAdder: candidates are chased only for the documents a role still needs, and each candidate's complete pack is ready to upload to the client's site.",
+      "public": {
+        "summary": "Every candidate is checked against the role's document list, asked only for what is missing, and ends up with a complete pack ready for your client's site.",
+        "problem": "Every time a doctor, nurse or allied-health role opens, you check each candidate's file against that role's list, email them for what is missing, chase again, and gather everything into one pack before anyone can submit it. One missing page holds up a placement, and the chasing eats hours every week.",
+        "forWhom": "Owners and admin staff of small medical, nursing and allied-health recruitment agencies that run on JobAdder.",
+        "benefits": [
+          "Reminders go out by themselves, asking only for what is missing",
+          "Uploaded files land back on the candidate's record",
+          "One complete pack per candidate, named the way each client's site expects",
+          "One board shows who is still missing documents and who is ready to submit"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "A medical recruitment agency checks each candidate against a role-specific document list by hand, emails them for missing files, and builds a 'ready for submission' card so an admin can submit on the client's external portal; it paid about AUD 1,000 to have that automated.",
+      "description": "The agency connects JobAdder. When an application moves, the app reads the job's required documents (from JobAdder's own compliance requirements where the API exposes them, otherwise from a list the agency keeps) and compares them with the candidate's files and expiry dates. The candidate gets a message listing only the missing items, with an upload link that writes the file back to their JobAdder record, and reminders until the set is complete. A finished candidate gets a submission pack named by the client's template and a card on a ready-to-submit board. It runs no background checks; WorkPro and similar services already do.",
+      "targetCustomer": "Owners and admin staff of 1 to 4 person medical, nursing and allied-health recruitment agencies in Australia that run on JobAdder, below the seat minimum of the healthcare compliance platforms.",
+      "buyer": "The agency owner, as a flat monthly subscription from the agency's own budget.",
+      "whyNow": "An agency paid AUD 950 to 1,000 on 2026-11-30 to automate exactly this; JobAdder's automations (July 2025) and platform updates to March 2026 add no document chasing; and the specialist platform that does it sells per user with a seat minimum.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/40843871/?full_description=true",
+          "source": "freelancer.com",
+          "author": "poster A",
+          "date": "2026-11-30",
+          "kind": "spend",
+          "summary": "A medical recruitment agency owner paid AUD 950 to 1,000 (awarded, 237 bids) to automate checking candidates against role-specific document lists, emailing for missing files and building 'Ready for Submission' cards for an admin to submit on the client's portal."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/40832646/?full_description=true",
+          "source": "freelancer.com",
+          "author": "poster B",
+          "date": "2026-11-24",
+          "kind": "spend",
+          "summary": "A JobAdder recruitment business, possibly the same agency as poster A, paid AUD 1,100 to 1,200 (awarded) for a JobAdder-Trello job sync with reminders; adjacent, not the document task."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/all/?query=recruitment%20compliance%20documents%20candidates&full_description=true&limit=20",
+          "source": "freelancer.com",
+          "author": "poster C",
+          "date": "2026-08-22",
+          "kind": "spend",
+          "summary": "A new US healthcare staffing agency sought an administrator at USD 8 to 15 an hour to verify licences and chase missing candidate documents (project 40663595, expired): the task costs staff time."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "HealthPass",
+          "url": "https://www.healthpass.io/pricing",
+          "price": "AUD 250, 200 or 150 per user a month by tier; the homepage shows a 5-seat minimum at Entry",
+          "gap": "Does candidate chasing, reminders, credentialing packs and write-back into JobAdder for healthcare agencies; its price and seat minimum leave out 1 to 4 person agencies. A free version is claimed only in a search snippet."
+        },
+        {
+          "name": "JobAdder Job Compliance and compliance reports",
+          "url": "https://jobadder.com/use-case/compliance",
+          "price": "Part of JobAdder (pricing on request)",
+          "gap": "Sets per-job requirements, sorts candidates by eligibility and reports missing or expiring documents, but sends no chase to the candidate and builds no pack."
+        },
+        {
+          "name": "WorkPro",
+          "url": "https://www.workpro.com.au/blog/workpro-jobadder-automate-compliance-and-background-checks-without-leaving-your-ats",
+          "price": "Per check (police check from AUD 52.90, AHPRA from AUD 9.45, schedule of August 2026)",
+          "gap": "Runs checks and sends candidates upload tasks with results in JobAdder; no client submission pack or reminder schedule described."
+        },
+        {
+          "name": "GCheck",
+          "url": "https://gcheck.com/integrations/jobadder/",
+          "price": "unknown",
+          "gap": "US screening packages per position and client with a document portal; no reminders or pack, different customer."
+        },
+        {
+          "name": "Zapier JobAdder app",
+          "url": "https://zapier.com/apps/jobadder/integrations",
+          "price": "unknown",
+          "gap": "A do-it-yourself route ('Attach a Candidate Document'), with FileInvite or Content Snare for generic chasing; the evidence buyer could use it and still paid to have it built."
+        }
+      ],
+      "keyFeatures": [
+        "Reads each job's required documents and compares them with the candidate's files",
+        "Messages that list only the missing items, with a secure upload link",
+        "Uploads written back to the JobAdder candidate record",
+        "Per-client named submission packs and a ready-to-submit board",
+        "Expiry tracking and an audit log"
+      ],
+      "mvpScope": {
+        "features": [
+          "JobAdder connection",
+          "Missing-item check per job",
+          "Chase email with upload link and reminders",
+          "Named submission pack"
+        ],
+        "outOfScope": [
+          "Running background or registration checks",
+          "Storing documents beyond expiring pack links",
+          "Other recruitment systems"
+        ],
+        "buildEstimate": "About 3 weeks, after JobAdder approves a developer account"
+      },
+      "techStack": "React + Vite; Supabase for accounts and per-agency settings; backend-hub on Render for JobAdder OAuth, webhooks and PDF merging; scheduled jobs and transactional email; no LLM.",
+      "pricing": {
+        "model": "Flat monthly subscription per agency",
+        "pricePoint": "About AUD 99 to 149 a month",
+        "rationale": "Well under HealthPass's per-user price with its 5-seat minimum, and about the yearly cost of the one-off automation the evidence buyer paid AUD 1,000 for."
+      },
+      "revenueSketch": "Estimate: 30 agencies at AUD 129 a month is about AUD 3,900 MRR; depends on JobAdder approval and on small agencies finding it through search.",
+      "distribution": "The JobAdder integration directory once JobAdder approves a developer account ('Once your Developer Account has been approved, you will receive an email to finish activating this.', https://jobadderapi.zendesk.com/api/v2/help_center/en-us/articles/360023091673.json), plus a search landing page for 'JobAdder compliance automation'. Directory listing criteria and Australian recruitment community rules: rule unknown, check before posting.",
+      "validationTest": {
+        "method": "No outreach: a landing page 'Ready-to-submit candidate packs for small JobAdder healthcare agencies' with a waitlist and a monthly price button, a 2-week Google Ads test in Australia on 'JobAdder compliance', 'nursing agency compliance software' and 'candidate document collection', and a weekly re-run of the two Freelancer API queries for 6 weeks. Before building, confirm whether HealthPass has a free plan and whether JobAdder's API exposes Job Compliance requirements.",
+        "successCriteria": "4 or more waitlist sign-ups with agency domains or 2 or more price-button clicks from at least 40 ad visitors, or 2 or more new paid Freelancer jobs for this task within 60 days; and HealthPass has no free plan for agencies of this size.",
+        "cost": "About AUD 150 to 300 in ads, a domain, and one build day."
+      },
+      "moat": "Thin: per-client pack templates and a price below the healthcare platforms' seat minimums; HealthPass could add a small-agency plan.",
+      "compliance": [
+        "Australian Privacy Act: police checks, registration results and vaccination records are sensitive information; consent at collection, security, overseas disclosure and the notifiable data breaches scheme apply; store no documents beyond expiring pack links.",
+        "Vendor terms: JobAdder's API terms limit use to 'Your own lawful internal business purposes', bar products that compete with JobAdder, need written approval before publishing, and allow termination without cause (https://jobadder.com/api-terms/).",
+        "Accessibility: the candidate upload page should meet WCAG 2.2 AA.",
+        "Police check results: accredited-body rules on passing results to clients may apply; check before putting them in packs."
+      ],
+      "risks": [
+        {
+          "risk": "HealthPass has a free or small-agency plan, which would make this the same job done free.",
+          "mitigation": "Check before building; stop if it does."
+        },
+        {
+          "risk": "JobAdder refuses or delays API approval, or treats the add-on as competing with its compliance features.",
+          "mitigation": "Milestone 1 works without JobAdder; apply on day 1; the Zapier route is the fallback."
+        },
+        {
+          "risk": "The evidence is one buyer who chose a one-off build.",
+          "mitigation": "Run the validation test first; fixed product and price, no custom work."
+        },
+        {
+          "risk": "Holding sensitive candidate documents.",
+          "mitigation": "Write uploads straight into JobAdder, build packs on demand, deliver by expiring link and delete them."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 2,
+        "total": 15
+      },
+      "scoreRationale": {
+        "pain": "One agency paid to 'strip the manual busy-work out of our medical recruitment pipeline' (https://www.freelancer.com/api/projects/0.1/projects/40843871/?full_description=true); no independent complaint, so capped at 3.",
+        "willingnessToPay": "One dated awarded job at AUD 950 to 1,000 (https://www.freelancer.com/api/projects/0.1/projects/40843871/?full_description=true) and a paid plan for the task (https://www.healthpass.io/pricing).",
+        "reachability": "The buyers are not CS educators; the channel is the JobAdder directory after developer approval (https://jobadderapi.zendesk.com/api/v2/help_center/en-us/articles/360023091673.json) and search.",
+        "competitiveGap": "HealthPass already chases, reminds and builds packs on JobAdder for healthcare agencies (https://www.healthpass.io/), and JobAdder checks requirements itself (https://jobadder.com/use-case/compliance); only agencies below HealthPass's seat minimum are left.",
+        "feasibility": "OAuth, webhooks and attachment endpoints exist, but JobAdder must approve a developer account and its terms bar competing products (https://jobadder.com/api-terms/); a sandbox is a paid add-on.",
+        "complianceBurden": "Police checks and health records are sensitive information under Australian privacy law; WorkPro's schedule shows what agencies hold (https://www.workpro.com.au/blog/workpro-jobadder-automate-compliance-and-background-checks-without-leaving-your-ats)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 16 to 15 (competitiveGap 3 to 2). HealthPass, an Australian onboarding and compliance platform for healthcare recruitment listed as a JobAdder partner, already puts candidates' missing documents on a task list, sends email and text reminders and builds credentialing packs named into the CRM (https://www.healthpass.io/), at AUD 150 to 250 per user a month with a 5-seat minimum at Entry on its homepage (https://www.healthpass.io/pricing); JobAdder's Job Compliance already sets per-job requirements and blocks ineligible candidates, but no JobAdder automation chases candidates for documents (https://jobadder.com/blog/save-time-and-recruit-smarter-with-jobadders-new-automation-features/). The evidence is one buyer, probably also behind the adjacent JobAdder-Trello job, who chose a one-off build. JobAdder's API terms (https://jobadder.com/api-terms/) limit use to internal purposes, bar competing products and need written approval. Re-scoped to a low-cost chase-and-pack add-on for 1 to 4 person agencies below HealthPass's minimum, reading JobAdder's own requirements and running no checks. A search snippet says HealthPass may have a free version; that is unverified and would kill the idea."
+      },
+      "inspiredBy": "https://www.freelancer.com/api/projects/0.1/projects/40843871/?full_description=true",
+      "gateGap": {
+        "missing": [
+          "total 15 is below 22",
+          "pain 3 is below 4",
+          "no complaint evidence item: the items are paid jobs",
+          "the two recent items may be one buyer"
+        ],
+        "closedBy": "The validation test, with two checks first (HealthPass has no free plan for small agencies; JobAdder's API exposes job requirements): 2 or more new paid jobs for this task within 60 days, or 4 agency sign-ups, would show demand beyond one buyer; a dated complaint from an agency about chasing documents would lift the pain cap."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Hard-Caller Check: Accessibility Test Calls for AI Phone Receptionists",
+      "slug": "hard-caller-check",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "wildcard": true,
+      "wildcardReason": "It is accessibility testing for AI agents: the same idea as running scripted screen-reader journeys through a web app, turned to the phone, where callers who stammer, speak slowly after a stroke or call through a relay service get stuck in 'please repeat' loops. It fits the owner's interests in accessibility, testing with assistive technology and AI agents.",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Saved caller suites per agent, with run history and scorecards for each agent version.",
+          "connected": "Uses the agency's own Vapi or Retell key, or the agent's phone number, and reads the platform's call and tool logs.",
+          "unattended": "Nightly or on-change regression runs, with an email when a caller that used to pass now fails.",
+          "engine": "Loop detection, turns to a human or text route, a booking check against the request from the call's tool log, and timed silence and disfluency audio generation.",
+          "shared": "The agency runs it; the practice receives a read-only report of what was tested and what passed."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One hard caller, one scorecard",
+          "delivers": "Sign in, enter an agent's phone number or Vapi key, run one 'long pauses mid-word' caller, and get a scorecard: turns to a human or text route, loop yes or no, transcript.",
+          "acceptance": "Against a test assistant, one run finishes within 5 minutes and is saved to history; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Labelled caller set",
+          "delivers": "Eight honestly labelled acted callers: silence blocks, sound repetitions, very slow fragmented speech, a type-to-speak caller, a relay-operator introduction with typing gaps, a degraded or forwarded line, two accents; each with a note on what it is and is not.",
+          "acceptance": "Each caller runs end to end, answers the agent's questions through a live LLM-driven voice, and its label says it is acted audio."
+        },
+        {
+          "n": 3,
+          "title": "Booking check from the call log",
+          "delivers": "Compare the booking the agent made (from the platform's tool-call log) with what the caller asked for: date, time and provider.",
+          "acceptance": "On a scripted request, a wrong-slot booking is flagged; no clinic calendar is read."
+        },
+        {
+          "n": 4,
+          "title": "Regression runs and cost cap",
+          "delivers": "On-demand and nightly runs, a comparison with the last run, an email on regressions, and a per-run cost limit.",
+          "acceptance": "A deliberately broken prompt triggers a regression email the next morning, and the cost cap stops a runaway run."
+        },
+        {
+          "n": 5,
+          "title": "Report for the practice",
+          "delivers": "A read-only link and PDF in plain words, saying which callers failed and why, with suggested fixes, and stating that the audio was acted and a pass is no guarantee.",
+          "acceptance": "A non-technical reader can say which callers failed and why."
+        },
+        {
+          "n": 6,
+          "title": "Retell and n8n paths",
+          "delivers": "Connectors and setup guides for Retell agents and n8n with Vapi.",
+          "acceptance": "The same suite runs against a Retell agent and an n8n-with-Vapi agent."
+        },
+        {
+          "n": 7,
+          "title": "Polish",
+          "delivers": "Owner README, mobile layout, WCAG 2.2 AA dashboard, walkthrough test.",
+          "acceptance": "Keyboard and screen-reader pass of the main flow; the walkthrough passes."
+        }
+      ],
+      "summary": "For freelancers and small agencies who build AI phone receptionists for clinics, dental offices, salons and trades: a set of labelled hard test calls that shows whether callers with slow, broken or relayed speech still reach a person and get the right appointment.",
+      "public": {
+        "summary": "A set of hard test calls you run against your AI phone receptionist before launch and after every change, to see whether callers with slow, broken or relayed speech still reach a person and get the right appointment.",
+        "problem": "You build AI phone receptionists for local practices and test them with clear, fluent voices. You never hear what happens when a caller pauses mid-word, repeats sounds, speaks slowly after a stroke or calls through a relay service. Those callers get asked to repeat themselves again and again, or get booked into the wrong slot, and your client hears about it from an upset patient.",
+        "forWhom": "Freelancers and small agencies who build and look after AI phone receptionists for clinics, dental offices, salons and trades.",
+        "benefits": [
+          "Run the same hard test calls in minutes, before launch and after every change",
+          "See in plain words whether each caller reached a person or a text option, and after how many turns",
+          "Catch 'please repeat that' loops before a real caller gets stuck in one",
+          "Check that the appointment booked matches what the caller asked for",
+          "Give your client a clear report of what was tested and what passed"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "AI phone receptionists fail callers whose speech is slow, fragmented or disfluent, or who call through a relay service: they loop on 'please repeat' instead of offering a person or a text route, and they book the wrong slot, while the builders test with fluent synthetic callers.",
+      "description": "The agency points the service at a Vapi or Retell agent, or its phone number, and runs a suite of honestly labelled acted callers: silence blocks, sound repetitions, very slow fragmented speech, a type-to-speak caller, a relay-operator introduction with typing gaps, a degraded line and accents. Each caller is a live voice that answers the agent's questions. The scorecard records whether the caller reached a human or a text route within N turns, whether a 'please repeat' loop happened, and whether the booking in the call's tool log matches the request. Runs repeat nightly or on change, regressions are emailed, and the practice gets a plain-words report that says the audio was acted and a pass is no guarantee.",
+      "targetCustomer": "Freelancers and small agencies (1 to 10 people) that build and maintain AI phone receptionists on Vapi, Retell or n8n with Vapi for US small practices and trades.",
+      "buyer": "The agency or freelancer, as a monthly subscription or per-run credits from its own budget.",
+      "whyNow": "Small practices are adopting AI receptionists built by freelancers (HN hiring threads in November 2026 advertise n8n-plus-Vapi receptionists); a UK surgery decommissioned one after it failed a patient recovering from a stroke (2026-08-26); voice-agent testers launched in 2026 test accents and noise but not speech differences or relay calls; and US public accommodations' automated attendants must handle relay calls (28 CFR 36.303(d)).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.digitaltrends.com/computing/ai-receptionists-seem-like-a-dangerous-idea-after-a-patient-reveals-it-failed-to-understand-her-request/",
+          "source": "digitaltrends.com",
+          "author": "poster A",
+          "date": "2026-08-26",
+          "kind": "complaint",
+          "summary": "Press report: a patient recovering from a stroke, with fragmented speech, could not make a UK GP surgery's AI receptionist understand her name; she moved practice and the surgery decommissioned the system."
+        },
+        {
+          "url": "https://www.resultsense.com/news/2026-08-19-ai-gp-receptionist-yorkshire-accents/",
+          "source": "resultsense.com",
+          "author": "poster B",
+          "date": "2026-08-19",
+          "kind": "complaint",
+          "summary": "Press report of a statutory local patient watchdog: the same type of AI receptionist 'does not always' handle regional accents or speech affected by an impediment, and some patients walked in instead."
+        },
+        {
+          "url": "https://hn.algolia.com/api/v1/items/50372101",
+          "source": "news.ycombinator.com",
+          "author": "poster C",
+          "date": "2026-11-04",
+          "kind": "complaint",
+          "summary": "A dental patient could not reach a human, and the office's AI phone assistant rebooked them into the wrong slot with a children's dentist; a fluent caller, so it supports the human-route and booking checks only."
+        },
+        {
+          "url": "https://community.retellai.com/t/agent-not-able-to-hear-caller/3588.json",
+          "source": "community.retellai.com",
+          "author": "poster D",
+          "date": "2026-09-02",
+          "kind": "complaint",
+          "summary": "A builder serving a client reports the agent caught only fragments of an understandable caller; vendor staff traced it to background-voice cancellation on a forwarded, degraded line."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/40816473/?full_description=true",
+          "source": "freelancer.com",
+          "author": "poster E",
+          "date": "2026-11-13",
+          "kind": "spend",
+          "summary": "An AI company pays native Gulf-dialect speakers USD 2 to 8 an hour to make scripted and unscripted test calls to its customer-service voice agents: paid speech-diverse testing, for dialect, not impairment."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Vapi Simulations",
+          "url": "https://vapi.ai/blog/vapi-simulations",
+          "price": "unknown",
+          "gap": "Native since 2026-08-18: tester personalities with their own model, voice and prompt, voice mode with recordings; no ready accessibility set or relay scenario, no practice report, Vapi agents only."
+        },
+        {
+          "name": "Cekura",
+          "url": "https://www.cekura.ai/pricing",
+          "price": "Pay as you go $0.25 per voice-testing minute (first user free, 300 credits); Startup $500 a month",
+          "gap": "Personas for accents, emotion, a 'Slow Speaker', long pauses and noise; no stammer, speech-impairment or relay callers and no accessibility report."
+        },
+        {
+          "name": "Roark",
+          "url": "https://roark.ai/pricing",
+          "price": "Pay as you go $0.15 a minute ($50 free credit); Team $500 a month",
+          "gap": "Persona and scenario libraries over real phone lines; nothing on accessibility."
+        },
+        {
+          "name": "Hamming",
+          "url": "https://hamming.ai/pricing",
+          "price": "unknown (demo only)",
+          "gap": "Accents, noise, interruptions and appointment-sequence tests; no speech-impairment callers."
+        },
+        {
+          "name": "voicetest",
+          "url": "https://pypi.org/pypi/voicetest/json",
+          "price": "Free, open source (Apache-2.0)",
+          "gap": "LLM-simulated text callers and LLM judges for Retell, Vapi and others; no personas, no accessibility checks."
+        },
+        {
+          "name": "ElevenLabs v3 audio tags",
+          "url": "https://elevenlabs.io/blog/eleven-v3-audio-tags-precision-delivery-control-for-ai-speech",
+          "price": "unknown",
+          "gap": "An input, not a product: tags such as [stammers] and [pause] give acted disfluency, with no tag for slurred speech, no caller set and no scorecard."
+        }
+      ],
+      "keyFeatures": [
+        "Eight honestly labelled acted hard callers, including a relay-operator scenario",
+        "Scorecard: turns to a human or text route, 'please repeat' loops, relay hang-ups",
+        "Booking check from the agent's own call log",
+        "Nightly regression runs with emails on new failures",
+        "Plain-words report for the practice"
+      ],
+      "mvpScope": {
+        "features": [
+          "Vapi agents by key or phone number",
+          "Four labelled callers",
+          "Scorecard and history",
+          "Report link"
+        ],
+        "outOfScope": [
+          "Recordings of real impaired speech",
+          "Clinic calendar access",
+          "UK NHS practices, which buy through national frameworks",
+          "Certification of compliance"
+        ],
+        "buildEstimate": "About 3 weeks"
+      },
+      "techStack": "React + Vite front end; Supabase for accounts and run history; backend-hub on Render to place calls through the agency's Vapi or Retell account and stream audio; a text-to-speech provider with disfluency tags; the LLM gateway to drive each caller and judge the transcript; transactional email.",
+      "pricing": {
+        "model": "Per-agent monthly plan with included runs, plus pay-as-you-go credits",
+        "pricePoint": "About US$29 to US$49 a month per agent",
+        "rationale": "Below the $500-a-month team plans of general voice testers and close to their pay-as-you-go minute prices, for agencies that resell receptionists to small practices."
+      },
+      "revenueSketch": "Estimate: 60 agencies with 2 agents each at US$39 is about US$4,700 MRR; unvalidated.",
+      "distribution": "Show HN once a free single run works without sign-up: 'Show HN is for something you've made that other people can play with' and 'Don't post landing pages or fundraisers' (https://news.ycombinator.com/showhn.html). Then search on voice-agent testing terms. The n8n community's only rule is 'Don't post spam or otherwise vandalize the forum' (https://community.n8n.io/faq): rule unknown for product posts, check before posting. Vapi and Retell communities: rule unknown, check before posting. Never post in the evidence threads.",
+      "validationTest": {
+        "method": "With no outreach: a landing page ('Run 8 hard test calls against your AI receptionist') with a waitlist and a price button, and a small search-ad test on 'voice agent testing' and 'Vapi testing' terms; a Show HN only once the free single run is live.",
+        "successCriteria": "Within 21 days, at least 25 waitlist sign-ups and 5 price-button clicks from about $100 of ads; after the Show HN, at least 30 completed free runs and 3 agencies running a second suite against a changed agent.",
+        "cost": "About $100 of ads, about $20 of call and voice minutes, and a domain."
+      },
+      "moat": "A curated, honestly labelled set of hard callers and an accessibility scorecard that general testers do not offer; a general tester could add a persona pack, so speed and the practice-facing report matter.",
+      "compliance": [
+        "ADA: a US practice's automated attendant must handle relay calls like any other (28 CFR 36.303(d)); sell the tool as test evidence, never as certification.",
+        "HIPAA: test calls use fictitious patients, and bookings are checked from the call log, not the clinic's calendar.",
+        "GDPR and UK GDPR: apply if consented recordings of disabled contributors are ever used (health-revealing voice data); version 1 uses acted voices only.",
+        "Vendor terms: Vapi, Retell and the voice provider's terms must be read before building; research corpora such as TORGO are non-commercial only.",
+        "Accessibility: the dashboard should meet WCAG 2.2 AA."
+      ],
+      "risks": [
+        {
+          "risk": "No complaint from the buyer: the pain is the callers' and the practices', not the agencies'.",
+          "mitigation": "Lead with the practice-facing report and the US relay duty, and let the price-button test decide."
+        },
+        {
+          "risk": "Acted disfluency is not real impaired speech, so a pass could mislead.",
+          "mitigation": "Label every caller as acted, claim behaviour testing (silence handling, loops, escalation), and say a pass is no guarantee."
+        },
+        {
+          "risk": "Vapi, Cekura or Roark add a speech-difference persona pack.",
+          "mitigation": "Compete on the scorecard, the relay scenario and the client report for small agencies."
+        },
+        {
+          "risk": "Call-minute costs run away.",
+          "mitigation": "Per-run caps and short scripted callers."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "Dated complaints from callers and a statutory watchdog, and a system was decommissioned (https://www.resultsense.com/news/2026-08-19-ai-gp-receptionist-yorkshire-accents/, https://www.digitaltrends.com/computing/ai-receptionists-seem-like-a-dangerous-idea-after-a-patient-reveals-it-failed-to-understand-her-request/), but they are one cluster about one UK vendor, and no complaint comes from the buyer.",
+        "willingnessToPay": "Paid voice-testing plans exist (https://www.cekura.ai/pricing) and one dated paid job for speech-diverse test calls (https://www.freelancer.com/api/projects/0.1/projects/40816473/?full_description=true); none of it buys accessibility testing.",
+        "reachability": "The buyers are not CS educators; the self-serve channel is Show HN with a free single run (https://news.ycombinator.com/showhn.html), where these builders post (https://hn.algolia.com/api/v1/search?query=AI%20receptionist&tags=comment&numericFilters=created_at_i%3E1791072000&hitsPerPage=20).",
+        "competitiveGap": "Vapi's own simulations take custom voice personalities (https://vapi.ai/blog/vapi-simulations) and Cekura and Roark sell cheap testing with slow-speaker and noise personas (https://www.cekura.ai/blogs/persona-based-voice-ai-qa); nobody offers stammer, relay or type-to-speak callers or an accessibility report.",
+        "feasibility": "One person can build the runner and scorecard, but each caller must be a live voice that answers the agent, and honest audio is hard: TORGO is non-commercial only (https://www.cs.toronto.edu/~complingweb/data/TORGO/torgo.html), so version 1 uses acted, labelled speech.",
+        "complianceBurden": "Practices' calls and bookings touch patient data (https://developers.google.com/workspace/calendar/api/auth for calendar scopes, avoided by reading call logs), and a US legal duty sits behind the report (https://www.law.cornell.edu/cfr/text/28/36.303)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review: rescored from 19 to 17 (competitiveGap 3 to 2, complianceBurden 4 to 3), not killed under the wildcard rule, because no tool offers stammer, dysarthria, aphasia, relay or type-to-speak callers, an accessibility check, or a report a practice can read. The press evidence is one cluster about one UK NHS vendor and says nothing about Vapi or Retell builders, and that market buys through national frameworks with clinical-safety assurance, so the idea is re-scoped to US small practices served by agencies, with the relay duty of 28 CFR 36.303(d) as the selling point. Vapi Simulations (2026-08-18) already lets a builder write custom voice personalities, and Cekura and Roark sell cheap voice testing with slow-speaker and noise personas, so the gap is the curated labelled set, the relay scenario, the scorecard and the practice report. Bookings are checked from the platform's call and tool logs rather than the clinic's calendar, to keep patient data out; reports must say the audio was acted. A new buyer-side signal: a Retell builder's client caller misheard on a degraded line (https://community.retellai.com/t/agent-not-able-to-hear-caller/3588.json, 2026-09-02)."
+      },
+      "inspiredBy": "https://www.digitaltrends.com/computing/ai-receptionists-seem-like-a-dangerous-idea-after-a-patient-reveals-it-failed-to-understand-her-request/",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 3 is below 4",
+          "no complaint from the buyer (an agency or builder)"
+        ],
+        "closedBy": "The landing-page and search-ad test: 25 waitlist sign-ups and 5 price-button clicks from agencies would show the buyer wants it; a dated complaint from a builder whose client lost callers with speech differences would raise pain to 4."
+      }
+    }
+  ],
+  "runNotes": {
+    "weekday": "Thursday",
+    "domainLens": "Small business back office and solo professionals: invoicing, scheduling, bookkeeping, client intake, paperwork",
+    "focusSources": [
+      "A16 Vendor feature-request boards",
+      "B11 Freelance job boards",
+      "C10 Change events: shutdowns, price rises, removed free tiers"
+    ],
+    "searches": [
+      "site:canny.io intake form client portal feature request",
+      "canny.io private practice therapist feature request superbill OR \"good faith estimate\" OR intake 2026",
+      "site:canny.io tutor OR lessons OR photographer \"invoice\" feature request",
+      "\"canny.io\" engagement letter OR \"client organizer\" OR \"retainer\" feature request accounting OR law firm",
+      "Square wholesale ordering portal app house account net terms B2B Square Online integration",
+      "Crate wholesale portal Square integration pricing per month",
+      "forum.manager.io \"payment reminder\" after 2026-09-01",
+      "forum.invoiceninja.com \"quote\" after 2026-09-01",
+      "community.toggl.com \"timesheet approval\" after 2026-09-01",
+      "\"deposit quote\"",
+      "\"request documents from client\"",
+      "\"accessible screen reader\"",
+      "\"billable expense receipt attach invoice\"",
+      "Newest listings for invoices-quotes and practice-tools: 40 ideas, almost all with 1 vote, 0 used. A16.",
+      "Board \"Square-Invoices\": empty (wrong board ID).",
+      "Subject \"invoice\"",
+      "Board product-ideas, newest 60",
+      "Subject \"house account\"",
+      "Board appointments, newest 40",
+      "OR query on statement or house account: HTTP 400.",
+      "forum.manager.io \"customer portal\" after 2026-09-01",
+      "practiceq.canny.io newest, through the helper: HTTP 404. A16. Solo professionals.",
+      "\"shutting down\" invoicing app small business customers 2026 export your data",
+      "\"price increase\" January 2027 bookkeeping OR invoicing OR payroll software subscribers notice",
+      "\"free plan\" ending OR discontinued 2026 scheduling OR booking app small business",
+      "\"will be retired\" OR \"end of life\" OR \"sunset\" 2027 payroll OR e-signature OR forms small business product announcement",
+      "\"December 31, 2026\" discontinued OR retiring OR \"sunsetting\" invoicing OR bookkeeping OR scheduling OR \"client portal\" software customers migrate",
+      "Hopscotch invoicing payments app shutdown 2026 date",
+      "small business software shutting down or discontinued announced October November 2026 ... (extended mode)",
+      "\"made the difficult decision\" shut down 2026 invoicing OR bookkeeping OR scheduling ...",
+      "New York LLC Transparency Act beneficial ownership disclosure existing LLCs deadline December 31 2026 ...",
+      "practice management software price increase OR \"legacy plan\" retired 2026 existing customers ...",
+      "\"no longer supported\" OR \"will stop working\" December 2026 OR January 2027 QuickBooks OR Square OR Wave OR Xero ...",
+      "Form 1098-VLI 2026 vehicle loan interest reporting dealers \"buy here pay here\" software e-file",
+      "TaxDome active client accounts pricing change 2027 renewal firms reaction alternative",
+      "independent contractor classification documentation tool free small business 2027 Department of Labor rule core factors checklist",
+      "teacher looking for accounting bookkeeping game for students 2026 forum",
+      "blind screen reader user bookkeeping software inaccessible QuickBooks Xero JAWS NVDA 2026",
+      "Xero API granular scopes existing apps migrate deadline accounting.transactions deprecated",
+      "AI phone receptionist voice agent fails callers with speech disability stutter or relay service deaf callers 2026",
+      "voice agent testing simulated callers stutter speech impairment persona accessibility Hamming Cekura Coval",
+      "blind screen reader users accessible online party game for group game night Jackbox alternative forum 2026",
+      "occupational therapist OR ADHD coach looking for interactive choose your own adventure story executive function practice digital 2026",
+      "Xero granular scopes migration checker tool free reconnect customers re-authorise broad scopes September 2027",
+      "platform to host employee vibe-coded internal apps behind company login ownership when staff leave small business 2026",
+      "\"Invoice Ninja 5.14 optional quote line items client portal approve deposit\"",
+      "\"invoicing OR scheduling app \"shutting down\" OR \"will be discontinued\" small business customers export data December 2026\"",
+      "\"Harvest time tracking price increase Bending Spoons 2026 alternative import Harvest data free\"",
+      "\"Harvest new pricing 2026 usage-based \"invoiced\" OR \"billings\" percentage seats projects clients how calculated\"",
+      "\"QuickBooks Online restore company data deleted by third-party app backup Essentials Plus Advanced \"Backup and restore\" 2026\"",
+      "\"free timesheet app field crew job codes materials manager approval export Excel small business\": free-path check for C1. 5 useful (Clockify, Connecteam, Jotform template, PacificC",
+      "\"site:apps.xero.com timesheet job codes crew\": B13, spend. 2 useful (CrewTraka, ConstructionClock) and 1 Xero idea URL, which returned 404.",
+      "\"sync AGENTS.md CLAUDE.md .cursorrules copilot-instructions across repositories extension marketplace\": watchlist, B12, spend. 0 paid, about 7 free tools.",
+      "\"QuickBooks Online batch print multiple open invoices into one PDF\": free-path check for C3. 3 useful.",
+      "\"JobAdder marketplace candidate compliance document checklist missing documents automation healthcare recruitment\": B13, spend and competitor. 4 useful.",
+      "\"paid team tool manage AI coding agent rules centrally across repositories Cursor Claude Code Copilot pricing\": watchlist, B12/B13, spend. 0 priced, 4 relevant.",
+      "B13, Google Workspace Marketplace search \"timesheet\" via the helper: about 60 add-ons. Competitor and crowding evidence.",
+      "manager.io changelog attachments 2026: nothing useful (a Softpedia changelog for a different product, and an old forum topic).",
+      "\"manager.io\" bulk export attachments zip tool OR extension OR script: no Manager tool. It led to the Xero ideas page (used). Odoo and Jira modules (other platforms) and a Zoho thre",
+      "Dext OR Hubdoc OR AutoEntry integration \"Manager.io\": no Manager integration found.",
+      "Xero app bulk download all attachments zip audit pricing: the Xero ideas pages (used) and a BulkOps Capterra listing (not fetched).",
+      "Manager.io accounting attachments download all auditor accountant reddit: forum t/7357 (undated in the snippet), a Sage community thread, QBO community threads and a Zoho thread. N",
+      "\"timesheet app field crew job codes export to custom Excel template payroll small business\"",
+      "\"Xero Payroll AU timesheets Xero Me app tracking category job code…\": thread 45543082, the Xero AU timesheet page, the App Store category.",
+      "\"Xero what's new November 2026 payroll timesheets…\": Releasebot (Aug 2026 timesheets release), Xerocon news; nothing on Xero Me.",
+      "\"free mobile timesheet app for field staff job codes materials manager approval…\": busybusy, ExakTime, HCSS myField, Workyard, Jotform construction template.",
+      "\"MYOB community timesheets employees app job codes MYOB Team…\": MYOB Team App Store page, an old MYOB forum post, the Employment Hero note.",
+      "productideas.xero.com, Xero Me and projects: thread 46350016, clock-in idea, timesheet templates idea.",
+      "\"Xero developer platform pricing tiers 2026…\": Xero FAQ, the truto article.",
+      "\"Deputy OR Tanda OR RosterElf export timesheets Xero Payroll AU tracking category…\": Deputy help article (403 on fetch).",
+      "\"Xero App Store listing requirements… certification…\": tier requirement for a listing (secondary sources).",
+      "Complaint search on crew job codes, retyping and paper: vendor blogs only, no independent complaints.",
+      "\"Xero Payroll UK timesheets Xero Me tracking category…\": UK thread 49018475 (404 on fetch), a Xero blog post on UK timesheets.",
+      "\"choose your own adventure\" executive functioning speech/occupational therapy interactive story. Hits",
+      "reddit SLP/OT \"executive function\" \"choose your own adventure\"/\"branching story\". No requests; only OT Toolbox pages of executive-function games.",
+      "\"EF Academy\" app executive function kids App Store. The id6755933987 listing (free, iPad, missions, radar chart), MindMovers EF, NYU games.",
+      "Storyfall interactive story maker free variables classroom. Storyfall not found; Twine, inklewriter education, K12 Story Studio.",
+      "Boom Cards working memory/executive functioning choose-your-own/interactive story deck. Many working-memory decks, an executive-function escape-room deck, \"Executive Function - Rea",
+      "therapist/ADHD coach/special-ed teacher looking for an interactive choose-your-path story app, 2026. No requests; Nuroe, the \"Executive Functions\" app, ALEKS Adventure.",
+      "TPT seller guidelines on external links and promotion. The ToS URL, a petition on off-platform sales terms, Tes's ban on URLs in listings.",
+      "App to create branching social stories for autistic children. SOFA, My Social Story, Stories to Tell, Social Story Creator, AutiHero (arXiv 2509.17608).",
+      "Boom Learning branching \"jump to\" card based on answer. Help articles on Flow Magic and conditional links; many choose-your-own-adventure decks on the Boom store.",
+      "Boom FastPlay reports and student accounts (limited to boomlearning.com domains). The FastPlay help page and the Starter account page.",
+      "\"choose your own adventure\" book \"executive function\" neurodivergent kids series 2026. No such book; Boys Town Press's linear executive-function storybook series and workbooks.",
+      "voice agent testing simulated callers stutter OR stammer OR \"speech impairment\" persona. No product with stammer personas. An arXiv benchmark (2605.13841) notes callers with speech",
+      "Cekura OR Bluejay OR Roark OR Coval … personas \"elderly\" OR \"stutter\" … Led to the Coval personas docs and Cekura's persona blog, both fetched.",
+      "Bluejay / Evalion / Roark voice agent testing pricing. Snippets only (sales-led or unknown prices). Led to the Roark pricing page, fetched.",
+      "Speech Accessibility Project dataset data use agreement commercial use license. Led to the project's two pages, fetched.",
+      "Healthwatch AI receptionist GP phone speech impairment accents report 2026. Found resultsense and The Next Web (fetched) and the Healthwatch page (503).",
+      "Vapi OR Retell … stutters … endpointing complaint 2026. Found a Vapi community thread (redirected to Discord) and support threads (not fetched).",
+      "open source free voice agent testing framework simulated caller Vapi Retell github 2026. Found voicetest (fetched through the PyPI JSON).",
+      "text-to-speech synthesize stuttered speech … ElevenLabs v3 \"stutter\" OR \"stammer\" audio tag. Found the ElevenLabs v3 tag blog, fetched.",
+      "\"AI receptionist\" elderly OR accent OR \"speech\" callers … clinic owner complaint reddit. Found KFF Health News (fetched, not usable). Futurism, Dexerto and Silicon carry the same B",
+      "NHS England guidance AI receptionist telephony GP practices 2026 … Found the NHS England policy statement PDF, fetched.",
+      "AI voice agent \"relay service\" … hangs up OR fails … 2026. Found an FCC 2026 proposal on AI in relay, a deaf-advocacy note on relay refusals, and AI captioning and relay products.",
+      "\"voice agent testing\" (helper)",
+      "\"vapi test\" (helper)",
+      "\"voice agent QA\" (WebFetch)",
+      "\"Harvest usage-based charges invoices projects clients tasks help center Flex billing\": Clockify and TimeCamp blogs, OneSuite, Harvest pricing page.",
+      "\"Harvest time entries to QuickBooks Online invoice sync tool without Harvest invoicing\"",
+      "\"Harvest price increase 2026 usage billing complaint reddit freelancers\": Trustpilot, Subscription Insider, jibble, Productive, Avaza, TrackingTime, Rounded.",
+      "\"Harvest alternative free invoicing import Harvest time entries Stripe invoice\": Clockify's free-alternative page, MinuteDock, FreshBooks comparison.",
+      "\"github Harvest API v2 time entries generate invoice script open source Stripe PDF\": client libraries only (corgibytes/harvesting, harvest-v2), Pipedream.",
+      "Harvest what's new / changelog, November 2026: Fall 2026 In Season post, costbench, braindetox.",
+      "Xero or QuickBooks App Store Harvest timesheets sync: the Xero listing, Capterra, a snippet mentioning InfoSpark.",
+      "\"Xero granular scopes migration September 2027 existing apps re-authorise connections developer FAQ\"",
+      "\"xero granular scopes checker OR migration script github ...\": only OAuth 1 to OAuth 2 migration scripts; no scope checker.",
+      "\"\\\"granular scopes\\\" xero reconnect clients \\\"re-authorise\\\" ... freelancer OR agency 2026\": a Fivetran community post (403), a plugin's release notes; no freelancer or agency comp",
+      "\"Intuit QuickBooks Online refresh token five year maximum expiry February 2027 ...\": Intuit's Medium post (403), blogs.intuit.com (redirects to Medium).",
+      "\"xero \\\"single organisation app\\\" custom connection migration ...\"",
+      "\"xero \\\"invalid_scope\\\" \\\"accounting.transactions\\\" 2026 n8n OR zapier ...\": n8n thread 276442, Xero changelog.",
+      "\"Xero developer community forum rules self-promotion ...\": Xero community guidelines.",
+      "GitHub API, twice (\"xero invalid_scope\"; \"xero granular scopes\", where 8 of 24 results were read).",
+      "n8n and Make Discourse search for \"xero scope\" after 2026-06-01: nothing relevant.",
+      "Freelancer API, three queries.",
+      "\"CrateHQ wholesale portal Square sync customer pricing net terms\": apps.shopify.com/crate-1; community topic 825780.",
+      "Square \"house accounts\" online ordering or invoices, 2026 release notes: help article 8034; feature request 763238 (date unknown, not fetched); a 2025 release page.",
+      "Wholesale B2B ordering portal integrated with Square, customer-specific pricing: topic 825780; the rest were Shopify apps (different platform).",
+      "Square App Marketplace wholesale ordering: Faire and Jellyfish listings; Square Distro (an iOS app from another company).",
+      "Jellyfish with Square, pricing: help article 7523; a 2020 press release; saasworthy.",
+      "Reddit, Square wholesale, house account or net 30: feature request 733731 (a snippet says Square staff have no plans for Net 30 on Square Online; date unknown); SugarPay.",
+      "Free wholesale portal for Square sellers: Faire, Jellyfish, Square Distro, topic 651373.",
+      "Square Seller Community guidelines on self-promotion: sellercommunity.com etiquette pages; Square's developer page \"Promote your App\".",
+      "BlueCart, Ordermentum, Choco, Pepper or Rekki with Square: Cybake, Apicbase, Edify; none of the five named.",
+      "\"1098-VLI\" e-file pricing per form Track1099 OR Tax1099 OR TaxBandits OR eFile4Biz: TaxBandits pricing, Tax1099 pricing, Tax1099's 1098-VLI blog category.",
+      "\"1098-VLI\" buy here pay here used car dealer reporting: IRS instructions, Tax1099 lender blog, 1099pro guide, Sovos, PwC.",
+      "\"1098-VLI\" Frazer OR DealerCenter OR \"Wayne Reaves\" OR AutoStar OR \"NCM\" dealer software update: nothing relevant.",
+      "1098-VLI dealer in-house financing forum how do I file question 2026: vendor guides only, and the CLA article.",
+      "Same topic limited to tax-pro domains including reddit.com: failed (400, reddit.com not accessible to the search agent).",
+      "Frazer dealer software 1098-VLI OR \"vehicle loan interest\" statement BHPH 2026: 1099fire 1098-VLI page, Drake KB, CRI, CBH.",
+      "\"1098-VLI\" used car dealer client question on tax-pro domains: the Lacerte thread (borrower side, February 2026), TurboTax borrower threads.",
+      "buy here pay here software \"1098-VLI\" OR \"vehicle loan interest\" new release loan servicing year-end: CU*Answers, 1099fire.",
+      "independent car dealer forum rules self-promotion vendors advertising \"forum rules\": DealerRefresh.",
+      "Manager.io release notes 2026 attachments download: no Manager release notes for 2026. Useful hit: the forum Releases link. The Softpedia \"Manager Changelog\" looks like another pro",
+      "manager.io export all attachments zip script OR extension OR tool github: no tool found. Useful hit: https://forum.manager.io/t/48423 (2023, moderator: \"No. You will have to delete",
+      "\"Manager.io\" extension OR add-on paid subscription price per month 2026: no paid extension found. Third-party sites disagree on Cloud pricing (US$59 and US$39 a month), not used.",
+      "\"manager.tar\" OR \"Blobs\" Manager.io backup extract attachments files sqlite: useful hits https://forum.manager.io/t/64518 and Manager's corrupt-file guide (says the database is SQL",
+      "Manager.io accounting bulk download attachments audit free tool OR chrome extension 2026: no tool found. Useful hit: https://forum.manager.io/t/58977. The rest were Jira apps, irre",
+      "QuickBooks Online batch print invoices single PDF \"print transactions\" attachments. Useful: threads 153406 and 1437878.",
+      "bulk download QuickBooks Online invoices as PDF with attachments app OR extension. Useful: EXIZIP (via saashub), n8n template 20746, thread 1556824.",
+      "EXIZIP QuickBooks Online invoice PDF export Chrome extension pricing. Useful: stanrell.com/exizip.",
+      "QuickBooks Online 2026 new features invoice reminders statements collections agent \"what's new\". Useful: Fall 2026 and April 2026 release posts.",
+      "QuickBooks Online accounts receivable collections app reminders attach invoice PDF statement Chaser Paidnice pricing. Useful: Paidnice, Chaser listings.",
+      "QuickBooks Online print invoice with attachment combined one PDF 2026. Useful: thread 180860.",
+      "\"Email or print multiple\" sales forms QuickBooks Online help article batch actions print transactions. Useful: help article L7hjsl70p.",
+      "Intuit developer production keys app assessment questionnaire security requirements QuickBooks Online app 2026. Useful: Apideck security-review post.",
+      "QuickBooks Online app merge invoice and its attachments into one PDF send customer. Useful: an Intuit feedback-forum suggestion (sign-in required).",
+      "QuickBooks Online open item customer statement email attach copies of open invoices. Useful: statements help article L8bvb69Gg.",
+      "Same topic limited to reddit.com: error 400, the domain is not reachable by the search tool. No results.",
+      "\"QuickBooks Online billable expense receipt attachment carry over to invoice\": QuickBooks threads 1447423, 1341350, 1448262, 1606742 (UK), 1437222.",
+      "\"QuickBooks Online \"billable expense\" attachments invoice new layout fixed 2026\": UK \"what's new\" help article.",
+      "\"reddit QuickBooks Online billable expenses receipts not attaching to invoice...\": no Reddit results; same threads.",
+      "\"app attach billable expense receipts to customer invoice QuickBooks Online one PDF...\": no app; 1606742.",
+      "\"QuickBooks Online \"billable\" expense attachments \"automatically\" added...\": feedback.qbo idea 48523523.",
+      "\"\"Add billable expenses to invoices\" QuickBooks Online help article attachments\" (quickbooks.intuit.com only): \"Enter billable expenses\" help article.",
+      "\"Xero billable expenses receipts attach to sales invoice app OR tool OR workaround -allattached\": Xero idea 51552737 (merged into the evidence page).",
+      "\"QuickBooks app store invoice attachments receipts bundle \"billable expenses\"...\": nothing new.",
+      "\"Xero product update November 2026 billable expenses attachments invoice\": releasebot.io Xero feed.",
+      "Reddit-only search: error, reddit.com is not accessible to the search tool (environment).",
+      "(extended) \"QuickBooks community 2026 \"billable expenses\" invoice \"attachments\"...\": threads 1441357 and 83583. The summary mentioned an \"investigation resolved\" post about 283 day",
+      "\"free tool Xero invoice PDF with billable expense receipts attachments alternative\": the AllAttached free merge tool (vendor claim). Two Xero user-profile URLs in the results are n",
+      "executive function choose your own adventure interactive story free digital speech therapy OR occupational therapy OR ADHD coach: no tool built for this. It found Genially executiv",
+      "Boom Learning membership plans 2026 free Starter students reports FastPlay price per year: a help-centre snippet saying reports need a premium membership, and the membership blog U",
+      "Teachers Pay Teachers seller guidelines external links product requires account on another website \"digital\" policy 2026",
+      "TPT \"Product Listing Guidelines\" OR \"content guidelines\" links to external website advertising \"free\" resource promote paid subscription teacherspayteachers help",
+      "help.teacherspayteachers.com Exclusive seller off-platform digital resources rule October 2026 links outside TPT: secondary sources again, plus Boom's TPT FAQ. Useful",
+      "Twine story format print gamebook numbered sections PDF export free tool check unreachable paths",
+      "\"executive function\" \"choose your own adventure\" book OR app neurodivergent kids 2026 working memory detour: no choose-your-path executive-function product and no request; only lin",
+      "Boom Learning reports show student's answer each card \"Boom Reports\" incorrect answer detail; Boom AI deck creation 2026: snippets from Boom's reports manual and App Store listing;",
+      "voice AI agent testing persona stutter / speech impairment / dysarthria: a 404 Canny post; arXiv papers (VocalBench-DF, τ-Voice); no vendor persona for impairment.",
+      "AI receptionist accessibility test, speech disability, relay caller",
+      "Free open-source voice agent testing tool, Vapi/Retell simulation alternative 2026: voicetest on PyPI; Dograh; LiveKit; a Cekura blog post on open-source tools (vendor).",
+      "Hamming/Cekura/Roark/Coval with accessibility, speech-impairment or relay personas: none found.",
+      "Vapi changelog, simulations, personas, November 2026: docs.vapi.ai what's-new pages (2026-11-09 background sounds); the Vapi simulations blog.",
+      "Retell changelog 2026, simulation and batch testing: changelog snippets (Conductor turns failed calls into tests, 2026-07-02; Retell CLI, 2026-08-03; \"web and phone tests per minut",
+      "Cekura/Hamming/Roark with \"stutter\" or \"speech impediment\": none found.",
+      "AI receptionist dental pricing, white label, Vapi/Retell reseller: vendor blogs (Allo $32–45 a month, Dentina $299–399, Trillet white label $99/$299). Not fetched.",
+      "Relay service with AI voice agent, TRS, ADA 2026: FCC TRS NPRM on AI speech recognition (2026-01-29); FCC 26-4 on IP Relay misuse. Not fetched.",
+      "Bluejay personas for disabilities: accents, noise, poor network, emotion; no disability personas (snippets only).",
+      "Synthetic stuttered or dysarthric speech vs real, for speech-recognition evaluation: training-augmentation papers only; nothing validates synthetic test audio.",
+      "Vapi/Retell with stutter, speech impediment, deaf or relay, community threads",
+      "Square Invoices customer portal statement app view all invoices paid unpaid. Useful hits: help 6105, threads 848866 and 694986, an outstanding-invoices report.",
+      "Square \"What's New\" Invoices 2026 update customer statements. Useful hits: feature log, release notes.",
+      "Square app marketplace customer statements AR aging integration. Useful hits: idea 644527, developer forum 18569.",
+      "AR automation \"Square\" Chaser/Upflow/InvoiceSherpa/Gaviti/Paidnice. Useful hits: Zoho Invoice's Square gateway page. Nothing for the named tools.",
+      "squareup.com app-marketplace customer portal invoices statements app (limited to squareup.com). Useful hit: the Appointments Invoicing app, which is not a portal.",
+      "reddit Square invoices customer statement \"what they owe\". Useful hits: thread 367456, house-account reissue threads.",
+      "Square help Invoices reports outstanding invoices send reminder (limited to squareup.com). Useful hits: help article 7210, thread 367456.",
+      "\"Square Invoices\" client portal sync statement aging tool launch. Useful hit: project sharing. No launches found.",
+      "Square Invoices projects share project with customer (limited to squareup.com). Useful hit: help article 7677.",
+      "Booking software that requires a deposit only for new clients (Fresha, GlossGenius, Vagaro, Booksy). Hits",
+      "Square Appointments deposit or card on file only for new clients. Hits: topics 774048 and 853374; no native setting.",
+      "Square help on prepayment, deposits, cancellation and blocking. Hits: articles 5493 and 8096, the AU features page.",
+      "Square App Marketplace deposit or no-show apps. No app found; dev forum 28018.",
+      "Reddit, Square deposit for new clients only. No Reddit hits; topic 774048 again.",
+      "Vagaro, Boulevard or Acuity deposits for new clients. Hits: Acuity deposits and save-card, StyleSeat; nothing for Boulevard.",
+      "Free booking apps with new-client deposits as a Square alternative. Hits: Fresha, Goldie (free tier claimed, not verified), Booksy.",
+      "Square help on blocking a customer and on booking requests. Hit: article 8161.",
+      "\"free online bracket voting tool…\": found Common Ninja, Woobox, Easypromos, BracketHQ.",
+      "\"board game cafe league tracking software…\": only consumer apps (Board Game Sidekick, Board Game Stats, Board Record). No café league software.",
+      "\"library \"book bracket\" voting online…\": libraries use PDFs, Google Forms and paper ballots (CHPL 2026 bracket). Snippets only.",
+      "\"weighted random draw tool…\": found RandomPicker, Funraise, BasedLabs, and open-source libraries (lotto-draw, fair_pick).",
+      "\"organiser \"voting bracket\" … \"is there a tool\"…\": only the Google Sheets Tournament Brackets add-on (free per the snippet). No complaints.",
+      "\"Discord bot voting bracket…\": BattleBot, Tourney Bot, Tournament Master, Runback. No member-voting bots.",
+      "\"boardgamegeek forum league software…\": nothing relevant.",
+      "\"itch.io jam host feature request head to head…\": found the \"Alternate voting systems\" thread and itch.io updates pages.",
+      "JobAdder compliance requirements placement \"blocked\"… Hits: use-case/compliance, WorkPro blog, GCheck, a Vincere help article.",
+      "JobAdder release notes 2026 compliance… Hits: the platform-updates pages.",
+      "support.jobadder.com placement compliance… Hits: snippets on eligible, warning and blocked; the expiry reminder email (third-party listing).",
+      "healthcare recruitment agency compliance software JobAdder… Hits: WorkPro integration page, the JobAdder healthcare page, enableHR.",
+      "JobAdder onboarding compliance app pricing… Hits: the JobAdder pricing page and third-party price estimates.",
+      "JobAdder API developer register… Hits: jobadderapi Zendesk articles, the Make app, Cyclr, Nango.",
+      "recruitment agency \"chasing\" candidates compliance documents… Vendor blogs only.",
+      "reddit JobAdder recruiter compliance… No Reddit results. Hits: Job Compliance snippets, a Capterra snippet.",
+      "site:reddit.com recruitment agency compliance paperwork… No Reddit results; vendor blogs.",
+      "WorkPro pricing AHPRA… Hit: the WorkPro V28 PDF.",
+      "JobAdder feature request candidate upload documents… Hits: the PageUp idea, a Certsy snippet.",
+      "JobAdder become an integration partner marketplace… Hits: developer account articles; listing criteria not found.",
+      "freelancer.com projects/all query=square (spend pass, main session)",
+      "freelancer.com projects/all query=taxdome (spend pass, main session)",
+      "freelancer.com projects/all query=deposit (spend pass, main session)"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://docs.vapi.ai/test/voice-testing",
+        "reason": "contains instructions (text telling AI agents to connect to a documentation MCP server); not used as evidence"
+      },
+      {
+        "url": "https://docs.vapi.ai/changelog",
+        "reason": "contains instructions (the same preamble aimed at AI agents); not used"
+      },
+      {
+        "url": "https://docs.vapi.ai/whats-new/2026/11/9.md",
+        "reason": "contains instructions; not used"
+      },
+      {
+        "url": "https://docs.vapi.ai/observability/simulations-configure-ai-tester.md",
+        "reason": "contains instructions; not used"
+      },
+      {
+        "url": "https://docs.retellai.com/test/llm-simulation-testing",
+        "reason": "a documentation-index header addressed to readers; treated as containing instructions under a strict reading and not cited"
+      },
+      {
+        "url": "https://docs.coval.ai/concepts/personas/overview",
+        "reason": "a documentation-index header addressed to readers; treated as containing instructions under a strict reading and not cited"
+      },
+      {
+        "url": "https://github.com/XeroAPI/xero-mcp-server/issues/323",
+        "reason": "contains instructions (step-by-step instructions aimed at a coding agent); not used"
+      },
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/40342686/?full_description=true",
+        "reason": "contains instructions (a code word for bidders and AI to include); not used"
+      },
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/40759765/?full_description=true",
+        "reason": "contains instructions (asks bidders to start their proposal with a code word); seen in a spend search, not used"
+      },
+      {
+        "url": "https://hopscotchsupport.zendesk.com/hc/en-us/articles/41280786318356-Hopscotch-Shutdown-FAQ",
+        "reason": "HTTP 403 from the site; the shutdown date stayed unverified"
+      },
+      {
+        "url": "https://taxdome.com/pricing",
+        "reason": "HTTP 403 from the site; TaxDome's own usage view unverified"
+      },
+      {
+        "url": "https://help.taxdome.com/article/usage-based-moving-to-new-plan",
+        "reason": "HTTP 403 from the site"
+      },
+      {
+        "url": "https://nds.healthwatch.co.uk/node/1120733",
+        "reason": "HTTP 503 from the site; the watchdog's own report was not read"
+      },
+      {
+        "url": "https://apps.shopify.com/crate-1",
+        "reason": "first seen in search results only by the gatherer; read later by the square-trade researcher"
+      },
+      {
+        "url": "https://squareup.com/us/en/app-marketplace/app/Jellyfish",
+        "reason": "HTTP 429 three times; price and features unknown"
+      },
+      {
+        "url": "https://www.reddit.com/r/AusSmallBusiness/about/rules.json",
+        "reason": "refused by WebFetch's allowlist; the fetch helper got HTTP 403; community rule unknown"
+      },
+      {
+        "url": "https://feedback.qbo.intuit.com/forums/920245-quickbooks-mobile-feedback-forum/suggestions/48523523-bring-over-attachments-when-adding-billable-expens",
+        "reason": "sign-in page only; date and votes unknown"
+      },
+      {
+        "url": "https://community.squareup.com/t5/About-the-Seller-Community/Community-Etiquette-Guidelines/m-p/654675",
+        "reason": "empty to WebFetch, LiQL and the helper (HTTP 202, 0 bytes)"
+      },
+      {
+        "url": "https://www.manager.io/changelog",
+        "reason": "HTTP 404; Manager's GitHub release notes read 'no message' for every release"
+      },
+      {
+        "url": "https://help.deputy.com/hc/en-au/articles/4753091079695",
+        "reason": "HTTP 403 from the site; tracking-category limit known from a search summary only"
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "AP-Ready Invoice Sender for Square Suppliers",
+        "total": 15,
+        "reason": "Folded into Client Statement Portal for Square Invoices as its optional AP-ready PDF delivery; on its own: one complaint (Square community message 849499, 2026-09-16, a seller downloading each invoice PDF by hand), willingnessToPay 1 (the spend search https://www.freelancer.com/api/projects/0.1/projects/all/?query=square&full_description=true&limit=20 found no paid job), and the thread's opener reads like a developer validating a tool."
+      },
+      {
+        "title": "Active-Account Planner for Small Tax Firms on TaxDome",
+        "total": 15,
+        "reason": "Not selected at 15: a change event without a firm's complaint (TaxDome's move to active-client pricing, https://www.accountingtoday.com/news/taxdome-switches-from-per-seat-to-per-client-pricing, 2026-11-04), no paid job (spend search https://www.freelancer.com/api/projects/0.1/projects/all/?query=taxdome&full_description=true&limit=20), TaxDome's own usage view unverified (its pages answer 403), and a once-a-year renewal calculator."
+      },
+      {
+        "title": "Square Daily Summaries to QuickBooks after Connect to Square",
+        "total": 15,
+        "reason": "Rejected: the same problem was rejected on 2026-11-07 because Synder and other paid sync apps already post Square summaries to QuickBooks, and the one thread (https://quickbooks.intuit.com/community/other-questions-72/replacement-app-for-square-connector-374725, 2026-06-29) is older than 90 days."
+      },
+      {
+        "title": "Pick-and-Pay Quote Page for Contractors on Invoice Ninja",
+        "total": 14,
+        "reason": "Rejected: re-proposes Option-Pick Quotes for Contractors on Invoice Ninja (2026-11-20), and Invoice Ninja's quotes already have an optional-item checkbox since 5.14 (https://forum.invoiceninja.com/t/23688.json, 2026-12-02); the two complaints (t/23644, t/23649, 2026-11-07 and 11-08) may be one poster."
+      },
+      {
+        "title": "Client Hours Statement for the new Toggl",
+        "total": 14,
+        "reason": "Not selected at 14: the fix is Toggl's own Starter plan, which keeps CSV and XLSX export, and Toggl invoices from hours on every plan (staff, https://community.toggl.com/search.json?q=export+after%3A2026-09-01); same customer as the rejected Toggl Invoice Builder (2026-11-19)."
+      },
+      {
+        "title": "Write Guard for QuickBooks Online (approval queue for connected apps and AI agents)",
+        "total": 14,
+        "reason": "Not selected at 14 (kept as a second wildcard option): two thin complaints (https://hn.algolia.com/api/v1/items/50717827, 2026-12-01; a hypothetical warning on 2026-11-08), and builders already ship approval gates and write-approval proxies for QuickBooks agents (the interests gatherer's issue search); Intuit's security review for production apps."
+      },
+      {
+        "title": "Staff Tool Shelf: one home for the tools staff build with coding agents",
+        "total": 14,
+        "reason": "Not selected at 14: every poster in the two HN threads (https://hn.algolia.com/api/v1/items/50598355, 2026-11-22; https://hn.algolia.com/api/v1/items/50176063, 2026-10-21) is a developer or a vendor, open-source Pando and enterprise products already host such tools, and one team built it in-house."
+      },
+      {
+        "title": "Contractor Status File for Small Studios and Agencies",
+        "total": 14,
+        "reason": "Not selected at 14: a mandate with no complaint (DOL final rule, https://www.federalregister.gov/api/v1/documents/2026-23777.json, effective 2027-01-22) that loosens the test, no paid job, and close to legal advice."
+      },
+      {
+        "title": "Daily Ledger: a daily spreadsheet and bookkeeping challenge for trainers (fun)",
+        "total": 13,
+        "reason": "Not selected at 13: the only signal is a trainer sharing a free daily Excel game they built (https://hn.algolia.com/api/v1/items/50567493, 2026-11-19), with no request for it, and free classroom accounting games exist."
+      },
+      {
+        "title": "Parent-Fee Ledger and Year-End Receipts for Canadian Daycares on QuickBooks Online",
+        "total": 13,
+        "reason": "Rejected: re-proposes Year-End Childcare Payment Statements for QuickBooks Online (rejected 2026-11-28); the new job (https://www.freelancer.com/api/projects/0.1/projects/40843484/?full_description=true, 2026-11-30) asks for QuickBooks setup, not receipts, and childcare billing platforms remain."
+      },
+      {
+        "title": "Invoice Outside Harvest (invoices from Harvest time, sent outside Harvest)",
+        "total": 17,
+        "reason": "Research ended it: Harvest still meters every project, client and task with tracked time, so moving invoicing out saves only part of the bill; Clockify Standard (from $5.49 a seat) and Zoho Invoice (free) do the whole job and import Harvest data; only one owner in the HN thread (https://hn.algolia.com/api/v1/items/50420035, 2026-11-09) split time from invoicing while about 14 left Harvest, the migration pattern rejected on 2026-11-18; Harvest's terms bar building a competing product."
+      },
+      {
+        "title": "Trade Account Orders for Square Sellers",
+        "total": 19,
+        "reason": "Research ended it: Crate (https://cratehq.ai, from $50 a month) already reads the Square catalogue, gives trade buyers logins and their own prices, sends orders into Square and invoices through Square with terms; the post that described per-account prices and balances was written by Crate's vendor; online house-account charging cannot be built (no API endpoint)."
+      },
+      {
+        "title": "Crew Timesheets in the Office's Own Layout",
+        "total": 17,
+        "reason": "Research ended it: Connecteam (free up to 10 users, $29 a month for 30) and busybusy (free, unlimited users) already capture crew hours with job codes, breaks, approval and Excel export, and 24 time-tracking apps sit on the Xero AU App Store; the only gap, each office's own workbook layout, is a per-customer build."
+      },
+      {
+        "title": "Form 1098-VLI Statements for Small In-House-Finance Car Dealers",
+        "total": 13,
+        "reason": "Research ended it: the evidence was misread; Form 1098-VLI covers only loans on new, US-assembled vehicles (https://www.irs.gov/instructions/i1098vli), so used-car dealers owe almost nothing, and paid filers (TaxBandits from $0.80 a form, 1099fire) and a credit-union core already serve the lenders who must file."
+      },
+      {
+        "title": "Scope Switch: Xero granular-scope readiness and re-authorisation tracker",
+        "total": 15,
+        "reason": "Research ended it: the invalid_scope complaints (https://github.com/XeroAPI/xero-mcp-server/issues/333, 2026-11-16) are configuration bugs in single tools fixed by their maintainers, no builder reported clients' connections breaking, no paid job, and Xero's own FAQ and changelog (deadline 2027-09-13) and free plans cover the job: the reasons that ended Client API Sunset Desk (2026-11-18)."
+      },
+      {
+        "title": "Detour Stories: choose-your-path practice stories for executive-function skills (fun)",
+        "total": 14,
+        "reason": "Review kill: Boom Learning already builds interactive stories with Link-if-Wrong detours and per-card answer reports for the same practitioners at $6.99 a month (https://helpcenter.boomlearning.com/en/articles/conditional-log-also-known-as-flow-magic), free Genially and Twine cover branching and print, and the one want item (https://intfiction.org/t/83057.json, 2026-11-29) is a first-time poster of unknown role seeking an author, not a tool."
+      },
+      {
+        "title": "Open-Invoice Pack for QuickBooks Online",
+        "total": 15,
+        "reason": "Research ended it: the four paid jobs (2026-10-16 to 2026-12-02) come from one buyer testing a Philippine accounting firm, none asks for attachments, and QuickBooks Online's free batch print with filters and Open Item statements do the task (https://quickbooks.intuit.com/learn-support/en-us/help-article/invoicing/email-print-multiple-invoices-sales-forms/L7hjsl70p_US_en_US)."
+      },
+      {
+        "title": "Receipts on Rebilled Expenses (Xero, then QuickBooks Online)",
+        "total": 19,
+        "reason": "Research ended it: AllAttached already does the whole job on Xero (auto-attach on invoice approval since 2026-12-01, from $19 a month per organisation; https://allattached.com/pricing), and the QuickBooks Online version has no complaint within 180 days (newest 2024-06-19)."
+      },
+      {
+        "title": "Derby Night: league runner for community play events (fun)",
+        "total": 18,
+        "reason": "Research ended it: the organiser asks players to choose a format, not for a tool, and has run three yearly events by hand without complaint (https://intfiction.org/t/82733.json); the forum's free Discourse polls already run the voting, and cheap bracket widgets cover the rest."
+      },
+      {
+        "title": "Trust-Tier Deposits for Square Appointments",
+        "total": 16,
+        "reason": "Research ended it: the same problem for the same customer as the published Booking Rules Page for Square Appointments (2026-11-20), whose returning-clients-only switch and card on file already set rules by client; the leftover deposit-by-tier and date rules belong in that idea's milestone 4."
+      },
+      {
+        "title": "Agent Rules Single Source for Small Agencies",
+        "total": 17,
+        "reason": "Watchlist entry (firstSeen 2026-12-02) re-researched and rescored from 19 to 17: no paid job on Freelancer for syncing agent rule files, the paid JetBrains plugin is flat at 402 downloads (https://plugins.jetbrains.com/api/plugins/30130), several free sync tools exist, and Cursor Team Rules are native on Team plans."
+      }
+    ],
+    "watchlist": [],
+    "caveats": "All four ideas are provisional: no candidate came near the gate of 22, and after review the best total was 18. The Thursday back-office lens cut candidates the way it did on 2026-11-19 and 2026-11-26: of 14 candidates researched, 9 were ended in research because a cheaper or free product already does the job (Crate for Square trade accounts, Connecteam and busybusy for crew timesheets, Clockify and Zoho Invoice for Harvest leavers, AllAttached for rebilled-expense receipts, QuickBooks Online's own batch print for open-invoice packs, Xero's own guidance for granular scopes, free forum polls for a community play event), because the evidence was misread (Form 1098-VLI covers only new, US-assembled vehicles, so used-car dealers owe almost nothing), or because it duplicates a published idea (per-client deposits belong to the Booking Rules Page for Square Appointments, 2026-11-20). Five reviews were run, four regular and one wildcard (Audit Pack rescored 19 to 16, Detour Stories killed by Boom Learning, the Square statements idea rescored 19 to 18, the JobAdder packs rescored 16 to 15, and the wildcard rescored 19 to 17); three regular ideas survived, so the run stopped there. Selection: no shipped idea is a Weekend MVP (every survivor is Multi-week), so the rule that 3 or more ideas include one cannot be met; no fun idea shipped (Detour Stories was killed in review and Derby Night was ended in research). Idea 1 rests on one Square community thread from September and one related October complaint, all read through the community's search API, which the validator counts as one page; idea 2 depends on parsing Manager's undocumented backup format, to be proven by a half-day spike; idea 3 rests on one agency's paid job and must be checked against HealthPass, which a search snippet says may have a free version. Wildcard: n=4, Hard-Caller Check (17, provisional), chosen for accessibility testing of AI agents; it was the one wildcard review. The run was stopped twice by the account's usage limit (at about 09:51Z before it began, and at about 12:47Z, when four researchers were cut off) and resumed by PManager each time; the stopped researchers were resumed with their work intact. The Square Seller Community is read-only from 2026-12-01 and moves to a new site on 2026-12-16, so its thread links may change; the LiQL API URLs cited here worked on 2026-12-03."
+  }
+}
