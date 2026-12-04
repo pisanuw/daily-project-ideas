@@ -726,3 +726,7 @@
 | 2026-12-03 | Audit Pack for Manager.io | Small Business Ops | Multi-week | 16 | provisional |  |
 | 2026-12-03 | Chase-and-Pack for Small Healthcare Recruitment Agencies on JobAdder | Accessibility & Compliance | Multi-week | 15 | provisional |  |
 | 2026-12-03 | Hard-Caller Check: Accessibility Test Calls for AI Phone Receptionists | Accessibility & Compliance | Multi-week | 17 | provisional, wildcard |  |
+| 2026-12-04 | Kit Quotes for Square Invoices | Small Business Ops | Multi-week | 19 | provisional |  |
+| 2026-12-04 | Arrival Windows for Workiz | Small Business Ops | Weekend MVP | 18 | provisional |  |
+| 2026-12-04 | Spend-Stamp Passport and Fair Draws for Downtowns | Civic & Public Sector | Multi-week | 14 | provisional |  |
+| 2026-12-04 | Cure Clock: Notice-to-Cure Case Files for Utah and Missouri Website-Accessibility Letters | Accessibility & Compliance | Multi-week | 16 | provisional, wildcard |  |

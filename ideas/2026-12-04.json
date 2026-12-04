@@ -1,0 +1,1600 @@
+{
+  "date": "2026-12-04",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Kit Quotes for Square Invoices",
+      "slug": "kit-quotes-for-square-invoices",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Kits, quotes and signed acceptance records are saved and reused for every new job.",
+          "connected": "Square OAuth: reads the seller's own Item Library and creates orders and invoices, with the signed quote attached, in the seller's Square account.",
+          "unattended": "Invoice webhooks, follow-up emails on unanswered quotes, quote expiry, a nightly catalog price sync and token refresh run without the user.",
+          "engine": "Kit pricing with choice groups and add-ons, deposit and instalment maths that must match Square's order-total rules, and a stale-price comparison on open quotes.",
+          "shared": "The owner builds the quote; the customer receives it, picks options and signs, and the owner gets the deposit invoice."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect Square and send one quote",
+          "delivers": "Sign in, connect a Square sandbox account, read the Item Library and send a one-kit quote page by link.",
+          "acceptance": "A sandbox seller connects, builds a 3-item kit and sees today's sandbox prices on a phone; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Kit builder and pricing engine",
+          "delivers": "Quantities, labour lines, add-ons, choice groups, catalog taxes, a price snapshot at send and a stale-price warning.",
+          "acceptance": "A sandbox price change shows a warning on the open quote and the new price on the next one."
+        },
+        {
+          "n": 3,
+          "title": "Customer acceptance",
+          "delivers": "The customer picks options, sees a live total, accepts with a typed signature and consent box, and gets a signed PDF.",
+          "acceptance": "Accepting on a phone stores an audit record and a PDF that match the chosen options."
+        },
+        {
+          "n": 4,
+          "title": "Into Square",
+          "delivers": "An order from the catalog lines, then an invoice with deposit and balance (instalments where the plan allows), published by email with the signed quote attached while the invoice is a draft.",
+          "acceptance": "The sandbox invoice shows the right deposit with totals equal to the order (attachment tested with a placeholder under 1 KB), and a sandbox payment marks the quote deposit paid."
+        },
+        {
+          "n": 5,
+          "title": "Unattended jobs and quote board",
+          "delivers": "Follow-ups on day 2 and day 5, expiry, nightly catalog sync, weekly token refresh and a status board.",
+          "acceptance": "The job sends a follow-up on an open test quote and refreshes the token; the board shows the right statuses."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, tablet and phone layout, WCAG 2.2 AA pass on the quote page, cancellation-notice and deposit-cap settings, walkthrough test.",
+          "acceptance": "A new user goes from connecting Square to a sent invoice in under 15 minutes with the README; the automated accessibility check reports no serious issues."
+        }
+      ],
+      "summary": "For installers and small contractors who bill through Square: save each system they sell as a kit priced live from their Square item list, send a quote page where the customer picks options and signs, and get the Square deposit invoice the moment they say yes.",
+      "public": {
+        "summary": "Build each quote from your saved system kits at today's prices, let the customer pick options and sign online, and get the deposit invoice in Square the moment they say yes.",
+        "problem": "You sell the same systems again and again, yet every quote is rebuilt by hand or copied from an old one with yesterday's prices. Parts get missed, and customers who are sent an invoice instead of a quote feel billed before they have agreed.",
+        "forWhom": "Installers and small contractors who already send invoices and take payments with Square.",
+        "benefits": [
+          "Send a full quote in minutes from a saved kit",
+          "Prices always match your current item list",
+          "Customers choose options and sign on their phone",
+          "The deposit invoice goes out the moment a quote is accepted",
+          "See at a glance which quotes are waiting, accepted or paid"
+        ]
+      },
+      "problemStatement": "Sellers who quote the same systems again and again say Square has no estimate templates: each estimate is rebuilt by hand or duplicated from a master whose prices may be out of date, and parts get missed. Square has no Estimates API, so a seller's own proposal tools and AI assistants stop at the estimate (\"caps how many jobs they can quote each week\"), and sending an invoice as an estimate makes new customers feel pressured.",
+      "description": "The owner connects Square once and builds kits from Item Library items: quantities, labour lines, optional add-ons, and good, better or best choice groups. A quote takes current catalog prices when it is made and warns when a price has changed on an open quote. The customer gets a mobile quote page to choose options, see the total and accept with a typed signature, which produces a signed PDF. On acceptance the app creates a Square order from the catalog lines and an invoice with a deposit and balance (or instalments where the seller's plan allows), publishes it by email with the signed quote attached, follows payment through webhooks and sends follow-ups on quotes nobody has answered.",
+      "targetCustomer": "Owner-run installers on Square Invoices with 1 to 10 staff who quote repeatable systems built from parts and labour in their Item Library, such as AV and lighting integrators and alarm and camera installers, plus small contractors who ask Square for estimate templates. US first.",
+      "buyer": "The owner, from the monthly software budget that already covers Square (Free, or Square Plus at $49 a month per location).",
+      "whyNow": "Sellers have asked for estimate templates since March 2026 and for an Estimates API for their AI assistants since November 2026; Square staff gave no timeline on 2026-09-23, 2026-10-21 and 2026-11-30, and the June to December 2026 release notes and developer changelog announce neither. Square's own invoice templates do not carry Item Library price changes, and sellers now drive Square through AI assistants that reach orders and invoices but not estimates.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20subject%2C%20body%2C%20post_time%2C%20author.rank.name%2C%20author.id%2C%20topic.id%20FROM%20messages%20WHERE%20topic.id%20%3D%20'853125'%20ORDER%20BY%20post_time%20ASC%20LIMIT%2030",
+          "source": "community.squareup.com",
+          "author": "poster A",
+          "date": "2026-11-20",
+          "kind": "complaint",
+          "summary": "A Square seller who repeatedly sells several types of systems asks for estimate templates applied \"with updated pricing\" to avoid missed parts (thread \"Estimate templates\")."
+        },
+        {
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20subject%2C%20body%2C%20post_time%2C%20author.rank.name%2C%20author.id%2C%20topic.id%20FROM%20messages%20WHERE%20topic.id%20%3D%20'853125'%20ORDER%20BY%20post_time%20ASC%20LIMIT%2030",
+          "source": "community.squareup.com",
+          "author": "poster B",
+          "date": "2026-11-24",
+          "kind": "complaint",
+          "summary": "A Square Champion (a seller) backs the request in the same thread and wants estimates created from paid transactions."
+        },
+        {
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20subject%2C%20body%2C%20post_time%2C%20author.rank.name%2C%20author.id%2C%20topic.id%20FROM%20messages%20WHERE%20topic.id%20%3D%20'852007'%20ORDER%20BY%20post_time%20ASC%20LIMIT%2030",
+          "source": "community.squareup.com",
+          "author": "poster C",
+          "date": "2026-11-01",
+          "kind": "complaint",
+          "summary": "A contracting business on Square that uses an AI assistant through Square's MCP server asks for an Estimates and Projects API with deposit and milestone schedules; two more sellers add that invoices sent as estimates make new customers feel pressured and that they want to create estimates on the go."
+        },
+        {
+          "url": "https://developer.squareup.com/forums/t/27931.json",
+          "source": "developer.squareup.com",
+          "author": "poster D",
+          "date": "2026-09-22",
+          "kind": "complaint",
+          "summary": "The owner of a commercial AV and lighting integrator built proposal tooling on the Invoices API but must type each estimate into the Dashboard, which caps how many jobs they can quote; Square staff: no timeline for an Estimates API."
+        },
+        {
+          "url": "https://developer.squareup.com/forums/t/28251.json",
+          "source": "developer.squareup.com",
+          "author": "poster E",
+          "date": "2026-10-18",
+          "kind": "complaint",
+          "summary": "A tile and remodelling contractor on Square asks for an API to create estimates and convert them; Square staff on 2026-10-21: no timeline, beta or early access."
+        },
+        {
+          "url": "https://developer.squareup.com/forums/t/28774.json",
+          "source": "developer.squareup.com",
+          "author": "poster F",
+          "date": "2026-11-27",
+          "kind": "complaint",
+          "summary": "A junk-removal business on Square asks for an Estimates and Contracts API and automatic estimate follow-up reminders; Square staff on 2026-11-30: no roadmap."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/40764559/?full_description=true",
+          "source": "freelancer.com",
+          "author": "unknown",
+          "date": "2026-10-13",
+          "kind": "spend",
+          "summary": "A shade-structure installer paid USD 750-1,500 (awarded) for a tablet sales app with configurable parts pricing, proposals and signatures; a related task on QuickBooks and GoHighLevel, not Square."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Square estimates with Duplicate",
+          "url": "https://squareup.com/help/us/en/article/7215-create-and-send-invoice-estimates",
+          "price": "$0 (Square Free)",
+          "gap": "No saved kits or estimate templates; a duplicated master may keep old prices (a seller's hedged claim, unconfirmed by Square); multi-package estimates and auto-convert need Square Plus."
+        },
+        {
+          "name": "Square Plus invoice templates",
+          "url": "https://squareup.com/help/us/en/article/7450-use-templates-with-square-invoices",
+          "price": "$49/month per location (Square Plus)",
+          "gap": "Invoices only, not estimates; Item Library price changes do not carry over; Dashboard only."
+        },
+        {
+          "name": "Square Item Library bundles",
+          "url": "https://squareup.com/help/us/en/article/8057-create-managing-bundles-with-square-for-retail",
+          "price": "Retail Plus or Square Plus with advanced inventory",
+          "gap": "A fixed bundle price entered by hand, no modifiers, sold on POS and online only; not on invoices or estimates."
+        },
+        {
+          "name": "Square MCP server and ChatGPT Square app",
+          "url": "https://developer.squareup.com/docs/mcp",
+          "price": "unknown (beta)",
+          "gap": "Create orders and invoices from catalog items by chat; no estimates, no customer option page or signature."
+        },
+        {
+          "name": "Quotient plus a Zapier template",
+          "url": "https://zapier.com/templates/details/c616f0eee041349206265c452e5808f8be826653a1a7ee703db3b8433c6fa237",
+          "price": "Quotient Solo US$28/month plus Zapier",
+          "gap": "Creates a Square customer, order and invoice when a quote is accepted, but Zapier's Square invoice action needs an existing order and has no deposit or line-item fields, and Quotient items are not Square catalog items."
+        },
+        {
+          "name": "Portal.io",
+          "url": "https://portal.io/pricing",
+          "price": "Lite $29/month (10 proposals); kits through Auto-Attachments only on Premium, $179/month",
+          "gap": "AV-specific; Square is only a payment processor, so the catalog, proposals and invoices live outside Square."
+        },
+        {
+          "name": "Jobber Core",
+          "url": "https://www.getjobber.com/pricing/",
+          "price": "$29/month annual, $49 monthly",
+          "gap": "Quote templates and signature approval, but the seller leaves Square invoicing and payments."
+        },
+        {
+          "name": "PandaDoc Business",
+          "url": "https://www.pandadoc.com/pricing/",
+          "price": "$49/seat/month annual",
+          "gap": "Square Checkout takes a payment; no Square order or deposit invoice and no live Item Library prices."
+        }
+      ],
+      "keyFeatures": [
+        "Kit library of Item Library items with quantities, labour, add-ons and choice groups, priced live, with a stale-price warning",
+        "Mobile customer quote page: pick options, see the total, accept with a typed signature, signed PDF",
+        "On acceptance, a Square order and a deposit invoice (instalments where the plan allows), published with the signed quote attached",
+        "Payment tracking through invoice webhooks on a quote status board",
+        "Unattended follow-ups, quote expiry and nightly price sync"
+      ],
+      "mvpScope": {
+        "features": [
+          "Kit library and pricing engine",
+          "Customer quote page with signature",
+          "Order and deposit invoice into Square",
+          "Payment tracking",
+          "Follow-ups and price sync"
+        ],
+        "outOfScope": [
+          "AI quoting tools",
+          "SMS delivery (the API cannot set it)",
+          "Linking to Square Projects (no API)",
+          "Native Square estimates (no API)",
+          "Inventory holds",
+          "CRM sync",
+          "Takeoffs and drawings"
+        ],
+        "buildEstimate": "About 7 build days (6 milestones plus a day of buffer)"
+      },
+      "techStack": "React + Vite + Tailwind static front end (owner app and public quote page); Supabase for sign-in, Postgres (kits, quotes, acceptances, events) and Storage (signed PDFs); backend-hub on Render for Square OAuth, Catalog, Customers, Orders and Invoices API calls and a signature-checked webhook receiver; scheduled jobs for token refresh, catalog sync and follow-ups; transactional email; no LLM in the MVP.",
+      "pricing": {
+        "model": "Flat monthly subscription per Square location, with a 14-day trial",
+        "pricePoint": "$24/month per location",
+        "rationale": "Below Jobber Core and Quotient Solo, far below Portal.io's kit tier, and a small add-on to Square Plus; one saved hour of quoting a month pays for it, and Square processes the payments, so there is no per-payment fee."
+      },
+      "revenueSketch": "Estimate: if search and a small ad budget bring about 500 visits a month from month 4, 5% start a trial and 30% of trials pay, with 4% monthly churn, that is about 55 to 65 paying locations by month 12 x $24 = about $1,300 to $1,600 MRR. All rates are assumptions.",
+      "distribution": "Search is the main self-serve channel: help pages that answer \"Square estimate templates\", \"Square estimates with current prices\" and \"Square estimates API\", plus a small search-ad budget. The Square App Marketplace paused new listings on 2026-10-01 (https://developer.squareup.com/forums/t/28043.json); an unlisted OAuth app needs no listing (https://developer.squareup.com/forums/t/28547.json). Square Seller Community: its etiquette guidelines reportedly treat unprompted self-promotion as spam, rule unknown: check before posting, and never post in the evidence threads. r/CommercialAV and AV and security installer trade newsletters: rule unknown, check before posting.",
+      "validationTest": {
+        "method": "A one-page site, \"Estimate kits for Square that keep today's prices\", with a 60-second sandbox demo (kit, customer quote page, Square deposit invoice) and a \"Start trial: $24/month\" button that opens a waitlist form asking for trade, Square plan and quotes per month; a two-week search-ad test on \"square estimate template\", \"square estimates templates\" and \"square estimates api\", with the keyword planner's US volume for those terms. No outreach, no messages, no posts in any community or evidence thread.",
+        "successCriteria": "At least 150 ad clicks at $2.50 or less, at least 8% of visitors clicking the price button, at least 10 waitlist sign-ups naming Square Invoices and an installer or contractor trade (3 of them quoting 10 or more jobs a month), and at least 300 US searches a month across the estimate-template terms.",
+        "cost": "About $300 in ads, up to $15 for a domain, and a day to build the page and demo."
+      },
+      "moat": "Weak: the per-seller kit library, quote history and acceptance records create some switching cost, and the Square details (plan checks for instalments, order totals, catalog versions, single-use refresh tokens) are tedious to copy. It erodes if Square ships estimate templates or an Estimates API.",
+      "compliance": [
+        "Accessibility: WCAG 2.2 AA for the customer quote page.",
+        "E-signatures: ESIGN Act and UETA intent and consent records, a copy for the customer, and a tamper-evident audit trail.",
+        "Home sales: the FTC Cooling-Off Rule and state home-improvement deposit caps as optional settings (not checked this run).",
+        "Square Developer terms and OAuth: tokens encrypted and refreshed, data deleted on disconnect; card data stays on Square's invoice page.",
+        "CAN-SPAM for follow-up emails; no SMS in the MVP.",
+        "Privacy of end customers' names, emails and addresses (CCPA or CPRA where thresholds apply; GDPR for non-US sellers)."
+      ],
+      "risks": [
+        {
+          "risk": "Square ships estimate templates or an Estimates API.",
+          "mitigation": "Keep the build small; the value also lies in live prices, kits, the option page and payment tracking; write native estimates if the API ships."
+        },
+        {
+          "risk": "No marketplace listing while onboarding is paused.",
+          "mitigation": "An unlisted OAuth app plus search pages and ads."
+        },
+        {
+          "risk": "Orders linked to invoices cannot use pricing rules or rewards, so sellers with automatic discounts see different totals.",
+          "mitigation": "Apply discounts as quote lines and test the totals in the sandbox."
+        },
+        {
+          "risk": "Instalments need Square's paid plan and payment amounts must equal the order total.",
+          "mitigation": "Detect the plan, fall back to deposit and balance, and use percentages."
+        },
+        {
+          "risk": "AV firms prefer Portal.io and contractors prefer Jobber.",
+          "mitigation": "Target sellers who already keep their parts in the Square Item Library and sell over the counter on Square."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 19
+      },
+      "scoreRationale": {
+        "pain": "Independent sellers complain within 90 days in two Square threads and on the developer forum, including an AV integrator whose hand-keyed estimates cap weekly quoting (https://developer.squareup.com/forums/t/27931.json), a tile contractor (https://developer.squareup.com/forums/t/28251.json) and a junk-removal business (https://developer.squareup.com/forums/t/28774.json).",
+        "willingnessToPay": "Paid quoting tools sell near the price: Quotient Solo at US$28 a month (https://www.quotientapp.com/pricing) and Portal.io from $29, with kits only at $179 (https://portal.io/pricing); Square Plus costs $49 a month per location (https://squareup.com/us/en/invoices/pricing).",
+        "reachability": "New App Marketplace listings are paused (https://developer.squareup.com/forums/t/28043.json), so search is the only self-serve channel.",
+        "competitiveGap": "Partial paths cover much of the job: Duplicate and Plus invoice templates that do not track Item Library prices (https://squareup.com/help/us/en/article/7450-use-templates-with-square-invoices), Quotient with a Zapier Square template (https://zapier.com/templates/details/c616f0eee041349206265c452e5808f8be826653a1a7ee703db3b8433c6fa237), and Square's MCP server for invoices (https://developer.squareup.com/docs/mcp).",
+        "feasibility": "Order-based invoices with deposit and balance work on all plans and an unlisted OAuth app needs no listing (https://developer.squareup.com/docs/invoices-api/create-publish-invoices); with no Estimates API, quotes live outside Square.",
+        "complianceBurden": "Card payments happen on Square's invoice page (https://developer.squareup.com/docs/invoices-api/create-publish-invoices); e-signature records, quote-page accessibility and deposit notices remain."
+      },
+      "review": {
+        "verdict": "pass",
+        "findings": "The reviewer found no free or cheaper product that gives a seller who stays on Square live-priced kits, a customer option and signature page and a Square deposit invoice. Native Square still has no estimate templates (https://squareup.com/help/us/en/article/7215-create-and-send-invoice-estimates), invoice templates do not carry Item Library price changes, bundles carry a fixed hand-entered price and do not reach invoices, and neither the release notes nor the developer changelog of 2026 mention estimates. Partial paths: Quotient (US$28) with a Zapier template that creates Square orders and invoices but cannot set deposits or use catalog items, Square's MCP server and ChatGPT app for invoices by chat, and Portal.io kits only at $179. Two more independent seller posts within 90 days were added (a tile contractor 2026-10-18, a junk-removal business 2026-11-27; staff: no roadmap). The claim that Duplicate keeps old prices rests on one very active poster's hedged reply and stays unconfirmed. Feasibility holds with limits: invoice orders cannot use pricing rules or rewards, instalments need the paid plan, SMS cannot be set by API, and sandbox attachments are capped at 1 KB. Scores unchanged at 19; the validation test contacts no one."
+      },
+      "inspiredBy": "https://developer.squareup.com/forums/t/27931.json",
+      "gateGap": {
+        "missing": [
+          "total 19 is below 22"
+        ],
+        "closedBy": "The search-ad and landing-page test would close the largest gaps (reachability 2, competitiveGap 2): 10 or more waitlist sign-ups from Square installers at $2.50 or less a click would show that search reaches them, and their answers would show they want to stay on Square rather than move to Jobber or Portal.io."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Arrival Windows for Workiz",
+      "slug": "arrival-windows-for-workiz",
+      "category": "Small Business Ops",
+      "complexity": "Weekend MVP",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "The shop's window rules, its Workiz connection and a log of every job it updated are saved and revisited.",
+          "connected": "Reads and writes jobs in the shop's own Workiz account through the shop's own API key, and fills a job custom field that Workiz's own messages use.",
+          "unattended": "A webhook from a Workiz automation and a sweep every 10 minutes write or update each job's window with nobody present.",
+          "engine": "Window rules: width, centred or starting at the job time, rounding, first job of the day shown exact, per-job-type widths, a business-hours clamp and the job's time zone."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "summary": "For field-service shops on Workiz: works out each job's customer arrival window by the shop's rules and writes it into a job field, so Workiz's own confirmations and reminders say \"between 10 and 12\" while the schedule keeps the real job length.",
+      "public": {
+        "summary": "Your Workiz texts tell customers \"between 10 and 12\" while your schedule keeps the real job length.",
+        "problem": "You want to give customers a window, not an exact minute, because the job before can run long. Today the only way to get a window into your texts is to stretch every job on the calendar, and then your schedule overlaps and shows techs as busy when they aren't.",
+        "forWhom": "Owners and office managers of plumbing, HVAC, appliance-repair, garage-door and locksmith companies that run on Workiz.",
+        "benefits": [
+          "Customers get a clear arrival window in every confirmation and reminder.",
+          "Your calendar shows how long jobs really take.",
+          "The first job of the day can still show an exact time.",
+          "Windows update by themselves when a job moves.",
+          "Fewer \"where is the tech?\" calls."
+        ]
+      },
+      "problemStatement": "Shops want to tell the customer \"10 to 12\", not \"10:00\", because \"there needs to be a window time separate from how long the job actually takes to complete\". Workiz only knows a job's start and end, so the workaround is to stretch the job to the window's length, which one owner calls \"a little clumsy because jobs have to overlap in the schedule\" and another says messes up Workiz's scheduling AI. Online booking offers only fixed, back-to-back slots whose length is the job's length.",
+      "description": "The owner connects a Workiz API key with read and write access to jobs and custom fields, and the app creates an \"Arrival window\" job custom field. The owner sets the rules: default width (1 to 4 hours), centred on the start or starting at it, rounding, an exact time for the first job of the day, per-job-type widths and a clamp to business hours. A Workiz automation posts each new job to the app's webhook, and a sweep every 10 minutes catches reschedules; the app writes text such as \"10 AM-12 PM\" into the field. The shop's own Workiz confirmation and reminder automations insert that field as a short code, so the app sends no texts itself and the schedule keeps the true job length.",
+      "targetCustomer": "Field-service shops in plumbing, HVAC, appliance repair, garage doors and locksmithing on the Workiz plan that includes API access (Workiz pitches that plan to multi-location teams and franchises; most smaller shops on other plans cannot use it).",
+      "buyer": "The owner or office manager, from the monthly software budget, on a company card.",
+      "whyNow": "The request has recurred on Workiz's own feature board since September 2025 (34 votes on the oldest post) and drew new posts on 2026-10-04, 2026-11-26 and comments up to 2026-12-01; Workiz's product team said in November 2025 it would ship arrival windows early in 2026, then postponed them on 2026-03-19, and they have not shipped. Jobber and Housecall Pro document the feature natively, so Workiz users see it elsewhere. The opportunity lasts only until Workiz ships its own.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://workiz.canny.io/feature-requests/p/customer-appointment-arrival-windows",
+          "source": "workiz.canny.io",
+          "author": "poster A",
+          "date": "2026-11-26",
+          "kind": "complaint",
+          "summary": "A Workiz user asks for arrival windows (\"10 AM-12 PM\") in confirmations and reminders instead of exact times; 12 votes, and three comments from separate accounts on 2026-11-30 and 2026-12-01 add that the window must be separate from job length and that the overlap workaround is clumsy."
+        },
+        {
+          "url": "https://workiz.canny.io/feature-requests/p/allow-overlapping-booking-windows-with-configurable-start-intervals",
+          "source": "workiz.canny.io",
+          "author": "poster B",
+          "date": "2026-11-26",
+          "kind": "complaint",
+          "summary": "A Workiz user with an appliance-repair example: online booking offers only fixed back-to-back two-hour windows, and the window is the technician's arrival period, not the repair's length; 4 votes."
+        },
+        {
+          "url": "https://workiz.canny.io/feature-requests/p/dont-send-booking-confirmation-when-require-approval-is-on-make-the-email-editab",
+          "source": "workiz.canny.io",
+          "author": "poster C",
+          "date": "2026-10-04",
+          "kind": "complaint",
+          "summary": "A Workiz user complains that the online-booking confirmation shows only a start time and cannot be edited or disabled; 8 votes."
+        },
+        {
+          "url": "https://workiz.canny.io/feature-requests/p/allow-single-start-times-with-custom-arrival-window-notes",
+          "source": "workiz.canny.io",
+          "author": "poster D",
+          "date": "2026-06-25",
+          "kind": "complaint",
+          "summary": "A Workiz user asks to keep single start times with a custom arrival-window note on customer messages; 5 votes."
+        },
+        {
+          "url": "https://workiz.canny.io/feature-requests/p/arrival-time-and-job-duration-time",
+          "source": "workiz.canny.io",
+          "author": "poster E",
+          "date": "2025-10-29",
+          "kind": "complaint",
+          "summary": "Background, older than 180 days: a shop sets job length to the window and says it breaks Workiz's scheduling AI; Workiz product staff replied that arrival windows were planned for early 2026, then postponed on 2026-03-19."
+        },
+        {
+          "url": "https://workiz.canny.io/feature-requests/p/arrival-time-when-scheduling",
+          "source": "workiz.canny.io",
+          "author": "poster F",
+          "date": "2025-09-02",
+          "kind": "complaint",
+          "summary": "Background, older than 180 days: the oldest request for arrival times when scheduling, 34 votes."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Workiz native Arrival Windows (planned)",
+          "url": "https://workiz.canny.io/feature-requests/p/arrival-time-and-job-duration-time",
+          "price": "included if shipped",
+          "gap": "Announced by Workiz product staff on 2025-11-02 for early 2026, postponed on 2026-03-19, not shipped as of 2026-12-04; when it ships it ends this product."
+        },
+        {
+          "name": "Stretch the job to the window (overlap workaround)",
+          "url": "https://canny-assets.io/images/02fe6bcdd0bc31ab4bb3b0380bcba223.png",
+          "price": "free",
+          "gap": "A text template with the job's start and end times works only if the job is stretched to the window, which overlaps the schedule and shows technicians as busy when they are not."
+        },
+        {
+          "name": "Fixed wording in Workiz automation templates",
+          "url": "https://help.workiz.com/api/v2/help_center/articles/search.json?query=short%20codes&per_page=30",
+          "price": "free",
+          "gap": "\"Arrives within 2 hours of {start time}\" gives a start-anchored window only; no centred windows, rounding or first-job exception."
+        },
+        {
+          "name": "Workiz Genius Answering arrival windows",
+          "url": "https://help.workiz.com/api/v2/help_center/articles/28907946434321.json",
+          "price": "premium add-on, price unknown",
+          "gap": "Windows equal the booking slot length and cover only jobs the AI answering service books."
+        },
+        {
+          "name": "Make community Workiz app",
+          "url": "https://apps.make.com/workiz-qjn6e1.md",
+          "price": "unknown (Make plan and possible developer fees)",
+          "gap": "Has Update a Job and Make an API Call modules, so a technical owner could build the logic by hand; no window rules out of the box; needs Workiz API access."
+        },
+        {
+          "name": "Zapier Workiz app",
+          "url": "https://zapier.com/apps/workiz/integrations",
+          "price": "unknown",
+          "gap": "Triggers on new jobs, but its actions only create jobs and leads, so it cannot write a window back."
+        },
+        {
+          "name": "Jobber arrival windows",
+          "url": "https://help.getjobber.com/en/articles/arrival-windows/",
+          "price": "included in Connect, Grow and Plus plans, price unknown",
+          "gap": "Native on another platform; matters only to shops willing to switch."
+        },
+        {
+          "name": "Housecall Pro arrival window",
+          "url": "https://help.housecallpro.com/jobs-estimates-events/jobs/how-do-i-set-an-arrival-window",
+          "price": "unknown",
+          "gap": "Native on another platform; matters only to shops willing to switch."
+        }
+      ],
+      "keyFeatures": [
+        "Connect with a Workiz API key, with guided set-up of the custom field and the shop's automations",
+        "Window rule engine: width, centred or after the start, rounding, first-job exact time, per-job-type widths, business-hours clamp, time zone",
+        "Webhook and 10-minute sweep that write the window into each job and update it on reschedule",
+        "A ready-to-paste confirmation and reminder template kit with a short send delay",
+        "A job log and a daily email listing jobs it could not update"
+      ],
+      "mvpScope": {
+        "features": [
+          "Key connection and custom-field set-up",
+          "Window rules",
+          "Webhook and sweep sync",
+          "Template kit",
+          "Job log and alert email",
+          "Monthly billing"
+        ],
+        "outOfScope": [
+          "Overlapping online-booking windows (a later booking page)",
+          "Sending SMS",
+          "Workiz plans without API access",
+          "Multi-day jobs",
+          "Routing"
+        ],
+        "buildEstimate": "3 to 4 build days"
+      },
+      "techStack": "React + Vite + Tailwind settings page; Supabase for sign-in and Postgres (rules, job log, the API key encrypted at rest); backend-hub on Render for the webhook endpoint and Workiz API calls; a scheduled job for the sweep; transactional email for alerts; Stripe Checkout.",
+      "pricing": {
+        "model": "Flat monthly subscription per Workiz account, with a 14-day trial",
+        "pricePoint": "$19/month",
+        "rationale": "Low enough for an owner's card without approval; competing platforms bundle the feature and Workiz has promised its own, so a higher price is hard to defend."
+      },
+      "revenueSketch": "Estimate: Workiz says it serves 120,000+ service businesses; if 5% are on a plan with API access (an unsupported assumption) that is 6,000, if 5% of those want windows that is 300, and if 10% of those find and keep it in year one, 30 accounts x $19/month = about $570 MRR. All three percentages are assumptions.",
+      "distribution": "Search first: a plain how-to page (\"How to send arrival windows in Workiz texts\") with the free template trick and the app as the clean fix, plus a small search-ad test. The Workiz Marketplace is reached through a partner application whose listing rules are not published (https://www.workiz.com/partners/), so acceptance is unknown. r/sweatystartup: rule unknown, check before posting. Never post in Workiz's feature-request board: it holds the evidence threads.",
+      "validationTest": {
+        "method": "A one-page site, \"Arrival windows for your Workiz texts\", with a \"Start 14-day trial - $19/month\" button that opens a form asking for work email, Workiz plan and number of technicians; check keyword-planner volume for \"workiz arrival window\", \"workiz appointment window\" and \"arrival window text customers\", then run a 14-day exact and phrase search-ad test capped at $150. No outreach and no posting.",
+        "successCriteria": "At least 60 ad visitors, at least 4 price-button form completions, at least 2 of them on a Workiz plan with API access; stop if the keyword planner shows under 50 searches a month across the set.",
+        "cost": "About $150 in ads, $12 for a domain and half a build day."
+      },
+      "moat": "Thin: rules tuned per job type and the job log keep customers, and a Marketplace listing would help discovery if accepted. Workiz has publicly said it plans this feature.",
+      "compliance": [
+        "TCPA and A2P 10DLC: the app sends no messages; Workiz sends them under the shop's own registration.",
+        "Client personal data passes through the API: store only job id, times and the computed window, and publish a privacy policy.",
+        "API key security: encrypted at rest, least-privilege permissions, optional expiry (https://help.workiz.com/api/v2/help_center/articles/50737427251473.json).",
+        "Workiz's Terms (v1.9, 2026-11-02) do not bar a third-party service on the shop's credentials and make the shop liable for third parties it authorises; no separate developer terms were found.",
+        "Accessibility: WCAG 2.2 AA for the settings page."
+      ],
+      "risks": [
+        {
+          "risk": "Workiz ships its own arrival windows; its product staff have said it is planned, so the app's lifetime may be months.",
+          "mitigation": "Keep the build to 3 to 4 days, bill monthly, and stop when Workiz ships."
+        },
+        {
+          "risk": "API access sits on the plan Workiz pitches to larger teams, or is a paid add-on, so few small shops can use the app.",
+          "mitigation": "The validation form asks for the plan, and the test stops if few visitors have API access."
+        },
+        {
+          "risk": "Online-booking confirmation emails show only the start time and cannot be edited, so online-booked customers still see an exact time.",
+          "mitigation": "Cover the confirmations and reminders the shop's own automations send, and say plainly that online-booking emails are out of reach."
+        },
+        {
+          "risk": "Workiz may send a confirmation before the window is written.",
+          "mitigation": "Use an automation delay and a template line that falls back to the date."
+        },
+        {
+          "risk": "Undocumented rate limits and expired keys.",
+          "mitigation": "Webhook first, a light sweep, backoff, and a daily alert email with a reconnect link."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Six complaint posts from distinct non-staff accounts over 15 months, four within 180 days, and both workarounds distort the schedule (https://workiz.canny.io/feature-requests/p/customer-appointment-arrival-windows).",
+        "willingnessToPay": "No payment evidence: no paid job for arrival windows (https://www.freelancer.com/api/projects/0.1/projects/all/?query=workiz&full_description=true&limit=15), a free workaround, and rivals bundle the feature (https://help.getjobber.com/en/articles/arrival-windows/).",
+        "reachability": "Search is the only self-serve channel; the Marketplace is a partner application (https://www.workiz.com/partners/) and API access sits on the plan Workiz pitches to multi-location teams (https://www.workiz.com/pricing-plans/).",
+        "competitiveGap": "Nothing has shipped, but Workiz staff said the native feature is planned and then postponed it (https://workiz.canny.io/feature-requests/p/arrival-time-and-job-duration-time), and a Make community app can write jobs (https://apps.make.com/workiz-qjn6e1.md).",
+        "feasibility": "Jobs and custom fields can be written through the API with scoped keys (https://help.workiz.com/api/v2/help_center/articles/50737427251473.json); rate limits are undocumented.",
+        "complianceBurden": "The app sends no messages and the general terms do not bar a third-party service on the shop's key (https://www.workiz.com/terms-and-conditions/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer confirmed the pain and found four more complaint posts on Workiz's board (2025-09-02 with 34 votes, 2025-10-29, 2026-06-25 and 2026-10-04), every author distinct and none a board member. The main threat: Workiz product staff wrote on 2025-11-02 that arrival windows would ship early in 2026 and on 2026-03-19 that they were postponed (https://workiz.canny.io/feature-requests/p/arrival-time-and-job-duration-time); none of Workiz's 100 newest help articles mentions them, and Genius Scheduling has no window. Missed paths: a Make community Workiz app with Update a Job (https://apps.make.com/workiz-qjn6e1.md) and fixed template wording. Online-booking confirmations cannot be edited, and API access is an add-on on the plan pitched to multi-location teams, so the market is narrower than first written. competitiveGap 3 to 2; total 19 to 18. The validation test contacts no one."
+      },
+      "inspiredBy": "https://workiz.canny.io/feature-requests/p/customer-appointment-arrival-windows",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The price-button form with its Workiz-plan field: 4 or more form completions from shops with API access within the ad test would show willingness to pay (willingnessToPay 3) and that the market is reachable by search."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Spend-Stamp Passport and Fair Draws for Downtowns",
+      "slug": "spend-stamp-passport-and-fair-draws",
+      "category": "Civic & Public Sector",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Games & Puzzles",
+      "fun": true,
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Shoppers come back to their passport to see their stamps; organisers reuse their shop list and staff codes across campaigns and seasons.",
+          "connected": "Imports the shop list from the organiser's spreadsheet or CSV and exports entrants and the board report to CSV for their newsletter tool.",
+          "unattended": "Scheduled draws, deadline close, code rotation and reminder emails run without the organiser.",
+          "engine": "Campaign rules (stops or combined spend, entries per dollar, one stamp per business, age and staff exclusions, a free entry route) and a seeded, logged draw with re-draws.",
+          "shared": "The organiser sets up the campaign, shop staff confirm stamps and amounts, shoppers play, and the board receives the report."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One stamp end to end",
+          "delivers": "An organiser creates a 6-stop campaign, a shopper joins by magic link, shop staff stamp with a rotating code and an amount, and the shopper sees progress.",
+          "acceptance": "A stamp on one phone appears on the organiser's dashboard with its amount; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Rules engine",
+          "delivers": "Stops or combined spend, entries per $X, one stamp per business, deadline, age attestation and staff exclusion.",
+          "acceptance": "Unit tests reproduce the published rules of three real holiday passports (stops, combined spend and entries per dollar)."
+        },
+        {
+          "n": 3,
+          "title": "Fair draws",
+          "delivers": "A free entry route, weekly and grand draws with a seed and a log, a reply window and re-draws, and an optional skill-testing question for Canada.",
+          "acceptance": "Re-running a draw from its log gives the same winner, and excluded players never win."
+        },
+        {
+          "n": 4,
+          "title": "Shop staff and spend bands",
+          "delivers": "Per-shop staff codes, two-tap spend bands for busy tills, a stamp-only mode, and per-shop rate limits and anomaly flags.",
+          "acceptance": "A test shop stamps 20 shoppers in under 5 minutes, and a reused code is flagged."
+        },
+        {
+          "n": 5,
+          "title": "Board report and printable fallback",
+          "delivers": "Visits, spend and completions per shop as a PDF and CSV, entrant export for opted-in shoppers, and a printable passport whose stamps staff enter by code.",
+          "acceptance": "The report's totals equal the sum of the stamps in a seeded campaign."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "An organiser README, a phone layout, a WCAG 2.2 AA and screen-reader pass on the passport, and a walkthrough test of a mock 6-shop campaign.",
+          "acceptance": "axe reports no serious issues, and a first-time organiser launches a campaign in under 20 minutes."
+        }
+      ],
+      "summary": "For downtown associations and small chambers: a phone shop-local passport that shoppers play by collecting stamps, where staff at each shop confirm the stamp and the amount spent, the draw runs fairly with a record, and the board gets visits and spend per shop.",
+      "public": {
+        "summary": "A phone passport for your shop-local campaign that shoppers enjoy filling, that records what they spent at each shop, and that runs a fair draw.",
+        "problem": "Your holiday passport lives on paper: shops write down what was spent, shoppers hand it in or email you a photo, and you count entries and draw winners by hand. Adding up the spend for each shop, and showing the draw was fair, takes hours you don't have.",
+        "forWhom": "Downtown associations, Main Street programmes and small chambers that run a shop-local passport across 6 to 200 businesses.",
+        "benefits": [
+          "Shoppers join from their phone in seconds and watch their stamps fill up",
+          "Each stamp and amount is recorded at the shop, so there is nothing to count",
+          "Draws run fairly, with a record of who could win and why",
+          "A clear end-of-campaign report of visits and spending for every shop",
+          "Works with a screen reader, with a printable version for anyone without a phone"
+        ]
+      },
+      "problemStatement": "Downtown associations run holiday passports on paper or a free form: shops sign each stamp and write the amount spent, shoppers drop passports off or email a photo, and the organiser counts entries, totals spend and draws winners by hand. Passport apps record check-ins and hunts, but not the amount spent at each shop, and purchase-based draws still run from a box or a spreadsheet.",
+      "description": "Shoppers open a passport on their phone with a magic link and collect stamps, with nothing to install. At each shop a staff member confirms the visit with a rotating shop code and enters the amount, or picks a spend band, which replaces the signature on paper. A rules engine applies the campaign's terms (stops or a combined spend, entries per $X, one stamp per business, age and staff exclusions, deadlines and a built-in free entry route), and weekly and grand draws run with a seeded, logged draw and automatic re-draws. The organiser ends the campaign with a report of visits and spend per shop for the board, and a printable passport covers anyone without a phone.",
+      "targetCustomer": "Downtown associations, business improvement areas and districts, Main Street programmes and small chambers (1 to 5 staff) running a purchase-based holiday or summer passport across 6 to 200 shops, cafés and restaurants; the players are local shoppers and the shops are small businesses.",
+      "buyer": "The association, from its campaign promotion and prize budget, sometimes with a sponsor.",
+      "whyNow": "Holiday 2026 passports are running now on paper, emailed photos and home-made receipt forms, and summer 2027 passports are planned in the first months of the year. For city-run programmes, the ADA Title II web rule (WCAG 2.1 AA) applies from 2027-04-26 for larger cities and 2028-04-26 for smaller ones; it does not bind private associations.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://downtownflagstaff.org/holidays/holiday-shopping-passport",
+          "source": "downtownflagstaff.org",
+          "author": "poster A",
+          "date": "2026-11-20",
+          "kind": "complaint",
+          "summary": "A downtown business alliance runs a 2026-27 paper or PDF passport across about 25 businesses: five stops or $250 combined, each shop writes the amount spent, and entries are handed in or emailed as a photo by 2027-01-03; shoppers playing a close variant (appetite)."
+        },
+        {
+          "url": "https://spectrumlocalnews.com/tennessee/news/2026/11/25/downtown-jackson-passport-christmas-2026",
+          "source": "spectrumlocalnews.com",
+          "author": "poster B",
+          "date": "2026-11-25",
+          "kind": "complaint",
+          "summary": "A news report on a downtown development corporation's paper Christmas passport across six businesses (purchase required, one stamp per business, three $300 prizes); a participating shop says \"We love the foot traffic\" (appetite)."
+        },
+        {
+          "url": "https://downtowncs.com/SLWL",
+          "source": "downtowncs.com",
+          "author": "poster C",
+          "date": "2026-11-17",
+          "kind": "spend",
+          "summary": "A downtown partnership's 2026 spend contest: $50 of receipts per entry, five weekly $250 draws and a $1,000 grand prize, entries through a free receipt-upload form, with a free email entry route."
+        },
+        {
+          "url": "https://tally.so/r/VLWl0N",
+          "source": "tally.so",
+          "author": "poster C",
+          "date": "2026-11-17",
+          "kind": "complaint",
+          "summary": "The same organiser's free entry form: shoppers type their total, list retailers comma-separated and upload a receipt, so spend per shop must be untangled by hand."
+        },
+        {
+          "url": "https://downtownyonge.com/elfhunt/",
+          "source": "downtownyonge.com",
+          "author": "poster D",
+          "date": "2026-12-01",
+          "kind": "complaint",
+          "summary": "A business improvement area's daily clue hunt (2026-12-01 to 12-23, $1,000 to $2,500 prize tiers, unique-location tiers, a skill-testing question); no purchase necessary; people playing something close (appetite)."
+        },
+        {
+          "url": "https://www.chandleraz.gov/news-center/shop-sip-and-celebrate-local-choose-chandler-holiday-pass",
+          "source": "chandleraz.gov",
+          "author": "poster E",
+          "date": "2026-11-25",
+          "kind": "complaint",
+          "summary": "A city's free digital holiday pass with check-ins and points for entries (hosted by Bandwango); appetite for a phone version, with no spend capture stated."
+        },
+        {
+          "url": "https://pikespeakbulletin.org/?p=18353",
+          "source": "pikespeakbulletin.org",
+          "author": "poster C",
+          "date": "2025-11-05",
+          "kind": "spend",
+          "summary": "Background, older than 180 days: the Colorado Springs organiser reports 1,039 entries and more than $60,000 in downtown spending from its 2024 contest."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Paper or PDF passport and a ballot box",
+          "url": "https://downtownflagstaff.org/holidays/holiday-shopping-passport",
+          "price": "free",
+          "gap": "Hand counting, spend totalled by hand, entries emailed as photos, no draw record, not usable with a screen reader."
+        },
+        {
+          "name": "Tally free form",
+          "url": "https://tally.so/pricing",
+          "price": "$0 (unlimited forms and submissions); Pro $24/month",
+          "gap": "Shoppers type their own totals and list shops in free text; no staff confirmation at the shop, no draw or audit log."
+        },
+        {
+          "name": "Passportage",
+          "url": "https://passportage.com/pricing",
+          "price": "Free for 1 passport and 6 locations; $39, $99, $239 and $479 a month for 12, 25, 50 and 100 locations",
+          "gap": "Passports, quests, staff verification codes, location analytics and CSV exports for chambers and Main Streets, but no amount-spent capture and no drawing listed."
+        },
+        {
+          "name": "Proxi Premium",
+          "url": "https://app.proxi.co/cart",
+          "price": "$167/month",
+          "gap": "Passports and scavenger hunts with impact analytics; no spend per stamp or draws stated."
+        },
+        {
+          "name": "Bandwango",
+          "url": "https://www.visitchandler.com/choose-chandler/",
+          "price": "unknown (a directory lists from $500/month, unconfirmed)",
+          "gap": "Hosts city passes with points-for-entries giveaways and a 72-hour re-draw; sold to destination marketers, no spend capture stated."
+        },
+        {
+          "name": "Easypromos",
+          "url": "https://www.easypromosapp.com/pricing/",
+          "price": "Premium $199/month, White Label $399/month",
+          "gap": "Receipt validation and draws for business associations, but a generic contest tool with no stamp at the till and no per-shop spend report."
+        },
+        {
+          "name": "StampRise",
+          "url": "https://stamprise.com/",
+          "price": "free to set up, paid at go-live (price unknown)",
+          "gap": "Stamp passports with QR clue hunts and lucky draws, built for events rather than downtown spend campaigns."
+        },
+        {
+          "name": "Goosechase",
+          "url": "https://www.goosechase.com/pricing/",
+          "price": "$99 one-time for 10 participants for 30 days; larger tiers by quote",
+          "gap": "Capped far below a public campaign; no spend."
+        }
+      ],
+      "keyFeatures": [
+        "Magic-link phone passport with progress and a printable fallback",
+        "Shop confirmation by rotating shop code or staff PIN, with the amount or a spend band",
+        "Rules engine: stops or spend, entries per $X, exclusions, deadlines and a free entry route",
+        "Seeded, logged weekly and grand draws with a reply window and re-draws",
+        "Board report of visits, spend and completions per shop, with CSV export of opted-in entrants"
+      ],
+      "mvpScope": {
+        "features": [
+          "Phone passport and printable fallback",
+          "Shop codes and spend entry",
+          "Rules engine",
+          "Fair draws",
+          "Board report"
+        ],
+        "outOfScope": [
+          "Clue-hunt mode (Passportage quests and free QR forms already serve no-purchase hunts)",
+          "Receipt OCR",
+          "SMS",
+          "Native apps",
+          "Payments to shops",
+          "POS integrations"
+        ],
+        "buildEstimate": "About 7 build days"
+      },
+      "techStack": "React + Vite + Tailwind PWA; shared Supabase for magic-link sign-in through custom SMTP (built-in email allows only 2 messages an hour), Postgres with row-level security per campaign, and scheduled jobs for draws and reminders; backend-hub on Render for the seeded draw service, rotating-code checks and the PDF and CSV report; QR codes generated in the browser.",
+      "pricing": {
+        "model": "Free tier plus a price per campaign",
+        "pricePoint": "Free for up to 6 stops and 150 players; $149 per campaign up to 30 stops; $349 up to 200 stops",
+        "rationale": "The free tier only matches Passportage's free plan; $149 for a two-month campaign is at par with Passportage's $99-a-month 25-location plan, not below it, so the case rests on spend capture and fair draws, which the passport apps do not list. It is well below the prize money organisers already spend ($900 to $2,250)."
+      },
+      "revenueSketch": "Estimate: in year one, 20 organisations try the free tier, 8 pay for a holiday campaign at an average $220 and 5 of them add a summer campaign at $149, about $2,500; in year two, 40 paying organisations x 1.5 campaigns x $220 = about $13,000. All rates are assumptions.",
+      "distribution": "Self-serve search and small ads on organiser queries (\"holiday passport template\", \"digital passport for downtown\", \"shop local passport app\"), with a free printable passport and contest-rules template page as the entry point. Main Street America and International Downtown Association communities and state Main Street newsletters: rule unknown, check before posting. Never approach the organisers whose pages are the evidence.",
+      "validationTest": {
+        "method": "A landing page (\"Your shop-local passport, counted for you\") with a waitlist for summer 2027 and a \"$149 per campaign\" price button; a $150 to $200 search-ad test from January to March 2027 on the queries above; and a no-contact count of 40 organiser pages for 2026 passports found by search, recording whether each requires spend and sorting them by entry method (paper, emailed photo, free form, a passport app already in use).",
+        "successCriteria": "At least 8 waitlist sign-ups with organisation email domains and at least 3 price clicks within 3 weeks, and at least half of the spend-based programmes counted still on paper or a free form.",
+        "cost": "About $200 in ads, a $12 domain and one day of work."
+      },
+      "moat": "Weak: campaign and contest-rule templates (a US free entry route, the Canadian skill question), per-shop spend history across seasons for the board, and shop staff codes carried from year to year.",
+      "compliance": [
+        "Sweepstakes and lottery rules: a purchase-only draw needs a free entry route in most US states; Florida and New York require registration and a bond above $5,000 in prizes; Arizona lets an outside agent operate a raffle only for listed charities (https://www.azleg.gov/ars/13/03302.htm); the rules template must say how many entries a free request earns.",
+        "Canada: a skill-testing question for prize contests (Criminal Code s.206); CASL for marketing email.",
+        "Accessibility: WCAG 2.2 AA for the passport; ADA Title II for city-run programmes from 2027-04-26 or 2028-04-26.",
+        "Player data: name and email only, adults only (no accounts for children under 13).",
+        "Not legal advice: the organiser's counsel signs off the rules."
+      ],
+      "risks": [
+        {
+          "risk": "Busy tills will not type amounts.",
+          "mitigation": "Two-tap spend bands and a stamp-only mode."
+        },
+        {
+          "risk": "Shared codes and fraud.",
+          "mitigation": "Rotating codes, per-shop rate limits and anomaly flags."
+        },
+        {
+          "risk": "Organisers run purchase-only draws that their state does not allow.",
+          "mitigation": "The free entry route is on by default, with a rules template."
+        },
+        {
+          "risk": "Passportage or Proxi add spend fields, or a free form is good enough.",
+          "mitigation": "Lead with fair, logged draws and the per-shop board report; keep the free tier."
+        },
+        {
+          "risk": "Holiday seasonality.",
+          "mitigation": "Summer passports and year-round restaurant weeks."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 1,
+        "feasibility": 4,
+        "complianceBurden": 2,
+        "total": 14
+      },
+      "scoreRationale": {
+        "pain": "Five separate organisers ran passports or hunts within 90 days on paper, emailed photos or a free form (https://downtownflagstaff.org/holidays/holiday-shopping-passport, https://downtowncs.com/SLWL), and a shop says \"We love the foot traffic\" (https://spectrumlocalnews.com/tennessee/news/2026/11/25/downtown-jackson-passport-christmas-2026); no organiser complains, so it stays at 3.",
+        "willingnessToPay": "The one digital spend contest, with $2,250 in prizes, runs on a free form (https://downtowncs.com/SLWL); prize money is gift cards, not software budget. As a fun idea this is not held against it.",
+        "reachability": "Self-serve search and ads only, against Passportage, which is self-serve with a free tier and lists chambers and Main Streets (https://passportage.com/pricing).",
+        "competitiveGap": "Passportage covers passports, staff codes and location analytics from free to $99 a month for 25 locations (https://passportage.com/pricing), Proxi Premium covers passports at $167 (https://app.proxi.co/cart) and Bandwango runs draws (https://www.visitchandler.com/choose-chandler/); only the spend per stamp and a logged draw remain.",
+        "feasibility": "No third-party API is needed; magic links need custom SMTP because Supabase's built-in email allows 2 an hour (https://supabase.com/docs/guides/auth/rate-limits); about 7 days without the clue-hunt mode.",
+        "complianceBurden": "Entries weighted by spend and purchase-only draws meet sweepstakes and raffle rules, such as Arizona's limit on outside raffle operators (https://www.azleg.gov/ars/13/03302.htm)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer found no single free product doing the whole job but most of it already sold: Passportage (free for 6 locations, $39 to $479 a month) has passports, quests, staff verification codes and location analytics for chambers and Main Streets (https://passportage.com/pricing); Proxi Premium ($167 a month) has passports and hunts (https://app.proxi.co/cart); Bandwango hosts Chandler's pass with points-for-entries giveaways and a 72-hour re-draw (https://www.visitchandler.com/choose-chandler/); StampRise sells event stamp passports with draws. What remains is staff-entered spend per stamp and a seeded, logged draw, so the clue-hunt mode was moved out of scope. The write-up's quoted problem appeared on no page and was rewritten; Colorado Springs already reports spend from a free form (https://pikespeakbulletin.org/?p=18353), so the claim that organisers cannot report spend was removed; Downtown Yonge's hunt needs no purchase. Purchase-only draws raise raffle rules (Arizona ARS 13-3302). No duplicate in the index (only Competency Passport, a classroom tool). Scores: willingnessToPay 3 to 2, competitiveGap 2 to 1, complianceBurden 3 to 2; total 17 to 14. The fun label rests on the shopper-side stamp game. The validation test contacts no one."
+      },
+      "inspiredBy": "https://downtownflagstaff.org/holidays/holiday-shopping-passport",
+      "gateGap": {
+        "missing": [
+          "total 14 is below 22",
+          "pain 3 is below 4 (no organiser complaint)",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The no-contact count of 40 spend-based passport pages and the landing-page waitlist: 8 or more organisation sign-ups and half the counted programmes still on paper or a free form would show the organiser-side want (pain) that the evidence lacks."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Cure Clock: Notice-to-Cure Case Files for Utah and Missouri Website-Accessibility Letters",
+      "slug": "cure-clock-utah-missouri",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "wildcard": true,
+      "wildcardReason": "It is an accessibility tool, the owner's strongest interest, built on the same scan-and-evidence machinery as the owner's accessibility projects, and it turns two new 2026 state laws into something a small restaurant or shop owner can act on the day a letter arrives.",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each case keeps the notice date, the clocks, every scan, screenshot and log entry for 120 days.",
+          "connected": "Imports the owner's own letter file and scans the owner's own live pages on whatever builder they use.",
+          "unattended": "Scheduled re-scans and clock reminder emails run on their own.",
+          "engine": "Statutory date rules for each state, and matching of scan results to the letter's items as fixed, new or remaining.",
+          "shared": "The owner produces a dated pack that the attorney receives through a read-only link."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Case slice",
+          "delivers": "Sign in, open a case with the state, the notice date and an optional service date, see the statutory dates, and record one baseline scan of one page.",
+          "acceptance": "A Utah notice dated 2026-12-01 shows day 30 as 2026-12-31 and day 90 as 2027-03-01; a Missouri case with a later service date shows a second 90-day clock; the baseline survives sign-out; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Letter intake",
+          "delivers": "Upload a PDF or photo of the letter; the pages, issues and sender are extracted and the owner confirms each item; import the fixer's evidence files and capture links.",
+          "acceptance": "On 3 synthetic letters the URLs match, and a vague letter is flagged \"no pages named\"."
+        },
+        {
+          "n": 3,
+          "title": "Re-scans and screenshots",
+          "delivers": "Weekly and on-demand scans with element screenshots at phone and desktop widths, sorted into fixed, new and remaining and linked to the letter's items.",
+          "acceptance": "With 3 planted faults, fixing 2 and adding 1 reports 2 fixed, 1 new and 1 remaining."
+        },
+        {
+          "n": 4,
+          "title": "Reminders and fix log",
+          "delivers": "Reminder emails before each statutory date and an append-only, timestamped fix log with attachments.",
+          "acceptance": "A time-shifted test sends the day-28 reminder, and log entries cannot be edited."
+        },
+        {
+          "n": 5,
+          "title": "Attorney pack",
+          "delivers": "A dated PDF and read-only link with the timeline, scan differences, screenshots, the log, file hashes and plain limits wording.",
+          "acceptance": "The link opens signed out, and the PDF passes an automated accessibility check with no serious issues."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, phone layout, WCAG 2.2 AA pass, deletion when a case closes, a walkthrough test, and wording checked against the statute text.",
+          "acceptance": "A keyboard-only walkthrough from new case to shared pack passes."
+        }
+      ],
+      "summary": "For Utah and Missouri small businesses that receive a website-accessibility letter or suit: tracks the state's notice-to-cure clocks, keeps the fixer's evidence and its own before-and-after scans of the cited pages in one dated case file, and hands counsel a read-only pack.",
+      "public": {
+        "summary": "When a letter says your website is hard to use for people with disabilities, keep a dated record of every fix so your lawyer can show you acted in time.",
+        "problem": "A letter arrives saying your website shuts out people with disabilities and asking you to pay. In Utah and Missouri the law now favours businesses that act fast, but only if you can show when the letter came and what you fixed, and when. Most owners end up with a pile of emails and screenshots nobody can follow.",
+        "forWhom": "Owners of small restaurants, cafés, shops and clinics in Utah and Missouri who have received a letter or lawsuit about their website.",
+        "benefits": [
+          "Know the exact days your fix windows close, with reminders",
+          "See which problems the letter named and which are fixed",
+          "Dated before-and-after pictures of each page",
+          "One file to hand your lawyer",
+          "Plain wording about what the record does and does not prove"
+        ]
+      },
+      "problemStatement": "Owners who received website-accessibility demand letters before 2026 describe $10,000 to $20,000 settlements, letters that did not say what was wrong, and no chance to fix before paying. Utah's SB 68 and Missouri's SB 907 now presume a suit abusive when the business acted in good faith within 30 or 90 days of a detailed notice (in Missouri, also only if the violation is corrected, as the court decides, within 90 days of notice or service of a complaint), but using either takes dated proof of when the notice or complaint came, what it named and when each problem was fixed.",
+      "description": "The owner opens a case with the state, the date the letter arrived and, if a suit is served, the service date; the app shows Utah's 30-day attempt and 90-day cure dates, or Missouri's 90-day clocks from notice and from service, as conditional dates, never as a finding that the owner qualifies, and emails reminders. The owner uploads the letter; the named pages and issues are extracted and the owner confirms each item. Scheduled scans and element screenshots of those pages record a baseline and every retest as fixed, new or remaining, and the owner imports the fixer's own evidence (a before-and-after report, scan exports, Internet Archive capture links) into the same timeline beside an append-only fix log. The owner shares a dated PDF and read-only link with counsel; it says plainly that it is a record, not legal advice. Built as a cure-clock mode on the scan engine of the published Proof Pack, not as a second scanner.",
+      "targetCustomer": "Owners of small restaurants, cafés, boutiques and clinics resident in Utah or Missouri, with sites on Wix, Squarespace, WordPress, Popmenu or BentoBox (not Shopify), at the moment a website-accessibility letter or suit arrives.",
+      "buyer": "The owner, per incident, from operating funds, often alongside the attorney's fee.",
+      "whyNow": "Utah SB 68 took effect on 2026-05-06 and Missouri SB 907 on 2026-08-28, creating dated cure windows; federal ADA Title III suits reached 5,006 in the first half of 2026 and Missouri had 70 in that half. Both laws give only a separate counter-action or an attorney-general action and do not stop the federal suit; Utah's sunsets on 2031-07-01 and Missouri's ends for businesses if the Department of Justice issues Title III web standards.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://stacker.com/stories/small-business/website-accessibility-lawsuits-are-rising-and-smaller-businesses-are",
+          "source": "stacker.com",
+          "author": "poster A",
+          "date": "2026-10-15",
+          "kind": "mandate",
+          "summary": "Produced for an accessibility vendor that is a listed competitor: 5,006 federal ADA Title III suits in the first half of 2026, restaurants and food first among Q1 website suits, about 2 in 3 website suits against companies under $50M."
+        },
+        {
+          "url": "https://www.adatitleiii.com/?p=5646",
+          "source": "adatitleiii.com",
+          "author": "poster B",
+          "date": "2026-09-09",
+          "kind": "mandate",
+          "summary": "A law firm's mid-year count: Missouri had 70 federal Title III filings in the first half of 2026 (all kinds, ninth in the country); Utah is not in the top ten."
+        },
+        {
+          "url": "https://www.jdsupra.com/legalnews/missouri-passes-law-to-deter-abusive-6999729/",
+          "source": "jdsupra.com",
+          "author": "poster B",
+          "date": "2026-05-28",
+          "kind": "mandate",
+          "summary": "The same law firm on Missouri SB 907 (operative 2026-08-28): a presumption of abusive litigation after good-faith steps within 90 days of notice; one plaintiff and one firm filed all 121 Missouri website suits in 2024-25; no suits found under Kansas's 2023 law. Older than 180 days."
+        },
+        {
+          "url": "https://le.utah.gov/Session/2026/bills/enrolled/SB0068.pdf",
+          "source": "le.utah.gov",
+          "author": "unknown",
+          "date": "2026-03-11",
+          "kind": "mandate",
+          "summary": "Utah SB 68 as enrolled (effective 2026-05-06): a suit is presumed abusive if the business attempted in good faith to cure within 30 days, or cured within 90 days, of a written notice with sufficient detail; repealed 2031-07-01. Older than 180 days."
+        },
+        {
+          "url": "https://www.yahoo.com/news/articles/missouri-lawmakers-move-curb-predatory-140445832.html",
+          "source": "yahoo.com (Columbia Missourian)",
+          "author": "poster C",
+          "date": "2026-02-13",
+          "kind": "complaint",
+          "summary": "A Kansas City deli owner says his letter did not say what was non-compliant and he shut his site for a month; a legislator says local businesses settled for about $10,000 to $20,000 (a web-design firm owner quoted too is a vendor). Before the law; older than 180 days."
+        },
+        {
+          "url": "https://www.stlmag.com/news/ada-website-compliance-restaurants/",
+          "source": "stlmag.com",
+          "author": "poster D",
+          "date": "2025-08-12",
+          "kind": "complaint",
+          "summary": "St. Louis restaurateurs describe $5,000 to $15,000 website suits; one says he would have fixed the sites at once if notified. Before the law; older than 180 days."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Pope Tech Free",
+          "url": "https://pope.tech/pricing/",
+          "price": "$0 (1 site, 25 pages, scheduled scans and progress over time); Team from $25/month",
+          "gap": "Any platform, but no notice log, statutory clocks, mapping to the letter's items or attorney pack."
+        },
+        {
+          "name": "Internet Archive Save Page Now",
+          "url": "https://help.archive.org/help/save-pages-in-the-wayback-machine/",
+          "price": "free (inferred)",
+          "gap": "Independent dated captures of public pages, but no clocks, mapping or case file."
+        },
+        {
+          "name": "ADA Compliance Pros cure-statute guide",
+          "url": "https://www.adacompliancepros.com/blog/state-website-accessibility-cure-statutes",
+          "price": "free guide; audit engagement price unknown",
+          "gap": "A free day-0 to day-90 evidence table; frames the evidence as a named evaluator's dated audit, which it sells."
+        },
+        {
+          "name": "Wix Accessibility Monitor",
+          "url": "https://support.wix.com/en/article/accessibility-checking-site-accessibility-with-the-accessibility-monitor",
+          "price": "free with the editor",
+          "gap": "A live scan only, with no dated history or export mentioned; Wix only."
+        },
+        {
+          "name": "Purple Accessibility Checker (Wix App Market)",
+          "url": "https://www.wix.com/app-market/purple-accessibility-checker",
+          "price": "free daily homepage check; Premium $3 to $25/month",
+          "gap": "No history stated; 0 reviews."
+        },
+        {
+          "name": "AccessComply Shield",
+          "url": "https://accesscomply.pages.dev/blog/ada-demand-letter-response-template",
+          "price": "$79/month",
+          "gap": "A dated scan-and-fix history for demand letters, but Shopify only and no state clocks."
+        },
+        {
+          "name": "BentoBox ADA Essentials and ADA Plus",
+          "url": "https://help.getbento.com/en/articles/410113",
+          "price": "unknown",
+          "gap": "Documentation on request and a partner review of the allegations, for BentoBox sites only and not tied to the state clocks."
+        },
+        {
+          "name": "Clym",
+          "url": "https://www.clym.io/pricing",
+          "price": "Start $49/month (widget and statement), Grow $149, Enterprise from $449",
+          "gap": "Its issue-reporting channel, which it markets for Missouri's 90-day window, appears only from Grow; a monthly widget and consent suite, with no Utah 30-day clock."
+        },
+        {
+          "name": "Vendor and attorney defence packages",
+          "url": "https://blog.accessify.app/web-accessibility-lawsuit-defense-service-packages",
+          "price": "$2,500 to $12,000 per tier (vendor-stated ranges)",
+          "gap": "A service rather than an owner-held record."
+        }
+      ],
+      "keyFeatures": [
+        "A case with state, notice date and service date, showing the statutory dates as conditional, with reminders",
+        "Letter intake that the owner confirms item by item",
+        "Scheduled before-and-after scans and screenshots of the cited pages, sorted into fixed, new and remaining",
+        "Import of the fixer's evidence and capture links into one timeline, with an append-only fix log",
+        "A dated attorney pack (PDF and read-only link) with plain limits wording"
+      ],
+      "mvpScope": {
+        "features": [
+          "Case and clocks",
+          "Letter intake",
+          "Scans and screenshots",
+          "Evidence import and fix log",
+          "Attorney pack"
+        ],
+        "outOfScope": [
+          "Shopify",
+          "Any judgement on notice sufficiency or eligibility",
+          "Drafting replies to the sender",
+          "Overlays or automatic fixes",
+          "Manual screen-reader audits (imported, not done)",
+          "Other states"
+        ],
+        "buildEstimate": "About 6 build days, fewer on Proof Pack's engine"
+      },
+      "techStack": "React + Vite + Tailwind front end; Supabase for sign-in, Postgres and storage of letters, screenshots and scan files; the LLM gateway for letter extraction (capped owner key or the visitor's own key); backend-hub on Render for Playwright with axe-core scans, screenshots and PDF rendering; scheduled jobs for re-scans and reminders; transactional email.",
+      "pricing": {
+        "model": "Per incident, plus optional monitoring",
+        "pricePoint": "$79 per case file; $12/month to keep watching after the case closes",
+        "rationale": "At AccessComply Shield's $79 a month for one case, far below vendor response packages ($2,500 and up) and the $10,000 to $20,000 settlements owners report."
+      },
+      "revenueSketch": "Estimate: if Utah and Missouri see about 150 website letters and suits a year against resident small businesses (an assumption; Missouri had 86 website suits in 2025, and filings may fall after the laws), and 20% find the app by search and 30% of those buy at $79, that is about 9 cases or $700 a year, plus perhaps 20 monitoring subscribers at $12 a month (about $2,900 a year): under $4,000 a year unless more states pass similar laws, and probably less.",
+      "distribution": "Google search ads geo-targeted to Utah and Missouri on demand-letter phrases (Google's legal-services ad policy: rule unknown, check before running), and a free 30- and 90-day date calculator with plain explainer pages for each statute. Wix App Market listing: rules not fetched, check before listing. State restaurant association newsletters: rule unknown, check before posting. No evidence outlet is used.",
+      "validationTest": {
+        "method": "Check Keyword Planner volumes in Utah and Missouri for 10 demand-letter phrases; publish a landing page with the free date calculator and a \"Start a case file, $79\" button that collects an email and charges nothing; run a 30-day, $200 search-ad test geo-targeted to Utah and Missouri. No outreach of any kind.",
+        "successCriteria": "At least 150 searches a month combined, at least 40 Utah or Missouri visitors, at least 4 price clicks with an email (10%), and a cost per click of $6 or less.",
+        "cost": "About $200 in ads, a $12 domain and one build day."
+      },
+      "moat": "Thin: the state clock rules (more states as they pass), the attorney-pack format and the import of fixers' evidence; best kept as a mode of the published Proof Pack.",
+      "compliance": [
+        "Not legal advice: no eligibility or sufficiency judgement; dates shown as conditional; counsel decides (unauthorised practice of law in Utah and Missouri).",
+        "Accessibility: the app itself meets WCAG 2.2 AA.",
+        "Letters carry the plaintiff's and lawyers' names: minimise, encrypt, and delete when the case closes.",
+        "LLM processing under the gateway terms, with a bring-your-own-key option.",
+        "Scan only the owner's own site; transactional email only (CAN-SPAM); no SMS; card payments through a processor."
+      ],
+      "risks": [
+        {
+          "risk": "A tiny market that the laws' deterrence may erase (one plaintiff filed all of Missouri's recent suits).",
+          "mitigation": "Run the keyword test first and add states as they pass similar laws."
+        },
+        {
+          "risk": "The laws give only a counter-action and a letter that never becomes a suit triggers nothing, so the record pays off only if the owner sues back.",
+          "mitigation": "Say so plainly, and position the file also as evidence for a federal mootness argument, checked by counsel."
+        },
+        {
+          "risk": "Counsel will likely want a human evaluator's dated audit and full retest, and the cure concerns the violation alleged, often the whole site.",
+          "mitigation": "Import the evaluator's audit into the case file and state that the pack supplements an audit, not replaces it."
+        },
+        {
+          "risk": "Read as legal advice.",
+          "mitigation": "Fixed wording and no \"you qualify\" output."
+        },
+        {
+          "risk": "Overlap with Proof Pack.",
+          "mitigation": "Build it as a cure-clock mode on Proof Pack's engine."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "Missouri owners complained of $10,000 to $20,000 settlements and no chance to fix (https://www.yahoo.com/news/articles/missouri-lawmakers-move-curb-predatory-140445832.html), but all before both laws, which now supply that chance; no owner has complained about documenting a cure.",
+        "willingnessToPay": "One paid plan sells a dated scan-and-fix history for demand letters, AccessComply Shield at $79 a month on Shopify (https://accesscomply.pages.dev/blog/ada-demand-letter-response-template).",
+        "reachability": "Search at the moment a letter arrives is the only self-serve channel, in a market where one Missouri filer brought all recent suits (https://www.jdsupra.com/legalnews/missouri-passes-law-to-deter-abusive-6999729/).",
+        "competitiveGap": "Pope Tech Free gives scheduled scans and progress (https://pope.tech/pricing/), Save Page Now gives free dated captures (https://help.archive.org/help/save-pages-in-the-wayback-machine/) and ADACP gives the checklist; only the clocks, letter intake and the owner's case file remain.",
+        "feasibility": "The clocks are fixed day counts from notice or service (https://www.senate.mo.gov/26info/pdf-bill/tat/SB907.pdf) and the scans run on backend-hub; about 6 days.",
+        "complianceBurden": "Correction is \"as determined by the court\" and notice needs \"sufficient detail\" (https://www.senate.mo.gov/26info/pdf-bill/tat/SB907.pdf), so the product must never present eligibility as a finding."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Under the wildcard rule this is a rescore, not a kill: no free tool does the whole job for a Utah or Missouri owner, but Pope Tech's free plan (scheduled scans and progress), the Internet Archive's Save Page Now (independent dated captures) and ADA Compliance Pros' free day-0 to day-90 table cover the scan history, captures and checklist, and AccessComply Shield ($79 a month) sells a dated history on Shopify. Reading Missouri SB 907 from the primary text (https://www.senate.mo.gov/26info/pdf-bill/tat/SB907.pdf) showed what the summaries missed: no presumption unless the violation is corrected, as the court decides, within 90 days of notice or service of a complaint; Utah SB 68 was read correctly. Both laws give only a separate counter-action and do not stop the federal suit. Every in-scope owner complaint predates both laws and asks for the chance to fix that the laws now give, so pain fell from 3 to 2; the willingness-to-pay anchor was corrected from Clym's $49 widget plan to AccessComply Shield. Not a duplicate: Proof Pack (2026-12-02) serves the freelancer, and the idea was re-scoped to the notice-to-cure clocks and the owner-held case file, importing the fixer's evidence, built as a mode on Proof Pack's engine. Total 17 to 16. The validation test contacts no one."
+      },
+      "inspiredBy": "https://www.jdsupra.com/legalnews/missouri-passes-law-to-deter-abusive-6999729/",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 2 is below 4",
+          "no complaint within 90 days (owner complaints are all from before the laws)"
+        ],
+        "closedBy": "The geo-targeted keyword check and ad test: 150 or more monthly searches and 4 or more price clicks with an email from Utah or Missouri would show that owners look for help when a letter arrives; no outreach-free test can create a recent complaint, so pain stays low unless one appears."
+      }
+    }
+  ],
+  "runNotes": {
+    "weekday": "Friday",
+    "domainLens": "Small business, customer-facing: local services, trades, clinics, restaurants, retail, their websites and bookings",
+    "focusSources": [
+      "A13 Discourse forums, any niche (community.shopify.com, community.shopify.dev, developer.squareup.com forums, intfiction.org, forum.makecode.com, forum.wixstudio.com)",
+      "B11 Freelance job boards",
+      "C8 Trade news",
+      "A16 Vendor feature-request boards (Square Seller Community LiQL API, workiz.canny.io, highlevel.canny.io, isn.canny.io)",
+      "A14 Plugin and add-on support forums",
+      "B12 Paid app marketplaces",
+      "B13 Work-app and IDE marketplaces",
+      "C5 Policy and regulation trackers",
+      "C10 Change events: shutdowns, price rises, removed free tiers",
+      "A12 Ask HN and HN comments",
+      "A19 GitHub Discussions on popular repos (GitHub issue search in organisation repositories)",
+      "C7 Market reports"
+    ],
+    "searches": [
+      "freelance-gatherer: `site:apps.shopify.com buylist trade-in cards store credit`. B12, spend and competitors. 8 apps, 0 useful (crowded).",
+      "freelance-gatherer: `site:apps.shopify.com special orders POS customer deposit notify when arrives`. B12, spend and competitors. 7 apps, 0 useful (crowded).",
+      "freelance-gatherer: `Bookeo shutting down OR retiring OR \"end of service\" booking software 2026`. Mandate check, no catalog source. 0 for Bookeo; 1 unexpected (Quandoo).",
+      "freelance-gatherer: `Square Appointments charge different price by time of day OR weekend surcharge OR peak pricing service`. Square Seller Community, complaint and native path. 2 useful.",
+      "freelance-gatherer: `practitioners share treatment room different booking systems double booked room block availability Vagaro Jane Square`. Complaint. 0 useful (vendor documents only).",
+      "freelance-gatherer: `Square eGift cards bulk order for businesses corporate gift card orders seller dashboard`. Native path. 1 useful.",
+      "freelance-gatherer: `Vagaro OR Mindbody OR Boulevard automated lapsed client win-back campaign \"haven't visited\" feature`. Competitors. 0 official pages; vendor content only.",
+      "freelance-gatherer: `Square Appointments booking confirmation reminder language Spanish customer preferred language setting`. Native path. 1 useful.",
+      "freelance-gatherer: Nothing found (only unrelated jobs): no-show [0], party rental [0], loyalty program [0], work order email [0], private events [0], tattoo booking [0], jane app [0], toast pos [0], grooming [0], active booking [0], active restaurant [0], calendar sync [0], quandoo [0], treatment room [0], relocation ",
+      "freelance-gatherer: Useful or relevant: waitlist [2], gift card [2], catering [1], intake form [1], quote calculator [3, all in a rejected category], wix booking [4], vagaro [4], jobber [2, both covered], mindbody [1], square appointments [2], google business profile [3].",
+      "interests-gatherer: \"forum.audiogames.net accessible party game play with sighted friends phones jackbox alternative 2026\": 1 useful (supply only). Job 2; A13; complaint.",
+      "interests-gatherer: \"applevis inaccessible booking website salon restaurant appointment VoiceOver can't book 2026\": 0 useful. Job 1; A11; complaint.",
+      "interests-gatherer: \"\\\"holiday passport\\\" downtown shops 2026 stamps prize drawing participating businesses\": 5 useful. Job 2; C8; spend.",
+      "interests-gatherer: \"digital shop local passport app downtown association QR check-in pricing Bandwango alternative free\": 4 competitors. Job 2; competitor or spend.",
+      "interests-gatherer: \"forum.audiogames.net blind developer visuals for sighted players \\\"what it looks like\\\" game made with AI [two coding-agent product names] 2026\": 0 useful. Job 1; A13; complaint.",
+      "interests-gatherer: \"small local newsroom launches daily games crossword word puzzle readers 2026 engagement Nieman Lab\": 1 (a kill). Job 2; C8; spend.",
+      "interests-gatherer: \"\\\"Voice Control\\\" OR \\\"Dragon\\\" user can't click button website label mismatch booking form 2026 disabled user complaint\": 1 useful (S12). Job 1; C6; mandate.",
+      "interests-gatherer: \"one-switch accessible games request 2026 switch users \\\"switch accessible\\\" game looking for occupational therapist special education browser\": 0 usable (free supply). Job 2; A13; complaint.",
+      "interests-gatherer: \"Lovable OR Bolt OR v0 generated website accessibility keyboard focus screen reader problems small business site 2026\": 2 useful (S13 and an unverified case). Job 1; C7; mandate.",
+      "interests-gatherer: \"downtown \\\"find the elf\\\" OR \\\"elf hunt\\\" shop windows 2026 kids scavenger hunt participating businesses entry form prize\": 3 useful. Job 2; spend and mandate.",
+      "interests-gatherer: \"Goosechase OR Actionbound pricing community event downtown scavenger hunt QR check-in plan price per event 2026\": 1 useful (led to S7). Job 2; spend.",
+      "interests-gatherer: \"downtown holiday passport \\\"passports\\\" returned record participation shoppers 2026 results organizers counted\": 1 weak (S4). Job 2; C8.",
+      "interests-gatherer: GitHub issues:",
+      "interests-gatherer: booking \"screen reader\" since 2026-09-01: 1,792 hits, 0 citable (personal repositories). A19, Job 1.",
+      "interests-gatherer: repo:calcom/cal.com: HTTP 422.",
+      "interests-gatherer: org:calcom accessibility since 2026-06-01: 10 hits, 5 usable (S10). A19, Job 1, complaint.",
+      "interests-gatherer: HN Algolia (A12):",
+      "interests-gatherer: \"jackbox blind\": 0 useful, Job 2.",
+      "interests-gatherer: \"\\\"voice control\\\" accessibility\": 0 useful, Job 1.",
+      "interests-gatherer: \"\\\"wish there was a game\\\"\": 0 hits, Job 2.",
+      "interests-gatherer: \"game that teaches\": 232 hits, 1 marginal (S17), Job 2.",
+      "interests-gatherer: \"\\\"is there a game\\\"\": 1 hit, marginal, Job 2.",
+      "interests-gatherer: \"\\\"as a blind\\\"\": 0 useful, Job 1.",
+      "interests-gatherer: \"blind screen reader [coding-agent product name]\": 0 hits, Job 1.",
+      "interests-gatherer: \"screen reader agent\": 17 hits, 1 useful (S11), Job 1.",
+      "interests-gatherer: intfiction.org (A13, Job 2):",
+      "interests-gatherer: \"\\\"is there a tool\\\" after:2026-09-05\": 0.",
+      "interests-gatherer: \"looking for a tool after:2026-09-05\": 50 posts, 0 complaints.",
+      "interests-gatherer: forum.snap.berkeley.edu \"screen reader after:2026-06-01\": 0 (A13, Job 1).",
+      "interests-gatherer: forum.makecode.com \"accessibility after:2026-07-01\": 50 posts, 1 relevant staff post (A13, Jobs 1 and 2).",
+      "interests-gatherer: community.shopify.dev \"accessibility after:2026-09-05\": 0 useful; it matches the word \"access\" (A13, Job 1).",
+      "interests-gatherer: wordpress.org accessibility-checker one-star reviews: 0 usable (A14, Job 1).",
+      "services-gatherer: 1 | site:canny.io grooming OR kennel OR daycare feature request | 1 (ProPet board, stale) | A16 complaint, pet services",
+      "services-gatherer: 2 | site:canny.io technician OR plumbing OR HVAC job estimate feature request | 2 (isn.canny.io, highlevel.canny.io) | A16 complaint, trades",
+      "services-gatherer: 3 | site:canny.io clinic OR physio OR therapist patients appointments intake | 0 | A16 complaint, clinics",
+      "services-gatherer: 4 | \"Housecall Pro\" OR Workiz OR FieldPulse feature request board vote \"equipment\" OR \"warranty\" | 2 (Workiz Canny board; Housecall Pro \"Pro Vote\" FAQ) | A16 complaint, trades",
+      "services-gatherer: 5 | Jane App OR Cliniko OR SimplePractice \"feature request\" board upvote clinic owners 2026 | 0 usable (Jane board restricted; SimplePractice board in-app) | A16 complaint, clinics",
+      "services-gatherer: 6 | \"canny.io\" MoeGo OR GlossGenius OR Gingr OR Mangomint OR Fresha OR Boulevard feature requests | 1 (SKED board) | A16 complaint, salons and clinics",
+      "services-gatherer: 7 | Workiz MCP server Claude OR ChatGPT connector field service (Housecall Pro OR Workiz) MCP | 6 competitors | A16 competitor and free-path check",
+      "services-gatherer: 8 | HVAC contractor equipment \"warranty registration\" deadline tracking app small shop Jobber OR \"Housecall Pro\" 2026 | 0 complaints; vendor blogs | trades, complaint and mandate",
+      "services-gatherer: 9 | Square Invoices estimate templates \"Invoices Plus\" estimates API create estimate developer | 4 | A13 and A16 complaint plus native check",
+      "services-gatherer: 10 | quote OR proposal app integrates \"Square Invoices\" estimates deposit milestones contractors \"Square App Marketplace\" | 1–2 (QuoteCloud on Zapier, old threads) | competitor check",
+      "services-gatherer: 11 | dog daycare OR groomer software \"vaccine records\" vet email PDF staff manually enter expiration feature request 2026 | 0 complaints; 5 competitors | pet services, complaint and competitor",
+      "services-gatherer: 12 | Workiz \"arrival window\" customer reminder text automation 2026 | 2 (Workiz Automations help; Zapier template) | native and free-path check",
+      "services-gatherer: **Q-A:** Square LiQL, product-ideas board, latest 60 (WF2). About 8 useful. A16 complaint.",
+      "services-gatherer: **Q-B:** Square LiQL, appointments board, latest 50 (WF5). About 8 useful. A16 complaint, salons and clinics.",
+      "services-gatherer: **Q-C:** Square LiQL, `subject MATCHES 'reservation'` (WF16). 2 useful. A16 complaint, restaurants.",
+      "services-gatherer: **Q-D:** Wix Studio Discourse `bookings after:2026-10-05 order:latest` (WF7). 2 useful, mostly developer posts. A13 complaint, websites.",
+      "services-gatherer: **Q-E:** Square developer Discourse `blocked time bookings after:2025-06-01` (WF17). 0 useful. A13 feasibility.",
+      "services-gatherer: **Q-F:** Square LiQL, product-news board, latest 60 (WF19). Vendor release-notes check.",
+      "shopify-gatherer: 1 | `site:apps.shopify.com in-store returns exchanges POS online orders` | 5 apps, plus native POS docs | B12, spend",
+      "shopify-gatherer: 2 | `site:apps.shopify.com repair work orders POS ticket` | 7 apps | B12, spend",
+      "shopify-gatherer: 3 | `site:apps.shopify.com appointment booking salon services calendar` | ~15 apps | B12, spend",
+      "shopify-gatherer: 4 | `site:apps.shopify.com sell by weight POS scale price per pound` | 6 apps | B12, spend",
+      "shopify-gatherer: 5 | `site:apps.shopify.com special orders customer orders POS notify when arrives collect later` | 5 apps (led to S11) | B12, spend",
+      "shopify-gatherer: 6 | `site:apps.shopify.com product video captions subtitles accessibility` | 2 apps, 2 shopify.dev threads | B12 and A13",
+      "shopify-gatherer: 7 | `site:apps.shopify.com bonus gift card promotion \"buy a gift card\" get bonus` | ~6 apps | B12, spend",
+      "shopify-gatherer: 8 | `site:apps.shopify.com catch weight final price after weighing butcher meat orders adjust charge` | 3 apps | B12, spend",
+      "shopify-gatherer: 9 | `bridal boutique software special order gown tracking wedding date Shopify integration pricing` | 2 vendors (led to S12) | spend",
+      "shopify-gatherer: 10 | `EET 2.0 1. ledna 2027 evidence tržeb Shopify POS aplikace` | ~18 Czech pages, including the ministry brochure | mandate",
+      "shopify-gatherer: 1 | `store credit after:2026-10-01` | ~50 topics, mostly vendors | 2",
+      "shopify-gatherer: 2 | `gift receipt after:2026-10-01` | 4 topics | 1 (EET mandate)",
+      "shopify-gatherer: 3 | `customer accounts login code after:2026-10-01` | 429 once, then 11 topics | 0",
+      "shopify-gatherer: 4 | `repair work order POS` | 26 topics, dated 2018 to 2025 | 0",
+      "shopify-gatherer: 5 | `my customers cannot after:2026-10-15` | 429, not retried | –",
+      "shopify-gatherer: 6 | `gift card expiry after:2026-09-01` | 1 topic | 0",
+      "shopify-gatherer: 7 | `gift card after:2026-10-15` | ~50 topics, vendors and store-feedback posts | 0",
+      "shopify-gatherer: 8 | `multiple addresses gifts after:2026-09-15` | 1 topic | 0",
+      "shopify-gatherer: 9 | `corporate gift orders` | 429 once, then 22 topics, dated 2020 to 2025 | 0 within 180 days",
+      "shopify-gatherer: 10 | `verification code customers after:2026-09-15` | ~44 topics | 0",
+      "shopify-gatherer: 11 | `meal prep after:2026-07-01` | 4 topics | 1 (dated 2026-07-17, not read)",
+      "shopify-gatherer: 12 | `surcharge after:2026-09-01` | 429 | –",
+      "shopify-gatherer: 13 | `video captions subtitles` | 429 | –",
+      "shopify-gatherer: 14 | `bonus gift card` | 23 topics | 0 within 180 days",
+      "shopify-gatherer: 15 | `accessibility screen reader after:2026-09-01` | 27 topics, at least 8 vendor offers | 0",
+      "shopify-gatherer: 16 | `actual weight price difference order` | 429 | –",
+      "shopify-gatherer: https://community.shopify.com/categories.json",
+      "shopify-gatherer: https://community.shopify.com/c/retail-point-of-sale/180.json",
+      "shopify-gatherer: https://community.shopify.com/c/retail-point-of-sale/180.json?page=1",
+      "shopify-gatherer: https://community.shopify.com/c/payments-shipping-fulfilment/217.json",
+      "trade-gatherer: \"restaurant operators new laws take effect January 1, 2027\": 2 useful (DWT, Littler). C8/C5, mandate.",
+      "trade-gatherer: \"salon owners booking software price increase November 2026\": 0 useful. C10, change event.",
+      "trade-gatherer: \"Google Business Profile feature removed discontinued local businesses November 2026\": 0 directly; led to the Search Engine Roundtable index. C10.",
+      "trade-gatherer: \"small restaurant owners sued website accessibility ADA lawsuits surge 2026\": 3 (KRDO/Stacker, WSB-TV). C8, mandate/complaint.",
+      "trade-gatherer: \"veterinary practices new state law takes effect January 2027 ...\": 2 (Florida HB 89; others in snippets only). C8/C5, mandate.",
+      "trade-gatherer: \"shutting down OR sunsetting app used by small businesses ...\": 3 (GloriaFood, Quandoo, Lemon Squeezy). C10, change event.",
+      "trade-gatherer: \"GloriaFood end of life April 30 2027 ...\": 1 (vendor pages only). C10.",
+      "trade-gatherer: \"\\\"January 1, 2027\\\" price increase subscription plan small business ...\": 0 useful. C10.",
+      "trade-gatherer: \"website accessibility lawsuit reform bill signed 2026 ...\": 2 (Utah SB 68, Missouri SB 907). C5, mandate.",
+      "trade-gatherer: \"Lemon Squeezy shutdown license keys migrate ... Polar OR Keygen OR Creem\": 2 (competitor check; Polar and Dodo importers). C10, competitor.",
+      "trade-gatherer: \"Google changed my business hours suggested edit ...\" (restricted to support.google.com): 0 owner threads; help pages only. C10, complaint.",
+      "trade-gatherer: \"GloriaFood menu export CSV import tool ...\": 2 (Ordering.co importer; Toast bulk import). C10, competitor.",
+      "trade-gatherer: Federal Register API, `\"negative option\"`: 1 useful (FTC NPRM 2026-03-13). C5, mandate.",
+      "trade-gatherer: Federal Register API, `\"revoke consent\"`: 1 (FCC rule 2026-10-26). C5, mandate.",
+      "trade-gatherer: Federal Register API, `\"unfair or deceptive fees\"`: 1 (FTC food-delivery NPRM). C5, mandate.",
+      "trade-gatherer: Federal Register API, `\"good faith estimate\"`: 0. C5, mandate.",
+      "trade-gatherer: HN Algolia `search_by_date`, \"lemon squeezy\", comments since 2026-11-15: 1 hit, not useful. C10, complaint.",
+      "arrival-windows-research: \"Workiz \"arrival window\" job schedule customer notification\": ServiceTitan and Housecall Pro arrival-window help pages, Workiz delivery-window and rescheduled-job articles, the On My Way listing.",
+      "arrival-windows-research: \"Workiz integrations marketplace third-party apps partner program listing 2026\": workiz.com/partners, workiz.com/marketplace, the Zapier Workiz page, the Make community app.",
+      "arrival-windows-research: \"Jobber \"arrival window\" visit reminder setting help center\": the Jobber arrival-windows article and its product update.",
+      "arrival-windows-research: \"\"Workiz\" arrival window reminder text workaround OR app OR integration -servicetitan\": no Workiz-specific app; the Workiz on-my-way template article and the Zapier template.",
+      "arrival-windows-research: Workiz help-centre search API:",
+      "arrival-windows-research: \"arrival window\" (read in 2 parts): Genius Answering windows, slot duration, On My Way Pro;",
+      "arrival-windows-research: \"custom field placeholder\": custom fields work as short codes in Automations;",
+      "arrival-windows-research: \"API key developer\": the credentials article (2026-09-24) and webhooks article (2026-11-03);",
+      "arrival-windows-research: \"release notes\": none found;",
+      "arrival-windows-research: \"automation trigger delay\": rescheduled trigger and \"X after\" delays.",
+      "arrival-windows-research: freelancer.com API \"arrival window\": nothing relevant.",
+      "arrival-windows-research: Workiz Canny list pages ?sort=new and ?sort=trending, and the Canny changelog (empty).",
+      "ask-box-research: **WebSearch** \"Shopify Inbox 2026 new version AI agent anonymous chat changelog\": no changelog. The useful hits were Inbox review pages; the snippets were not used.",
+      "ask-box-research: **WebSearch** \"Shopify Inbox chat settings collect customer details allow anonymous chats AI agent turn off\", limited to help.shopify.com, shopify.dev and changelog.shopify.com: found the help.shopify.com/en/manual/inbox/* pages.",
+      "ask-box-research: **WebSearch** for an \"ask a question\" button app on apps.shopify.com: found Enorm Ask a question, Webkul Ask A Question and FAQ Expert.",
+      "ask-box-research: **WebSearch** \"tawk.to live chat Shopify app store listing free\": found apps.shopify.com/tawk-to.",
+      "ask-box-research: **On-site app store searches**, `apps.shopify.com/search?q=ask+a+question+button` and `?q=product+question+email`: both http_429. That leaves the \"apps launched in the last three months\" check incomplete.",
+      "gloriafood-exit-research: \"GloriaFood end of life April 30 2027 restaurants migrate Square\": vendor pages (Restolabs, Orders.co, Snappy, Menufy, Fleksa, Flipdish, Slerp, storekit). No Square-specific tool.",
+      "gloriafood-exit-research: \"Square import menu from photo or file modifiers variations item library spreadsheet 2026\": found Square help 6424 (WoFlow upload or import) and the Square Community modifier-import thread.",
+      "gloriafood-exit-research: \"WoFlow Square menu import free modifiers ...\": Square help 6424 variants. Cost and modifier support not confirmed.",
+      "gloriafood-exit-research: \"GloriaFood shutting down owner forum reddit ...\": no owner forum thread. Found the SambaPOS vendor thread, OlaClick and Menu Tiger.",
+      "gloriafood-exit-research: \"Toast free menu build service ... Clover import menu ...\": Toast bulk import docs and Fiverr menu-upload gigs. Nothing on Clover.",
+      "gloriafood-exit-research: \"Oracle GloriaFood end of life notice email partners ...\": only the 2021 Oracle acquisition pages. No dated Oracle end-of-life notice found.",
+      "gloriafood-exit-research: (No seventh topic search. The six above plus the freelancer API searches were enough.)",
+      "gown-board-research: \"BridalLive Shopify integration bridal boutique\": bridallive.com/ecommerce, bblsystems EverywhereBridal Shopify page, a cloudbridal.com/docs/shopify-integration snippet, and David's Bridal plus Shopify press.",
+      "gown-board-research: \"Shopify app special orders POS expected arrival date customer notification vendor PO\": FlexCo, DL Special Orders, OrderMax, Vendor Notify, Auto Purchase Orders.",
+      "gown-board-research: \"Shopify app bridal boutique wedding date special order gown tracking alterations\": CloudBridal feature pages, The Dress Rental App, bridal software lists.",
+      "gown-board-research: \"Shopify POS release notes 2026 ...\": changelog post on pickup orders, and the June and September 2026 retail roundups.",
+      "gown-board-research: \"site:apps.shopify.com bridal OR wedding special order event date deadline\": date-picker and ship-date apps only, nothing bridal.",
+      "gown-board-research: \"bridal shop owner Shopify POS special order gowns ... reddit 2026\": no Reddit threads; Lightspeed bridal POS and vendor lists.",
+      "gown-board-research: \"bridal shop special order tracker spreadsheet template ... free\": generic trackers (Jotform, ClickUp, Jodoo), not fetched.",
+      "gown-board-research: apps.shopify.com/search?q=special+order: empty shell from both clients.",
+      "gown-board-research: community.shopify.com search.json \"bridal order:latest\": found 680580 and 681030.",
+      "gown-board-research: community.shopify.com search.json \"\\\"special order\\\" order:latest\": found 644729 and 623173.",
+      "kit-quotes-research: `site:squareup.com/us/en/app-marketplace estimate quote proposal`: only Square help and feature pages, plus the 27931 forum topic.",
+      "kit-quotes-research: `quote proposal software \"Square\" integration sync item library estimate e-signature deposit app`: Square pages; GorillaDesk deposits with a Square add-on; PandaDoc named as a Square integration.",
+      "kit-quotes-research: `PandaDoc Square integration payments invoice catalog`: PandaDoc's Square Checkout article.",
+      "kit-quotes-research: `\"App Marketplace\" Square app quotes estimates proposals \"works with Square\" contractors installers 2026`: no third-party quoting apps.",
+      "kit-quotes-research: `proposal software AV integrators security installers packages \"Square\" payments integration Portal.io D-Tools alternative`: Portal.io (Square payments), D-Tools; the summary said they merged on 2026-08-25.",
+      "kit-quotes-research: `\"Square\" estimates \"templates\" saved line items app integration quote builder creates Square invoice deposit Zapier template`: help articles 7450 and 7893 and the 838930 thread.",
+      "kit-quotes-research: `Square Seller Community guidelines self-promotion advertising apps rules`: Etiquette Guidelines (snippet only), Square's \"Promote your App\" docs.",
+      "kit-quotes-research: `quote app imports \"Square catalog\" OR \"Square item library\" estimates customers accept online creates Square invoice`: only item-import help pages.",
+      "kit-quotes-research: LiQL product-news with body MATCHES 'estimate' since 2026-06-01: 0 items.",
+      "kit-quotes-research: LiQL product-news, all posts since 2026-06-01: 17 posts, none on estimates or templates.",
+      "kit-quotes-research: LiQL subject MATCHES 'Guidelines', and subject MATCHES 'Etiquette': no rules page.",
+      "kit-quotes-research: LiQL topic 40441: empty.",
+      "kit-quotes-research: Square App Marketplace search for \"estimate\": a JavaScript shell.",
+      "kit-quotes-research: help.portal.io search for \"square\": 10 articles, no dedicated Square integration article.",
+      "kit-quotes-research: Freelancer API query \"square estimate\": 15 of 475 results, none involve Square.",
+      "second-language-research: Square Appointments notifications customer preferred language: help articles 5351 and 8070, and the developer language-preferences doc.",
+      "second-language-research: Salon software with per-client language (Fresha, Vagaro, Booksy, GlossGenius): 0 useful.",
+      "second-language-research: App Marketplace reminders, bilingual: SlotNudge (Wix), Appointedd, Zapier with SimpleTexting.",
+      "second-language-research: Square Appointments 2026 release notes, language: the release notes index.",
+      "second-language-research: `site:` App Marketplace reminder apps: 0 marketplace hits; found Square Assistant.",
+      "second-language-research: Reminders in each client's \"preferred language\": AppointmentReminders.com, Apptoto, RevenueWell, AdvancedMD, NexHealth, YAPI.",
+      "second-language-research: Square Seller Community self-promotion rules: the guidelines URL.",
+      "second-language-research: Square Appointments integration with Apptoto, Zapier or Google Calendar: 0 useful.",
+      "second-language-research: Square community LiQL, by subject:",
+      "second-language-research: 'spanish': 16 results, none about appointments.",
+      "second-language-research: 'language': 30 results, including 849498 (used) and a 2024-02-25 Quebec booking idea (712566, context).",
+      "second-language-research: 'bilingual': 3 results, all 2020 to 2022.",
+      "second-language-research: Square community LiQL, by body 'spanish': 0 with a board filter, and 30 without one, none relevant.",
+      "second-language-research: Square community LiQL, poster E's messages: 5.",
+      "second-language-research: Square developer forum search.json:",
+      "second-language-research: \"booking notifications language\": 0.",
+      "second-language-research: \"booking notification disable\": 25709, 20484 and 5839.",
+      "second-language-research: freelancer API: 'spanish reminders' (gatherer's URL, re-read).",
+      "shop-passport-research: \"free digital shop local passport app downtown holiday QR check-in raffle chamber Main Street\": found Chandler, Perry, Proxi, Seeker and VisitApps.",
+      "shop-passport-research: \"Bandwango OR Passportage OR \"Visit Widget\" digital passport pricing…\": found Bandwango pages and Visit Widget plans; no prices anywhere.",
+      "shop-passport-research: \"downtown association holiday passport \"going digital\"…\": paper programmes only (Petaluma, Syracuse, Pittsfield); no organiser complaint.",
+      "shop-passport-research: \"Main Street program passport promotion \"time consuming\"…\": found Mason City (Locable), McKinney, Plattsburgh and Shelbyville; no workload complaint.",
+      "shop-passport-research: \"shop local challenge app upload receipts…\": found Easypromos and two Tally forms (one of them Downtown Colorado Springs), Open Rewards and Shop EveryTown.",
+      "shop-passport-research: \"reddit chamber … \"passport program\" paper vs digital…\": no Reddit threads; found the Bandwango ditch-paper post and Greensboro (snippet only).",
+      "shop-passport-research: \"\"Shop Local + Win Local\" Downtown Colorado Springs 2026…\": led to downtowncs.com/SLWL and Pikes Peak Bulletin.",
+      "shop-passport-research: \"Locable OR GrowthZone OR ChamberMaster \"passport\" feature…\": no native chamber-CRM passport found; found Proxi and Loop.",
+      "voice-control-research: Automated voice-control testing tool or simulator, free or open source: found VCAT (a research tool), the DWP and HS2 manual guides, and Apple's Voice Control page. No automated tester.",
+      "voice-control-research: Assistiv Labs pricing for voice control and Dragon: no Assistiv prices in results; Dragon prices appeared in snippets only.",
+      "voice-control-research: A \"label in name\" checker extension or bookmarklet: found the W3C pages, the Deque blog, WebAIM threads from 2021, and Deque's mobile Label in Name docs. No voice-specific web tool.",
+      "voice-control-research: Voice Access \"show numbers\" criteria: found Microsoft support pages and Mozilla bugs. Not documented officially.",
+      "voice-control-research: GitHub issues `\"voice control\" booking` since 2026-06-01: 236 hits, noise. The one lead was EDB-Sport #1123.",
+      "voice-control-research: `\"voice control\" \"label in name\"` since 2026-09-05: 564 hits. Volume signal, plus the CiviForm-type items.",
+      "voice-control-research: `\"voice control\" \"exact match\"` since 2026-06-07: 793 hits. Led to axe-core #5474.",
+      "voice-control-research: `\"voice control\" \"show numbers\"` since 2026-06-07: 178 hits. Led to CiviForm #14405, BotFramework #6058 and cds-snc #2550.",
+      "voice-control-research: `\"voice control\"` with appointment, checkout, reservation or \"time slot\" since 2026-06-07: none relevant among the visible hits.",
+      "voice-control-research: The cal.diy accessibility issue search, used to compare user.id values.",
+      "voice-control-research: One GitHub repository search (no voice-control testing tool) and one HN Algolia search (4 hits, none relevant).",
+      "voice-control-research: Freelancer API through the helper: 6 projects, none relevant.",
+      "builder-fix-research: \"Lovable accessibility WCAG audit feature docs.lovable.dev\": led to the Axess Lab case and to Lovable's accessibility statement (about Lovable's own site).",
+      "builder-fix-research: \"accessibility checker for Lovable Bolt v0 sites generates fix prompts paste into AI builder\": found Wawsome, the SheCodes prompts and the accessiBe storefront audit.",
+      "builder-fix-research: \"bolt.new OR v0.app accessibility audit built-in check keyboard 2026 changelog\": found the Vercel KB prompt, Rocket.new and Bolt's release notes.",
+      "builder-fix-research: \"Lovable site accessibility demand letter OR lawsuit OR screen reader customer complaint small business owner 2026\": found the AudioEye Agentic Audits and MCP launch. No complaint.",
+      "builder-fix-research: \"reddit r/lovable accessibility screen reader keyboard navigation my site client WCAG fix\": 0 useful.",
+      "builder-fix-research: \"accessibility scanner copy prompt OR fix prompt Lovable Cursor vibe coded site keyboard focus free tool 2026\": found the Netlify prompt template, the accessiBe gen-ai page, the jeffbullas thread and the VentureBeat sponsored copy of the study.",
+      "builder-fix-research: \"built with Lovable OR built on Lovable website accessibility fix keyboard screen reader job OR help 2026 business owner\": found the HN post of the Axess Lab case. No jobs.",
+      "builder-fix-research: (There were 7 distinct WebSearch calls above plus the budgeted complaint retry inside them. The total WebSearch count is 7. Correction: 7 WebSearch calls were made, under the budget of 8.)",
+      "builder-fix-research: HN Algolia \"lovable accessibility\" since 2026-06-07: 6 hits, none relevant.",
+      "builder-fix-research: GitHub issues \"lovable accessibility keyboard\" created after 2026-06-07: 135 hits, all in personal repos (handles in the URLs) and none a complaint. Not citable.",
+      "builder-fix-research: freelancer.com API \"lovable accessibility\": no fix job.",
+      "builder-fix-research: HN item 48221739: 0 comments.",
+      "shared-room-research: \"Vagaro Google Calendar sync two-way block time personal events help\": Vagaro google-sync update page; Square help 5387.",
+      "shared-room-research: \"Vagaro API developer access appointments endpoint blocked time approval plan\": third-party profiles (apis.io, supergood, truto); no official access rules.",
+      "shared-room-research: \"support.vagaro.com APIs webhooks request access requirements credit card processing\": third-party claims (paid non-trial plan, Vagaro card processing, manual approval, webhooks $10/month); Vagaro webhooks update page.",
+      "shared-room-research: \"shared treatment room booking software independent practitioners different booking systems sync room availability massage therapists\": EasyPractice, MassageBook, Owl Practice, Booker, Therapeuta, Hallmaster. None syncs across separate accounts.",
+      "shared-room-research: \"share a treatment room / share a room ... double booked\": rehabguru board, Schedulista, Reservio, Healthie, Jane guides, old Square seller-community threads.",
+      "shared-room-research: \"Vagaro booth renters independent contractors ...\": Vagaro booth-renter page and guides.",
+      "shared-room-research: \"Vagaro Google Calendar sync events block availability\" (limited to vagaro.com): support article 31275501148699 (fetch returned 403).",
+      "shared-room-research: Square LiQL, subject MATCHES 'room': nothing relevant inside 180 days.",
+      "shared-room-research: Square LiQL, body MATCHES 'share a room': matched unrelated posts, so not usable.",
+      "shared-room-research: freelancer API queries \"vagaro\", \"double booking\" (found 40824662) and \"treatment room\" (nothing relevant).",
+      "eet-bridge-research: `apps.shopify.com EET 2.0 Czech POS app evidence tržeb Shopify`: found the OpenFiskal listing, NineDigit eKasa and Poster POS EET.",
+      "eet-bridge-research: `\"EET 2.0\" Shopify POS aplikace`: found the Digismoothie Fakturoid app, SumUp's EET 2.0 page and fiscal-requirements.com article 5302.",
+      "eet-bridge-research: `Shopify POS \"Comply\" app NF525 Verifactu fiscal compliance free EET Czech`: found the Comply listing (no Czechia).",
+      "eet-bridge-research: `\"EET 2.0\" Shopify pokladna e-shop prodejna jak řešit`: found Fakturoid's almanach, the eet.gov.cz seminar PDF (404 at that path), the Financial Administration's FAQ PDF and the Shoptet Pokladna PR.",
+      "eet-bridge-research: `site:apps.shopify.com \"EET 2.0\"`: no new Shopify app beyond OpenFiskal (seen via appnavigator.io).",
+      "eet-bridge-research: community.shopify.com search.json?q=EET: only 717635 is relevant.",
+      "eet-bridge-research: apps.shopify.com/search?q=EET: empty; the results load by script.",
+      "pickup-closure-research: `\"locationLocalPickupDisable\" OR \"locationLocalPickupEnable\" Shopify Flow schedule holiday`: API docs, thread 675107. No Flow recipe found.",
+      "pickup-closure-research: `site:apps.shopify.com Zapiet Pickup Delivery blackout dates holiday closures pricing`: Zapiet, Blackout Dates, Pickeasy.",
+      "pickup-closure-research: `Shopify local pickup holiday closure schedule app ...`: SUNNY, DS, GAF, DateWise, Bird, Readyby, Nash.",
+      "pickup-closure-research: `TillKit Checkout Rules Shopify app pickup hide day time`: the TillKit listing.",
+      "pickup-closure-research: `Shopify changelog 2026 local pickup ... Editions`: no native pickup-hours feature. Pickup changes in 2026 were the checkout display (2026-04-21) and ship and pickup in one order (2026-06-17).",
+      "pickup-closure-research: `holiday pickup after:2026-06-07`: led to 639773, 675107 and 728234.",
+      "pickup-closure-research: `local pickup disable after:2026-09-05`: nothing new about pickup closures.",
+      "pickup-closure-research: `pickup christmas closed after:2026-06-07`: only 717702 and 728234.",
+      "pickup-closure-research: The 429s were `local pickup closed after:2026-09-05` and `pickup schedule holiday after:2026-09-05`.",
+      "arrival-windows-review: `Workiz \"arrival window\" 2026`: no Workiz feature; ServiceTitan docs; review sites.",
+      "arrival-windows-review: `make.com Workiz app modules \"update a job\" OR \"update job\"`: the Make community app at apps.make.com/workiz-qjn6e1 (useful).",
+      "arrival-windows-review: `Workiz terms of use API \"third party\" applications developer terms`: workiz.com/terms-and-conditions (useful); an API Evangelist profile mentioning a \"Developer API add-on\" (snippet only).",
+      "arrival-windows-review: `Workiz integration customer notifications \"arrival window\" Arrivy OR Podium OR ...`: no Workiz integration found.",
+      "arrival-windows-review: `Workiz product updates \"what's new\" November 2026 scheduling`: no Workiz changelog found.",
+      "arrival-windows-review: `\"Workiz\" arrival window custom field automation workaround reminder text \"between\"`: no third-party recipe found.",
+      "arrival-windows-review: Workiz help-centre search API: \"window\" (35 results), \"genius scheduling\", \"short codes\", \"arrival\" (13 results, helper).",
+      "arrival-windows-review: Newest 100 help articles, sorted by created date: no arrival-window article.",
+      "arrival-windows-review: Workiz Canny board search \"arrival window\": 6 relevant posts.",
+      "shop-passport-review: `digital shop local passport downtown \"amount spent\" OR \"spend tracking\" OR \"receipt\" raffle drawing app pricing per month small Main Street`: Seeker shop-local pass, a Locable $99/mo snippet, STQRY, Lovely Local Place. No spend-capture passport.",
+      "shop-passport-review: `Locable passport program Main Street digital passport check-ins drawing`: Leavenworth KS passport, Proxi blog, Indiana library passport. Nothing on Locable.",
+      "shop-passport-review: `\"free\" digital passport builder for chambers downtowns QR check-in prize drawing \"free plan\" 2026`: Passportage (free plan), StampRise, Seeker, Bandwango.",
+      "shop-passport-review: `Bandwango OR Proxi passport contract cost downtown association chamber …`: nothing useful (only Passport Labs parking contracts).",
+      "shop-passport-review: `shop local digital passport \"purchase amount\" OR \"amount spent\" staff code check-in drawing entries downtown app`: a Greensboro app with receipt upload (snippet), plus Tempe, Leavenworth, Bloomington, Kingston and Tucson programmes. No staff-entered spend found.",
+      "shop-passport-review: `Bandwango \"Experience Pass Builder\" pricing self-service chamber`: SourceForge and Slashdot \"$500/month\" listing; Bandwango help pages.",
+      "shop-passport-review: `Proxi maps passport challenge pricing \"Proxi Premium\" OR \"Proxi Pro\" per month`: the app.proxi.co cart (Pro $32/mo; Premium); conflicting old snapshots.",
+      "kit-quotes-review: `Square estimates templates new feature saved line items \"estimate template\" Square Invoices 2026`: only thread 838930 and help articles 7450 and 7893; no native launch.",
+      "kit-quotes-review: `quoting app integrates Square catalog creates Square invoice when quote accepted deposit e-signature`: the two Zapier templates for Quotient to Square (useful).",
+      "kit-quotes-review: `estimate app \"syncs with Square\" ... Markate OR Joist OR Kickserv OR \"Invoice Simple\" OR Jotform ...`: Square pages and the Contractor+ app (no Square); nothing for the named apps.",
+      "kit-quotes-review: `Square Item Library bundles kits components ...`: help article 8057 on bundles (useful).",
+      "kit-quotes-review: `free app create Square estimates from templates item library ... good better best ...`: thread 838930 and a blog roundup of free estimating tools (Zoho Invoice, Wave, Invoice Ninja, Clear Estimates), none with a verified Square link. The summary's \"$20 Plus\" was not used.",
+      "kit-quotes-review: `Jotform Square integration import products from Square catalog ...`: Jotform support answers say Square products cannot be imported.",
+      "kit-quotes-review: `Square App Marketplace proposal quoting app \"Square Invoices\" ...`: no quoting listing; marketplace docs and topic 28043.",
+      "kit-quotes-review: LiQL, messages by the five author ids from threads 853125 and 852007: poster K has more than 60 replies in a few days across boards; the others have 1 to 4 posts, all as sellers.",
+      "kit-quotes-review: LiQL, topic 838930: three posts, no vendor promotion.",
+      "kit-quotes-review: Developer forum search.json, `estimate order:latest`: found topics 28251, 28774, 25807 and 3171; no third-party quoting app announced.",
+      "second-language-review: Square Appointments reminders in client's language Spanish app integration: help 6729, 8070, the reminders page, sellercommunity 117890 (a snippet only).",
+      "second-language-review: Vagaro OR Fresha OR Booksy client notifications in preferred language: MyTime help (used), two Fresha help pages (fetched).",
+      "second-language-review: \"Square Appointments\" integration automated SMS reminders multilingual, GoHighLevel, Zapier, SimpleTexting: Zapier Square templates (Twilio, SMS by Zapier, SimpleTexting, Kudosity), none with a language feature.",
+      "second-language-review: Square customer directory language, receipts and notifications (squareup.com only): help 5424 (receipt language set per location), 8447; no per-customer language.",
+      "second-language-review: Apptoto, AppointmentReminders.com, Textline, Podium with \"Square Appointments\": nothing useful (Podium lists Squarespace Scheduling, not Square).",
+      "second-language-review: Salon software client \"preferred language\" reminders (Boulevard, GlossGenius, Vagaro, Mangomint, Zenoti): MyTime again, the Vinci 26 blog (fetched), YAPI (dental).",
+      "second-language-review: \"Square Appointments\" bilingual reminders app, add-on or workaround: nothing new; the snippets suggest SMS customization depends on plan (AU and UK pages, not fetched).",
+      "second-language-review: Square community LiQL:",
+      "second-language-review: messages, id 849498",
+      "second-language-review: messages, author.id of poster E (5 posts)",
+      "second-language-review: users, that id (rank, signature, registered 2024-07-14, 5 messages)",
+      "second-language-review: Local search of `/home/user/daily-project-ideas/ideas/index.jsonl` for square, language, bilingual, spanish, reminder and translat: no duplicate.",
+      "confirm-check-research: `monitor booking form \"test booking\" confirmation email alert reservation plugin synthetic check`: Datadog email validation, OnceHub's manual test-booking advice, Uptrends. No small-business booking monitor.",
+      "confirm-check-research: `FluentSMTP free email failure notification alert ...`: FluentSMTP alert docs, Smooth SMTP, WP Mail SMTP alerts docs.",
+      "confirm-check-research: `Square Appointments client notification delivery status undelivered text message help`: Square help 8447 and 6729, community 732531 \"Reminder Message Delivery Status\" (not fetched).",
+      "confirm-check-research: `\"booking\" monitoring service small business \"test booking\" every day alert ...`: enterprise synthetic tools only.",
+      "confirm-check-research: `Square Seller Community guidelines self-promotion advertising apps not allowed`: etiquette post 40441, Square's \"Promote your App\" docs.",
+      "confirm-check-research: LiQL query, subject MATCHES 'confirmation', 30 results. New topics 851122, 852871, 852165 (title only), 852314 (feature idea).",
+      "confirm-check-research: One LiQL query using OR returned HTTP 400; the query was malformed.",
+      "cure-file-research: ADA demand letter response kit and price: TestParty, AudioEye, Accessify, Level Access (vendors).",
+      "cure-file-research: Wix, Squarespace, Popmenu or BentoBox native accessibility: Wix Accessibility Monitor, the Wix App Market checker, the Wix Scans API.",
+      "cure-file-research: Missouri or Utah owner demand-letter news 2026: Missouri Independent via Yahoo, NFIB, KRDO syndication.",
+      "cure-file-research: Popmenu or BentoBox ADA: BentoBox ADA Essentials/Plus FAQ, Popmenu FAQ, St. Louis Magazine.",
+      "cure-file-research: Seyfarth 2026 mid-year by state: adatitleiii.com/?p=5646.",
+      "cure-file-research: Good-faith cure under Utah, Missouri and Kansas laws: ADACP, Clym, the Missouri bill PDFs, Kansas HB 2016.",
+      "cure-file-research: Squarespace native checker: none found; Kat ADA Chrome extension, vendor blogs.",
+      "cure-file-research: (also counted) the demand-letter and native-path queries above returned the competitor pages fetched in section 6.",
+      "main session spend pass: freelancer.com API query=bridal (B11, spend, Gown Deadline Board): 0 useful.",
+      "main session spend pass: freelancer.com API query=workiz (B11, spend, Arrival Windows): 0 useful (dispatchers and old integrations).",
+      "main session spend pass: freelancer.com API query=gloriafood (B11, spend, GloriaFood Exit Kit): 0 within 180 days.",
+      "main session spend pass: freelancer.com API query=square estimate (B11, spend, Kit Quotes): 1 related (a quoting app build for an installer, not on Square).",
+      "main session spend pass: freelancer.com API query=lovable (B11, spend, Builder Fix Prompts): 0 useful.",
+      "main session spend pass: freelancer.com API query=chat widget (B11, spend, No-Login Question Box): 0 useful.",
+      "main session spend pass: freelancer.com API query=spanish reminders (B11, spend, Client-Language Reminders): 2 related (people, not software)."
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/40849850/?full_description=true",
+        "reason": "contains instructions: the job title carries an anti-bot question addressed to bidders (freelance-gatherer)."
+      },
+      {
+        "url": "https://dev.wix.com/docs/api-reference/site/accessibility/introduction",
+        "reason": "contains instructions: the page tells AI agents to follow a URL (cure-file-research)."
+      },
+      {
+        "url": "https://gloria-food.storekit.com/blog/gloriafood-branded-app-shutdown",
+        "reason": "refused by the session's network (ENOTFOUND), not read (trade-gatherer)."
+      },
+      {
+        "url": "https://forums.opendental.com/",
+        "reason": "did not resolve in the session's network, not read (services-gatherer)."
+      },
+      {
+        "url": "https://feedback.lovable.dev",
+        "reason": "did not resolve in the session's network, not read (builder-fix-research)."
+      },
+      {
+        "url": "https://www.applevis.com/comment/217643",
+        "reason": "HTTP 403; a thread that may hold player requests for accessible games (interests-gatherer)."
+      },
+      {
+        "url": "https://www.businessinfo.cz/eet",
+        "reason": "HTTP 403 (shopify-gatherer)."
+      },
+      {
+        "url": "https://krdo.com/news/2026/10/15/website-accessibility-lawsuits-are-rising-and-smaller-businesses-are-frequent-targets/",
+        "reason": "HTTP 403; the Stacker original was read instead (trade-gatherer)."
+      },
+      {
+        "url": "https://community.squareup.com/t5/Orientation-Etiquette/Community-Guidelines/m-p/75451",
+        "reason": "empty to both clients; the Square Seller Community's promotion rule is known only from a search snippet."
+      },
+      {
+        "url": "https://mf.gov.cz/assets/attachments/2026-09-09_Brozura-EET-2-0-jednoduse-moderne-a-prehledne.pdf",
+        "reason": "seen in search by the shopify gatherer; read later by the eet-bridge researcher (PDF through pdftotext)."
+      },
+      {
+        "url": "https://www.reddit.com/r/CommercialAV/about/rules.json",
+        "reason": "Reddit rules pages for four subreddits were tried for promotion rules and refused (WebFetch allowlist, HTTP 403 to the helper); Reddit stays on the avoid list."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Client-Language Reminder Emails for Square Appointments",
+        "total": 14,
+        "reason": "Researched (16) and reviewed: survived as a rescore to 14 (willingnessToPay and competitiveGap down): the only complaint asks for per-location language and its author's signature advertises a paid Square Appointments plugin (https://community.squareup.com/t5/Feature-Requests/Send-Square-Appointments-notifications-in-each-location-s/idi-p/849498), the paid jobs buy bilingual people, Square's own reminders are free and its other notifications cannot be switched off. Not shipped: it would be a third Small Business Ops idea after Kit Quotes (19) and Arrival Windows (18), and the day allows two per category, so the fun idea took the slot."
+      },
+      {
+        "title": "No-Login Question Box for Shopify shops leaving the redesigned Inbox",
+        "total": 18,
+        "reason": "Research ended it: five of the eight merchant complaints are answered by Shopify Inbox's own settings (the agent can be turned off, anonymous chats allowed; https://help.shopify.com/en/manual/inbox/chat-settings-and-appearance/settings), and free tawk.to, Crisp, Tidio, the theme contact form and Enorm Ask a question at $3.99 a month (https://apps.shopify.com/product-ask-a-question) already do the job; all complaints sit on one page."
+      },
+      {
+        "title": "Builder Fix Prompts: keyboard and screen-reader journeys for sites built in AI site builders",
+        "total": 18,
+        "reason": "Research ended it: its only evidence is a study produced by AudioEye days after it launched a competing agentic audit and MCP fix tool (https://www.audioeye.com/post/audioeye-launches-agentic-audits-and-sdk-mcp/), the study tested no small-business booking sites and was misread, and no owner or freelancer complaint or paid fix job was found; it repeats Keyboard Journey Gate (rejected 2026-12-02)."
+      },
+      {
+        "title": "Booking Confirmation Check for small restaurants and appointment businesses",
+        "total": 18,
+        "reason": "Research ended it: a test guest cannot see the Square failures in the evidence (one carrier, per-client settings) and Square already marks undelivered texts; the Five Star bug was fixed in 2.9.1 within days and 2.10.0 added a free notification history (https://wordpress.org/plugins/restaurant-reservations/); the remaining approval-path test is the same problem for the same customer as the published Calendar Sync Watch for WordPress Booking Sites (2026-11-18)."
+      },
+      {
+        "title": "Pickup Closure Switch for one-location Shopify shops",
+        "total": 17,
+        "reason": "Research ended it (competitiveGap 1): free apps already close pickup for holidays (Blackout Dates' free plan, https://apps.shopify.com/blackout-dates; SUNNY, launched 2026-11-04; TillKit's free plan), and the evidence thread is a tip post with no merchant in it, not a complaint."
+      },
+      {
+        "title": "Shared Room Calendar for co-located wellness businesses",
+        "total": 16,
+        "reason": "Research ended it: the only item within 180 days, a paid two-calendar Vagaro sync (https://www.freelancer.com/api/projects/0.1/projects/40790178/?full_description=true), never mentions a room; the one shared-room buyer (2025) used one Vagaro account with resources; Square imports busy Google events and OneCal copies calendars for $5 a month; Vagaro's API goes through its enterprise sales team; one business gets no value alone."
+      },
+      {
+        "title": "Voice Control Journeys for booking and order pages (first wildcard choice)",
+        "total": 16,
+        "reason": "Wildcard research ended it: the gatherer's complaint items were keyboard and screen-reader issues, not voice control (a misread), no voice-control complaint about a booking or order page was found, and free axe-core 4.14, an open free exact-match rule (https://github.com/dequelabs/axe-core/pull/5477) and the owner's Spoken Booking Check cover what can be tested; the remaining failures sit in Voice Control and Voice Access themselves."
+      },
+      {
+        "title": "Gown Deadline Board for bridal boutiques on Shopify POS",
+        "total": 15,
+        "reason": "Research ended it: the only bridal complaint asks for a POS line hold that DL Special Orders (from $7 a month, https://apps.shopify.com/dl-special-orders), FlexCo ($9.99) and OrderMax already sell, StatusPro ($9 a month) gives due dates and a status page, and no page complains about the wedding-date chain the idea added."
+      },
+      {
+        "title": "GloriaFood Exit Kit: menu mover into your own POS before 30 April 2027",
+        "total": 15,
+        "reason": "Research ended it: Square's own dashboard imports a menu from another platform, a URL, a PDF or a photo (https://squareup.com/help/us/en/article/6424-create-and-update-menus), and ordering vendors migrate GloriaFood menus free or automatically; the floor is met only by vendor pages, with no owner complaint and no migration job after 2026-05-26."
+      },
+      {
+        "title": "EET 2.0 Bridge for Shopify POS shops in Czechia",
+        "total": 14,
+        "reason": "Research ended it: OpenFiskal's Built for Shopify POS app (5.0 stars, 57 reviews) already does EET 2.0 at CZK 249 a register a month, free until 2027-01-01 (https://www.openfiskal.com/cs-cz/shopify), and the free state app MOJE eet covers the smallest sellers; the only evidence post was written by OpenFiskal's staff."
+      },
+      {
+        "title": "Downtown Daily Clue Hunt",
+        "total": 16,
+        "reason": "Folded into the fun passport idea, then moved out of its scope in review: Passportage quests, StampRise and free QR-and-form hunts (https://downtownyonge.com/elfhunt/) already serve no-purchase hunts."
+      },
+      {
+        "title": "Good-Faith Cure File (first framing of the wildcard)",
+        "total": 17,
+        "reason": "Re-scoped in research and review into the shipped wildcard, Cure Clock (n=4)."
+      },
+      {
+        "title": "Prescription Disclosure Acknowledgements for Florida vet clinics",
+        "total": 15,
+        "reason": "Not researched: a mandate (Florida CS/CS/HB 89, effective 2026-07-01, https://flsenate.gov/Session/Bill/2026/89) whose cheapest path is a paper form and a posted notice, with no complaint."
+      },
+      {
+        "title": "Boarding Nights for Square pet boarders",
+        "total": 15,
+        "reason": "Not researched: one complaint thread, and the category is crowded with pet-boarding software (Gingr, PawPermit, MyTime, Time To Pet)."
+      },
+      {
+        "title": "Peak and Early-Bird Prices for Square Appointments",
+        "total": 15,
+        "reason": "Not researched: a tiny paid setup job and an old feature request; Square's automatic service charges by day and time cover part of it, and the published Booking Rules Page for Square Appointments (2026-11-20) can deliver it with a time-limited service."
+      },
+      {
+        "title": "Profile Change Watch for Google Business Profiles",
+        "total": 14,
+        "reason": "Not researched: no owner complaint, and Google added free native controls for ordering and booking links (https://www.seroundtable.com/google-business-profiles-appt-book-dinner-reserve-42605.html)."
+      },
+      {
+        "title": "Closure Calendar for salon booking on HighLevel",
+        "total": 14,
+        "reason": "Not researched: one complaint with one vote, and the same set-holiday-hours-once mechanic as the published Menu and Specials Desk for Small Restaurants (2026-11-27)."
+      },
+      {
+        "title": "Lapsed-Client Win-Back Lists for med spas",
+        "total": 11,
+        "reason": "Not researched: two unawarded paid jobs, crowded with reactivation services and clinic marketing suites, and patient data raises the compliance burden."
+      },
+      {
+        "title": "Said-As-Shown Check: what screen readers say for hours, prices and durations",
+        "total": 0,
+        "reason": "Rejection rule: the same problem for the same customer as the published Spoken Booking Check (2026-11-27)."
+      },
+      {
+        "title": "Gathering-stage drops (about 40 leads)",
+        "total": 0,
+        "reason": "Dropped by the gatherers before scoring, mostly because a free or native path already does it, an app already covers it, it duplicates a past idea, or the only posters were vendors: e.g. Shopify sell-by-weight, repair tickets, returns and booking apps; Workiz MCP connectors; Lemon Squeezy licence-key bridges; NYE reservation deposits; corporate gift cards on Square; Quandoo leavers; local-news games (Amuse Labs); switch-accessible games; Label-in-Name checks (axe-core 4.14)."
+      }
+    ],
+    "watchlist": [],
+    "caveats": "All four ideas are provisional: no candidate came near the gate of 22, and after review the best total was 19. Friday's customer-facing lens cut candidates the way earlier Friday runs did: of 14 candidates researched, 9 were ended in research, nearly all on a free or native path or a cheaper app already doing the job (Shopify Inbox's own settings and free chat tools, DL Special Orders and StatusPro, Square's own menu import, OpenFiskal for EET 2.0, Blackout Dates, Square's busy-time import and OneCal), on misread or vendor-only evidence (Voice Control Journeys, Builder Fix Prompts, Shared Room Calendar), or on the duplicate rule (Booking Confirmation Check against Calendar Sync Watch). Five reviews were run, four regular and one wildcard: Kit Quotes passed at 19; Arrival Windows was rescored 19 to 18 because Workiz has announced and then postponed its own arrival windows; the fun passport was rescored 17 to 14 and re-scoped to spend stamps and fair draws because Passportage, Proxi and Bandwango already sell passports and hunts; Client-Language Reminders was rescored 16 to 14; the wildcard was rescored 17 to 16. None was killed in review, so the run stopped there. Selection: Client-Language Reminders survived review but was not shipped, because it would have been a third Small Business Ops idea and the day allows two per category; the fun idea (n=3) took that slot. Arrival Windows is the Weekend MVP and Kit Quotes the substantial Multi-week idea with a build plan; both are small-business ideas. The watchlist is empty: no unshipped candidate kept a total of 19 or more after research. Kit Quotes rests on Square Seller Community threads read through its LiQL API; the community is read-only until it moves to a new site on 2026-12-16, so those thread links may change. Arrival Windows serves only shops on the Workiz plan with API access and may last only until Workiz ships its own feature. The fun idea's willingnessToPay (2) is not held against it under the fun rule; its appetite evidence is organisers running paper passports and shoppers taking part, with no organiser complaint. Wildcard: n=4, Cure Clock (16, provisional), after one wildcard review; the first choice, Voice Control Journeys, ended in research on misread evidence. Cure Clock overlaps the published Proof Pack's engine and is best built as a mode of it; its owner complaints all predate the two laws, and the market is small."
+  }
+}
