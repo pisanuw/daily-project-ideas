@@ -70,26 +70,26 @@ const INFO_PAGES = [
       {
         heading: 'What you type into an app',
         html: `<p>Most apps run entirely in your browser, and what you type or upload stays on your device. Some apps need a server: for example, to check a web address you give them, to keep a game's score, or to run a conversation. Those apps send what you give them to that server.</p>
-          <p>A few apps keep what you send on their own server. YPai keeps your conversations on its server (hosted by Render), with a nightly backup to a private GitHub repository. Where an app has its own privacy note, that note gives the details for that app.</p>`,
+          <p>A few apps keep what you send on their own server. YPai keeps your conversations on its server (hosted by Render), with a nightly backup to a private GitHub repository, and emails finished conversations to its reviewers through Resend. Where an app has its own privacy note, that note gives the details for that app.</p>`,
       },
       {
         heading: 'Cookies and browser storage in the apps',
-        html: `<p>A few apps use their own cookies or your browser's local storage to work. Streak keeps your game and an anonymous player id in a cookie for up to 30 days. Signing in keeps you signed in and keeps a random browser id. Apps with an AI feature keep your own API key in your browser if you give one. None of these is used for advertising or to follow you across other sites.</p>`,
+        html: `<p>Many apps keep your settings, progress or drafts in your browser's local storage, on your device. Signing in keeps you signed in and keeps a random browser id. Most apps with an AI feature keep your own API key in your browser if you give one. A few apps use cookies: Streak keeps your game and an anonymous player id in a cookie for up to 30 days, and UpvoteMe keeps an anonymous voter id in a cookie for a year so that each person votes once. None of these is used for advertising or to follow you across other sites.</p>`,
       },
       {
         heading: 'Signing in',
-        html: `<p>Some apps let you sign in with Google or with a code sent by email, so they can keep your work. We then keep your email address (and, with Google, the name and picture Google shares) and what you save in that app. This is stored with Supabase, our database host. Sign-in codes and app emails are sent through Resend, and a Cloudflare Turnstile check may appear to stop automated sign-ups. We log each sign-in request with the email address replaced by a keyed hash, and keep those logs for 30 days.</p>`,
+        html: `<p>Some apps let you sign in with Google or with a code sent by email, so they can keep your work. We then keep your email address (and, with Google, the name and picture Google shares) and what you save in that app. This is stored with Supabase, our database host. Sign-in codes and app emails are sent through Resend, and a Cloudflare Turnstile check may appear to stop automated sign-ups. We log each sign-in request with the email address, IP address and browser id replaced by keyed hashes, and keep those logs for 30 days.</p>`,
       },
       {
         heading: 'AI features',
         html: `<ul>
-            <li>If you use your own Anthropic API key, it stays in your browser and is sent only to Anthropic. Nothing reaches us.</li>
+            <li>In most apps, your own Anthropic API key stays in your browser and is sent only to Anthropic; nothing reaches us. YPai sends it to its server, which keeps it in memory only, never saves it, and stops using it after 12 hours.</li>
             <li>If you use our key, your request goes through our server to Anthropic, and we record how much each request used (tokens and cost) to keep within limits. In most apps you must be signed in for this; a few allow it without signing in. Anthropic handles the request under its own terms.</li>
           </ul>`,
       },
       {
         heading: 'Payments',
-        html: `<p>The few apps that take payments use Paddle, which handles your card details. We see whether you paid and for which plan, never your card number.</p>`,
+        html: `<p>The few apps that take payments use Paddle, which handles your card details. We see whether you paid and what you bought, never your card number.</p>`,
       },
       {
         heading: 'Services we use',
@@ -118,7 +118,7 @@ const INFO_PAGES = [
       },
       {
         heading: 'Seeing and deleting your data',
-        html: `<p>In an app with sign-in, "Delete my account" removes your account and what you saved in the HintWise apps that share our sign-in. A few older apps keep data elsewhere; for those, and for anything else, email us to ask what we hold about you, or to delete it. We do not sell personal information.</p>`,
+        html: `<p>In an app with sign-in, "Delete my account" removes your account and what you saved in the HintWise apps that share our sign-in. It does not reach backups already made or emails already sent; email us about those. A few older apps keep data elsewhere; for those, and for anything else, email us to ask what we hold about you, or to delete it. We do not sell personal information.</p>`,
       },
     ],
   },
@@ -145,7 +145,7 @@ const INFO_PAGES = [
       },
       {
         heading: 'Your content',
-        html: `<p>What you put into an app stays yours. We use it only to run the app for you, as the <a href="/privacy/">privacy policy</a> describes.</p>`,
+        html: `<p>What you put into an app stays yours. We use it to run the app for you and as the <a href="/privacy/">privacy policy</a> describes (for example, backups, and the conversation reviews one app does).</p>`,
       },
       {
         heading: 'Source code',
