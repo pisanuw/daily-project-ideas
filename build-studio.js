@@ -6,7 +6,10 @@
 //                          open in a pop-up on the Next up pages)
 //   topics/<slug>/index.html one page per topic: its apps, then its ideas
 //   apps-data.js           the apps, for the topic map (web/next-up.html)
-//   sitemap.xml, robots.txt every public page, and where the sitemap is
+//   sitemap.xml, robots.txt every indexable public page (not the idea pages,
+//                          which carry noindex since 2026-12-05), and where
+//                          the sitemap is
+//   contact/, privacy/, terms/  from site-info.js (since 2026-12-05)
 // plus the shared navigation and footer that build.js also puts into the
 // ideas pages (web/next-up.html, browse.html, topics.html). The menu calls
 // /next-up.html "Ideas" (owner's default, 1 Dec 2026; it was "Next up"), and
@@ -21,6 +24,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { INFO_PAGES } = require('./site-info');
 
 const SITE = 'https://studio.hintwise.org';
 const CONTACT = 'builder@hintwise.org';
@@ -191,13 +195,14 @@ const THEME_SCRIPT = '<script defer src="/hw-theme.js"></script>';
 
 const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232443c9'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23fff'%3EH%3C/text%3E%3C/svg%3E";
 
-function head({ title, description, pathname, noindex }) {
+// robots: a robots meta value, e.g. 'noindex, follow' (idea pages); none by default.
+function head({ title, description, pathname, robots }) {
   const url = SITE + pathname;
   return `${THEME_HEAD}
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${esc(title)}</title>
-  <meta name="description" content="${esc(description)}" />${noindex ? '\n  <meta name="robots" content="noindex, nofollow" />' : ''}
+  <meta name="description" content="${esc(description)}" />${robots ? `\n  <meta name="robots" content="${esc(robots)}" />` : ''}
   <link rel="canonical" href="${url}" />
   <meta name="theme-color" content="#fcfbf8" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#12141a" media="(prefers-color-scheme: dark)" />
@@ -231,7 +236,7 @@ function nav(active) {
         <a href="/apps/"${cur('apps')}>Apps</a>
         <a href="/next-up.html"${cur('next-up')}>Ideas</a>
         <a class="nav-about" href="/#about">About</a>
-        <a class="site-nav__cta" href="${esc(mailto('Project idea (via HintWise Studio)'))}">Contact</a>
+        <a class="site-nav__cta" href="/contact/"${cur('contact')}>Contact</a>
       </nav>
       <hw-theme-toggle></hw-theme-toggle>
     </div>
@@ -253,16 +258,16 @@ function footer() {
         Academic page: <a href="${ACADEMIC_URL}">${ACADEMIC_URL}</a>
       </p>
       <p class="site-footer__name">Yusuf Pisan, Chief Education Officer, HintWise</p>
-      <p class="site-footer__links"><a href="/apps/">All apps</a><a href="/next-up.html">Ideas</a><a href="/#how">How it works</a></p>
+      <p class="site-footer__links"><a href="/apps/">All apps</a><a href="/next-up.html">Ideas</a><a href="/#how">How it works</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></p>
     </div>
   </footer>`;
 }
 
-function page({ title, description, pathname, active, body, scripts = '' }) {
+function page({ title, description, pathname, active, body, scripts = '', robots }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-  ${head({ title, description, pathname })}
+  ${head({ title, description, pathname, robots })}
 </head>
 <body data-page="studio-${active || 'page'}">
   ${nav(active)}
@@ -800,6 +805,11 @@ ${more.length ? `      <section class="band band--tight" aria-labelledby="more-t
     pathname: ideaPath(idea),
     active: 'next-up',
     body,
+    // Ideas are proposals written by the daily routine, not built software:
+    // kept for visitors, out of search indexes and the sitemap (AdSense
+    // readiness plan, owner's yes of 5 Dec 2026). follow, so the app and
+    // topic pages they link to are still found.
+    robots: 'noindex, follow',
   });
 }
 
@@ -899,17 +909,49 @@ function writeTopicPages(dist, ideas, apps, structure, studio) {
   return n;
 }
 
+// ---- Contact, privacy and terms ------------------------------------------------------
+// The pages Google's publisher policies ask for (a privacy policy) and that a
+// visitor looks for before trusting a site (AdSense readiness plan, owner's
+// yes of 5 Dec 2026). The text is in site-info.js; the owner reviews the
+// privacy and terms wording before release.
+
+
+function infoPage(info) {
+  const body = `    <div class="wrap">
+      <p class="crumbs"><a href="/">Home</a> / ${esc(info.title)}</p>
+      <header class="app-hero">
+        <h1 class="app-hero__title">${esc(info.heading)}</h1>
+        <p class="app-hero__lead">${esc(info.lead)}</p>
+      </header>
+      <div class="prose info">
+        ${info.sections.map((s) => `<section><h2>${esc(s.heading)}</h2>\n          ${s.html}</section>`).join('\n        ')}
+        ${info.updated ? `<p class="side__note">Last updated ${esc(info.updated)}.</p>` : ''}
+      </div>
+    </div>
+`;
+  return page({ title: `${info.title} · ${NAME}`, description: info.description, pathname: info.pathname, active: info.key, body });
+}
+
+function writeInfoPages(dist) {
+  for (const info of INFO_PAGES) {
+    const dir = path.join(dist, info.pathname.replace(/^\/|\/$/g, ''));
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), infoPage(info));
+  }
+}
+
 // ---- Sitemap and robots.txt --------------------------------------------------------
 // Every public page, so search engines find the idea, topic and app pages
 // (most are reached only through the catalog's scripts): home, the Apps page
 // and each app, Next up (the topic map), browse, topics and each topic, each
-// idea. Never the owner's notes (/notes/, behind a password and noindex),
+// idea until 5 Dec 2026 (now noindex, see sitemapPaths). Never the owner's notes (/notes/, behind a password and noindex),
 // which robots.txt does not name either.
 
 function sitemapPaths(apps, ideas, structure) {
   const paths = ['/', '/apps/', ...apps.map((a) => `/apps/${a.slug}/`), '/next-up.html', '/browse.html', '/topics.html'];
   for (const f of (structure && structure.families) || []) for (const t of f.topics) paths.push(topicPath(t.slug));
-  for (const i of ideas.filter((x) => !x.placeholder)) paths.push(ideaPath(i));
+  paths.push(...INFO_PAGES.map((p) => p.pathname));
+  // The idea pages are left out on purpose: they carry noindex (ideaPage).
   return paths;
 }
 
@@ -992,6 +1034,7 @@ function buildStudio({ root, dist, ideas, structure }) {
     fs.writeFileSync(path.join(dir, 'index.html'), appPage(app, apps, studio, labelsOf(structure || {}).for));
   }
   const ideaPages = writeIdeaPages(dist, ideas, apps, structure || {});
+  writeInfoPages(dist);
   const topicPages = writeTopicPages(dist, ideas, apps, structure || {}, studio);
   const mapped = writeSitemap(dist, sitemapPaths(apps, ideas, structure));
   const missing = apps.filter((a) => !a.image).map((a) => a.slug);
