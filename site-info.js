@@ -47,7 +47,7 @@ const INFO_PAGES = [
     title: 'Privacy policy',
     heading: 'Privacy policy',
     lead: 'What HintWise Studio and the HintWise apps at hintwise.org collect, why, and what you can do about it.',
-    description: 'What HintWise Studio and the apps at hintwise.org collect: no cookies on this site, cookieless visit counts in the apps, and sign-in data only when you sign in.',
+    description: 'What HintWise Studio and the apps at hintwise.org collect and why: visit counts without cookies, sign-in data, what a few apps keep on their servers, and the services we use.',
     updated: UPDATED,
     sections: [
       {
@@ -64,27 +64,45 @@ const INFO_PAGES = [
       },
       {
         heading: 'Visit counts in the apps',
-        html: `<p>The apps count visits with our own small script, not a third-party tracker. It sets no cookie and stores nothing in your browser. It sends the page path (never the query or anything after #), how long the page was visible, the site that linked to you, which outside links were clicked, and the first few script errors.</p>
+        html: `<p>The apps count visits with our own small script, not a third-party tracker. It sets no cookie and stores nothing in your browser. It sends the page path (never the query or anything after #), how long the page was visible, the site that linked to you, which outside links were clicked, which features of the app you used (never what you type), whether you are on a phone, tablet or computer, and the first few script errors.</p>
           <p>To count a visitor once a day we keep a hash of a daily random value, the app, your IP address and your browser's user agent. The random value is deleted after its day, so one day's visits cannot be linked to another's, and the IP address itself is never stored. Nothing is sent when your browser asks not to be tracked (Global Privacy Control or Do Not Track).</p>`,
       },
       {
         heading: 'What you type into an app',
-        html: `<p>Most apps run entirely in your browser: what you type or upload stays on your device. An app that sends your input to a server says so on screen.</p>`,
+        html: `<p>Most apps run entirely in your browser, and what you type or upload stays on your device. Some apps need a server: for example, to check a web address you give them, to keep a game's score, or to run a conversation. Those apps send what you give them to that server.</p>
+          <p>A few apps keep what you send on their own server. YPai keeps your conversations on its server (hosted by Render), with a nightly backup to a private GitHub repository. Where an app has its own privacy note, that note gives the details for that app.</p>`,
+      },
+      {
+        heading: 'Cookies and browser storage in the apps',
+        html: `<p>A few apps use their own cookies or your browser's local storage to work. Streak keeps your game and an anonymous player id in a cookie for up to 30 days. Signing in keeps you signed in and keeps a random browser id. Apps with an AI feature keep your own API key in your browser if you give one. None of these is used for advertising or to follow you across other sites.</p>`,
       },
       {
         heading: 'Signing in',
-        html: `<p>Some apps let you sign in with Google or with a code sent by email, so they can keep your work. We then keep your email address (and, with Google, the name and picture Google shares) and what you save in that app. This is stored with Supabase, our database host. Sign-in codes and app emails are sent through Resend.</p>`,
+        html: `<p>Some apps let you sign in with Google or with a code sent by email, so they can keep your work. We then keep your email address (and, with Google, the name and picture Google shares) and what you save in that app. This is stored with Supabase, our database host. Sign-in codes and app emails are sent through Resend, and a Cloudflare Turnstile check may appear to stop automated sign-ups. We log each sign-in request with the email address replaced by a keyed hash, and keep those logs for 30 days.</p>`,
       },
       {
         heading: 'AI features',
         html: `<ul>
             <li>If you use your own Anthropic API key, it stays in your browser and is sent only to Anthropic. Nothing reaches us.</li>
-            <li>If you use our key, you must be signed in. Your request goes through our server to Anthropic, and we record how much each request used (tokens and cost) to keep within limits. Anthropic handles the request under its own terms.</li>
+            <li>If you use our key, your request goes through our server to Anthropic, and we record how much each request used (tokens and cost) to keep within limits. In most apps you must be signed in for this; a few allow it without signing in. Anthropic handles the request under its own terms.</li>
           </ul>`,
       },
       {
         heading: 'Payments',
         html: `<p>The few apps that take payments use Paddle, which handles your card details. We see whether you paid and for which plan, never your card number.</p>`,
+      },
+      {
+        heading: 'Services we use',
+        html: `<ul>
+            <li>Netlify and Render: hosting the site, the apps and their servers.</li>
+            <li>Cloudflare: the hintwise.org address, and the Turnstile check at sign-in.</li>
+            <li>Supabase: sign-in and the apps' database.</li>
+            <li>Resend: sign-in codes and app emails.</li>
+            <li>Anthropic: the AI features.</li>
+            <li>Paddle: payments in the apps that take them.</li>
+            <li>Google: Google sign-in, and web fonts that some apps load from Google's servers.</li>
+            <li>GitHub: the source code, and YPai's backups.</li>
+          </ul>`,
       },
       {
         heading: 'Email to us',
@@ -109,13 +127,13 @@ const INFO_PAGES = [
     pathname: '/terms/',
     title: 'Terms of use',
     heading: 'Terms of use',
-    lead: 'The short version: the apps are free to use, provided as they are, and are not professional advice.',
-    description: 'Terms of use for HintWise Studio and the apps at hintwise.org: free tools, provided as they are, not legal, tax or financial advice.',
+    lead: 'The short version: most apps are free to use, all are provided as they are, and none is professional advice.',
+    description: 'Terms of use for HintWise Studio and the apps at hintwise.org: mostly free tools, provided as they are, not legal, tax or financial advice.',
     updated: UPDATED,
     sections: [
       {
         heading: 'Using the apps',
-        html: `<p>You may use the apps on this site and at hintwise.org for your own work, personal or commercial, at no charge unless an app says otherwise. Do not use them to break the law, to attack other sites, or to overload our servers.</p>`,
+        html: `<p>You may use the apps on this site and at hintwise.org for your own work, personal or commercial, at no charge, except where an app offers paid credits or plans and says so. Do not use them to break the law, to attack other sites, or to overload our servers.</p>`,
       },
       {
         heading: 'Not professional advice',
@@ -131,7 +149,7 @@ const INFO_PAGES = [
       },
       {
         heading: 'Source code',
-        html: `<p>Many of the apps' source code is public on GitHub under its own licence; that licence applies to the code.</p>`,
+        html: `<p>The source code of many of the apps is public on GitHub, under the licence named there.</p>`,
       },
       {
         heading: 'Changes and contact',

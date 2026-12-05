@@ -6,7 +6,10 @@
 //                          open in a pop-up on the Next up pages)
 //   topics/<slug>/index.html one page per topic: its apps, then its ideas
 //   apps-data.js           the apps, for the topic map (web/next-up.html)
-//   sitemap.xml, robots.txt every public page, and where the sitemap is
+//   sitemap.xml, robots.txt every indexable public page (not the idea pages,
+//                          which carry noindex since 2026-12-05), and where
+//                          the sitemap is
+//   contact/, privacy/, terms/  from site-info.js (since 2026-12-05)
 // plus the shared navigation and footer that build.js also puts into the
 // ideas pages (web/next-up.html, browse.html, topics.html). The menu calls
 // /next-up.html "Ideas" (owner's default, 1 Dec 2026; it was "Next up"), and
