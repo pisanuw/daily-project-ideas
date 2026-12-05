@@ -1,0 +1,1618 @@
+{
+  "date": "2026-12-05",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Quarterly Drill and Plan-Training Log for California Child Care (AB 150)",
+      "slug": "quarterly-drill-and-plan-training-log-for-california-child-care-ab-150",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "The director keeps a saved facility profile (shifts, staff and volunteers), the drill history, plan versions, training records and signed annual reviews, and comes back every quarter.",
+          "connected": "Imports the staff and volunteer list from a CSV export of the center's own childcare platform; exports a licensing-visit PDF binder and an ICS calendar feed of due drills.",
+          "unattended": "A scheduled job emails the director when a shift's quarterly drill is due or overdue, when a new hire or volunteer has no plan training on record, and 30 days before the annual review.",
+          "engine": "Statute rules from HSC 1596.868: one drill per staff and volunteer shift per quarter, the emergency type rotated quarter to quarter, required record fields, and a completeness check of the plan's eight required sections.",
+          "shared": "The director builds the plan and schedule; staff record drills and acknowledge plan training on their phones; parents and local emergency responders receive the plan by a read-only link on request, as subsection (g) requires."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One shift, one drill",
+          "delivers": "Sign in, create a facility with one shift and a staff list, record a drill with date, emergency type and the staff who took part, and see it in the drill history.",
+          "acceptance": "A signed-in user records a drill with three participants; it survives sign-out and sign-in and shows date, type and names; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Shifts and the quarterly schedule",
+          "delivers": "Define several staff and volunteer shifts; see a quarter-by-quarter grid of which shift owes a drill and which emergency type is next.",
+          "acceptance": "With three shifts and one quarter's drills seeded, the grid flags exactly the missing shifts, and suggests a type different from the previous quarter's for each shift."
+        },
+        {
+          "n": 3,
+          "title": "Plan builder",
+          "delivers": "Fill a guided plan following the statute's eight required sections (evacuation, lockdown, shelter in place, 72-hour self-reliance, relocation with two shelters, contacts, utility shutoffs, reunification and special needs), export a PDF, and share a read-only link.",
+          "acceptance": "A plan with one section empty is flagged incomplete; a complete plan exports a PDF listing all eight sections; the share link opens without sign-in and shows no staff or child data."
+        },
+        {
+          "n": 4,
+          "title": "Training log and annual review",
+          "delivers": "Record plan training at hire and annually for each staff member and volunteer, with a phone acknowledgement link; sign and date the annual plan review.",
+          "acceptance": "A staff member added with no training appears on the 'not trained' list until they acknowledge by link; an annual review stores signer, date and the plan version reviewed."
+        },
+        {
+          "n": 5,
+          "title": "Reminders and the licensing binder",
+          "delivers": "Emails for due and overdue drills, untrained staff and the annual review; one PDF binder of plan, drill log, training log and reviews for a licensing visit.",
+          "acceptance": "A seeded overdue shift produces exactly one email; the binder PDF contains every drill record with date, type and participant names."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, phone layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs sign-in to binder export; axe reports no serious issues on the main screens."
+        }
+      ],
+      "gateGap": {
+        "missing": [
+          "total 19 is below 22",
+          "pain 2 is below 4",
+          "no complaint among the evidence items (all four are mandates restating one law)"
+        ],
+        "closedBy": "The mid-January 2027 re-search in the validation test targets the missing complaint (the largest gap, since it also caps pain); 15 waitlist entries with a price shown would back willingness to pay. Promotion to validated needs a dated buyer complaint, pain rising by 2 to at least 4, and the total rising by at least 3."
+      },
+      "summary": "A phone-first log for California child care directors that schedules a drill for every staff and volunteer shift each quarter, rotates the emergency type, records who took part, logs plan training and the signed annual review, and reminds the director before anything is due, ready for the rules that start on 1 January 2027.",
+      "public": {
+        "summary": "Keeps your drills, staff plan training and yearly plan review in order for California's new child care emergency rules.",
+        "problem": "From January 2027 you must run a practice drill every quarter for every staff and volunteer shift, change the type of emergency each quarter, and write down who took part, where until now a drill every six months was enough. You also have to train every new hire and volunteer on your emergency plan and review the plan every year with a signed record. Keeping track of which shift still owes a drill and who has not been trained is easy to lose on paper.",
+        "forWhom": "Owners and directors of licensed child care centers in California, especially those with more than one staff shift.",
+        "benefits": [
+          "Know at a glance which shift still needs a drill this quarter",
+          "Record a drill and everyone who took part in under a minute",
+          "See who still needs training on the plan, and get reminded before deadlines",
+          "Hand a licensing visitor one tidy record of drills, training and reviews"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "From 1 January 2027, Health and Safety Code section 1596.868 (added by AB 150) requires every licensed California child day care facility, centers and family child care homes alike, to run a practice drill at least quarterly for each staff and volunteer shift, vary the emergency type from quarter to quarter, and document the date, the type and the names of participating staff and volunteers; to train each new staff member and volunteer on the plan before they start and annually; to review the plan every year with signed and dated documentation; and to have the day's list of children, infant needs and services plans, a medication list and parent contacts available during an emergency. Licensing staff confirm at visits that the plan is on file. Title 22 has required child care centers to conduct and document disaster drills at least every six months since 1998 (22 CCR 101174(d)), so directors already keep a paper drill log; the new rules raise that to at least four drills a year for each shift, with a rotating type and named participants, and add plan-training records and a signed annual review. A director running two or three shifts with staff turnover has to track which shift owes which drill type this quarter and who has not yet been trained.",
+      "description": "The director sets up the facility's shifts and imports the staff and volunteer list. The app lays out a quarterly grid that shows which shift still owes a drill and suggests the next emergency type so types rotate; a staff member records a drill on a phone by tapping who took part. A guided plan builder follows the statute's eight required sections, flags gaps, exports a PDF and gives a read-only link for parents and responders. A training log tracks plan training at hire and every year, an annual review is signed and dated in the app, and reminders arrive by email.",
+      "targetCustomer": "Owners and directors of independent licensed California child care centers with two or more staff or volunteer shifts, who buy by card; centers run by school districts, Head Start grantees or national chains buy through procurement or head office and are out of scope; family child care homes are covered by the same statute but a paper log may suit a one- or two-adult home, so they are a secondary market.",
+      "buyer": "The owner or director, by card, from the center's operating budget.",
+      "whyNow": "AB 150 was signed on 2026-06-29 and its emergency plan section applies from 2027-01-01; CDSS's PIN 26-11-CCP (2026-09-25) tells all child care centers and family child care homes to conduct quarterly drills and keep records of trainings and drills, and CDSS holds a statewide webinar on the emergency and disaster plan requirements on 2026-12-15 (PIN 26-12-CCP).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.cdss.ca.gov/Portals/9/CCLD/PINs/2026/CCP/PIN%2026-11-CCP.pdf",
+          "source": "cdss.ca.gov",
+          "author": "unknown (state licensing division notice)",
+          "date": "2026-09-25",
+          "kind": "mandate",
+          "summary": "PIN 26-11-CCP to all child care centers and family child care homes: from 2027-01-01 have a plan meeting HSC 1596.868(a)(1)-(8), train staff and volunteers at start and annually, drill at least quarterly, review annually, and keep records of trainings and drills; no new form is mentioned."
+        },
+        {
+          "url": "https://california.public.law/codes/health_and_safety_code_section_1596.868",
+          "source": "california.public.law",
+          "author": "unknown (statute text)",
+          "date": "2026-06-29",
+          "kind": "mandate",
+          "summary": "The statute: a drill at least quarterly for each staff and volunteer shift, the type varied quarter to quarter, records with date, type and participant names; plan training; signed annual review; the day's roster, medications and parent contacts at hand; applies to child day care facilities from 2027-01-01."
+        },
+        {
+          "url": "https://www.lcwlegal.com/news/ab-150-expands-health-and-safety-requirements-for-licensed-childcare-facilities/",
+          "source": "lcwlegal.com",
+          "author": "unknown (law firm news item, no author shown)",
+          "date": "2026-11-10",
+          "kind": "mandate",
+          "summary": "Law firm summary for licensed childcare clients: from 2027-01-01 facilities must conduct and document drills at least quarterly for each shift, train staff and volunteers on hire and annually, and review plans annually with signed and dated documentation. It also states that existing law already required licensed facilities to conduct documented disaster drills at least every six months."
+        },
+        {
+          "url": "https://www.cdss.ca.gov/Portals/9/CCLD/PINs/2026/CCP/PIN%2026-12-CCP.pdf",
+          "source": "cdss.ca.gov",
+          "author": "unknown (state licensing division notice)",
+          "date": "2026-11-17",
+          "kind": "mandate",
+          "summary": "PIN 26-12-CCP announces a statewide licensee webinar on 2026-12-15 focused on the AB 150 emergency and disaster plan requirements, showing the regulator is pushing the topic to every licensee now."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Raptor Technologies Drill Manager",
+          "url": "https://raptortech.com/?p=84015",
+          "price": "unknown (Request a Demo; no price on the page)",
+          "gap": "Marketed to childcare centers in a 2026-03-02 post, but the product copy is written for schools, pricing is not on the page, and no per-shift staff and volunteer participant logging or California plan builder is described."
+        },
+        {
+          "name": "DrillReady (iOS)",
+          "url": "https://apps.apple.com/us/app/drillready/id6760840066",
+          "price": "free download; $49.99/month or $499.99/year in-app",
+          "gap": "Built for K-12 school administrators; tracks students as safe or missing; no per-shift staff and volunteer coverage, no plan, no training log; priced for schools, not a small center."
+        },
+        {
+          "name": "brightwheel",
+          "url": "https://mybrightwheel.com/pricing",
+          "price": "unknown (request pricing)",
+          "gap": "Its pricing page lists Development hours and Licensing but no drill log or emergency plan (https://mybrightwheel.com/pricing); its incident feature gives staff access to children's emergency contacts and health information (https://mybrightwheel.com/blog/preschool-emergency-procedures), which covers subsection (e)."
+        },
+        {
+          "name": "Procare (and Playground)",
+          "url": "https://www.procaresoftware.com/pricing/",
+          "price": "unknown (contact sales)",
+          "gap": "Neither Procare's nor Playground's pricing page (https://www.tryplayground.com/pricing) lists drills, emergency plans or offline rosters; a center on either can import its export into this kit."
+        },
+        {
+          "name": "MangoApps Childcare Fire and Disaster Drill Log template",
+          "url": "https://www.mangoapps.com/templates/inspections/childcare-fire-and-disaster-drill-log",
+          "price": "unknown (template content can be copied; platform pricing not shown)",
+          "gap": "A generic inspection form with yes/no accountability checks: no shift field, no participant names, no quarterly rotation, no California plan, no reminders."
+        },
+        {
+          "name": "Jotform Fire Drill App template",
+          "url": "https://www.jotform.com/app-templates/fire-drill-app",
+          "price": "unknown",
+          "gap": "Generic drill planner for schools, offices and warehouses; no per-shift rule, participant names or child care plan sections."
+        },
+        {
+          "name": "Free paper forms (CDSS LIC 610 and LIC 610A plans; UCSF CCHP drill log; state drill logs such as UNC's)",
+          "url": "https://healthychildcare.unc.edu/wp-content/uploads/sites/17234/2023/09/Emergency-Drill-Log-Centers.pdf",
+          "price": "free",
+          "gap": "Paper logs record drills but do not schedule by shift, rotate types, remind, track plan training at hire, or hold the day's roster offline; CDSS may issue a revised plan form after its 2026-12-15 webinar. CDSS's own LIC 610A is dated 6/05 and lacks lockdown, shelter-in-place, reunification and 72-hour sections (https://sf.gov/sites/default/files/2024-08/n-lic610a_emergency_disaster_plan_for_family_child_care_homes.pdf)."
+        },
+        {
+          "name": "TeachKloud",
+          "url": "https://intercom.help/teachkloud/en/articles/6687058-fire-safety-web-interface-drills-on-the-app",
+          "price": "unknown",
+          "gap": "A school and childcare app that records fire drills; no per-shift schedule, type rotation or California plan described."
+        }
+      ],
+      "keyFeatures": [
+        "Quarterly per-shift drill grid with emergency-type rotation",
+        "Tap-to-record drill with staff and volunteer names, date and type",
+        "Guided plan builder following the statute's eight sections, PDF export and read-only share link",
+        "Plan-training log at hire and annually with phone acknowledgement",
+        "Signed and dated annual plan review",
+        "Email reminders for due drills, untrained staff and the annual review",
+        "Licensing-visit PDF binder"
+      ],
+      "mvpScope": {
+        "features": [
+          "Facility, shifts and staff list (CSV import)",
+          "Quarterly per-shift drill grid with type rotation and tap-to-record participants",
+          "Plan-training log and signed annual review",
+          "Email reminders",
+          "Licensing-visit PDF binder"
+        ],
+        "outOfScope": [
+          "AB 150's October 2027 health and safety training-hours tracking (a past idea was rejected for it)",
+          "Parent messaging and live emergency alerts",
+          "Other states' drill rules",
+          "The 2028 anaphylaxis policy",
+          "Direct API sync with childcare platforms",
+          "The day's child roster, medication list and parent contacts (subsection (e)): the center's childcare platform already holds them (https://mybrightwheel.com/blog/preschool-emergency-procedures)"
+        ],
+        "buildEstimate": "about 6 build days (5 for the MVP and plan builder), plus polish"
+      },
+      "techStack": "React + Vite + Tailwind static front end as an installable PWA (service worker); the shared Supabase project for sign-in and per-app tables (facility, shifts, staff, drills, trainings, plan versions, reviews); a scheduled job and transactional email for reminders; client-side PDF export.",
+      "pricing": {
+        "model": "per-facility subscription",
+        "pricePoint": "$12/month or $99/year per facility",
+        "rationale": "Well below the $49.99/month school drill app (DrillReady) and cheap enough to buy by card without a sales call; childcare platform prices are unknown; paper forms are free, so the price must stay small and the value is the schedule, reminders and binder."
+      },
+      "revenueSketch": "Estimate: 150 paying California centers x $12/month = $1,800 MRR after the first year. Assumptions: take-up concentrated around the January 2027 start and each annual review; the number of licensed centers in California was not checked in this run.",
+      "distribution": "Self-serve: a landing page aimed at searches such as 'AB 150 child care emergency plan', 'California child care drill log' and 'LIC 610', with search ads timed from CDSS's 2026-12-15 webinar through January 2027; later, newsletters of California child care resource and referral agencies and center associations (rule unknown: check before posting). No community channel is in the owner's stated network.",
+      "validationTest": {
+        "method": "Publish a one-page site, 'Ready for California's 2027 child care drill and emergency plan rules', with a short demo video of the quarterly shift grid and a 'Start for $12/month' button that leads to a waitlist form (facility type, number of shifts, no payment taken). Run search ads on 'AB 150 child care', 'child care emergency disaster plan California', 'LIC 610' and 'child care drill log' from 2026-12-15 to 2027-01-31. In mid-January 2027, re-search public pages (CDSS FAQs or PINs answering provider questions, resource and referral agency pages, public forums) for a dated buyer complaint about drill or training records, contacting nobody. On 2026-12-16, check the CDSS PIN list and webinar materials for a revised LIC 610 or LIC 610A or a drill-log form; stop if one schedules drills by shift.",
+        "successCriteria": "At least 15 completed waitlist entries from California facilities from about 400 ad visitors, at least 10 of them centers with two or more shifts; and at least one dated buyer complaint found by the re-search.",
+        "cost": "About 1 day to build the page and demo video, about $200 in ads, 1 hour to re-search."
+      },
+      "moat": "Thin. The California statute's per-shift and rotation rules, the plan checklist and a facility's saved drill and training history give some lock-in, but a childcare platform could add a drill log; the defence is a narrow, cheap, phone-first tool that works next to any platform.",
+      "compliance": [
+        "Children's data: none. The kit stores staff and volunteer names, drill and training records and the plan; subsection (e)'s roster, medication list and parent contacts stay in the center's childcare platform.",
+        "COPPA: does not apply; no child uses the app.",
+        "FERPA: does not apply to private licensed child care; check before selling to a program run by a school district.",
+        "Legal accuracy: the plan builder follows HSC 1596.868(a)(1)-(8); the licensee stays responsible for the plan, and the statute says licensing does not evaluate plan content; show a not-legal-advice notice and the statute date.",
+        "Signatures: the annual review needs signed and dated documentation; confirm with a licensing regional office that an in-app electronic signature is accepted for the facility's own record.",
+        "Accessibility: WCAG 2.2 AA for the staff phone screens; Spanish and Chinese versions later.",
+        "Privacy: a privacy notice and deletion on request; CCPA thresholds likely not met by a small app (not checked)."
+      ],
+      "risks": [
+        {
+          "risk": "CDSS issues a revised free LIC 610 or LIC 610A plan form or a drill log at or after its 2026-12-15 webinar, making the plan builder redundant.",
+          "mitigation": "Keep the core on the recurring work (per-shift schedule, participant records, training log, reminders, binder) and make the plan builder fill or attach whatever official form exists."
+        },
+        {
+          "risk": "No buyer complaint was found; paper may feel good enough, especially in family child care homes.",
+          "mitigation": "Target centers with two or more shifts, where tracking is hardest; run the validation test before building."
+        },
+        {
+          "risk": "A childcare platform (brightwheel, Procare and Playground) adds drill logging.",
+          "mitigation": "Stay platform-neutral with CSV import, a low price and California-specific rules."
+        },
+        {
+          "risk": "Demand spikes in January 2027 and then fades.",
+          "mitigation": "Annual review, new-hire training and license applicants (who must submit a plan) recur all year; price annually."
+        },
+        {
+          "risk": "PebbleDesk, childcare administration software, says in a guide that it captures emergency drill records as part of daily operations (search result only; its host did not resolve in this run).",
+          "mitigation": "Check its drill and training features and price before building; if it does per-shift drills, re-score competitiveGap."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 3,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 19
+      },
+      "scoreRationale": {
+        "pain": "Mandates only, no buyer complaint, and an increment on an existing duty: centers have documented disaster drills every six months since 1998 (https://www.law.cornell.edu/regulations/california/22-CCR-101174); AB 150 raises this to quarterly per shift (https://www.cdss.ca.gov/Portals/9/CCLD/PINs/2026/CCP/PIN%2026-11-CCP.pdf).",
+        "willingnessToPay": "One paid app for the task: DrillReady sells drill scheduling and logging at $49.99/month, though to K-12 schools, https://apps.apple.com/us/app/drillready/id6760840066; no child care buyer seen paying; Raptor markets its paid Drill Manager to childcare centers (https://raptortech.com/?p=84015, 2026-03-02, price on demo).",
+        "reachability": "Self-serve search channel only, timed to CDSS's 2026-12-15 webinar that puts the rules before every licensee, https://www.cdss.ca.gov/Portals/9/CCLD/PINs/2026/CCP/PIN%2026-12-CCP.pdf; the owner has no stated tie to child care.",
+        "competitiveGap": "No childcare platform's pricing page lists drill logs (https://mybrightwheel.com/pricing, https://www.procaresoftware.com/pricing/), but free paper drill logs and plan forms exist (https://mybrightwheel.com/blog/preschool-emergency-procedures) and CDSS may issue a revised form.",
+        "feasibility": "The statute gives the full rule set (https://california.public.law/codes/health_and_safety_code_section_1596.868); forms, a per-shift schedule engine, reminders and PDF export fit the platform in about 7 days, with the offline PWA list the riskiest day.",
+        "complianceBurden": "No children's data after the re-scope; the server holds adult staff and volunteer names, drill and training records and the plan, while the center's platform keeps subsection (e)'s child information (https://mybrightwheel.com/blog/preschool-emergency-procedures, https://california.public.law/codes/health_and_safety_code_section_1596.868)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Re-fetched all four evidence items. Their dates and claims hold: the statute, PIN 26-11-CCP (2026-09-25), PIN 26-12-CCP (2026-11-17) and the law firm note (2026-11-10). But all four restate one law, and none is a complaint. The duty is also not new: Title 22 has required documented disaster drills every six months since 1998 (22 CCR 101174(d)). AB 150 adds quarterly per-shift drills, participant names, plan training and a signed review. No provider complaint was found, no new CDSS form or PIN after 26-12-CCP, and no childcare platform with a drill feature. brightwheel already gives staff children's emergency contacts and health information, so the idea is re-scoped without the reunification list. pain 3 to 2 (a mandate increment with no complaint); complianceBurden 3 to 4 (no children's data)."
+      },
+      "inspiredBy": "https://www.lcwlegal.com/news/ab-150-expands-health-and-safety-requirements-for-licensed-childcare-facilities/"
+    },
+    {
+      "n": 2,
+      "title": "Rule-to-Gate: checks and a cross-repository ledger for the agent rules your team keeps breaking",
+      "slug": "rule-to-gate",
+      "category": "Developer Tool",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Developer Tooling",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "The agency keeps a saved set of compiled checks per repository and a history of every check run, and comes back to the ledger.",
+          "connected": "Reads AGENTS.md, CLAUDE.md, Cursor rules and Copilot instruction files from the customer's GitHub repositories and commits a GitHub Actions workflow that reports results back.",
+          "unattended": "The checks run on every pull request in the customer's CI without anyone opening the app, and a weekly job emails the most-broken rules.",
+          "engine": "Classifies each prose rule as checkable or judgement, generates an ast-grep or regex rule, and proves it fails on a seeded violation and passes on main before enabling it; detects agent-authored commits from trailers and bot authors.",
+          "shared": "The tech lead compiles the rules; developers and their agents receive failing checks on pull requests; the agency owner receives the weekly digest."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Paste a rules file, get checks",
+          "delivers": "Sign in, paste an AGENTS.md or CLAUDE.md, see each rule marked checkable or judgement, and download an ast-grep rule bundle with a seeded-violation test per checkable rule.",
+          "acceptance": "For a 15-rule sample file, every generated rule passes `ast-grep test` (fails its seeded violation, passes its valid snippet); deployed."
+        },
+        {
+          "n": 2,
+          "title": "Workflow bundle and first CI run",
+          "delivers": "Download a GitHub Actions workflow that runs the checks on pull requests and posts each result to the user's dashboard.",
+          "acceptance": "In a test repository the workflow fails a pull request containing a seeded violation, passes on main, and the result row appears in the dashboard."
+        },
+        {
+          "n": 3,
+          "title": "GitHub App connect",
+          "delivers": "Install the app on chosen repositories; it reads their instruction files and opens one pull request that adds the compiled checks.",
+          "acceptance": "On a test organization with 3 repositories each gets exactly one pull request; re-running opens no duplicate."
+        },
+        {
+          "n": 4,
+          "title": "Recompile on rule change",
+          "delivers": "When a pull request edits an instruction file, a comment lists rules added, changed or removed, rules with no check, and the proposed check changes.",
+          "acceptance": "A pull request adding 'never import from legacy/' gets a comment with a new passing check; removing a rule flags its check for deletion."
+        },
+        {
+          "n": 5,
+          "title": "Violation ledger and weekly digest",
+          "delivers": "A per-rule ledger across repositories, split by agent-authored and human commits, and a scheduled weekly email of the most-broken rules.",
+          "acceptance": "A seeded history of 20 runs produces the right counts per rule; exactly one digest per owner per week."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Agency-owner README, phone layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs sign-in to paste to download to ledger; axe reports no serious issues."
+        }
+      ],
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22"
+        ],
+        "closedBy": "No single test closes a 4-point gap. The one-day spike, now run against free RuleProbe's parse on the same 20 public instruction files as the baseline, addresses the lowest score: if Rule-to-Gate turns at least twice as many rules into ast-grep checks that fail a seeded violation and pass on main, mostly outside TypeScript and JavaScript, competitiveGap returns to 2 and feasibility rises to 4 (total 20). The price-button test shows whether agencies want the cross-repository ledger, but reservations alone do not raise willingnessToPay under the calibration: 4 needs three dated paid jobs within 90 days or a reviewed paid app whose 1 and 2 star reviews name the gap. Validated also needs pain 5 (more independent recent complaints) or another point found by those checks."
+      },
+      "summary": "For small software agencies whose coding agents keep breaking rules already written in AGENTS.md or CLAUDE.md across many client repositories: compiles the checkable rules into tested ast-grep pull-request checks in any language, and keeps a cross-repository ledger of which rules agent-written commits break most.",
+      "public": {
+        "summary": "Turns the house rules your AI coding assistants keep breaking into automatic checks that stop the mistake before it is merged.",
+        "problem": "You wrote the rule down in the file your AI coding assistant reads, and it broke the rule again anyway. Your team is told to add one more line to the file, the file grows, and the same mistakes keep turning up in code review. A written rule is a request, not a guarantee.",
+        "forWhom": "Owners and tech leads of small software agencies and product teams whose developers work with AI coding assistants.",
+        "benefits": [
+          "Rules your assistants keep breaking are caught on every change, the same way every time",
+          "Fewer repeat comments in code review",
+          "See which rules are broken most, across every client project",
+          "Know which written rules are checked and which still rely on judgement",
+          "A weekly summary instead of digging through reviews"
+        ],
+        "audience": "teams"
+      },
+      "problemStatement": "Developers on teams say that when an agent gets something wrong they are told to fix the agents file, but the rule is already in the file and the agent breaks it again (HN, 2026-12-01). Prose rules in AGENTS.md or CLAUDE.md are often ignored or applied arbitrarily (HN, 2026-11-19). Where existing code is inconsistent the model is 'easily swayed' back to the old pattern, so each rule has to be verified by a check (HN, 2026-12-03).",
+      "description": "Rule-to-Gate reads a repository's agent instruction files and splits the rules into checkable ones (package manager, banned imports, layering, naming, required wrappers) and judgement ones. For each checkable rule it generates an ast-grep or regex check plus a seeded violation, and enables the check only if it fails the violation and passes on main. The checks ship as plain YAML and a GitHub Actions workflow that runs in the customer's own CI as a required pull-request check, so no source code leaves their CI. When a pull request edits the rules file, it proposes the matching check changes. A ledger across repositories shows which rules agent-authored commits break most, with a weekly digest.",
+      "targetCustomer": "Owners and tech leads of software agencies and product teams of 2 to 20 developers who maintain several repositories carrying AGENTS.md, CLAUDE.md, Cursor rules or Copilot instruction files, including code beyond TypeScript and JavaScript, and who merge agent-written pull requests daily.",
+      "buyer": "The agency owner or tech lead, by company card from the tooling budget, priced by number of repositories.",
+      "whyNow": "Since mid-2026 the major agents and reviewers all read AGENTS.md and CLAUDE.md (Copilot code review added CLAUDE.md on 2026-07-17), so teams keep one rules file per repository and watch the same rules break. December 2026 threads now say the fix is to move rules into deterministic gates rather than edit the file. Free tools already do part of that compile (RuleProbe translates instruction-file rules into ESLint checks, vigiles turns prose rules into linter rules, ContextCov's code compiles them into AST queries) and Lunar by Earthly sells it to enterprises through demos; none keeps a cross-repository ledger of which rules agent-written commits break.",
+      "founderFit": "He teaches courses that use agentic coding tools and ships a web app alone in days; the buyers are not in his stated network of CS educators.",
+      "problemEvidence": [
+        {
+          "url": "https://hn.algolia.com/api/v1/items/50688056",
+          "source": "hn.algolia.com",
+          "author": "poster A",
+          "date": "2026-12-01",
+          "kind": "complaint",
+          "summary": "A developer on a team: told in PRs and meetings to fix the agents file when the agent errs, though the rule is already there and the agent breaks it again; replies in the thread (2026-12-01, 2026-12-02) say such rules belong in deterministic gates."
+        },
+        {
+          "url": "https://hn.algolia.com/api/v1/items/50565804",
+          "source": "hn.algolia.com",
+          "author": "poster K",
+          "date": "2026-11-19",
+          "kind": "complaint",
+          "summary": "A developer: prose rules in AGENTS.md or CLAUDE.md are often ignored or applied inconsistently by agents; proposes a decision model that judges each rule on every commit (examples are judgement rules: dates in UTC except local dates, PII only in a secure store); a vendor replied promoting its own checker."
+        },
+        {
+          "url": "https://hn.algolia.com/api/v1/items/50744411",
+          "source": "hn.algolia.com",
+          "author": "poster I",
+          "date": "2026-12-03",
+          "kind": "complaint",
+          "summary": "A developer using agents on a real project: agents follow agents.md well but not reliably and drift back to undesirable existing patterns, so each rule needs a check."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "GitHub Copilot code review",
+          "url": "https://blog.github.com/changelog/2026-07-17-copilot-code-review-customization-and-configurability-improvements/",
+          "price": "Pro $10/user/month includes code review (https://github.com/features/copilot/plans); Business price unknown",
+          "gap": "LLM reviewer reading AGENTS.md and CLAUDE.md; pages do not say it blocks merges; no deterministic checks or per-rule violation ledger."
+        },
+        {
+          "name": "CodeRabbit",
+          "url": "https://www.coderabbit.ai/pricing",
+          "price": "Essentials $24/developer/month annual ($30 monthly); Team $48/$60; free for public repositories",
+          "gap": "Auto-reads AGENTS.md, CLAUDE.md and Cursor rules; custom pre-merge checks (Team plan and up) are natural-language checks judged by AI that block a merge in error mode or as a required GitHub check run (https://docs.coderabbit.ai/pr-reviews/pre-merge-checks); per seat; not deterministic; no cross-repository per-rule ledger."
+        },
+        {
+          "name": "Qodo",
+          "url": "https://www.qodo.ai/pricing/",
+          "price": "$30/month Pro Team, 2,000 pooled credits (about 19 PR reviews)",
+          "gap": "Uses AGENTS.md, CLAUDE.md and .cursorrules as review standards by LLM; credit-metered and advisory."
+        },
+        {
+          "name": "Sourcery",
+          "url": "https://www.sourcery.ai/pricing",
+          "price": "Free for open source; Pro $12/developer/month annual ($15 monthly)",
+          "gap": "Custom review rules checked by LLM; page does not mention instruction files."
+        },
+        {
+          "name": "Codex Code Review",
+          "url": "https://developers.openai.com/blog/custom-code-review-rules-for-codex",
+          "price": "unknown",
+          "gap": "Applies Code Review Rules in AGENTS.md but is 'still an additional reviewer' and does not block."
+        },
+        {
+          "name": "Lunar by Earthly",
+          "url": "https://earthly.dev/ai-agent-guardrails/",
+          "price": "unknown (demo)",
+          "gap": "Deterministic PR guardrails from pasted prompt rules, but enterprise and sales-led."
+        },
+        {
+          "name": "ast-grep agent skill and MCP server",
+          "url": "https://ast-grep.github.io/advanced/prompting.html",
+          "price": "free (open source)",
+          "gap": "A developer's own agent can write and test rules, one repository at a time; no classification, recompile on rule change, or ledger."
+        },
+        {
+          "name": "Instruction-file linters (ctxlint, Rulecheck, Woolly check, @promptci/cli)",
+          "url": "https://github.com/marketplace?type=actions&query=AGENTS.md+rules",
+          "price": "unknown on listing; @promptci/cli is Apache-2.0",
+          "gap": "Check the rules files for stale paths, conflicts and bloat, not the code against the rules."
+        },
+        {
+          "name": "RuleProbe",
+          "url": "https://registry.npmjs.org/ruleprobe",
+          "price": "free (MIT); optional LLM extraction on the user's own key",
+          "gap": "Reads 7 instruction-file formats and translates rules into ESLint configs with AST (TypeScript and JavaScript only), filesystem and regex verifiers, reports unmappable rules, and runs a GitHub Action when a pull request changes instruction files (fail-on-drift off by default); no ast-grep checks for other languages, no seeded-violation proof, no cross-repository ledger. First published 2026-04-06, last 2026-05-09."
+        },
+        {
+          "name": "vigiles",
+          "url": "https://unpkg.com/vigiles/README.md",
+          "price": "free (MIT); AI features optional",
+          "gap": "A 'strengthen' skill 'turns rules written in prose into real linter rules' and a CI action posts one updating comment per pull request; the README does not say whether strengthen is deterministic or which linters it targets; no ledger."
+        },
+        {
+          "name": "ContextCov (research code)",
+          "url": "https://arxiv.org/abs/2603.00822",
+          "price": "free (code public)",
+          "gap": "Compiles agent instruction files into AST queries, runtime shell shims and architectural validators (v2 2026-05-04, evaluated on SWE-bench Lite); a research prototype, not a CI product, no ledger."
+        },
+        {
+          "name": "Semgrep Free Edition",
+          "url": "https://semgrep.dev/pricing",
+          "price": "$0 for up to 10 contributors; Teams from $30/contributor/month",
+          "gap": "Deterministic custom rules (the Editor is free on all tiers, https://docs.semgrep.dev/semgrep-code/editor) run in diff-aware pull-request scans; does not read instruction files."
+        }
+      ],
+      "keyFeatures": [
+        "Checkable-versus-judgement classification of every rule in AGENTS.md, CLAUDE.md, Cursor and Copilot instruction files",
+        "ast-grep or regex check per checkable rule, enabled only after it fails a seeded violation and passes on main",
+        "Runs as a required pull-request check in the customer's own GitHub Actions",
+        "Proposed check changes whenever a pull request edits the rules file",
+        "Per-rule violation ledger across repositories, split by agent-authored commits, with a weekly digest"
+      ],
+      "mvpScope": {
+        "features": [
+          "Paste or import a rules file and classify its rules",
+          "Generate checks with seeded-violation tests",
+          "Download a GitHub Actions workflow bundle",
+          "Results ledger per repository",
+          "Weekly digest email"
+        ],
+        "outOfScope": [
+          "Stale-path, conflict and bloat linting (free tools exist)",
+          "LLM-judged checks for judgement rules",
+          "GitLab and Bitbucket",
+          "Auto-fix of violations"
+        ],
+        "buildEstimate": "about 6 build days (Multi-week calendar)"
+      },
+      "techStack": "React + Vite + Tailwind front end; Supabase for sign-in, repositories, compiled rules and the check-run ledger; the LLM gateway for rule classification and check generation; ast-grep CLI and regex checks running in the customer's GitHub Actions; backend-hub on Render for the GitHub App webhooks and pull-request creation; transactional email and a scheduled job for the digest.",
+      "pricing": {
+        "model": "Per-agency subscription by repository count",
+        "pricePoint": "$29/month up to 5 repositories; $79/month up to 25",
+        "rationale": "Below one CodeRabbit Team seat ($48/developer/month annual) and meant to sit beside the Copilot or CodeRabbit review the team already pays for; checks run in the customer's CI, so the only LLM cost is at compile time."
+      },
+      "revenueSketch": "Estimate: 30 agencies x $79/month + 60 small teams x $29/month = $4,110 MRR, assuming about 1 in 50 Marketplace and landing-page visitors from search ads converts; unvalidated.",
+      "distribution": "Self-serve: a GitHub Marketplace listing for the Action and app (Marketplace listing requirements for paid apps not checked: rule unknown: check before listing); a Show HN once a free no-sign-up 'paste your rules file, see which rules can be checked' page works (Show HN rule, https://news.ycombinator.com/showhn.html: it must be something people can try; sign-up pages, landing pages and fundraisers are off topic; never ask for upvotes); a small search-ad test on phrases such as 'agent ignores AGENTS.md'; dev.to posts: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page with a free, no-sign-up demo that classifies a pasted rules file into checkable and judgement rules and shows the checks it would generate, and a '$79/month for 25 repositories: reserve' price button that asks which reviewer and which free rule tool (RuleProbe, vigiles, hand-written lint rules) the team already uses and whether it wants the cross-repository ledger; drive traffic with about $150 of search ads on 'enforce AGENTS.md rules', 'CLAUDE.md ignored' and similar. Alongside it, a one-day spike: compile 20 public AGENTS.md files from open-source repositories, at least half not in TypeScript or JavaScript, and compare with free RuleProbe's parse on the same files: count the rules each turns into checks, and for Rule-to-Gate those that fail a seeded violation and pass on main. No outreach to anyone.",
+        "successCriteria": "In three weeks: at least 300 visitors, 40 demo runs, and 10 price-button reservations from company email domains, at least half wanting the cross-repository ledger and already paying for Copilot or CodeRabbit; and in the spike at least twice as many rules compiled into passing checks as RuleProbe extracts, and at least 70% of checkable rules compiled.",
+        "cost": "About 3 days of the owner's time and $150 in ads."
+      },
+      "moat": "Thin: free RuleProbe and vigiles already do the compile step, and GitHub or CodeRabbit could add deterministic rule checks; only each agency's per-rule violation history across client repositories, split by agent-authored commits, is hard to copy.",
+      "compliance": [
+        "GDPR: the ledger would hold commit-author identities of agency staff; store only whether a commit was agent-authored, not who wrote it, and offer deletion.",
+        "Client confidentiality: agencies' client contracts may restrict sending material to third-party AI; only the instruction files go to the LLM gateway at compile time, and checks run in the customer's own CI so no source code leaves it.",
+        "GitHub App permissions: least privilege (read contents of instruction files, write pull requests and checks).",
+        "Accessibility: WCAG 2.2 AA for the dashboard.",
+        "FERPA, COPPA, ADA Title II: not applicable (no students, minors or public entities)."
+      ],
+      "risks": [
+        {
+          "risk": "Copilot code review or CodeRabbit adds deterministic rule checks or violation reports (Copilot's API already reports which instructions a comment cited, since 2026-11-06).",
+          "mitigation": "Stay CI-native and deterministic, and export plain ast-grep YAML the customer owns."
+        },
+        {
+          "risk": "Developers build the checks themselves with ast-grep's free agent skill.",
+          "mitigation": "Sell to agency owners with many client repositories: recompile on rule change, the ledger and the digest are what a one-off do-it-yourself setup lacks; the price-button test checks this."
+        },
+        {
+          "risk": "Generated checks raise false positives and block pull requests.",
+          "mitigation": "Every check must fail its seeded violation and pass on main before it is enabled; start in warn mode; one-click disable per rule."
+        },
+        {
+          "risk": "Few rules are checkable; most are judgement.",
+          "mitigation": "The classifier shows the split up front, and the spike measures it on 20 public files before the build."
+        },
+        {
+          "risk": "Crowded discovery (11 Marketplace Actions for 'AGENTS.md rules', 1,091 npm packages tagged agents-md).",
+          "mitigation": "Position on 'the rules your agents break', not 'lint your rules file'."
+        },
+        {
+          "risk": "Free RuleProbe and vigiles already compile instruction-file rules into lint checks, and RuleProbe's developer reports that 74% of 580 public instruction files (repositories with 10+ stars) hold no machine-extractable rule.",
+          "mitigation": "Compete only on multi-language ast-grep checks with seeded-violation proof and the cross-repository ledger; the spike measures the lift over RuleProbe before any build."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 1,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Three independent complaint pages within 90 days: a thread where several developers say agents break rules already in the file (https://hn.algolia.com/api/v1/items/50688056, 2026-12-01), a developer who says prose rules are often ignored (https://hn.algolia.com/api/v1/items/50565804, 2026-11-19, wants an LLM judge) and a mild one on drift to old patterns (https://hn.algolia.com/api/v1/items/50744411, 2026-12-03); the Convex issue was dropped; none from a paying buyer, so not 5.",
+        "willingnessToPay": "CodeRabbit's paid Team plan sells custom pre-merge checks that enforce team rules and can block a merge (https://docs.coderabbit.ai/pr-reviews/pre-merge-checks, https://www.coderabbit.ai/pricing): one paid plan for the task; no paid job or review asks for deterministic gates.",
+        "reachability": "Self-serve only, through a GitHub Marketplace listing and a Show HN once a no-sign-up demo works (https://news.ycombinator.com/showhn.html); buyers are outside the owner's stated network and the Marketplace already lists 11 Actions for 'AGENTS.md rules' (https://github.com/marketplace?type=actions&query=AGENTS.md+rules).",
+        "competitiveGap": "LLM enforcement is bundled in Copilot code review and sold by CodeRabbit, whose custom pre-merge checks can block merges (https://docs.coderabbit.ai/pr-reviews/pre-merge-checks); free RuleProbe already translates instruction-file rules into ESLint and regex checks and reports unmappable rules (https://registry.npmjs.org/ruleprobe), and vigiles turns prose rules into linter rules (https://unpkg.com/vigiles/README.md); only non-JavaScript AST checks with seeded-violation proof and a cross-repository ledger are left, with no evidence anyone asked for the ledger.",
+        "feasibility": "One LLM call per rule plus ast-grep's rule tests, run in the customer's CI, is buildable, but ast-grep's own write-up says models miss subtle semantics (https://ast-grep.github.io/blog/ast-grep-agent.html), and a GitHub App, several languages and false-positive support add ongoing work.",
+        "complianceBurden": "Only instruction files reach the LLM and checks run in the customer's CI, but commit-author data (GDPR) and client contracts on AI processing apply; teams already let a cloud reviewer read these files (https://docs.coderabbit.ai/knowledge-base/code-guidelines)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Re-fetched all evidence. The HN thread (2026-12-01) holds: several developers say agents break or drift from rules already in the file. The 2026-11-19 comment wants an LLM to judge each rule, not deterministic checks. The Convex issue is a file-precedence request with an unrun repro, the part re-scoped out: dropped. Free tools already do the core compile: RuleProbe (MIT, npm) turns seven instruction-file formats into ESLint and regex checks, reports unmappable rules and runs a PR Action; vigiles turns prose rules into linter rules. CodeRabbit's pre-merge checks can block merges. RuleProbe's developer reports 74% of 580 public files hold no extractable rule. Only the cross-repository ledger remains. competitiveGap 2 to 1; total 18."
+      },
+      "inspiredBy": "https://hn.algolia.com/api/v1/items/50688056"
+    },
+    {
+      "n": 3,
+      "title": "Photo Rosters for Blackbaud Schools",
+      "slug": "photo-rosters-for-blackbaud-schools",
+      "category": "EdTech: K-12",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Teaching Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": true,
+        "notes": {
+          "stateful": "The school keeps saved groups (sections, advisories, activities, trip groups), layouts and the last-synced roster with each student's photo URL, and comes back to them every term.",
+          "connected": "Reads sections, advisories, activities, rosters and profile_photo URLs from the school's own Blackbaud environment through the SKY School API, or from an uploaded Advanced List export.",
+          "unattended": "A nightly job refreshes rosters and photo URLs and emails the tech office a digest of new, changed and missing photos.",
+          "shared": "The tech office makes a photo roster or substitute packet; a substitute, new teacher or trip leader receives it through an expiring link."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Export to photo grid",
+          "delivers": "Sign in, upload an Advanced List export (section, student, photo file name) with the school's photo base URL, and print one section as a PDF photo grid.",
+          "acceptance": "A 25-row sample export prints a 5x5 grid with every photo and name in the right cell; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Connect Blackbaud",
+          "delivers": "Connect the school's environment through SKY API OAuth (token exchange on backend-hub) and pick any section to print.",
+          "acceptance": "Against a test environment, a chosen section's roster and photo URLs load and print with the same output as the export path."
+        },
+        {
+          "n": 3,
+          "title": "Groups and layouts",
+          "delivers": "Advisories, activities and hand-made trip groups; grid, headcount and name-tent layouts made as PDFs in the browser.",
+          "acceptance": "Each layout prints from one group; no photo file is written to the database or storage (checked by a storage audit test)."
+        },
+        {
+          "n": 4,
+          "title": "Substitute packet and expiring links",
+          "delivers": "Pick an absent teacher and a date to get one packet with a photo grid per section; share it by a link that expires.",
+          "acceptance": "The packet holds exactly the teacher's sections; an expired link returns 410 and logs the attempt."
+        },
+        {
+          "n": 5,
+          "title": "Nightly sync and photo digest",
+          "delivers": "A scheduled job refreshes rosters within the API quota and emails new, changed and missing photos.",
+          "acceptance": "A seeded photo URL change produces one digest line; the sync stays under 1,000 calls a day for a 600-student test school."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Tech-office README with connection steps and a privacy note, phone layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs connect to print to share; axe reports no serious issues."
+        }
+      ],
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "willingnessToPay 2 is below 3: no paid app, plan or job for photo rosters was found, and the evidence posters object to using another product"
+        ],
+        "closedBy": "The price-button test addresses the largest gap, willingness to pay, including whether schools will pay for an add-on at all. Eight or more 'Start for $349 a year' clicks, followed by school-domain sign-ups, from 400 ad visitors would justify willingnessToPay 3. A click-through that proves the ad channel would support reachability 4. Together that makes a total of 19. Reaching 22 also needs competitiveGap 4 (Blackbaud still silent after its summer 2027 release), feasibility 4 (Partner Program terms confirmed on Blackbaud's own pages) and one more point (pain 5 or willingnessToPay 4)."
+      },
+      "summary": "For tech and division offices at private schools on Blackbaud: one-click printable photo rosters, substitute packets and headcount sheets from live rosters, with no photo copies kept.",
+      "public": {
+        "summary": "Print up-to-date class, advisory and trip rosters with every student's photo in one click.",
+        "problem": "Teachers keep asking you for a class list with student photos for a substitute, a new colleague or a field trip. Your school system shows the photos on screen, but printing drops them, so you copy pictures by hand or follow a long workaround. By the time you finish, the roster has changed again.",
+        "forWhom": "Technology, registrar and division office staff at private schools who handle teachers' roster requests.",
+        "benefits": [
+          "A photo roster for any class or group in seconds",
+          "Substitutes can put names to faces from the first period",
+          "Lists stay current as students join, leave or get new photos",
+          "Student photos are never stored by the service",
+          "Fewer roster requests landing on your desk"
+        ],
+        "audience": "education"
+      },
+      "problemStatement": "Teachers ask the tech office again and again for a printable roster with student photos for substitutes, new staff and trips (\"Teachers have been asking our tech office for this on repeat\"). Blackbaud has marked the idea Planned since 2015. Staff today follow a multi-step knowledge-base workaround, print seating charts class by class, or build spreadsheet formulas that break, and they say they should not need another product to do it.",
+      "description": "The tech office connects its Blackbaud Education Management environment through the SKY School API, or uploads an Advanced List export. The app reads sections, advisories, activities and each student's profile_photo URL. It prints PDF photo grids, headcount sheets and a substitute packet for an absent teacher's sections, generated in the browser so no photo file is stored. Packets go to substitutes or trip leaders by links that expire. A nightly job refreshes rosters and emails a digest of new, changed and missing photos.",
+      "targetCustomer": "Registrars, division assistants, deans and tech-office staff at private K-12 schools on Blackbaud Education Management, especially schools with no in-house developer.",
+      "buyer": "The school's technology or division office, from its own operating budget on a card or invoice (no public procurement at an independent school).",
+      "whyNow": "The request came back in September and October 2026, in a community thread (2026-09-29) and in five Aha comments (2026-09-03 and 2026-10-02) on an idea Planned since 2015. Blackbaud's release notes from 28 April to 2 December 2026 and its July 2026 conference announcements contain no photo roster. Since February 2025 a Free Developer tier lets a small app connect to several school environments.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.blackbaud.com/api/v2/discussions/86735",
+          "source": "community.blackbaud.com",
+          "author": "poster A",
+          "date": "2026-09-29",
+          "kind": "complaint",
+          "summary": "School staff user asks when printing a roster with photos will work without the multi-step KB 117176 workaround; the idea has been Planned since 2015 with no update."
+        },
+        {
+          "url": "https://community.blackbaud.com/api/v2/comments?discussionID=86735&limit=50",
+          "source": "community.blackbaud.com",
+          "author": "poster B",
+          "date": "2026-10-02",
+          "kind": "complaint",
+          "summary": "A second school staff user (school not stated) agrees that staff and faculty should not have to use another product (Power Automate) to print photo rosters, and says doing it within BEM would be preferred. Same thread as above, counted with it as one item."
+        },
+        {
+          "url": "https://blackbaudk12.ideas.aha.io/ideas/K12OC-I-428",
+          "source": "blackbaudk12.ideas.aha.io",
+          "author": "poster C",
+          "date": "2026-10-02",
+          "kind": "complaint",
+          "summary": "Tech-office staff: teachers ask the tech office for a photo roster 'on repeat'. The idea has 335 votes and has been Planned since 2015. It drew four other comments in September and October 2026, three of them by anonymous guests who cannot be told apart."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Education Management seating-chart print (built in)",
+          "url": "https://community.blackbaud.com/api/v2/comments?discussionID=61299&limit=50",
+          "price": "included in Education Management (price unknown)",
+          "gap": "A teacher must build a chart for each class; blank prints reported; no advisory, activity or trip groups, no substitute packet, no sharing."
+        },
+        {
+          "name": "Google Sheets IMAGE formula on an Advanced List export",
+          "url": "https://community.blackbaud.com/api/v2/comments?discussionID=66263&limit=100",
+          "price": "free",
+          "gap": "Manual set-up; broke for employee photos in October 2025; no layouts, sync or sharing."
+        },
+        {
+          "name": "Breaking into Blackbaud: BEM Sync",
+          "url": "https://workspace.google.com/marketplace/app/breaking_into_blackbaud_bem_sync/227909935194",
+          "price": "Free of charge with paid features; annual subscription amount unknown",
+          "gap": "Syncs lists to Sheets only; no photos, printable layouts or packets."
+        },
+        {
+          "name": "Power Automate flow",
+          "url": "https://community.blackbaud.com/api/v2/comments?discussionID=86735&limit=50",
+          "price": "unknown",
+          "gap": "Another product, and someone has to build the flow; school staff in the evidence object to it."
+        },
+        {
+          "name": "Lifetouch Portal",
+          "url": "https://ems.slzusd.org/ourpages/auto/2024/8/19/37531056/Lifetouch%20Portal%20-%20How%20to%20Guide%2023-24.pdf",
+          "price": "unknown",
+          "gap": "Directories and seating charts from picture-day data for Lifetouch schools only; not the live sections, advisories and activities in Education Management."
+        },
+        {
+          "name": "Word mail merge on an Advanced List photo export",
+          "url": "https://community.blackbaud.com/api/v2/comments?discussionID=54097&limit=50",
+          "price": "free (Word); a 2021 reply also names Awesome Table, price not read",
+          "gap": "Manual: copy the photo URL prefix, export photo file names and merge them. No sync, groups, layouts or sharing."
+        },
+        {
+          "name": "Blackbaud Flashcards (Chrome extension)",
+          "url": "https://chromewebstore.google.com/detail/blackbaud-flashcards/anhkdcagegandmpdlloodaokbaofgglg",
+          "price": "no price shown",
+          "gap": "Name-and-face flashcards for one teacher from a Blackbaud roster page. No print, groups or packets. 35 users, last updated 2024-09-15."
+        }
+      ],
+      "keyFeatures": [
+        "Connect the school's Blackbaud environment, or upload an Advanced List export",
+        "One-click PDF photo grid for any section, advisory, activity or trip group",
+        "Substitute packet: an absent teacher's sections for a day, each with a photo grid",
+        "Expiring share links; photos fetched at print time and never stored",
+        "Nightly sync with a digest of new, changed and missing photos"
+      ],
+      "mvpScope": {
+        "features": [
+          "Advanced List export upload and SKY School API connection",
+          "Section and advisory photo grids as PDF",
+          "Substitute packet for one teacher and date",
+          "Expiring share link",
+          "Nightly sync with changed-photo flags"
+        ],
+        "outOfScope": [
+          "Permission slips, medical or emergency data, full field-trip packets",
+          "ID cards and seating-chart editing",
+          "Anything shown to parents or students",
+          "Other student information systems (Veracross, FACTS)",
+          "Blackbaud Marketplace listing (needs the Partner Program)"
+        ],
+        "buildEstimate": "about 7 build days"
+      },
+      "techStack": "React + Vite + Tailwind front end; Supabase for sign-in and per-school tables (groups, layouts, roster cache with photo URLs, no images); backend-hub on Render for SKY API OAuth token exchange, refresh and the nightly sync; transactional email for digests; PDFs generated in the browser (pdf-lib or jsPDF) with photos fetched at print time.",
+      "pricing": {
+        "model": "Per-school annual subscription",
+        "pricePoint": "$349/year up to 400 students; $599/year above",
+        "rationale": "Small enough for a tech office to pay from its own budget without a procurement cycle, the way schools already buy small annual add-ons such as BEM Sync (its price is not published); below the cost of staff hours spent on the manual workaround each term. An assumption to test with the price button."
+      },
+      "revenueSketch": "Estimate only: 30 schools in year one x an average $420/year = about $12,600 a year; assumes a self-serve funnel of search ads and a marketplace listing, and no Partner Program fees (unverified). Thirty schools on the API path would exceed the 10-environment non-partner cap a third-party page reports (unverified); without Partner status, most schools would use the export-upload path, with no nightly sync.",
+      "distribution": "Self-serve: (1) a landing page with search ads on searches such as 'Blackbaud roster with photos' and 'myschoolapp print roster photos' (rule: Google Ads policies; a trademarked name in ad text may be restricted, check before running); (2) a Google Workspace Marketplace listing, where Blackbaud schools already find add-ons like BEM Sync (rule: Google's listing review; check before submitting); (3) the Blackbaud Community, rule unknown: check before posting, and never in the evidence thread or on the Aha idea; (4) an independent-school technology association's newsletter or vendor directory, rule unknown: check before posting; (5) later, the Blackbaud Marketplace through the Partner Program (terms not verified this run).",
+      "validationTest": {
+        "method": "A landing page ('Photo rosters for Blackbaud schools') showing a sample photo grid, a substitute packet and a 'Start for $349 a year' price button that leads to a waitlist with a school email field. Drive traffic with a small search-ad test on roster-with-photos queries for Blackbaud and myschoolapp. No outreach, and no posting in any evidence thread or on the Aha idea.",
+        "successCriteria": "8 or more price-button clicks followed by waitlist sign-ups from school email domains, from 400 ad visitors within three weeks.",
+        "cost": "About 1.5 days to build the page and $200 in ads."
+      },
+      "moat": "Thin: it is Blackbaud-specific workflow knowledge (School API rosters, a sync that stays inside the API quota, URL-based photo change detection), each school's saved groups and layouts, and a privacy design schools can approve. Blackbaud could ship it natively at any time.",
+      "compliance": [
+        "Minors' names and photos: never store photo files; keep only roster rows and photo URLs; make PDFs in the browser; links expire (24 to 72 hours) and can be revoked; only tech-office accounts the school approves can sign in; access log for every share.",
+        "Blackbaud access: the connected app sees only what the consenting school user can see; a platform manager enables the SKY API Basic and Data Sync roles; follow the SKY API developer terms.",
+        "FERPA: binds schools that receive federal funds; many independent schools do not, but most follow it by policy. Act as a 'school official' under a written agreement.",
+        "State student-privacy laws for K-12 online services may apply to private schools too: check state by state before launch (not verified this run).",
+        "COPPA: no data is collected from children; the school is the user.",
+        "Data protection agreement: offer a standard student-data privacy agreement, which schools usually ask vendors for.",
+        "Accessibility: WCAG 2.1 AA for the web app; PDFs carry each student's name as text and alt text."
+      ],
+      "risks": [
+        {
+          "risk": "Blackbaud finally ships native photo rosters (Planned since 2015).",
+          "mitigation": "Monthly or term billing option; value beyond printing (substitute packets, expiring links, photo-change digest); keep the build small."
+        },
+        {
+          "risk": "The SKY API Free Developer tier allows 1,000 requests a day, shared by every connected school. Blackbaud staff point apps serving many customers to the Partner Program for higher limits, and a third-party page (unverified) says 10 environments is the cap without Partner status.",
+          "mitigation": "Ship the export-upload path first and use the API for the first few schools only. Read the Partner Program terms on Blackbaud's own pages before offering nightly sync to more than 10 schools."
+        },
+        {
+          "risk": "No public Education Management sandbox was confirmed for testing.",
+          "mitigation": "Milestone 1 runs on an uploaded Advanced List export; test the API path with the first customer's environment under an agreement."
+        },
+        {
+          "risk": "Photo URLs change or start to need authentication (a user reported blank images in October 2025).",
+          "mitigation": "Fetch photo URLs fresh from the API at print time; the nightly sync flags failed images."
+        },
+        {
+          "risk": "A school's privacy review stalls the sale.",
+          "mitigation": "No photo storage, expiring links, a published data map and a ready student-data privacy agreement."
+        },
+        {
+          "risk": "Overlap with the rejected Field Trip Packet idea (2026-11-24).",
+          "mitigation": "Scope excludes permission slips and medical data; a trip sheet is only a photo headcount of a group."
+        },
+        {
+          "risk": "Buyers want this built into Blackbaud: both posters in the evidence thread rejected 'another product'.",
+          "mitigation": "The price-button test measures this directly; offer term billing as a stopgap until Blackbaud ships."
+        },
+        {
+          "risk": "Building the PDF in the browser needs the photo CDN to allow cross-origin image reads (untested). If it does not, photos must pass through backend-hub in transit.",
+          "mitigation": "Test with the first school's export in milestone 1, and update the privacy note if a proxy is needed (still with no storage)."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 3,
+        "feasibility": 3,
+        "complianceBurden": 2,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "Recent complaints from several distinct school staff, a tech office among them, in September and October 2026 on two pages (https://community.blackbaud.com/api/v2/discussions/86735, https://blackbaudk12.ideas.aha.io/ideas/K12OC-I-428); not 5 because workarounds exist and the Aha comments were partly prompted by the community post.",
+        "willingnessToPay": "No paid app, plan or job for photo rosters found; the only spend nearby is a paid list-sync add-on for a different task (https://workspace.google.com/marketplace/app/breaking_into_blackbaud_bem_sync/227909935194). Both posters in the evidence thread object to using another product for this task (https://community.blackbaud.com/api/v2/comments?discussionID=86735&limit=50).",
+        "reachability": "Buyers are not CS educators, so this rests on the self-serve channel alone: search ads and a Workspace Marketplace listing, where Blackbaud schools already buy add-ons (https://workspace.google.com/marketplace/app/breaking_into_blackbaud_bem_sync/227909935194).",
+        "competitiveGap": "Blackbaud shipped no photo roster through its 2 December 2026 release (https://webfiles-sc1.blackbaud.com/files/support/helpfiles/education/k12/full-help/content/whats-new.html; What's Recent from 28 April to 17 November 2026). Free partial paths exist: seating-chart print, a Sheets IMAGE formula (https://community.blackbaud.com/api/v2/comments?discussionID=66263&limit=100) and Word mail merge on exported photo file names (https://community.blackbaud.com/api/v2/comments?discussionID=54097&limit=50).",
+        "feasibility": "The School API exposes profile_photo URLs, and a new upload changes the URL (https://community.blackbaud.com/api/v2/discussions/84388). But the free SKY API tier allows 1,000 requests a day (https://community.blackbaud.com/api/v2/discussions/81770), and a Blackbaud employee points developers to the Partner Program for higher limits (https://community.blackbaud.com/api/v2/comments?discussionID=70616&limit=100). So a nightly sync for more than a few schools needs Partner approval on terms not yet read, and no Education Management sandbox is confirmed.",
+        "complianceBurden": "It handles minors' names and photos and hands them to substitutes outside the regular staff (https://blackbaudk12.ideas.aha.io/ideas/K12OC-I-428); storing no photos and using expiring links keeps it from 1."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Re-fetched all three evidence items: dates and quotes hold; posters are school staff, not developers. But both thread posters object to \"another product\" (\"within BEM would be preferred\"), a signal against any add-on, so willingnessToPay stays 2. Blackbaud's What's New for 2 December 2026 and its new AI chat add no photo roster. No Chrome extension or app found prints Blackbaud photo rosters (Blackbaud Rosters: 5 users, no photos). A 2021 thread adds Word mail merge on exported photo file names as a free path. feasibility 4 to 3: the free SKY API tier is 1,000 calls a day, Blackbaud staff point multi-customer apps to the Partner Program, and a third-party page says 10 environments without it. Total 17."
+      },
+      "inspiredBy": "https://community.blackbaud.com/api/v2/discussions/86735"
+    },
+    {
+      "n": 4,
+      "title": "Twine Reach Check: find the Harlowe and SugarCube passages and conditions that can never fire",
+      "slug": "twine-reach-check",
+      "category": "Creative & Prosumer",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "fun": true,
+      "topic": "Games & Puzzles",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "A signed-in author keeps a saved report per story version and compares coverage between drafts.",
+          "connected": "Imports the author's own published Twine HTML file or Twee 3 export, the files Twine already produces.",
+          "engine": "Parses SugarCube and Harlowe link and macro forms, runs hundreds of seeded random playthroughs of the real story in a sandbox with branch counters, and runs a bounded state exploration that proves a simple condition can never be true or gives a route to it.",
+          "shared": "The author sends a read-only report link to playtesters or co-authors, who see what never ran and a route to each passage."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Upload and passage map",
+          "delivers": "Drop a published Twine HTML file or a .twee file and see every passage, its links (plain and macro links), passages nothing links to, and dead ends.",
+          "acceptance": "Three fixture stories (SugarCube, Harlowe, Twee) give the hand-checked unreachable and dead-end lists; the page is deployed."
+        },
+        {
+          "n": 2,
+          "title": "Random playthroughs in a sandbox",
+          "delivers": "Run N seeded random playthroughs of the real story inside a sandboxed iframe and read visit counts per passage, a never-visited list and an example route to every visited passage.",
+          "acceptance": "A fixture passage gated by an impossible condition is reported never visited in 1,000 runs; a passage behind a 50/50 choice gets 40 to 60 percent of runs; a test confirms the iframe has no same-origin access to the app."
+        },
+        {
+          "n": 3,
+          "title": "Branch and variable report",
+          "delivers": "For SugarCube, counts for each if, elseif and else branch; for both formats, variables read but never set on any run and variables set but never read.",
+          "acceptance": "A fixture with 10 known branches reports exactly its 3 never-taken branches and its 2 never-set variables."
+        },
+        {
+          "n": 4,
+          "title": "Bounded condition check",
+          "delivers": "For conditions over simple variables set to literal values, a bounded exploration says 'never true within the bound' or gives a route that makes it true; anything using JavaScript or randomness is marked 'cannot tell'.",
+          "acceptance": "On a fixture, 4 impossible conditions are flagged and each of 4 possible ones gets a route that replays in the sandbox to the guarded passage."
+        },
+        {
+          "n": 5,
+          "title": "Saved runs, version compare and share link",
+          "delivers": "Sign in, save a report per story version, compare two versions, and share a read-only report link.",
+          "acceptance": "A second run on an edited fixture lists the passages that became reachable or unreachable; a signed-out visitor can open the share link but no other report (row-level security test)."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "README for authors and jam organisers, phone layout for reading reports, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs upload to share link; axe reports no serious issues; the coverage map has a table view that does not rely on colour."
+        }
+      ],
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4",
+          "only 1 independent evidence item: the Twine requests come from two posters in one intfiction.org thread, which counts as one item, and the thread starter's posts are a tool developer's, not a complaint"
+        ],
+        "closedBy": "A dated request for Harlowe or SugarCube coverage testing from a Twine author outside the evidence thread, found by a later run (never solicited), would add the second independent item and could lift pain; the itch.io pay-what-you-want listing would show whether anyone actually pays. Even then total would stay below 22, so this idea ships as a fun provisional idea."
+      },
+      "summary": "A no-install browser checker for Twine authors that plays Harlowe 3 and SugarCube 2 stories hundreds of times at random, reports which passages and branches never fired, and says whether a guarded passage is impossible or gives a route to it; existing Twine checkers cover static links, SugarCube random runs and SugarCube record-and-replay, but none runs Harlowe stories or proves a condition impossible.",
+      "public": {
+        "summary": "Find the parts of your branching story that no reader can ever reach, before your players do.",
+        "problem": "You have written a choice-based story with dozens of scenes, flags and conditions, and you cannot tell whether every scene can actually be reached. A choice that checks a flag no route ever sets fails silently, and your playtesters only walk a handful of routes. Clicking through every branch by hand before a competition deadline is not possible.",
+        "forWhom": "Writers who make branching, choice-based stories for the web, for competitions, game jams, classes or small studios.",
+        "benefits": [
+          "See every scene no reader reached in hundreds of automatic play-throughs",
+          "Learn which conditions can never come true and which flags are never set",
+          "Get an example route to any scene so you can check it yourself",
+          "Compare a new draft with the last one",
+          "Send playtesters one link to the report"
+        ]
+      },
+      "problemStatement": "Twine authors cannot easily tell which passages and conditions can ever fire. In a November 2026 intfiction.org thread on testing 'branches that can never fire', ChoiceScript's randomtest and several Ink testers were named; an author of very short Twine games asked 'Do you have an approach to smoke tests for Twine?' because 'it'd still be nice to have a tool for automated tests and playthroughs', and another author asked what people use for random or scripted playthroughs in Twine. Small Twine checkers have since multiplied: free static checkers find broken links, unreachable passages and dead ends, a free console script counts visits over random runs of linear SugarCube games, and a $9 tool records, replays and explores SugarCube runs. None runs Harlowe stories at runtime, and none says whether a guarded passage is impossible.",
+      "description": "The author drops a published Twine HTML file or a Twee export into the page. A static pass lists passages, plain and macro links, passages nothing links to, dead ends and variables read but never set, so no command-line tool is needed. The dynamic pass, which no tool offers for Harlowe and which SugarCube tools offer only as a console script or record-and-replay, plays the real story hundreds of times in a sandboxed iframe with seeded random choices and counts visits per passage and, for SugarCube, per if branch; a bounded state exploration over simple variables then says whether a guarded passage is impossible or gives a route to it. Signed-in authors keep each run per story version, compare drafts and share a read-only report with playtesters.",
+      "targetCustomer": "Twine authors using Harlowe 3, for whom no runtime tester was found, and SugarCube 2 authors who want to know whether a condition can ever be true; entrants to competitions and jams (IFComp, Spring Thing, Ectocomp) and itch.io authors. Teachers may use it; student accounts for under-13s are out of scope.",
+      "buyer": "Mostly nobody pays: a fun, free tool. Solo authors could buy an optional supporter plan on a personal card; small studios on a business card.",
+      "whyNow": "In November 2026 an intfiction.org thread on testing branches that can never fire produced Ink and ChoiceScript answers but no Twine tool, and an author of short Twine games asked for one. In the same weeks small Twine checkers appeared on GitHub and itch.io (twee-tools, StoryGraph, Twine AutoPlayer Tool, Branchwalk, Passage Trials): sellers are crowding in, but none runs Harlowe stories or proves a condition impossible, and Twine 2.12.0 (2026-04-10) and 2.12.1 (2026-10-06) added no checking of their own.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://intfiction.org/t/82873",
+          "source": "intfiction.org",
+          "author": "poster B; poster H in a reply; thread opened by poster A",
+          "date": "2026-11-18",
+          "kind": "complaint",
+          "summary": "Thread on finding branches that can never fire. Poster B, an author of very short Twine games, asked on 2026-11-18 for a Twine smoke-test approach because 'it'd still be nice to have a tool for automated tests and playthroughs'; poster H, an author, asked on 2026-11-17 what people use for random or scripted playthroughs in Twine or Ink. Poster A, who opened the thread and wrote that Twine 'is the gap in the thread', is a developer building a branching-story editor that flags unreachable choices (self-introduction, https://intfiction.org/posts/by_number/88/1885.json; account opened 2026-11-14), so poster A's posts are not counted as a complaint. Poster A's own story is Ink."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "twee-tools (Twee compiler and story checker)",
+          "url": "https://github.com/IFLoom/twee-tools",
+          "price": "Free, open source (Apache-2.0 or MIT as read on the page; no price shown)",
+          "gap": "Command-line only, v0.1 with 0 stars; static checks only (broken links, passages nothing reaches, dead ends, never-set variables for SugarCube, Harlowe, Chapbook and Snowman); no playthroughs, branch counts, impossible-condition check, saved runs or share link."
+        },
+        {
+          "name": "StoryGraph",
+          "url": "https://github.com/YHQT-code/hanziva-storygraph",
+          "price": "Free, MIT (no price shown)",
+          "gap": "Browser and CLI checker for broken links, unreachable scenes and routes with no ending, but its Twee importer handles only static text and links; macros, conditions and runtime code are reported as unsupported."
+        },
+        {
+          "name": "DotGraph proofing format",
+          "url": "https://github.com/mcdemarco/dotgraph",
+          "price": "Free, MIT (no price shown)",
+          "gap": "Draws the link graph and marks unreachable passages and leaves; no condition or variable analysis, no playthroughs."
+        },
+        {
+          "name": "Twine 2 itself (story map, Details dialog, Test mode)",
+          "url": "https://twinery.org/reference/en/print.html",
+          "price": "Free",
+          "gap": "Shows broken links and a broken-link count; nothing on unreachable passages, dead ends, conditions or coverage; 2.12.0 and 2.12.1 added no checks."
+        },
+        {
+          "name": "SugarValidator",
+          "url": "https://github.com/Goctionni/SugarValidator",
+          "price": "unknown (no price or licence shown)",
+          "gap": "Drag-and-drop or npm check of SugarCube macro syntax only (matched << >> and if structure); no reachability, Harlowe or playthroughs."
+        },
+        {
+          "name": "Twee 3 Language Tools (VS Code)",
+          "url": "https://github.com/cyrusfirheir/twee3-language-tools",
+          "price": "Free, MIT (no price shown)",
+          "gap": "SugarCube macro diagnostics and a visual story map in VS Code; no unreachable, dead-end, variable or coverage checks; Harlowe gets highlighting only."
+        },
+        {
+          "name": "Passage Shell",
+          "url": "https://cdn.jsdelivr.net/npm/passage-shell@2.0.0/README.md",
+          "price": "Free, MIT (no price shown)",
+          "gap": "CLI that replays a scripted JSON list of browser actions with Playwright (2.0.0, 2026-02-02); no random playthroughs or coverage report; needs Node and a browser install."
+        },
+        {
+          "name": "Story Solver (Yarn Spinner)",
+          "url": "https://yarnspinner.dev/storysolver/",
+          "price": "unknown (closed alpha, no price shown)",
+          "gap": "Theorem-prover check for soft locks and unreachable content for Yarn Spinner; says it 'supports other narrative and save formats' without naming Twine; news expected late 2026."
+        },
+        {
+          "name": "No Dead Ends (Ink-only prototype)",
+          "url": "https://intfiction.org/t/82873/14",
+          "price": "unknown (open-source repository; no price stated)",
+          "gap": "Z3-based property checks for Ink only; no Twine support."
+        },
+        {
+          "name": "ChoiceScript quicktest and randomtest; Ink testers (ink-tester, Simple Ink Tester, Eenky)",
+          "url": "https://intfiction.org/t/82873",
+          "price": "Free (as described in the thread)",
+          "gap": "The exact job, per-line visit counts over random runs, but only for ChoiceScript and Ink stories."
+        },
+        {
+          "name": "Twine Peeks (browser extension)",
+          "url": "https://github.com/joenb33/twine-peeks",
+          "price": "Free, MIT (no price shown)",
+          "gap": "Inspects a running SugarCube, Harlowe (read-only variables), Chapbook or Snowman story; its Analysis tab reports unreachable passages, broken links, orphans and dead ends; installed from source; no playthroughs, visit counts or condition check. A separate free console script on GitHub, Twine AutoPlayer Tool (2026-11-07), counts visits over random runs, but for SugarCube only and 'only for pretty linear narrative games'."
+        },
+        {
+          "name": "Passage Trials for SugarCube (itch.io)",
+          "url": "https://itch.io/tools/newest/tag-twine",
+          "price": "$9.00 or more (Full); Free edition limited to 60 actions",
+          "gap": "Offline HTML app for SugarCube 2.37.3 exports: records a playthrough, replays it after edits and runs seeded exploratory runs (up to 25 per batch) from a recorded point; Harlowe and other formats out of scope; no visit-count, never-visited or condition report stated; no ratings or sales shown."
+        },
+        {
+          "name": "Branchwalk (itch.io)",
+          "url": "https://itch.io/tools/newest/tag-twine",
+          "price": "$19.00 or more (pay what you want, $19 minimum); free browser demo",
+          "gap": "Offline HTML: turns Twee or published Twine HTML into route sheets that testers mark Passed or Blocked, flags broken links, compares two builds and exports a shareable test sheet; follows literal links only ('Variables, macros and conditional choices still need an in-game check'); does not play the story."
+        },
+        {
+          "name": "Branch Check (itch.io)",
+          "url": "https://itch.io/tools/newest/tag-twine",
+          "price": "$4.99 or more",
+          "gap": "Offline HTML check of a hand-typed node list for broken links, unreachable scenes and scenes with no path to an ending; does not import Twine files."
+        }
+      ],
+      "keyFeatures": [
+        "Drop a published Twine HTML or Twee file; nothing to install",
+        "Static pass: passages nothing links to, dead ends, broken links, variables read but never set",
+        "Hundreds of seeded random playthroughs of the real story in a sandbox, with visit counts per passage",
+        "Branch counts for SugarCube if, elseif and else, and a list of branches never taken",
+        "Bounded check that says a guarded passage is impossible or gives a route to it",
+        "Saved runs per story version with a compare view, and a read-only share link"
+      ],
+      "mvpScope": {
+        "features": [
+          "Upload of published HTML (SugarCube 2, Harlowe 3) and Twee 3",
+          "Static passage map, unreachable passages and dead ends",
+          "Seeded random playthroughs with per-passage visit counts and example routes",
+          "SugarCube branch counts and never-set variables",
+          "Saved runs per version and share link for signed-in authors"
+        ],
+        "outOfScope": [
+          "Chapbook and Snowman runtime instrumentation (static checks only)",
+          "Harlowe hook-level branch counts at runtime",
+          "Conditions that use custom JavaScript, random() or text input beyond 'cannot tell'",
+          "A command-line or CI runner",
+          "Ink, ChoiceScript or Yarn stories"
+        ],
+        "buildEstimate": "About 6 build days (Multi-week)"
+      },
+      "techStack": "React + Vite + Tailwind static front end; parsing and exploration in Web Workers; random playthroughs in a sandboxed iframe (srcdoc, allow-scripts only) with an injected instrumentation script reporting by postMessage; the shared Supabase project for sign-in, saved reports and share links. No LLM.",
+      "pricing": {
+        "model": "Free checker; optional supporter plan for saved version history and share links",
+        "pricePoint": "Free; supporter $3/month or $24/year (an estimate to test, not a researched price)",
+        "rationale": "Free static checkers (twee-tools, StoryGraph, DotGraph, Twine Peeks) and a free SugarCube autoplayer script exist, and recent paid itch.io Twine testing tools ask $4 to $19 one-off (Passage Trials $9, Branchwalk $19) with no ratings or sales shown; so the core stays free and payment is a supporter option."
+      },
+      "revenueSketch": "Estimate: if 1,500 authors run a check in a year and 2 percent take the $24/year plan, about $720 a year. It is a fun tool and a shop-window piece, not a business.",
+      "distribution": "intfiction.org: Announcements > Systems & Resources is for 'newly-released development systems, tools, and resources for IF creation', and in-progress tools belong in Technical Development (https://intfiction.org/t/82436.json, 2026-10-17); that page states no rule on commercial self-promotion, so check before posting; an earlier run (Spoken Playtest, 2026-12-02) recorded that moderators reject project announcements from trust-level-0 accounts and the FAQ discourages AI-generated messages, so the owner must take part in the forum before announcing. itch.io: list it as a free tool tagged twine, beside 92 other Twine tools (https://itch.io/tools/tag-twine); five Twine checkers and testers were listed there in recent weeks (https://itch.io/tools/newest/tag-twine), so a new listing competes for attention; rule unknown: check before posting. Competition and jam resource pages (IFComp, Spring Thing, Ectocomp): rule unknown: check before posting.",
+      "validationTest": {
+        "method": "Build milestones 1 and 2 for Harlowe 3 first (the format no tester runs), then SugarCube, as a free page with no account and an anonymous counter (no story content stored); list it on itch.io as a free tool tagged twine with pay-what-you-want, and, once the owner has taken part in intfiction.org as its rules require, post one announcement in Announcements > Systems & Resources. Add a 'save runs per version' button that leads to the supporter price. No contact with anyone in the evidence thread and nothing posted there.",
+        "successCriteria": "Within 30 days: 40 or more distinct stories checked, 10 or more authors who check a second version, and 5 or more pay-what-you-want payments or 15 supporter-button clicks. Fewer than 15 stories checked means stop.",
+        "cost": "About 2 build days and $0."
+      },
+      "moat": "Weak. Format-specific runtime instrumentation of SugarCube and Harlowe (how each draws links, runs macros and keeps state) and a regression corpus of public competition stories take work to copy, and saved per-version history keeps authors; but a free CLI such as twee-tools could add random runs at any time.",
+      "compliance": [
+        "Security: a published story is HTML with JavaScript; it runs only in a sandboxed iframe without same-origin access, never in the app's origin (Twine 2.12.1 itself fixed a crafted-story problem that could run commands, https://twinery.org/reference/en/print.html).",
+        "Privacy and IP: stories are unpublished creative work; checks run in the browser and the server stores only the report (passage names and counts) for signed-in users, deletable on request.",
+        "GDPR: account email for EU authors; minimal data.",
+        "COPPA: classroom use by under-13 students is out of scope; terms say 13 and over, and teachers can use it without student accounts.",
+        "Accessibility: WCAG 2.2 AA for the report; the coverage map has a table view that does not rely on colour."
+      ],
+      "risks": [
+        {
+          "risk": "Small Twine checkers keep appearing on GitHub and itch.io (twee-tools, StoryGraph, Twine Peeks, Twine AutoPlayer Tool, Branchwalk, Branch Check, Passage Trials, all since July 2026); one adds Harlowe runs or a condition check and closes the gap.",
+          "mitigation": "Keep the core free, lead on no-install browser use, branch counts, saved versions and share links; re-check GitHub before the build."
+        },
+        {
+          "risk": "Story Solver says it supports other narrative formats and promises news in late 2026; it may add Twine.",
+          "mitigation": "Watch its page; this tool's value is Twine-specific runtime coverage and it stays free."
+        },
+        {
+          "risk": "Random runs miss rare routes, so 'never visited' is mistaken for 'impossible'.",
+          "mitigation": "Label results 'not seen in N runs' versus 'impossible within the bound'; show 'cannot tell'; let the author raise N and seed runs."
+        },
+        {
+          "risk": "Text input, timers, random() and custom JavaScript stall random walks.",
+          "mitigation": "Seed Math.random, fill text boxes with sample values, time out stuck runs and report where they stuck."
+        },
+        {
+          "risk": "Thin demand: the evidence is one thread, and its starter is a developer building a branching-story editor, so the want rests on one author of very short Twine games and one question.",
+          "mitigation": "Run the validation test before the full build; it is a fun idea and ships as provisional."
+        },
+        {
+          "risk": "intfiction.org is wary of AI-built tools and AI-written posts.",
+          "mitigation": "The owner posts in person, says how it was built, and announces only a working release."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 1,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "One independent want in one recent thread: an author of very short Twine games says 'it'd still be nice to have a tool for automated tests and playthroughs' and another author asks what people use (https://intfiction.org/t/82873.json); the thread starter, whose posts carry the 'gap' wording, is a developer building a branching-story editor (https://intfiction.org/posts/by_number/88/1885.json), so those posts are not a complaint.",
+        "willingnessToPay": "Paid apps for Twine testing exist: Passage Trials for SugarCube asks $9 or more and Branchwalk $19 or more (https://itch.io/tools/newest/tag-twine), but both are recent AI-assisted listings with no ratings or sales shown: the weakest 3 the calibration allows.",
+        "reachability": "Self-serve only: intfiction.org has an Announcements > Systems & Resources category for newly released IF tools (https://intfiction.org/t/82436.json) and itch.io lists 92 Twine tools (https://itch.io/tools/tag-twine); these authors are not in the owner's stated network.",
+        "competitiveGap": "Crowded: free static checkers cover unreachable passages and dead ends in all four formats, in a browser too (Twine Peeks), a free script counts visits over random SugarCube runs, and paid itch.io tools record, replay and explore SugarCube runs or build route sheets and build compares (https://itch.io/tools/newest/tag-twine); left open: Harlowe runtime coverage and the impossible-condition check.",
+        "feasibility": "One person can build it on a static front end plus Supabase: the macro link forms are enumerable (https://github.com/IFLoom/twee-tools) and a drag-and-drop HTML check is proven (https://github.com/Goctionni/SugarValidator), but runtime instrumentation of two story formats and bounded exploration are real engine work.",
+        "complianceBurden": "No regulated data, but it runs untrusted story JavaScript (Twine 2.12.1 fixed a crafted-story security problem: https://twinery.org/reference/en/print.html), holds unpublished creative work, and classroom use could bring minors."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The evidence thread's starter, author of the 'Twine is the gap' posts, is a developer building a branching-story editor that flags unreachable choices (self-introduction; account opened 2026-11-14): not a complaint. One author of very short Twine games ('it'd still be nice to have a tool') and one question remain. The niche is crowded: itch.io's newest Twine tools include Passage Trials ($9, SugarCube record, replay and exploratory runs) and Branchwalk ($19, route sheets, build compare); GitHub has a free SugarCube random autoplayer with visit counts and Twine Peeks (unreachable passages, dead ends, four formats). pain 3 to 2, competitiveGap 2 to 1, willingnessToPay 1 to 3 (paid apps, no sales shown). Re-scoped to Harlowe runtime coverage and impossible conditions."
+      },
+      "inspiredBy": "https://intfiction.org/t/82873"
+    },
+    {
+      "n": 5,
+      "title": "Touch Plate Studio: finger-readable emboss moulds and relief plates from artworks, for makers of touch-tour pieces",
+      "slug": "touch-plate-studio",
+      "category": "Accessibility & Compliance",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "wildcard": true,
+      "wildcardReason": "Closest to the owner's accessibility interest: like Tagging Doctor, which makes course PDFs accessible, it turns visual material into something blind and low-vision people can read, here by touch, with tactile-graphics rules enforced in software. It is also a creative maker tool with a real engine (level reduction, fingertip width checks, braille layout, mirrored moulds).",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each museum, teacher or maker keeps a collection of plates with source image, settings, rights status and versions, and comes back to it for the next tour or class.",
+          "connected": "Exports a mirrored mould as SVG with depth layers that Glowforge, xTool or LightBurn software opens, and an STL for the user's slicer.",
+          "engine": "A tactile rule engine: reduces an image to a few flat height levels, enforces minimum feature width and gap by morphological checks, caps the region count, mirrors the mould for paper embossing and lays out braille cells from a braille translation table.",
+          "shared": "The maker or access officer makes the plate; a fabricator receives the mould files and a docent receives the print key and description through a read-only link."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One image, three levels",
+          "delivers": "Sign in, upload an image, see it reduced to three flat raised levels, download the levels as a layered SVG.",
+          "acceptance": "A signed-in user uploads a test photo, gets a three-level preview and a layered SVG that opens in Inkscape with three named layers; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Tactile rule checks",
+          "delivers": "Set minimum feature width, gap and region count; the tool flags regions that break them, offers merge or drop fixes, and lets the user edit regions by hand.",
+          "acceptance": "A seeded test image with a 1 mm line and a 1 mm gap is flagged at a 2 mm setting and passes after the suggested fix; region count never exceeds the cap."
+        },
+        {
+          "n": 3,
+          "title": "Braille label and print key",
+          "delivers": "Type a title; get a braille label (and a large-print one) as raised dots in the SVG and STL, plus a printable key that names each region.",
+          "acceptance": "Labels for ten test words match a reference braille translation; dot size and spacing in the output equal the configured values within 0.05 mm."
+        },
+        {
+          "n": 4,
+          "title": "Mould and 3D exports",
+          "delivers": "Download a mirrored laser mould for embossing damp paper, with a depth hint per layer, and a watertight STL relief for a 3D printer.",
+          "acceptance": "The mould SVG is the mirror of the preview; the STL passes a manifold check and its layer heights equal the chosen levels."
+        },
+        {
+          "n": 5,
+          "title": "Collection, rights and sharing",
+          "delivers": "Plates live in a collection with source, rights status and notes; the LLM drafts a docent description from the region names; a read-only link shows files, key and description to a fabricator or docent.",
+          "acceptance": "Rights status and description survive sign-out and sign-in; the share link opens without sign-in and shows only that plate."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Plain-language README for access staff and makers, phone layout, keyboard and screen-reader pass of the app itself, walkthrough test.",
+          "acceptance": "A walkthrough test runs sign-in to share link; axe reports no serious issues; every control is reachable by keyboard."
+        }
+      ],
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 2 is below 4: one complainant (poster A), whose wish is for a physical machine rather than for the design step",
+          "only one evidence item: the bird thread (same poster, no complaint) and the freelance job (lapsed, document transcription) were dropped, so a second independent item is missing"
+        ],
+        "closedBy": "The waitlist's role and free-text questions close the largest gap, pain and the second item: two or more makers or museum staff who say the design and simplification step, not only the pressing, costs them time would be independent complaints; paid-plan clicks test willingnessToPay. Even then the total is about 18, so the idea stays provisional."
+      },
+      "summary": "For makers who build touch-tour pieces for museums, libraries for the blind and teachers of blind students: turn an artwork or picture into a finger-readable emboss mould or relief plate with a braille label, a print key and docent notes, and keep each artwork's rights status on file.",
+      "public": {
+        "summary": "Turns a picture or an artwork into a simple raised plate that a blind visitor or student can read by touch, with a braille label and notes for the person leading the tour.",
+        "problem": "You want a blind visitor or student to feel a painting, a bird or a diagram, but making a touchable version means hours of drawing, simplifying and cutting, and too much detail turns into noise under a fingertip. You also have to keep track of which images you are allowed to reproduce, and get the right files to whoever makes the piece.",
+        "forWhom": "Makers who build touchable pictures and artwork panels for museums, libraries for the blind and teachers of blind students, and the access staff who commission them.",
+        "benefits": [
+          "A finger-readable mould design from one image in minutes instead of an afternoon of editing",
+          "Shapes kept wide and simple enough to read with a fingertip",
+          "A braille label and a printed key ready with every plate",
+          "A short description for the person leading the touch tour",
+          "One record of every piece and whether you have permission to reproduce it"
+        ]
+      },
+      "problemStatement": "A volunteer maker who makes embossed paper panels of artworks and birds, donated to museums, a blind instructor's university class and libraries for the blind, says one panel is very time consuming and lists 14 steps: draw, buy or find a copyright-free design, create the areas to be cut, fine-tune it in Photoshop and Silhouette, cut a plywood mould on a laser, then soak, vacuum-press and hand-tool damp paper, dry it, and add braille strips made with a slate and stylus. The maker wishes for a machine that does all or most of it quickly; the post does not single out the design step, which this tool would shorten, and the maker already uses SculptOK for it. Detail is cut back because numerous feathers would be too confusing to the touch, and permission to reproduce a famous painting came only after weeks of waiting and limited where the piece could go.",
+      "description": "Upload an image of an artwork, a bird or a diagram. The tool reduces it to 3 to 7 flat raised regions on a few height levels, checks each region and gap against minimum sizes for a fingertip, fixes or flags the ones that fail, and lets the user merge, drop or redraw regions; the LLM only names regions and drafts text, it does not draw the geometry. It adds a braille label and a large-print label, then exports a mirrored laser-cut mould for embossed paper as an SVG with depth layers, an STL for a 3D printer, a printed key and a draft docent description. Each plate sits in a collection record with the artwork's source and rights status, and a read-only link hands the files and key to a fabricator or docent.",
+      "targetCustomer": "Volunteer makers and small studios with laser cutters or 3D printers who make tactile pictures and artwork reliefs for museums, libraries for the blind and teachers of blind students; small-museum access staff who fabricate in-house are a second segment to test, since museums seen in 2026 commission artists or partner with fabrication labs.",
+      "buyer": "Makers from their own pocket, by card; a small museum's access budget only where its staff fabricate in-house (untested). Teachers of blind students and large museums, who buy through district or institutional procurement, are not the first customer.",
+      "whyNow": "Image-to-relief and image-to-tactile became commodities by late 2026: Carveco's AI Image to Relief in all its subscriptions, marketed for tactile art in museums and schools (article 2025-09-19, credits page 2026-09-21), Atomm's AI Emboss Generator (guides dated 2026-09-13), Glowforge Studio's Layered Trace (2026-11-10, Premium), the free TouchSight diagram converter (2026) and free braille generators such as brl2stl (2026-08-09). None checks an artwork's regions against fingertip rules or produces a mirrored paper-emboss mould with a key and a rights record, while a maker still does that by hand for museums and a blind instructor's class (October 2026).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.glowforge.com/t/144401",
+          "source": "community.glowforge.com",
+          "author": "poster A",
+          "date": "2026-10-30",
+          "kind": "complaint",
+          "summary": "A volunteer maker shows an embossed Matisse made for docent tours for blind and low-vision visitors after weeks waiting for the estate's permission (donation only, no payment); in post 18 (2026-10-31) says one panel is 'very time consuming', lists 14 steps (design in Photoshop and Silhouette, laser-cut mould, soak, vacuum-press, hand-tool, dry, hand-made braille strips) and would love a machine that does all or most of it quickly; the wish is for a physical machine, the design step is not singled out, and the maker already uses SculptOK; a blind teacher has asked for owl panels."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "TactileView (HumanWare)",
+          "url": "https://store.humanware.com/tactileview-drawing-software.html",
+          "price": "$599 one-time",
+          "gap": "Windows drawing software for braille embossers and swell paper; no laser mould, no STL relief, no paper-embossing workflow, no rights record or docent notes."
+        },
+        {
+          "name": "SculptOK",
+          "url": "https://www.sculptok.com/",
+          "price": "unknown",
+          "gap": "AI depth maps and continuous bas-relief for engraving, CNC and 3D printing (the evidence maker already uses it); no simplification to a few finger-readable levels, no width checks, braille, mould mirroring, key or rights record."
+        },
+        {
+          "name": "Atomm AI Emboss Generator (xTool)",
+          "url": "https://www.atomm.com/creativetools/ai-emboss-generator",
+          "price": "unknown",
+          "gap": "Image or text prompt to grayscale depth map, STL relief or colour relief, credit-based; no tactile rules, braille label, key or docent description."
+        },
+        {
+          "name": "Glowforge Studio (Layered Trace, Smart Filters)",
+          "url": "https://community.glowforge.com/t/something-new-and-free-design-tools-like-youve-never-seen-before/144473",
+          "price": "Basic tools free; Layered Trace in Premium, from $20/month with a 14-day free trial (https://glowforge.com/premium)",
+          "gap": "Host vendor's 2026-11-10 release splits a picture into layers for cutting; no tactile rules, braille or touch-tour outputs, and Glowforge machines only."
+        },
+        {
+          "name": "brl2stl",
+          "url": "https://pypi.org/project/brl2stl/",
+          "price": "Free (MIT licence)",
+          "gap": "Braille text or BRF files to STL or 3MF labels and signs only; takes no images."
+        },
+        {
+          "name": "tactile-graphics 3d-printing-tools",
+          "url": "https://github.com/tactile-graphics/3d-printing-tools",
+          "price": "Free (Apache-2.0)",
+          "gap": "Command-line bitmap to OpenSCAD to STL pipeline for diagrams; no rule checks, needs Python setup, not usable by most access staff."
+        },
+        {
+          "name": "TouchSight (2026 hackathon project)",
+          "url": "https://touch-sight.vercel.app/",
+          "price": "Free (hosted demo; MIT-licensed code)",
+          "gap": "Diagrams for blind students: simplifies a photo or file to textured regions with minimum stroke, gap and area settings and a region cap, UEB grade 1 braille labels and key, A4 SVG for swell paper or embossers and an STL relief; self-described draft for a transcriber to review, unverified with readers; not artworks, no paper-emboss mould, no rights record."
+        },
+        {
+          "name": "Carveco AI Image to Relief",
+          "url": "https://carveco.com/ai",
+          "price": "Included in all Carveco subscriptions (Maker, Maker Plus, Pro; subscription price not read), 10 to 300 AI credits a month, 5 credits per relief; extra credits from $15/month for 300",
+          "gap": "Continuous AI relief for CNC or 3D printing, marketed for tactile artworks in museums, galleries and schools and built with blind focus groups (https://carveco.com/?p=137279, 2025-09-19); no flat-level fingertip rules, braille generation, paper-emboss mould, key or rights record."
+        },
+        {
+          "name": "Index Braille Tactile Graphics",
+          "url": "https://indexbraille.com/learn-more/index-braille-tactile-graphics/",
+          "price": "Free",
+          "gap": "Image import and Liblouis braille labels for Index embossers only; no simplification, no 3D or laser output."
+        },
+        {
+          "name": "APH Tactile Graphics Image Library",
+          "url": "https://imagelibrary.aph.org/",
+          "price": "Free",
+          "gap": "Templates of good tactile designs (PDF, PNG; its STL files are licensed only for APH replacement parts), starting points that need adapting, most without braille labels; not a museum's own artwork, no moulds."
+        }
+      ],
+      "keyFeatures": [
+        "Image to 3 to 7 flat raised regions on a few height levels, with manual merge, drop and redraw",
+        "Tactile rule checks: minimum feature width, minimum gap and region cap, with suggested fixes",
+        "Braille and large-print label: raised dots in the STL; for paper moulds, a separate braille strip file, since dots pressed from a plywood mould are untested (the evidence maker adds slate-and-stylus strips by hand)",
+        "Exports: mirrored laser mould SVG with depth layers for embossed paper, STL for 3D printing, printable key",
+        "Draft docent description from the region names",
+        "Collection record with each artwork's source and rights status",
+        "Read-only share link for a fabricator or docent"
+      ],
+      "mvpScope": {
+        "features": [
+          "Upload, reduce to levels, rule checks with fixes",
+          "Braille label and print key",
+          "Mould SVG and STL export",
+          "Collection with rights status and a share link",
+          "LLM draft docent description"
+        ],
+        "outOfScope": [
+          "Swell paper and braille embosser output (TactileView covers it)",
+          "Continuous photographic bas-relief (SculptOK and Atomm cover it)",
+          "Tactile maps (free map tools exist)",
+          "A public gallery of plates (copyright risk)",
+          "Machine-specific power and speed settings beyond a depth hint per layer",
+          "Diagrams for blind students' coursework (TouchSight and Index Braille Tactile Graphics, both free, and TactileView cover it)"
+        ],
+        "buildEstimate": "3 weeks"
+      },
+      "techStack": "React + Vite + Tailwind, Supabase (auth, Postgres, storage), OpenCV.js in the browser for level reduction and width checks, a braille translation library compiled to WebAssembly, three.js and a manifold library for STL, the LLM gateway for region names and docent text.",
+      "pricing": {
+        "model": "Free single-plate check; maker plan per person; museum or school plan per collection with several users and share links",
+        "pricePoint": "Maker $12/month or $90/year; museum or school $39/month",
+        "rationale": "Well under TactileView's $599 one-time price for a different output; makers who donate their work need a low personal price, while a museum's access budget can carry a collection plan paid by card."
+      },
+      "revenueSketch": "Estimate: 60 makers x $12/month + 15 small museums, libraries or schools x $39/month = $720 + $585 = about $1,300 MRR after a year, assuming the validation test shows staff demand; most volunteer makers may stay on the free check.",
+      "distribution": "Self-serve first: search landing pages for 'make a tactile picture from an image', 'touch tour tactile graphic' and 'braille label for a 3D print', with the free one-image touch check as the entry point. Maker communities where tactile pieces are shared: community.glowforge.com (rule on promotion: rule unknown: check before posting; its regulars ask that posts with machine settings go in 'Beyond the Manual') and forum.bambulab.com's MakerLab section (rule unknown: check before posting). Teachers of blind students: Paths to Literacy (rule unknown: check before posting). Never post in the evidence threads.",
+      "validationTest": {
+        "method": "A one-page site with a free single-image touch check (image to three levels with width warnings, no account) and two price buttons (maker $12/month, museum or school $39/month) that lead to a waitlist form asking the visitor's role, which step of making a tactile piece takes longest (design and simplifying, cutting the mould, pressing, or braille) and, optionally, what they make tactile pieces for and how long one takes; traffic from a small search-ad test on tactile-graphic and touch-tour keywords. No outreach, and no posts in any evidence thread.",
+        "successCriteria": "In three weeks, from at least 400 visitors: 30 waitlist sign-ups, at least 8 of them museum, library or school staff by stated role, at least 2 free-text answers that describe the time or difficulty of making tactile pieces in their own words, and 6 clicks on a paid plan.",
+        "cost": "About 2 build days and $150 in search ads."
+      },
+      "moat": "Thin at first. The value is the tactile rule set and the mould and braille geometry, tuned against fabricated test plates and readers' feedback, plus each customer's collection and rights records, which keep them coming back. Generic relief tools could add a tactile preset, so the moat is the rules and the touch-tour workflow, not the image step.",
+      "compliance": [
+        "Copyright: users upload images of artworks that may be under copyright (the evidence maker needed an estate's permission); store a rights status per plate, keep share links private, publish no gallery, require users to confirm they may reproduce the work, and register a DMCA agent if links can be shared outside the account.",
+        "Accessibility and WCAG: blind teachers and access staff may use the app itself, so the interface needs a WCAG 2.2 AA pass with keyboard and screen reader; the plates follow the free BANA Guidelines and Standards for Tactile Graphics (2022) as design guidance, not as a legal standard.",
+        "LLM processing: uploaded images go to the LLM gateway to name regions and draft text; say so, and let users switch it off for works whose licence forbids it.",
+        "Privacy and GDPR: only account emails and uploaded images; no student data is needed, and teachers should be told not to upload student work or names (FERPA then does not arise)."
+      ],
+      "risks": [
+        {
+          "risk": "Automatically simplified plates may not be recognisable by touch.",
+          "mitigation": "Cap regions, make every region editable, show the rules in force, and recommend checking each plate with a blind reader before a tour; tune defaults on test plates."
+        },
+        {
+          "risk": "Relief tools from Atomm, SculptOK or Glowforge add a tactile preset.",
+          "mitigation": "Compete on the rule checks, braille, mould mirroring, key, docent notes and rights record, which generic engraving tools do not target."
+        },
+        {
+          "risk": "The market is small and many makers donate their work and will not pay.",
+          "mitigation": "Free single-plate check for volunteers; charge museums and schools for collections and sharing; let the validation test decide before building."
+        },
+        {
+          "risk": "Machines and materials differ widely, so a mould that works on one laser fails on another.",
+          "mitigation": "Start with layered SVG plus a depth hint per layer and STL, with a material test plate users cut first."
+        },
+        {
+          "risk": "Only one complainant so far.",
+          "mitigation": "The validation test's role and free-text questions look for independent staff describing the same cost; stop if none appear."
+        },
+        {
+          "risk": "Free or cheap image-to-tactile tools (TouchSight, Carveco AI) add an artwork mode or a mould export.",
+          "mitigation": "Compete on fingertip rule checks for artworks, mirrored paper-emboss moulds and the key and rights record; let the validation test show whether makers want them."
+        },
+        {
+          "risk": "The only evidenced maker donates under a no-payment condition and favours household tools under $8.",
+          "mitigation": "Free single-plate check; charge only for collections and sharing; stop if no paid-plan clicks."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "One volunteer maker (poster A) says a single panel is 'very time consuming' and wishes to make or buy a machine that does all or most of the 14 steps quickly (https://community.glowforge.com/raw/144401/18, 2026-10-31); the wish is for a physical machine, the design step this tool shortens is not called slow, and the maker already uses SculptOK (https://community.glowforge.com/raw/144401/1).",
+        "willingnessToPay": "One paid app for image-to-tactile work, TactileView at $599 one-time (https://store.humanware.com/tactileview-drawing-software.html); nobody is seen paying for relief plates, and the evidence maker donates under a no-payment condition.",
+        "reachability": "Buyers are makers and small-museum access staff, outside the owner's stated network, so the score rests on the self-serve channel alone: search landing pages and maker forums such as community.glowforge.com, whose promotion rule is unknown (https://community.glowforge.com/t/144401).",
+        "competitiveGap": "Free TouchSight already turns images into simplified tactile regions with size checks, braille key, swell-paper output and STL for students' diagrams (https://touch-sight.vercel.app/); Carveco sells AI image-to-relief for tactile art in museums and schools (https://carveco.com/?p=137279); Glowforge Premium, from $20/month, splits pictures into flat layers on the evidence maker's own laser (https://glowforge.com/premium). The gap left is fingertip rule checks and mirrored paper-emboss moulds for artworks, with a key and a rights record.",
+        "feasibility": "Level reduction, width checks, braille translation and SVG and STL export fit about three weeks on the platform, but the defaults must be tuned against fabricated plates and checked by blind readers against guidance such as BANA's (https://www.brailleauthority.org/guidelines-and-standards-tactile-graphics), which one person cannot do alone.",
+        "complianceBurden": "No student data; the burden is copyrighted artworks that users upload (the evidence maker waited weeks for an estate's permission, https://community.glowforge.com/raw/144401/1) and the app's own screen-reader accessibility."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Post 18 by poster A wishes for a physical machine for the whole soak, press, dry and braille-strip process; it never calls the design step slow, and the maker already uses SculptOK. The bird thread is show-and-tell, not a complaint; the freelance job expired unawarded and is document transcription: both dropped. Free TouchSight (2026, hosted) already turns images into simplified tactile regions with size checks, a braille key, SVG and STL for students' diagrams; Carveco sells AI image-to-relief for tactile art in museums and schools; Glowforge Premium (from $20/month) splits images into flat layers. Gap left: finger-rule checks and mirrored paper-emboss moulds for artworks, with key and rights record. pain 3 to 2, competitiveGap 3 to 2; re-scoped to makers."
+      },
+      "inspiredBy": "https://community.glowforge.com/t/144401"
+    }
+  ],
+  "runNotes": {
+    "weekday": "Saturday",
+    "domainLens": "Institutional back-office work",
+    "focusSources": [
+      "A2 Other LMS and classroom forums",
+      "B5 Acquisition marketplaces",
+      "C4 Job postings that describe manual work"
+    ],
+    "searches": [
+      "lms: Blackbaud education management ODBC connections retire March 2027 SKY API schools",
+      "lms: LearnWorlds OR TalentLMS OR Thinkific feature request ideas board vote 2026 admin reporting",
+      "lms: print class roster with student photos Blackbaud myschoolapp substitute teacher photo roster tool",
+      "lms: Blackbaud K-12 SKY API advanced list export to Google Sheets automatically school integration tool",
+      "lms: wordpress.org support LifterLMS OR Tutor LMS OR LearnPress training company purchase order OR invoice OR group enrollment (allowed_domains wordpress.org)",
+      "lms: Blackbaud parent submitted attendance teacher notification OR early dismissal OR late arrival independent school app integration",
+      "lms: Blackbaud education management missing assignments report advisors academic support weekly email",
+      "lms: school picture day company free photo roster OR photo directory for school office Blackbaud image import Lifetouch",
+      "lms: Canvas admin idea 2026 private school registrar enrollment SIS import term rollover manual work (allowed_domains community.instructure.com)",
+      "lms: Raiser's Edge NXT database view retirement date 2027 web view query scheduler Queue replacement",
+      "lms: Breaking into Blackbaud tools photo directory attendance missing assignments add-on",
+      "lms: report card comments proofreading tool independent school division head review teacher comments",
+      "lms (A2 API): discuss.openedx.org search.json enrollment after:2026-10-01",
+      "lms (A2 API): ask.gibbonedu.org search.json after:2026-09-15",
+      "lms (Blackbaud community API): discussion listings for K-12 categories 300, 296, 299, 486, 470; searches ODBC, SDK retire, photo school API user, parent submitted attendance API, database view Queue retirement",
+      "lms (A18 API): softwarerecs q=school; softwarerecs q=training",
+      "orgs: site:canny.io childcare OR daycare OR preschool parents billing feature request",
+      "orgs: site:canny.io clinic OR practice OR therapist feature request invoices insurance 2026",
+      "orgs: Buildium OR TenantCloud OR PayHOA OR Rentec feature request vote ideas board property managers",
+      "orgs: brightwheel OR Procare OR Kangarootime OR Lillio OR Playground childcare feature request vote center directors",
+      "orgs: TurboTenant OR RentRedi OR Landlord Studio OR DoorLoop OR Innago OR PayHOA feedback board feature requests roadmap upvote",
+      "orgs: RTA Queensland rent increase once every 12 months applies to the property not the tenancy new tenants",
+      "orgs: PropertyMe OR Property Tree OR Console Cloud rent increase 12 month rule warning last rent increase release notes 2026",
+      "orgs: Cliniko OR Jane App OR Zanda OR Nookal OR Carepatron OR Practice Better feature requests board upvote clinic owners",
+      "orgs: group practice therapist pay split calculator SimplePractice report per clinician payroll app",
+      "orgs: strata committee members mandatory training 2026 must complete within months of election owners corporation",
+      "orgs: NSW strata committee training certificate tracking register StrataMax OR Strata Master OR Urbanise software reminder 2026",
+      "orgs: therapy practice insurance underpayment tracker contracted rates by payer CPT small practice tool SimplePractice ERA write-offs",
+      "orgs (A13 API): forum.manager.io school fees after:2026-08-01; church after:2026-06-01",
+      "orgs (A16): productideas.xero.com search childcare; mri.uservoice.com search rent increase; mri.uservoice.com search committee training",
+      "jobs: telehealth practice credentialing job DEA registrations state licenses tracking spreadsheet 2026",
+      "jobs: nonprofit OR church software will be discontinued OR sunsetting OR end of life 2026 customers must migrate",
+      "jobs: site:schooljobs.com OR site:governmentjobs.com immunization compliance clerk conditional records students spreadsheet",
+      "jobs: Practitioners' Guide 2026 smaller authorities changes AGAR 2026/27 parish councils new assertion requirements",
+      "jobs: new state law takes effect January 1, 2027 child care centers OR nonprofits OR small clinics must keep records report",
+      "jobs: eTapestry OR Network for Good OR Salsa CRM retirement sunset end of life 2026 2027 small nonprofits migrate donor data",
+      "jobs: licensing coordinator telehealth DEA controlled substance registrations site:job-boards.greenhouse.io OR site:jobs.lever.co",
+      "jobs: site:governmentjobs.com retention schedule destruction records clerk district OR town OR library spreadsheet",
+      "jobs: DEA special registration telemedicine final rule December 2026 reaction small practices",
+      "jobs: California child care AB 150 emergency disaster plan drills each shift 2027 Provider Information Notice LIC 610",
+      "jobs: child care app emergency drill log OR fire drill quarterly reunification brightwheel OR Procare OR Lillio OR Kangarootime feature",
+      "jobs: Microsoft Publisher removed October 2026 pub files church OR school OR library newsletter convert",
+      "jobs (C5 API): federalregister.gov terms child care development fund; HIPAA security rule; accessibility of web information and services state and local government",
+      "jobs (C4): governmentjobs.com keyword records retention destruction clerk; higheredjobs.com JobCat=141",
+      "spend: site:flippa.com school management SaaS for sale",
+      "spend: site:app.acquire.com nonprofit OR church OR childcare SaaS MRR",
+      "spend: site:microns.io startup-listings school OR church OR nonprofit OR clinic OR HOA",
+      "spend: acquire.com HOA, property managers, training providers, private practices, preschools (allowed_domains app.acquire.com)",
+      "spend: Florida condo association website requirement 2026 pricing",
+      "spend: Xero app school fees billing tuition reviews (allowed_domains apps.xero.com)",
+      "spend: CACFP menu planning software price",
+      "spend: AVETMISS NAT files small RTO tool price",
+      "spend: Form 990 Schedule A public support calculator software price",
+      "spend: NCVER 2026 AVETMISS Data Entry Tool change VET data streamlining",
+      "spend: Schedule A public support workpaper tool 2% per donor",
+      "spend: Microsoft Publisher retirement October 2026 pub conversion",
+      "spend (B11 API, freelancer.com): grant report nonprofit; church donation statements; accessible PDF remediation; school fees reminder; donor database; daycare billing; meeting minutes; CACFP; AVETMISS; childcare subsidy; Planning Center; brightwheel; school administration; nonprofit bookkeeping; membership database; church; Form 990",
+      "spend (B12/B13): apps.xero.com search school fees; api.wordpress.org meeting minutes agenda; workspace.google.com marketplace board minutes",
+      "interests: SculptOK app price bas-relief from photo laser engraving",
+      "interests: museum tactile reproduction touch tour blind visitors tactile graphics software price 2026",
+      "interests: AGENTS.md CLAUDE.md linter check instruction file stale rules enforce CI tool",
+      "interests: tactile graphics design software convert image to tactile graphic braille label swell paper 3D print free",
+      "interests: Twine SugarCube Harlowe find unreachable passages dead ends variable never set testing tool",
+      "interests: public library lend indie video games digital collection patrons platform itch.io library card 2026",
+      "interests (A12 API): HN comments accessible PDF; AGENTS.md; screen reader; Title II; Ask HN game; Show HN puzzle",
+      "interests (A19 API): GitHub issues tagged PDF accessibility; AGENTS.md CLAUDE.md out of date; AGENTS.md students assignment; chart screen reader accessible",
+      "interests (A13 API): tex.stackexchange accessibility; intfiction.org students, library; forum.posit.co accessibility; forum.snap.berkeley.edu game class; community.glowforge.com library, escape room",
+      "spend pass (B11 API, freelancer.com since 2026-06-08): DEA registration; strata; Blackbaud; AGENTS.md; tactile; parish council; daycare emergency; Twine game; Property Tree; 990-N",
+      "research and review: 73 WebSearch calls by ten researchers and 62 by nine reviewers, each listed in its report (hintwise-workflow runs/2026/12/2026-12-05T10*-finder-*-research.md and *-review.md)"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://github.com/hackclub/hcb/issues/15878",
+        "reason": "contains instructions (an issue body addressed to coding agents)."
+      },
+      {
+        "url": "https://community.blackbaud.com/api/v2/comments?discussionID=88268&limit=20",
+        "reason": "contains instructions (asks readers to open a vote URL)."
+      },
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/all/?query=Form%20990&limit=20&full_description=true&from_time=1780876800",
+        "reason": "contains instructions (an unrelated listing tells bidders to start with a code word); its 990 jobs were re-checked on per-project pages."
+      },
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/all/?query=meeting%20minutes&limit=20&full_description=true&from_time=1780876800",
+        "reason": "contains instructions (code-word bid instruction); job 40826928 stays unverified."
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/answers/questions/5854724/end-of-publisher",
+        "reason": "contains instructions (tells readers to run a script)."
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/answers/questions/5852051/after-this-date-you-will-no-longer-be-able-to-open",
+        "reason": "contains instructions (tells readers to run a script)."
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/publisher",
+        "reason": "contains instructions (tells readers to run a script)."
+      },
+      {
+        "url": "https://accountably.com/irs-forms/f990sa/",
+        "reason": "contains instructions (prompts pre-filled for AI assistants)."
+      },
+      {
+        "url": "https://itbrief.com.au/story/aibuild-launches-strataxcel-for-australia-s-strata-sector",
+        "reason": "contains instructions (an 'Explore with AI' section of prompts addressed to AI assistants)."
+      },
+      {
+        "url": "https://pebbledesk-site.pages.dev/resources/guides/childcare-licensing-audit-prep-guide",
+        "reason": "not reachable from this run's network (DNS); a search snippet says PebbleDesk captures emergency drill records."
+      },
+      {
+        "url": "https://nonprofit-compliance-tracker.pages.dev/Guide",
+        "reason": "not reachable from this run's network (DNS); possible free compliance tracker."
+      },
+      {
+        "url": "https://kb.blackbaud.com/knowledgebase/articles/Article/117176",
+        "reason": "HTTP 403: Blackbaud's own photo-roster workaround could not be read."
+      },
+      {
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=1596.868",
+        "reason": "HTTP 403; the statute was read on california.public.law and in PIN 26-11-CCP instead."
+      },
+      {
+        "url": "https://pmhnphiring.com/tools/telepsych-prescribing-checker",
+        "reason": "HTTP 429 three times; a possible free competitor to the telemedicine map."
+      },
+      {
+        "url": "https://www.taxbandits.com/form-990-series/file-form-990-n-e-postcard-online",
+        "reason": "search result only; reminder features and price not read."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Library Game Shelf: lend licensed indie browser games to library cardholders",
+        "total": 14,
+        "reason": "Rejection rules: a two-sided marketplace (libraries and game developers) and library buyers who mostly purchase through procurement; Ludolio already lends games to school and university libraries; the only item is a library research project recruiting working groups (intfiction.org, 2026-12-02). Not researched."
+      },
+      {
+        "title": "Committee Notes to Minutes and Action Register",
+        "total": 12,
+        "reason": "Rejection rule: an AI wrapper with no workflow or data moat; free minutes and agenda plugins (BoardScribe, GovernDocs) exist, and its one paid job came from a freelancer.com result page that carried code-word bid instructions, so it stayed unverified. Not researched."
+      },
+      {
+        "title": "CACFP Menu Builder with diet substitutions for independent childcare centres",
+        "total": 15,
+        "reason": "Ended in research: MyFoodProgram (66.25 dollars a month per centre, self-sponsored centres supported) already tracks special diets and substitutions, MyKidReports is free for up to 5 children with per-diet menus, and KidKare lists substitution recommendations; the only evidence was one poster buying a one-off expert menu in July 2026."
+      },
+      {
+        "title": "Audit Action Plan and Reserves Register for parish and town clerks (England)",
+        "total": 18,
+        "reason": "Mandate only (the digital AGAR and the 2027/28 governance assertion), no complaint or spend; Scribe and other council accounting tools may already cover it. Ranked below the researched candidates and not researched; a later Saturday run could re-check it after the 2027/28 practitioners' guide is published."
+      },
+      {
+        "title": "Missing Work Digest for Blackbaud Advisors",
+        "total": 16,
+        "reason": "One poster; it depends on a SKY API endpoint still in Preview (2026-10-27) and on minors' grade data. Not researched."
+      },
+      {
+        "title": "Rent Increase Clock for Queensland Property Managers on Property Tree",
+        "total": 17,
+        "reason": "Property Tree already lists Rent Increase Due Dates and Rent Increase Information as existing features, and a competitor's Queensland response added a most-recent rent review field (snippet only); no spend found. Not researched."
+      },
+      {
+        "title": "Queue Successor: Scheduled Query Drops for Raiser's Edge NXT",
+        "total": 15,
+        "reason": "Blackbaud promised its own scheduled export of constituents and gifts by December 2026, and Power Automate's Query connector and Blackbaud's free Power BI connector cover scheduled exports. Not researched."
+      },
+      {
+        "title": "Church Directory Rebuild after Publisher's retirement",
+        "total": 16,
+        "reason": "One USD 10-30 job; church management systems and Instant Church Directory already make directories; the Microsoft Publisher help pages that would carry the mandate told readers to run a script and were not used. Not researched."
+      },
+      {
+        "title": "As-At Arrears Ledger for Australian Property Managers",
+        "total": 16,
+        "reason": "Two thin requests on one vendor board (one relayed by the vendor); arrears reporting is core to property management software. Not researched."
+      },
+      {
+        "title": "Parent Attendance Heads-Up for Blackbaud K-8 Schools",
+        "total": 15,
+        "reason": "One poster (2026-12-04); whether the SKY API can read parent-submitted pre-marks is unverified; SchoolPass reportedly emails teachers. Not researched."
+      },
+      {
+        "title": "Payer Rate and Write-Off Check for Small Group Practices on SimplePractice",
+        "total": 15,
+        "reason": "Insurance payment data is protected health information (heavy compliance burden), SimplePractice already stores contracted rates, and billing services do this work. Not researched."
+      },
+      {
+        "title": "Allergy Action Plans and Parent Policy Notices for child care",
+        "total": 15,
+        "reason": "Mandate only (California 2028, Colorado SB26-050); childcare platforms already hold allergy fields and e-signed documents, and FARE publishes a free care-plan form. Not researched."
+      },
+      {
+        "title": "Department Comment Review Queue for Blackbaud Schools",
+        "total": 14,
+        "reason": "One poster; close to an AI wrapper; Blackbaud ships its own AI feedback generator for report-card comments. Not researched."
+      },
+      {
+        "title": "Telemedicine Registration Map",
+        "total": 17,
+        "reason": "Reviewed and still met the floor (rescored 18 to 17: TeleVerify's DEA-rule page of 2026-12-01 sells the per-provider patient-state dashboard the registration list derives from, PMP InterConnect covers most multistate PDMP data, and no buyer complaint was found since the DEA rule of 2026-12-02), but left out by the first run's cap of 4 provisional ideas once the fun idea took the fourth place; re-check for prescriber complaints when DEA opens online applications (on or before 2027-06-15)."
+      },
+      {
+        "title": "Public Support Workpaper for E-Filed Small-Charity 990s",
+        "total": 17,
+        "reason": "Reviewed and met the floor (rescored 18 to 17, re-scoped to e-file-site filers whom Tax990's help tells to compute Schedule A line 5 by hand), but its only complaint is a Lacerte data-entry thread and Lacerte, ProConnect and UltraTax already compute the 2% excess; left out by the provisional cap of 4."
+      },
+      {
+        "title": "Revocation Watch and Supervision Record for Group Exemptions",
+        "total": 17,
+        "reason": "Reviewed and met the floor (rescored 19 to 17): both paid jobs come from standalone nonprofits, not central organizations, and File 990 Enterprise, Crowded and Tax990 Enterprise already sell chapter filing oversight; Rev. Proc. 2026-8's general-supervision deadline (2027-01-22) is the live mandate. Left out by the provisional cap of 4 and the preference for small-business buyers."
+      },
+      {
+        "title": "Committee Training Register for NSW Strata Agencies",
+        "total": 16,
+        "reason": "Reviewed and met the floor (rescored 17 to 16): StrataMax shipped training-date fields on 2026-10-01, the regulator makes the secretary's tracking tasks good practice rather than a legal requirement with no penalty, and the only complaint asks MRI for a date column. Left out by the provisional cap of 4."
+      }
+    ],
+    "watchlist": [],
+    "caveats": "No candidate reached the gate of 22; all four regular ideas and the wildcard ship provisional, and the best total after review is 19. Nine candidates were researched (one ended: the CACFP menu builder) and seven regular ideas were reviewed: all survived as rescores, none was killed, and every review lowered or held the total. Selection: Quarterly Drill and Plan-Training Log (19), Rule-to-Gate (18) and Photo Rosters for Blackbaud Schools (17, chosen among four ideas at 17 for its recent complaints from school staff); the fun idea Twine Reach Check (17) took the fourth provisional place, so Telemedicine Registration Map (17), the Schedule A workpaper (17), Revocation Watch (17) and the strata training register (16) were left out by the first run's cap of 4 provisional ideas and are in rejectedCandidates with their review findings. Constraint not met: no Weekend MVP among the selected ideas; every researched candidate came back as a six-to-seven-day Multi-week build, and none was relabelled to satisfy the rule. Wildcard: n=5, Touch Plate Studio (provisional, 16 after one wildcard review), chosen for accessibility of visual material for blind and low-vision people. Saturday's focus sources: A2 (Open edX, Gibbon) was developer and operator talk for the fifth Saturday, but the Blackbaud K-12 community API gave dated office complaints from private schools; B5 was reachable (a Flippa listing in full through the fetch helper, an Acquire public listing through WebFetch, neither dated), and ideas/sources.json now marks it partial; C4 gave no usable posting (HigherEdJobs served the 212-byte interstitial again, telehealth postings were closed). Evidence posters are labelled per idea; competitor repositories are cited by their public URLs as earlier files do."
+  }
+}

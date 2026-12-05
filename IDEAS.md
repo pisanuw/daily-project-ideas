@@ -730,3 +730,8 @@
 | 2026-12-04 | Arrival Windows for Workiz | Small Business Ops | Weekend MVP | 18 | provisional |  |
 | 2026-12-04 | Spend-Stamp Passport and Fair Draws for Downtowns | Civic & Public Sector | Multi-week | 14 | provisional |  |
 | 2026-12-04 | Cure Clock: Notice-to-Cure Case Files for Utah and Missouri Website-Accessibility Letters | Accessibility & Compliance | Multi-week | 16 | provisional, wildcard |  |
+| 2026-12-05 | Quarterly Drill and Plan-Training Log for California Child Care (AB 150) | Small Business Ops | Multi-week | 19 | provisional |  |
+| 2026-12-05 | Rule-to-Gate: checks and a cross-repository ledger for the agent rules your team keeps breaking | Developer Tool | Multi-week | 18 | provisional |  |
+| 2026-12-05 | Photo Rosters for Blackbaud Schools | EdTech: K-12 | Multi-week | 17 | provisional |  |
+| 2026-12-05 | Twine Reach Check: find the Harlowe and SugarCube passages and conditions that can never fire | Creative & Prosumer | Multi-week | 17 | provisional |  |
+| 2026-12-05 | Touch Plate Studio: finger-readable emboss moulds and relief plates from artworks, for makers of touch-tour pieces | Accessibility & Compliance | Multi-week | 16 | provisional, wildcard |  |

@@ -808,3 +808,7 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-03 [doc] Created ideas/2026-12-03.json (schemaVersion 3, 4 ideas): Square Statements (18, prov.), Manager Audit Pack (16, prov.), JobAdder Packs (15, prov.), Hard-Caller (17, prov., wildcard)
 
 2026-12-04 [doc] Created ideas/2026-12-04.json (schemaVersion 3, 4 ideas): Kit Quotes (19, prov.), Arrival Windows (18, prov.), Spend-Stamp Passport (14, prov., fun), Cure Clock (16, prov., wildcard)
+
+2026-12-05 [doc] Created ideas/2026-12-05.json (schemaVersion 3, 5 ideas): Drill Log (19, prov.), Rule-to-Gate (18, prov.), Rosters (17, prov.), Twine (17, prov., fun), Touch (16, prov., wildcard)
+
+2026-12-05 [doc] ideas/sources.json: B5 Acquisition marketplaces blocked to partial (Flippa listings through the fetch helper, Acquire public listings through WebFetch, no listing dates)

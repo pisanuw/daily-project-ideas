@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-25",
+  "updated": "2026-12-05",
   "note": "Source catalog for ROUTINE.md. Every entry names a concrete access path, not just a brand, so a run does not have to rediscover how to reach a source. Status is empirical: it records what a fetch actually returned. scripts/source_health.py refreshes status from ideas/run-log.jsonl; sources.json is the hand-maintained baseline. Each path may carry probeUrl (a concrete URL with the placeholders filled in) and expect (a string that must appear in the body for the fetch to count as usable). scripts/probe_sources.py uses those two fields to re-measure the catalog, which is what to run after the run environment changes. Statuses depend on where the probe ran. The 2026-11-01 baseline was measured from a European residential IP and then re-measured by the routine from its US cloud environment; the two agreed on every source but two. Where they disagree, the routine's measurement is the one that matters, because that is where the daily run happens. Two known geography effects: HigherEdJobs (C4) serves a stub to non-US addresses, and the Chrome Web Store (A6) redirects European traffic to a consent wall that US traffic does not see. On 2026-11-25 A17 to A20 and B13 were added, B12 gained the Atlassian Marketplace REST paths, and A7, A8, A9, B4 and B7 gained keyed API paths (client keyed), all probed from PManager's cloud environment rather than the Finder's; both have full internet access.",
   "statusMeanings": {
     "ok": "A verified path returns usable, dated content through the WebFetch tool.",
@@ -782,31 +782,25 @@
       "group": "B",
       "name": "Acquisition marketplaces",
       "evidence": "spend",
-      "status": "blocked",
-      "lastVerified": "2026-11-20",
+      "status": "partial",
+      "lastVerified": "2026-12-05",
       "paths": [
         {
-          "url": "https://acquire.com/search/?industry=education",
-          "client": "webfetch",
-          "verified": "2026-11-01",
-          "result": "HTTP 404; wrong path, not necessarily a block.",
-          "probeUrl": "https://acquire.com/search/?industry=education",
-          "expect": "listing",
-          "probeOutcome": "http_404",
-          "probeDetail": "453603B"
+          "url": "https://flippa.com/{id}-{slug}",
+          "client": "curl",
+          "verified": "2026-12-05",
+          "result": "A listing page found by WebSearch (site:flippa.com {category} SaaS). Through the fetch helper the HTML carries monthly profit, profit margin, multiples, total active subscribers, churn, the About text and Flippa's vetting block (sold listings keep them); WebFetch truncates before the financials. No listing or sale date on the page or in its JSON-LD, so a figure is undated spend. Search and browse pages are not listing paths.",
+          "probeUrl": "https://flippa.com/12755441-an-all-in-one-saas-school-management-and-administration-system-for-small-private-schools-across-the-us-and-canada-with-online-payments-and-tuition-management",
+          "expect": "Monthly Profit"
         },
         {
-          "url": "https://flippa.com/{id}",
+          "url": "https://app.acquire.com/public/{id}-{slug}",
           "client": "webfetch",
-          "verified": "2026-10-30",
-          "result": "Listing body truncated; financials not visible.",
-          "probeUrl": "https://flippa.com/12300115",
-          "expect": "price",
-          "probeOutcome": "http_403",
-          "probeDetail": "5756B"
+          "verified": "2026-12-05",
+          "result": "A public listing found by WebSearch (site:app.acquire.com {category}). WebFetch shows asking price, TTM revenue and profit, ARR, a customer-count band and the founding date; no listing date. acquire.com/search and acquire.com/marketplace are not listing paths (HTTP 404)."
         }
       ],
-      "notes": "Find acquire.com's real listing path from a search result rather than guessing it. Stated MRR on these sites is seller-reported and unaudited; treat it as a weak spend signal."
+      "notes": "Find listings with WebSearch and fetch the listing page itself; search and browse pages on acquire.com and flippa.com are not listing paths. Stated MRR, profit and subscriber counts are seller-reported and unaudited, and no listing carries a date: treat a figure as weak, undated spend. 2026-12-05: the catalog said blocked while the run log held 4 usable fetches (2026-11-07); the first run of 2026-12-05 read a Flippa listing in full through the fetch helper and an Acquire public listing through WebFetch, so the status is partial (reachable, no dates). A site:microns.io startup-listings search returned no listing pages that day."
     },
     {
       "id": "B6",
