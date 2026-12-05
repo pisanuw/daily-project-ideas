@@ -74,7 +74,7 @@ const INFO_PAGES = [
       },
       {
         heading: 'Cookies and browser storage in the apps',
-        html: `<p>Many apps keep your settings, progress or drafts in your browser's local storage, on your device. Signing in keeps you signed in and keeps a random browser id. Most apps with an AI feature keep your own API key in your browser if you give one. A few apps use cookies: Streak keeps your game and an anonymous player id in a cookie for up to 30 days, and UpvoteMe keeps an anonymous voter id in a cookie for a year so that each person votes once. None of these is used for advertising or to follow you across other sites.</p>`,
+        html: `<p>Many apps keep your settings, progress or drafts in your browser's local storage, on your device. Signing in keeps you signed in and keeps a random browser id. Most apps with an AI feature keep your own API key in your browser if you give one. A few apps use cookies: Streak keeps your game and an anonymous player id in a cookie for up to 30 days, and UpvoteMe keeps an anonymous voter id in a cookie for a year so that each person votes once on each comment. None of these is used for advertising or to follow you across other sites.</p>`,
       },
       {
         heading: 'Signing in',
@@ -83,7 +83,7 @@ const INFO_PAGES = [
       {
         heading: 'AI features',
         html: `<ul>
-            <li>In most apps, your own Anthropic API key stays in your browser and is sent only to Anthropic; nothing reaches us. YPai sends it to its server, which keeps it in memory only, never saves it, and stops using it after 12 hours.</li>
+            <li>In most apps, your own Anthropic API key stays in your browser and is sent only to Anthropic; nothing reaches us. Two apps send it to their own server, which keeps it in memory only and never saves it: YPai, which stops using it after 12 hours, and udebt, which uses it only for a repository analysis you ask for.</li>
             <li>If you use our key, your request goes through our server to Anthropic, and we record how much each request used (tokens and cost) to keep within limits. In most apps you must be signed in for this; a few allow it without signing in. Anthropic handles the request under its own terms.</li>
           </ul>`,
       },
