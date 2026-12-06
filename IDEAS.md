@@ -735,3 +735,8 @@
 | 2026-12-05 | Photo Rosters for Blackbaud Schools | EdTech: K-12 | Multi-week | 17 | provisional |  |
 | 2026-12-05 | Twine Reach Check: find the Harlowe and SugarCube passages and conditions that can never fire | Creative & Prosumer | Multi-week | 17 | provisional |  |
 | 2026-12-05 | Touch Plate Studio: finger-readable emboss moulds and relief plates from artworks, for makers of touch-tour pieces | Accessibility & Compliance | Multi-week | 16 | provisional, wildcard |  |
+| 2026-12-06 | Mileage Gap Check for Freelancers Who Drive to Clients | Small Business Ops | Multi-week | 20 | provisional |  |
+| 2026-12-06 | Licence and Takedown Desk for 3D Model Designers | Creative & Prosumer | Multi-week | 19 | provisional |  |
+| 2026-12-06 | Pay-at-Pickup Pre-Order Board for Square Bakeries | Small Business Ops | Multi-week | 18 | provisional |  |
+| 2026-12-06 | Date Puzzle Workshop: design a calendar puzzle, prove every date solves, and tune its difficulty before you cut | Creative & Prosumer | Multi-week | 20 | provisional |  |
+| 2026-12-06 | Statement Keeper: An ACCESSIBILITY.md Tested-With List That Stays True Every Release | Developer Tool | Multi-week | 17 | provisional, wildcard |  |

@@ -1,0 +1,1732 @@
+{
+  "date": "2026-12-06",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Mileage Gap Check for Freelancers Who Drive to Clients",
+      "slug": "mileage-gap-check",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "The freelancer keeps a year of tracker trips, confirmed proposals and dismissed gaps in one saved log and comes back to it every week.",
+          "connected": "Reads the calendar's private ICS address and imports the tracker app's CSV export (MileIQ, Driversnote, TripLog, Hurdlr, Everlance); exports a year-end log as CSV and PDF.",
+          "unattended": "A weekly scheduled job reads the calendar feed and emails 'this week: 5 client appointments, 2 with no logged trip' with one-click confirm links.",
+          "engine": "Matches each in-person appointment to tracker trips by date, time window and geocoded distance from the trip's end point, routes the missing legs from the previous stop or home base, and applies the year's IRS or HMRC per-mile rate."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One upload, one gap list",
+          "delivers": "Sign in, paste the calendar's private ICS address, upload one MileIQ CSV export, and see the client appointments that have no matching trip.",
+          "acceptance": "A seeded calendar with 10 in-person events and an export missing 3 of them shows exactly those 3 gaps; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Routed proposals",
+          "delivers": "For each gap, a proposed trip from the previous stop or home base with routed miles; confirm, edit or dismiss it.",
+          "acceptance": "Proposals for a 5-stop sample day match hand-checked routed distances within 2%; confirmed trips survive sign-out and sign-in with source 'calendar, confirmed on <date>'."
+        },
+        {
+          "n": 3,
+          "title": "More trackers and event filters",
+          "delivers": "Import Driversnote, TripLog, Hurdlr and Everlance exports; skip events with a video link or no address and list 'no address' events separately.",
+          "acceptance": "One sample export per tracker imports with no lost rows; video-call events never appear as gaps."
+        },
+        {
+          "n": 4,
+          "title": "Weekly gap email",
+          "delivers": "A Monday job reads the calendar feed and emails last week's unmatched appointments with routed miles, confirm links and a reminder to upload the week's export.",
+          "acceptance": "A seeded week with 2 appointments and 0 trips sends exactly one email listing both; a fully matched week sends none unless the user asked for a 'no gaps' note."
+        },
+        {
+          "n": 5,
+          "title": "Year-end log",
+          "delivers": "One merged log of tracker trips and confirmed proposals, each marked with its source and confirmation date, totalled at the year's IRS or HMRC rate, as CSV and PDF.",
+          "acceptance": "The export lists date, destination, business purpose, miles and source for every trip, and its totals match a hand-worked sample year."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README with the record-keeping caveats, phone layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs sign-in to year-end export; axe reports no serious issues; the email renders on a phone."
+        }
+      ],
+      "gateGap": {
+        "missing": [
+          "total 20 is below 22"
+        ],
+        "closedBy": "The validation test, with a 'which mileage app do you use' question added: 10 or more price-button clicks at $29 a year, at least half of sign-ups from appointment-based work and most on trackers other than Driversnote would raise reachability to 4 (total 21); reaching 22 also needs evidence that the weekly check stays unserved for those trackers' users, for example no tracker shipping a stopped-tracking warning by the time of the test."
+      },
+      "summary": "For freelancers who drive to client appointments and pay for a mileage tracker app: each week it checks the calendar against the tracker's log and flags the client visits with no logged trip, while the day is still easy to confirm.",
+      "public": {
+        "summary": "Checks your calendar against your mileage app every week and tells you which client visits it failed to record.",
+        "problem": "You pay for a mileage app and assume it is logging every drive to a client. Then an update or a phone setting quietly switches it off, and you find out months later when the log is short. Rebuilding those drives from memory at tax time is slow, and a record made long after the fact carries less weight.",
+        "forWhom": "Photographers, tutors, consultants, cleaners, mobile trades and other self-employed people who drive to client appointments and claim business mileage.",
+        "benefits": [
+          "Find out within a week when your mileage app stops recording, as long as you upload that week's trips",
+          "Add a missed client trip in one click, with the distance worked out for you",
+          "Keep a weekly mileage record instead of rebuilding a year at tax time",
+          "Hand your accountant one complete year-end log that shows where each trip came from"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Paid mileage trackers stop recording without telling the owner, and the owner finds the hole months later. Hurdlr users write 'I lose months of mileage' when the app shuts off (2026-11-07) and 'App just stops tracking and I have no way of getting back the miles' (2026-10-03); a Driversnote subscriber says that after OS or app updates it stops and does 'not give any notifications that it has stopped' (2026-09-25), and another lost 'a week worth' of tracks after an update changed permissions (2026-10-19); MileIQ reviewers report 'Stopped tracking miles' and a first business trip that 'didn't record' (2026-11-30 to 2026-12-02). Their client appointments were in the calendar the whole time, but nothing compares the two until tax time.",
+      "description": "The freelancer pastes their calendar's private ICS address and uploads their tracker app's CSV export. The app picks out in-person appointments (events with an address and no video link), matches each one to a logged trip by date, time and place, and lists the appointments with no trip, each with a proposed drive from the previous stop and its routed miles to confirm, edit or dismiss. Every Monday a scheduled job reads the calendar and emails last week's unmatched appointments, so a silent tracker failure is caught within days, and a weekly log is what IRS Publication 463 treats as timely kept. At year end it exports one merged log, every trip marked as tracker-recorded or calendar-confirmed with the date it was confirmed.",
+      "targetCustomer": "Self-employed people whose business drives are client appointments in their calendar (photographers, in-home tutors, consultants, cleaners, mobile trades) and who log business miles with MileIQ, Hurdlr, TripLog or Everlance and can export their trips. Not Driversnote users, whose app already runs a calendar comparison on request, and not gig drivers, whose trips are not appointments. Fit with this lens is unconfirmed: no complaint reviewer named a trade, and the only reviewers who named their work were rideshare and delivery drivers.",
+      "buyer": "The freelancer, by card, as a small deductible business expense; the same budget that already pays for the tracker app.",
+      "whyNow": "MileIQ reviewers report renewals rising to $139.99 a year in late 2026 and some say they are switching trackers mid-year (https://itunes.apple.com/us/rss/customerreviews/page=1/id=578830929/sortby=mostrecent/json, 2026-11-21 to 2026-12-03); Driversnote's AI-assistant connector shows trackers starting to compare calendars with logs, but only on request and only for its own users (https://www.driversnote.com/connector/import); and the 2026 tax year closes this month, so a weekly check from January keeps the 2027 log timely under Publication 463.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=951737201/sortby=mostrecent/json",
+          "source": "itunes.apple.com",
+          "author": "posters A, B, D and F, Hurdlr users (F: paid subscriber; A, B, D: roles not stated)",
+          "date": "2026-11-07",
+          "kind": "complaint",
+          "summary": "Hurdlr App Store reviews (1 and 2 stars): 'I lose months of mileage' when the app shuts off (A, 2 stars, 2026-11-07), auto tracking does not track consistently (B, 2026-10-12), 'App just stops tracking and I have no way of getting back the miles' (D, 2026-10-03), paid but automatic tracking never worked (F, 2026-07-29)."
+        },
+        {
+          "url": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=578830929/sortby=mostrecent/json",
+          "source": "itunes.apple.com",
+          "author": "posters G to K, MileIQ users (J: paid subscriber; K: paying customer facing a renewal; others: roles not stated)",
+          "date": "2026-12-02",
+          "kind": "complaint",
+          "summary": "MileIQ App Store reviews: 'Stopped tracking miles' under the title 'Not notified not on' (G, 2026-12-02), 'completely misses short drives' (H, 2026-12-01), 'My first business trip didn't record' (I, 2026-11-30), the paid version is inaccurate (J, 2026-11-25); a 3-star reviewer's renewal rose from $89.99 to $139.99 (K, 2026-12-03), and 8 of the 12 one-star reviews from 2026-11-21 to 2026-12-02 are about that price rise."
+        },
+        {
+          "url": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=924418916/sortby=mostrecent/json",
+          "source": "itunes.apple.com",
+          "author": "posters L to P, Driversnote users (L and P: paying subscribers; others: roles not stated)",
+          "date": "2026-11-04",
+          "kind": "complaint",
+          "summary": "Driversnote App Store reviews, mostly 3 and 4 stars: stops after OS or app updates and does 'not give any notifications that it has stopped', on a subscription (L, 3 stars, 2026-09-25); an update changed permissions and lost 'a week worth' of tracks (M, 4 stars, 2026-10-19); 'doesn't always track my trips' (N, 3 stars, 2026-11-04); the app would not open, 'I miss miles' (O, 2 stars, 2026-10-07)."
+        },
+        {
+          "url": "https://itunes.apple.com/search?term=self%20employed%20tax%20mileage%20expenses&entity=software&country=us&limit=12",
+          "source": "itunes.apple.com",
+          "author": "vendor listings (App Store search results)",
+          "date": "2026-12-05",
+          "kind": "spend",
+          "summary": "Hurdlr's listing (21,166 ratings, version released 2026-12-05) sells premium at '$9.99 a month or $99.99 a year'; MileIQ has 117,118 ratings; Shoeboxed sells mileage tracking from $9 a month."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Driversnote AI-assistant connector",
+          "url": "https://www.driversnote.com/connector/import",
+          "price": "A Driversnote plan ($14.00 a month or $150.00 a year, https://apps.apple.com/app/mileage-tracker-by-driversnote/id924418916) plus a general AI assistant's plan where the assistant requires one (https://www.driversnote.com/connector/setup); the connector's own plan unknown",
+          "gap": "Compares the calendar with the trip log and adds missed client visits when the user asks, and imports MileIQ, Everlance and TripLog exports with duplicates flagged; but it runs only on request, only inside Driversnote, and needs an AI assistant with calendar access: no weekly unattended check or email."
+        },
+        {
+          "name": "Calendar Mapper (Google Workspace add-on, Sheets Help)",
+          "url": "https://workspace.google.com/marketplace/app/calendar_mapper_%E2%80%93_mileage_logs_from_your/139330383191",
+          "price": "$18 per year after a 7-day trial; teams $59 or $149 per year",
+          "gap": "Builds the whole log from the calendar (26K+ installs, scheduled auto-updates) but never reads a tracker's log, so unscheduled drives are missing and nothing flags a tracker that stopped."
+        },
+        {
+          "name": "SheetMiles (Google Sheets add-on)",
+          "url": "https://workspace.google.com/marketplace/app/sheetmiles/257793983286",
+          "price": "$19.99 per year or $1.99 per month after a 14-day trial",
+          "gap": "Calendar-to-log with a monthly email of last month's log; no comparison with a tracker export and no gap flag."
+        },
+        {
+          "name": "Mileage Log (Google Workspace add-on, This is Air, LLC)",
+          "url": "https://workspace.google.com/marketplace/app/mileage_log/997942722044",
+          "price": "free up to 10 events; paid price unknown",
+          "gap": "Calendar-to-log with filtering of virtual events; no tracker comparison, no gap flag, no scheduled email."
+        },
+        {
+          "name": "TripLog calendar import",
+          "url": "https://help.triplog.net/en/articles/5464564-google-outlook-calendar-integration",
+          "price": "unknown",
+          "gap": "Inside TripLog only: the user manually imports chosen meetings to recreate forgotten trips; it does not flag meetings with no trip."
+        },
+        {
+          "name": "Hurdlr calendar linking",
+          "url": "https://university.hurdlr.com/en/articles/5677210-adding-mileage-notes-and-calendar-events",
+          "price": "$9.99 a month or $99.99 a year for premium (App Store listing)",
+          "gap": "Its help page (dated 2023-11-14) says only that users can attach calendar events to trip details; nothing flags events with no trip, and Hurdlr users are the ones losing months of trips."
+        },
+        {
+          "name": "Mileage Quest",
+          "url": "https://apps.apple.com/us/app/mileage-quest/id1598488909",
+          "price": "$19.95 a month or $214.99 a year (in-app purchases)",
+          "gap": "A full tracker that imports past trips from the calendar; using it means switching trackers at $214.99 a year, and it does not check another tracker's log."
+        },
+        {
+          "name": "MileageWise",
+          "url": "https://mileagewise.com/pricing-mileage-tracker/",
+          "price": "tracker plans $8.99 a month, $69.99 a year or $179.99 lifetime; Past Mileage Log (Timeline import) plans unknown",
+          "gap": "Imports other trackers' exports and fills gaps with an 'AI Wizard' from client addresses and recurring trips, plus Google Timeline import; no calendar matching found and no weekly check, and trips generated from patterns rather than a dated record sit uneasily with Publication 463's rule against approximated or estimated amounts."
+        },
+        {
+          "name": "MileIQ, Driversnote, Everlance (the trackers themselves)",
+          "url": "https://itunes.apple.com/search?term=self%20employed%20tax%20mileage%20expenses&entity=software&country=us&limit=12",
+          "price": "Driversnote $14.00 a month or $150.00 a year (App Store in-app purchases); MileIQ reported by reviewers at $139.99 a year; TripLog's free Basic plan tracks automatically but CSV and PDF reports are Premium; Everlance unknown",
+          "gap": "They are the source of the silent failures; none sends a weekly warning when its log has no trip for a calendar appointment. Everlance has 53,989 ratings and MileIQ 117,118 (App Store search)."
+        },
+        {
+          "name": "Google Maps Timeline export (free path)",
+          "url": "https://mileagewise.com/",
+          "price": "free",
+          "gap": "History now lives on the phone and 'can disappear when you switch devices' (vendor statement, not checked on a Google page); it records places, not business purpose, and needs a tool to turn it into a log."
+        }
+      ],
+      "keyFeatures": [
+        "Calendar plus tracker reconciliation: in-person appointments with no matching logged trip",
+        "Proposed missing trips with routed miles from the previous stop, to confirm, edit or dismiss",
+        "Weekly 'appointments with no trip' email, from the calendar feed plus that week's uploaded tracker export",
+        "Imports for the main trackers' exports (MileIQ first)",
+        "Year-end merged log with each trip's source and confirmation date, at the IRS or HMRC rate"
+      ],
+      "mvpScope": {
+        "features": [
+          "Sign-in, private ICS calendar address and MileIQ CSV import (TripLog and Hurdlr next, once their export formats are confirmed on real files)",
+          "Appointment-to-trip matcher and gap list",
+          "Routed proposals with confirm, edit, dismiss",
+          "Weekly gap email",
+          "Year-end CSV log with source and confirmation date"
+        ],
+        "outOfScope": [
+          "Google or Outlook OAuth calendar connection (the private ICS address avoids it)",
+          "Live GPS tracking or a phone app",
+          "Automatic pulls from tracker APIs and inbound email parsing of tracker reports",
+          "Google Timeline import",
+          "Tax filing or advice"
+        ],
+        "buildEstimate": "6 build days, about 2 weeks elapsed"
+      },
+      "techStack": "React + Vite + Tailwind static front end; Supabase for sign-in and per-user tables (appointments, trips, gaps, confirmations); backend-hub on Render to fetch ICS feeds and call a geocoding and routing API on a capped key; a weekly scheduled job; transactional email.",
+      "pricing": {
+        "model": "Per-user subscription with a free first check of the last three months",
+        "pricePoint": "$29 a year, or $3.99 a month",
+        "rationale": "Above the calendar-only add-ons ($18 to $19.99 a year) because it checks the tracker the user already pays for, and well under the trackers ($99.99 a year for Hurdlr premium; $139.99 reported for MileIQ), whose price rises are the top 1-star complaint."
+      },
+      "revenueSketch": "Estimate only: 300 paying freelancers x $29 a year = $8,700 a year, assuming tax-season search brings about 30,000 visitors over two seasons and 1% convert; no part of this is validated.",
+      "distribution": "Self-serve: a free 'find my missed client trips' check found through search from January to April, when people look for lost mileage (validated first with a small search-ad test); later a Google Workspace Marketplace listing, where a calendar mileage tool (Calendar Mapper) shows 26K+ installs, subject to Google's listing review. Freelancer, photographer and tutor communities: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page describing the weekly gap check, with a $29-a-year price button and a waitlist form that asks one question (what you drive for: photography, tutoring, consulting, trades, cleaning, rideshare or delivery, other), plus about $150 of search ads in January 2027 on queries such as 'mileage tracker stopped tracking', 'MileIQ missed trips' and 'lost mileage log'. No outreach and no posts anywhere, and never to app-store reviewers.",
+        "successCriteria": "From 500 or more visitors in three weeks: 25 or more waitlist sign-ups, 10 or more price-button clicks, and at least half of sign-ups from appointment-based work rather than rideshare or delivery.",
+        "cost": "About 4 hours and $150 in ads."
+      },
+      "moat": "Thin. The per-tracker export parsers, a matcher tuned on real exports and the saved year log take work; but Driversnote already runs the calendar comparison on request and TripLog and Driversnote import other trackers' logs, so any tracker vendor could add a weekly check.",
+      "compliance": [
+        "IRS (US): Publication 463 (2025) says a log kept weekly that accounts for the week's use is a timely kept record, that a timely record has more value than a statement prepared later, and 'You can't deduct amounts that you approximate or estimate' (https://irs.gov/pub/irs-pdf/p463.pdf). Proposed trips must stay proposals until the user confirms them, every trip keeps its source and confirmation date, and the product must never promise that a reconstructed log will be accepted. The free first check of the last three months produces a record made later, not a timely one: under Publication 463's 'What if I Have Incomplete Records?' it rests on the user's own written statement plus supporting evidence, and the product must label it so; routed distance is consistent with Publication 463's sales-route example.",
+        "HMRC (UK): BIM75005 (updated 4 August 2026) requires that 'a contemporaneous record of business mileage is maintained to support any claim using the flat rate' (55p a mile for the first 10,000 miles in 2026-27) (https://www.gov.uk/hmrc-internal-manuals/business-income-manual/bim75005). Same labelling, no promise of acceptance.",
+        "Privacy (GDPR and UK GDPR for UK users; US state privacy laws): home and client addresses and appointment times are personal data, including the freelancer's clients' data. Store only the date, time and location of in-person events, not titles or attendees; encrypt the ICS address; delete on request; publish a privacy notice.",
+        "Not tax advice: say so on every export and suggest the user's accountant reviews the year-end log.",
+        "Accessibility: WCAG 2.2 AA for the web app and the weekly email."
+      ],
+      "risks": [
+        {
+          "risk": "Lens fit is unproven: no complaint reviewer named a trade, and many tracker users are gig drivers whose trips are not calendar appointments.",
+          "mitigation": "The validation form's one question measures the share of appointment-based buyers before any build; copy targets appointment work only."
+        },
+        {
+          "risk": "A tracker vendor already does part of this: Driversnote's AI-assistant connector compares the calendar with the trip log on request, and TripLog imports calendar meetings.",
+          "mitigation": "Serve users who stay on MileIQ, Hurdlr, TripLog or Everlance with an unattended weekly check and email; drop Driversnote users from the target."
+        },
+        {
+          "risk": "The weekly check needs the tracker's export, users will not upload one every week, and exports may sit behind paid tiers (TripLog's CSV and PDF reports are Premium; Hurdlr's CSV mileage export is unconfirmed).",
+          "mitigation": "The weekly email lists last week's appointments with routed miles so the user can compare against the tracker app in a minute; a monthly upload still catches a silent stop within weeks; inbound import of emailed reports later."
+        },
+        {
+          "risk": "Calendar events lack addresses or use client names instead of addresses.",
+          "mitigation": "List 'no address' events separately and let the user save client addresses once."
+        },
+        {
+          "risk": "Price resistance: 8 of MileIQ's 12 one-star reviews from 2026-11-21 to 2026-12-02 are about the renewal rising to $139.99, and some reviewers are moving to TripLog.",
+          "mitigation": "A low annual price and a free first check of the last three months."
+        },
+        {
+          "risk": "Geocoding and routing API costs on the owner's key.",
+          "mitigation": "Cache routes per address pair and cap calls per user per month."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 4,
+        "reachability": 3,
+        "competitiveGap": 1,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 20
+      },
+      "scoreRationale": {
+        "pain": "Multiple independent complaints within 90 days on three apps' review pages that the tracker stops silently or misses trips (https://itunes.apple.com/us/rss/customerreviews/page=1/id=578830929/sortby=mostrecent/json, https://itunes.apple.com/us/rss/customerreviews/page=1/id=951737201/sortby=mostrecent/json, https://itunes.apple.com/us/rss/customerreviews/page=1/id=924418916/sortby=mostrecent/json); held at 4, not 5, because no reviewer names a trade in this lens and the Driversnote complaints are 2 to 4 star reviews.",
+        "willingnessToPay": "Paid apps with many reviews whose 1 and 2 star reviews complain about exactly this gap (MileIQ, 117,118 ratings; Hurdlr at $99.99 a year, https://itunes.apple.com/search?term=self%20employed%20tax%20mileage%20expenses&entity=software&country=us&limit=12); not 5 because nobody pays for a gap check today (the freelancer.com spend search found no job for it) and price rises are the top complaint.",
+        "reachability": "Self-serve only: search in tax season and a Workspace Marketplace listing, where a calendar mileage tool shows 26K+ installs (https://workspace.google.com/marketplace/app/calendar_mapper_%E2%80%93_mileage_logs_from_your/139330383191); no community rule checked and the owner's stated network does not include these buyers.",
+        "competitiveGap": "Driversnote's AI-assistant connector already compares the calendar with the trip log on request and imports other trackers' exports (https://www.driversnote.com/connector/import), calendar-to-log add-ons cost $18 to $19.99 a year (https://workspace.google.com/marketplace/app/sheetmiles/257793983286) and TripLog imports calendar meetings by hand (https://help.triplog.net/en/articles/5464564-google-outlook-calendar-integration); only an unattended weekly check for users of other trackers is unserved.",
+        "feasibility": "ICS parsing, CSV parsers, a matcher, routing via backend-hub, a weekly job and email fit about 6 build days on the platform; trackers do export (MileageWise imports MileIQ, Driversnote, Everlance, TripLog and Stride exports, https://mileagewise.com/), but each format must be checked on real files.",
+        "complianceBurden": "Personal location data and tax record rules: the product must label proposals and never promise acceptance (https://irs.gov/pub/irs-pdf/p463.pdf, https://www.gov.uk/hmrc-internal-manuals/business-income-manual/bim75005); no minors, no institutional contracts."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "competitiveGap drops from 2 to 1 and the total from 21 to 20: Driversnote's AI-assistant connector already compares the calendar with the trip log when the user asks and adds the missed client visits once approved, and imports MileIQ, Everlance and TripLog exports (https://www.driversnote.com/connector/import), and TripLog imports MileIQ CSV reports (https://help.triplog.net/en/articles/10562054-importing-mileiq-trips), so the idea is re-scoped to an unattended weekly check for appointment-based freelancers who stay on MileIQ, Hurdlr, TripLog or Everlance. No free or cheap tool flags appointments with no trip: Calendar Mapper never reads a tracker, TripLog's calendar import is manual, Hurdlr only attaches events to logged trips, and mileME only sets a trip's purpose. pain 4 and willingnessToPay 4 hold on the 1 and 2 star MileIQ and Hurdlr reviews, but the Driversnote complaints are 2 to 4 star reviews, 8 of MileIQ's 12 one-star reviews in the window are about price, the only reviewers who name their work are rideshare and delivery drivers, and TripLog keeps CSV export behind Premium (https://apps.apple.com/us/app/id585918522?l=en-us). complianceBurden holds at 4 (Publication 463 treats a weekly log as timely; HMRC BIM75005 verified)."
+      },
+      "inspiredBy": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=951737201/sortby=mostrecent/json"
+    },
+    {
+      "n": 2,
+      "title": "Licence and Takedown Desk for 3D Model Designers",
+      "slug": "licence-and-takedown-desk-for-3d-model-designers",
+      "category": "Creative & Prosumer",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "The designer keeps a saved catalogue of models with proof of authorship, a case history per copied listing, and a register of licence holders, and returns to it for each new copy or licence.",
+          "connected": "Imports the designer's licence holders from a CSV exported from Patreon, MakerWorld or their own records, and formats each report packet for the marketplace's own report form (Temu, eBay VERO, Amazon, AliExpress, OLX, Etsy).",
+          "unattended": "A scheduled job emails the designer when a removed listing is due for a re-check and when a licence is about to lapse.",
+          "engine": "Per-marketplace packet rules (what Temu, eBay VERO, Amazon, AliExpress, OLX and Etsy each ask for), repeat-offender matching by marketplace, seller ID and listing ID, and licence status worked out from tiers and lapse dates in the register.",
+          "shared": "The designer issues each licensee a licence certificate (PDF) that the licensed seller can show to buyers and marketplaces."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One model, one case",
+          "delivers": "Sign in, add a model with its original URL, upload date and images, and log one copied listing with marketplace, seller, listing URL and date.",
+          "acceptance": "A signed-in user saves a model and a linked case; both survive sign-out and sign-in; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Infringer log and repeat offenders",
+          "delivers": "Cases keyed by marketplace and seller with status (found, reported, complaint number, removed, back up), and a view that groups repeat sellers across models.",
+          "acceptance": "Three seeded cases for one seller on two models appear as one repeat offender; a status change is kept with its date."
+        },
+        {
+          "n": 3,
+          "title": "Report packets",
+          "delivers": "A copy-ready packet per marketplace (Temu, eBay VERO, Amazon, AliExpress, OLX, Etsy) with proof links, upload dates and earlier complaint numbers, plus a link to that marketplace's own form; a note to check MakerWorld Copyright Support for MakerWorld Exclusive models.",
+          "acceptance": "Each of the six packets renders every required field from a seeded case, and a second case against the same seller cites the first complaint number."
+        },
+        {
+          "n": 4,
+          "title": "Private licence register",
+          "delivers": "Import licence holders from a CSV, issue a licence certificate (PDF) per licensee, and see a warning before a packet names a seller who matches a current licensee.",
+          "acceptance": "A CSV of 30 licensees imports with no lost rows; a certificate renders with the licensee's details; reporting a seller who matches a current licensee raises a warning."
+        },
+        {
+          "n": 5,
+          "title": "Reminders",
+          "delivers": "A scheduled job emails the designer when a removed listing is due for a re-check and when a licence is about to lapse.",
+          "acceptance": "A seeded case due for re-check and a licence lapsing in 7 days each produce exactly one email; nothing is sent for closed cases."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Designer-facing README, phone layout, keyboard and screen-reader pass, data export and delete, walkthrough test.",
+          "acceptance": "A walkthrough test runs sign-in to packet to verify page; axe reports no serious issues; export returns every row the user owns."
+        }
+      ],
+      "gateGap": {
+        "missing": [
+          "total 19 is below 22"
+        ],
+        "closedBy": "The price button and waitlist in validationTest: 10 or more price clicks and 5 or more designer sign-ups from paid search in three weeks would support reachability 4 and competitiveGap 4, and shipping the re-scoped MVP (no Patreon sync, no public verify page) in about 7 build days would restore feasibility 4, for a total of 22."
+      },
+      "summary": "For independent 3D model designers who sell commercial licences: one place to keep proof of authorship, log every copied listing and report, build each marketplace's report from saved facts, and give licensed sellers a page that proves their licence.",
+      "public": {
+        "summary": "Keep proof of your designs, a record of every copied listing and report, and a page that shows which sellers hold your commercial licence.",
+        "problem": "You find prints of your model listed by a stranger on a big marketplace or a local classifieds site, report it, and later find it listed again or copied with small changes. Each site has its own report form and asks for proof of ownership in its own way, and you keep the record of what you reported in your head or a spreadsheet. Meanwhile, when a seller uses your design, you have to check by hand whether they hold your commercial licence before you report them.",
+        "forWhom": "Independent 3D model designers who sell files and commercial licences to people who print and sell their models.",
+        "benefits": [
+          "Proof that you designed it, ready for any report in a minute",
+          "Every copied listing, report and outcome in one place",
+          "Repeat copycats spotted across sites",
+          "A warning before you report someone who holds your licence",
+          "A reminder before a licence lapses or a removed listing needs checking again"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Designers find their models resold on Temu, OLX, eBay and Etsy ('I also had several people selling prints of my models or even the STLs on etsy'), report each listing through that marketplace's own form, and keep no shared record of what they reported; eBay's VERO needs proof of ownership and removal only takes down a listing, which can be uploaded again, and another designer says takedowns are followed by reposts or small changes. Commercial licences add a second question: a seller with another name may be licensed, a forum member warns that only 'the affected people know who has purchased a license from them', and a designer who sells licences says it is hard to tell.",
+      "description": "A self-serve desk for a designer's own records. Each model gets a proof record (original URL, upload date, images). Each copied listing becomes a case keyed by marketplace, seller and listing ID, with complaint numbers, outcomes and a re-check date, so repeat sellers show up across models. For each case the desk builds a copy-ready packet in the shape that marketplace's own form asks for, citing earlier complaint numbers; the designer files it themselves. A private licence register, imported from a CSV of licence holders (exported from Patreon, MakerWorld or the designer's own records), warns before a packet names a current licensee, issues a licence certificate the designer can send to each licensee, and emails before a licence lapses. A public verify page and a live Patreon sync are later phases. It never watches marketplaces with bots, files on anyone's behalf or gives legal advice.",
+      "targetCustomer": "Independent 3D model designers, solo or two to three people, who sell paid models and commercial licences on Patreon, MakerWorld, Thangs, Printables, Cults or their own shop, and whose models are copied onto marketplaces; especially those whose models are not MakerWorld Exclusives or who do not meet MakerWorld Copyright Support's follower threshold.",
+      "buyer": "The designer, by personal or business card, from model and licence income.",
+      "whyNow": "Designers on the MakerWorld forum reported copies on Temu (2026-09-22), OLX and Etsy (2026-10-15/16) and eBay (2026-11-01). MakerWorld's free Copyright Support, in beta since 2026-02-04 and opened to creators with 300+ followers on 2026-07-23 (current threshold unknown), covers only MakerWorld Exclusive models; and Etsy's rule since mid-2025 that 3D-printed goods must be designed by the seller (Tom's Hardware, 12 July 2025) means licensed print sellers work on other marketplaces and their own shops.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://forum.bambulab.com/t/261094.json",
+          "source": "forum.bambulab.com",
+          "author": "poster A (designer); poster B (designer)",
+          "date": "2026-10-15",
+          "kind": "complaint",
+          "summary": "Poster A found one of their designs sold by a seller on OLX in Poland, alongside other users' designs and photos; poster B (2026-10-16) has had several people sell prints of their models, or the STLs, on Etsy."
+        },
+        {
+          "url": "https://forum.bambulab.com/t/260102.json",
+          "source": "forum.bambulab.com",
+          "author": "poster C (designer)",
+          "date": "2026-09-22",
+          "kind": "complaint",
+          "summary": "Poster C's model was copied and sold on Temu and removed the same day after one report, and a copy on a model-sharing site came down after poster C contacted its administrator (poster C lets people sell their models if they ask first); in replies, poster E says takedowns are the creator's burden and cost, and poster M (2026-09-27) says takedowns are followed by reposts or small changes and that 'The dirty aspect of posting designs is finding those that abuse the system'."
+        },
+        {
+          "url": "https://forum.bambulab.com/t/261886.json",
+          "source": "forum.bambulab.com",
+          "author": "poster D (designer); the thread was opened by a buyer",
+          "date": "2026-11-01",
+          "kind": "complaint",
+          "summary": "A buyer opened the thread about an eBay seller reselling forum users' models; poster D says 'Unfortunately there is no way to stop it' and that a hosting company passed their DMCA takedown to a seller, who replied with 'a thinly veiled legal threat' but did not contest it; poster F says eBay VERO needs proof of ownership and removal only takes down a listing, which can be re-uploaded; poster G cautions against accusing sellers because 'the affected people know who has purchased a license from them'."
+        },
+        {
+          "url": "https://forum.bambulab.com/t/259324.json",
+          "source": "forum.bambulab.com",
+          "author": "poster H (designer)",
+          "date": "2026-09-05",
+          "kind": "complaint",
+          "summary": "Poster H wants automated reverse-image searches of their models to find unlicensed sales; replies point to a paid brand-protection service (BrandShield), DIY scripts and manual checks, and warn that no tool is accurate enough for automatic takedowns."
+        },
+        {
+          "url": "https://forum.bambulab.com/t/257561.json",
+          "source": "forum.bambulab.com",
+          "author": "poster J (designer who sells commercial licences)",
+          "date": "2026-08-05",
+          "kind": "complaint",
+          "summary": "Asked how anyone knows a seller has not already bought a licence (poster I), poster J says it is hard to tell and suggests requiring attribution; no list of licensed sellers is mentioned."
+        },
+        {
+          "url": "https://forum.bambulab.com/t/257525.json",
+          "source": "forum.bambulab.com",
+          "author": "poster J (designer who sells commercial licences)",
+          "date": "2026-08-06",
+          "kind": "spend",
+          "summary": "Licensees pay designers for commercial licences: poster J sells a MakerWorld Commercial License Membership at $12.69 a month (about $9 net) to 22 subscribers and donates the proceeds, saying '22 commercial subscribers, that is really all I want to deal with' and 'keep it simple, for my own sanity'; poster L describes tiers for in-person sales, online sales and photo use. This is the licence income the tool would be paid from, and a counter-signal on willingness to pay, not spending on enforcement."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "MakerWorld Copyright Support (Creator Copyright Protection Program)",
+          "url": "https://forum.bambulab.com/t/257010.json",
+          "price": "Free (\"all costs incurred in this process is covered by MakerWorld\")",
+          "gap": "Only MakerWorld Exclusive original models, creators with 300+ followers (2026-07-23; later lowered, current figure unknown), ID documents required (a designer objected on GDPR grounds), beta; a partner agency files for the designer, so there is no licence register and no record for models on Printables, Thangs, Cults or Patreon."
+        },
+        {
+          "name": "Cult Shield",
+          "url": "https://cultshield.pages.dev",
+          "price": "$50/month Basic (1 platform, up to 10 takedowns), $100/month Pro (3 platforms, 30), $200/month Shield (unlimited, repeat-offender tracking)",
+          "gap": "Done-for-you agency at $600 a year or more that files as the designer's authorized representative and says it is not a law firm; its $200 Shield tier already sells repeat-offender tracking and daily monitoring; no licence register; a 2025 copyright line, a contact email on another domain, Stripe checkout links and no customers, testimonials or address shown."
+        },
+        {
+          "name": "BrandShield (recommended by a forum poster)",
+          "url": "https://forum.bambulab.com/t/259324.json",
+          "price": "unknown",
+          "gap": "Brand-protection service built for brands; the same poster warns results need manual checking; no licence register for designers."
+        },
+        {
+          "name": "CopyrightShark",
+          "url": "https://topai.tools/t/copyrightshark",
+          "price": "unknown (search snippets conflict; page not fetched)",
+          "gap": "Aimed at creators' leaked content and search removals; no sign of per-marketplace packets for physical prints or a licence register."
+        },
+        {
+          "name": "MyMiniFactory Premium Merchant",
+          "url": "https://www.tomshardware.com/3d-printing/myminifactory-swoops-on-etsy-3d-printing-controversy-new-premium-merchant-program-will-let-anyone-sell-physical-3d-prints-on-its-platform-for-a-small-monthly-fee",
+          "price": "$25/month, paid by the seller (article of 12 July 2025)",
+          "gap": "Verifies only licences bought through MyMiniFactory's Tribes system; licences sold on Patreon, Thangs, Printables or MakerWorld are not covered, and it gives the designer no takedown record."
+        },
+        {
+          "name": "MakerWorld Commercial License Membership",
+          "url": "https://blog.bambulab.com/empowering-our-creators-with-new-commercial-license-membership",
+          "price": "Creators set $3 to $300 a month; MakerWorld takes 10% plus payment fees",
+          "gap": "A channel for selling licences (creators need at least 200 followers and 600 prints; PayPal is the only payment method); search results, not verified on a page, say licensees get a licence approval PDF as proof while the membership is active, so MakerWorld may already give its own licensees free proof; it covers only licences sold on MakerWorld and keeps no takedown record."
+        },
+        {
+          "name": "Thangs creator protection",
+          "url": "https://thangs.com/resources/help-center-articles/what-does-thangs-do-to-protect-a-creator-from-file-theft",
+          "price": "unknown (no fee stated)",
+          "gap": "Removes copies on Thangs itself but says it cannot request takedowns on outside platforms; no licence-holder registry is described."
+        },
+        {
+          "name": "Spreadsheet plus each marketplace's own report form and a seller-contact template",
+          "url": "https://forum.bambulab.com/t/260102.json",
+          "price": "Free",
+          "gap": "Works at low volume, and a designer's free public list of approved sellers already covers the basic licence-check job; but there are no packets in each form's shape, no cross-marketplace repeat-seller view and no re-check or lapse reminders."
+        }
+      ],
+      "keyFeatures": [
+        "Proof record per model: original URL, upload date, images and design files' dates",
+        "Infringer log keyed by marketplace, seller and listing ID, with complaint numbers, outcomes and a repeat-offender view",
+        "Per-marketplace report packets that cite earlier complaint numbers, for the designer to file through each marketplace's own form",
+        "Private licence register from a CSV, with licence certificates",
+        "Warning before a packet names a current licensee",
+        "Email reminders for listings due for a re-check and licences about to lapse"
+      ],
+      "mvpScope": {
+        "features": [
+          "Model proof records",
+          "Infringer log with repeat-offender view",
+          "Packets for Temu, eBay VERO, Amazon, AliExpress, OLX and Etsy",
+          "Private licence register by hand or CSV, with certificates and a warning before a packet names a licensee",
+          "Re-check and lapse reminders by email"
+        ],
+        "outOfScope": [
+          "Automatic monitoring or scraping of any marketplace",
+          "Filing reports on the designer's behalf",
+          "Legal advice, letters from lawyers, or counter-notice handling",
+          "Public lists of alleged infringers",
+          "Public licence verify pages (a later phase, with a licensee consent step, after checking MakerWorld's licence proof and designers' own approved-merchant lists)",
+          "Live Patreon sync (a later phase: Patreon's member API is early-access, and its data terms must be read first)"
+        ],
+        "buildEstimate": "2 to 3 weeks"
+      },
+      "techStack": "React + Vite + Tailwind front end; Supabase (sign-in, Postgres with row-level security, storage for proof screenshots); scheduled jobs and transactional email for reminders; certificates generated as PDF in the browser. No LLM. A later Patreon sync would add a backend-hub endpoint for the OAuth token exchange.",
+      "pricing": {
+        "model": "Per-designer subscription, with a free tier of 3 models and 10 cases",
+        "pricePoint": "$9 a month or $79 a year",
+        "rationale": "Well below Cult Shield's $50-a-month entry tier for a self-serve tool, and about one licensee's monthly net at the $12.69 licence price a designer reported; that designer's wish to keep things simple is a reason to test the price before building."
+      },
+      "revenueSketch": "Estimate only: 150 paying designers x $9 a month = $1,350 MRR; assumes about 2% of 7,500 visitors over a year from search and community posts reach a paid plan. None of these numbers was measured.",
+      "distribution": "Self-serve: free public guides for 'how to report a copied 3D model on Temu / eBay / Amazon / Etsy', each with the packet builder for one listing and no sign-in, found through search; licence verify pages that licensees link from their shops, each carrying a small 'make your own' link. Communities: the MakerWorld/Bambu Lab forum (forum.bambulab.com), rule unknown: check before posting; Printables and Thangs communities, rule unknown: check before posting; Patreon creator communities, rule unknown: check before posting. Never post in the evidence threads.",
+      "validationTest": {
+        "method": "Landing page with a free, no-sign-in packet builder for one copied listing (Temu, eBay, Amazon, AliExpress, OLX, Etsy) and a '$9 a month: licence register, verify pages and case history' button leading to a waitlist; drive traffic with a $100 search-ad test on phrases such as 'report stolen 3D model Temu', 'eBay VERO 3D print' and 'verify commercial license 3D print'. No outreach, and no contact with anyone in the evidence.",
+        "successCriteria": "In three weeks: 300 or more visitors, 30 or more packets built, 10 or more price-button clicks and 5 or more waitlist emails from designers.",
+        "cost": "Two days to build the page and one packet template set, plus $100 of search ads."
+      },
+      "moat": "Thin. The per-marketplace packet rules and each designer's growing case history and licence register make switching costly, and every verify page a licensee links from their shop brings in other designers; but MakerWorld could add a licence register and widen its free programme.",
+      "compliance": [
+        "GDPR and UK GDPR: stores licensees' names, emails and shop names and alleged infringers' seller names and IDs; legitimate-interest basis (establishing legal claims), export and delete per user, no ID documents stored, data region stated.",
+        "Defamation: the infringer log stays private to the designer; public pages show only licence status the licensee agreed to show.",
+        "Not legal advice: packets assemble the designer's own facts into each marketplace's fields; the designer confirms ownership and checks the licence register before each packet (a false DMCA notice carries liability under 17 U.S.C. 512(f)); the tool never files.",
+        "Accessibility: WCAG 2.2 AA for the app and the public verify pages.",
+        "Platform terms: no scraping of Temu, Etsy, eBay or Amazon; listings are added by hand or by link. A later Patreon sync would read members through campaigns.members (email needs a separate scope, and members may restrict sharing it); search results say Patreon's Creator Privacy Promise makes the creator a processor of patron data who must destroy it when a membership ends, which would rule out keeping a public 'lapsed' page for a patron who left: read it before building that phase."
+      ],
+      "risks": [
+        {
+          "risk": "MakerWorld opens Copyright Support to all models and creators and adds a licence register.",
+          "mitigation": "Serve designers across Patreon, Thangs, Printables and own shops; log MakerWorld case numbers in the desk rather than compete with the free filing."
+        },
+        {
+          "risk": "A spreadsheet is good enough at low volume.",
+          "mitigation": "Lead with what a sheet cannot do: verify pages for licensees, packets in each form's shape, reminders."
+        },
+        {
+          "risk": "Designers mainly want detection, which the desk will not automate.",
+          "mitigation": "Per-model 'search now' links that open reverse-image and marketplace searches in the designer's own browser, plus a scheduled reminder to check; no bots."
+        },
+        {
+          "risk": "Drift into a legal or filing service.",
+          "mitigation": "Self-serve only; no filing, no advice, plain disclaimers on every packet."
+        },
+        {
+          "risk": "Marketplace report forms change.",
+          "mitigation": "Quarterly check of each packet template against the marketplace's own form; templates are data, not code."
+        },
+        {
+          "risk": "Payment evidence is one agency's price page with unknown traction.",
+          "mitigation": "The validation test's price button measures willingness to pay before the build."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 3,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 19
+      },
+      "scoreRationale": {
+        "pain": "Three independent designer complaints within 90 days on different pages (https://forum.bambulab.com/t/261094.json, https://forum.bambulab.com/t/260102.json, https://forum.bambulab.com/t/261886.json); not 5 because they are about the copying itself, poster C's reports worked the same day, and the record-keeping and licence-check parts rest on single replies.",
+        "willingnessToPay": "One paid plan for the task: Cult Shield sells takedowns and repeat-offender tracking to STL designers at $50, $100 and $200 a month (https://cultshield.pages.dev); against it, the one licence-selling designer in the evidence nets about $9 from each of 22 licensees and wants to keep it simple (https://forum.bambulab.com/t/257525.json), and the spend pass on freelancer.com found no designer paying for it.",
+        "reachability": "Self-serve only: designers gather and discuss copies on forum.bambulab.com (https://forum.bambulab.com/t/260102.json) and search for how to report on each marketplace; that forum's promotion rule is unknown, and none of the owner's stated network applies.",
+        "competitiveGap": "MakerWorld's free programme files takedowns, but only for MakerWorld Exclusive models from creators with 300+ followers (https://forum.bambulab.com/t/257010.json); Cult Shield is a $50+ agency, and MyMiniFactory verifies only its own licences (https://www.tomshardware.com/3d-printing/myminifactory-swoops-on-etsy-3d-printing-controversy-new-premium-merchant-program-will-let-anyone-sell-physical-3d-prints-on-its-platform-for-a-small-monthly-fee), leaving a self-serve log and cross-platform licence register open.",
+        "feasibility": "Sign-in, tables, packet templates, a CSV licence register, reminders and email fit the platform with no scraping (listings added by hand, as in https://forum.bambulab.com/t/261886.json), but the build is 2 to 3 weeks, six marketplace packet templates need researching and upkeep, and Patreon's member API is early-access (http://docs.patreon.com/#api), so the live sync is deferred.",
+        "complianceBurden": "Personal data of licensees and alleged infringers (GDPR), defamation risk if logs were public, and a duty to stay out of legal advice; a designer objected to ID requirements on GDPR grounds (https://forum.bambulab.com/t/257010.json)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "feasibility drops from 4 to 3 and the total from 20 to 19: the draft's own build estimate is 2 to 3 weeks, the public verify page had no licensee consent step, six marketplace forms need researching and upkeep, and Patreon's member API is early-access (http://docs.patreon.com/#api); the idea is re-scoped to a cross-marketplace case log and packet builder with a private CSV licence register, with the verify page and Patreon sync moved to later phases. Re-reading the threads confirmed independent copying complaints within 90 days (https://forum.bambulab.com/t/261094.json, https://forum.bambulab.com/t/260102.json, https://forum.bambulab.com/t/261886.json), but poster C's copies came down the same day after one request each, the 261886 opener is a buyer, and no item shows a designer losing complaint numbers or a licensee being questioned; a reply on 260102 says copies come back with small changes. No free tool keeps a cross-marketplace log and licence register: MakerWorld Copyright Support is free but limited to Exclusive models, asks for ID and is in beta (https://forum.bambulab.com/t/257010.json), and Cult Shield (https://cultshield.pages.dev) is a $50-to-$200 agency with no visible customers. willingnessToPay 3 holds only on the letter of the calibration: the one licence-selling designer in the evidence nets about $9 from each of 22 licensees and wants to keep it simple (https://forum.bambulab.com/t/257525.json)."
+      },
+      "inspiredBy": "https://forum.bambulab.com/t/261094.json"
+    },
+    {
+      "n": 3,
+      "title": "Pay-at-Pickup Pre-Order Board for Square Bakeries",
+      "slug": "pay-at-pickup-pre-order-board-for-square-bakeries",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": true,
+        "notes": {
+          "stateful": "The shop keeps its pre-orders, customers and pickup history in the app and comes back to the board every day.",
+          "connected": "Connects to the seller's Square account with their own sign-in: reads the item library, customers and paid pickup orders, and writes each pay-at-pickup pre-order into Square as an unpaid invoice that staff charge at the till.",
+          "unattended": "Square payment and cancellation events update the board with nobody touching it; a scheduled job emails the owner the day's board and bake list each morning, sends optional day-before reminders and refreshes the Square connection before it lapses.",
+          "shared": "Counter staff take the orders, the baker works from the bake list, the owner reads the morning email, and customers receive the reminder."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One pre-order into Square, unpaid",
+          "delivers": "The owner signs in and connects a Square sandbox account; staff pick two items, enter a customer phone number and a pickup date and time; the app writes an open order and an unpaid invoice titled with the pickup time and due that day, and the pre-order shows on a plain board.",
+          "acceptance": "The invoice appears in the sandbox seller's Invoices list as unpaid with the pickup title and due date, and can be paid from the sandbox; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Counter and phone order form",
+          "delivers": "A fast form built from the Square item library with variations, modifiers, quantities and a note (for example the writing on a cake); customer lookup or creation by phone number; taxes applied explicitly from each item's tax settings, because an invoiced order cannot auto-apply taxes.",
+          "acceptance": "For 10 seeded carts the invoice totals match Square's own checkout totals to the cent; a customer is created only when the phone number is new."
+        },
+        {
+          "n": 3,
+          "title": "Pickup board",
+          "delivers": "Every upcoming pickup in date and time order, unpaid invoice pre-orders next to paid scheduled pickup orders read from Square, with Today, Tomorrow and Week views and unpaid, paid, picked-up and cancelled status.",
+          "acceptance": "With 20 seeded unpaid and 20 paid pickup orders the board lists all 40 in pickup-time order; a paid pickup order made on the POS appears within 5 minutes."
+        },
+        {
+          "n": 4,
+          "title": "Bake list per day",
+          "delivers": "For any pickup day, totals by item and variation across unpaid invoice pre-orders and paid pickup orders together, with each order's note, ready to print.",
+          "acceptance": "For 40 seeded orders the item totals match a hand count, and the list prints on one Letter or A4 page."
+        },
+        {
+          "n": 5,
+          "title": "Payment and change sync",
+          "delivers": "Invoice payments, cancellations and order updates made in Square change the board by themselves; a Picked up button; a Paid at the till as a normal sale action that cancels the invoice so the sale is not counted twice.",
+          "acceptance": "Paying a sandbox invoice marks it paid on the board within 1 minute; cancelling it in Square removes it from the bake list; a connection older than 25 days is refreshed."
+        },
+        {
+          "n": 6,
+          "title": "Morning email and reminders",
+          "delivers": "A morning email to the owner with the day's pickups and bake list, and an optional reminder email to each customer with an email address the day before pickup.",
+          "acceptance": "A scheduled run sends exactly one reminder per order due tomorrow and none for paid-and-collected orders; the owner email lists the same orders as the board."
+        },
+        {
+          "n": 7,
+          "title": "Polish",
+          "delivers": "Business-owner README (including how to charge an invoice at the till in services mode (standard mode unconfirmed), or in the free Square Invoices app on the same iPad in other modes), iPad layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs connect, take order, board, bake list, pay, picked up; axe reports no serious issues at iPad width."
+        }
+      ],
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4"
+        ],
+        "closedBy": "The search-ad landing-page test in validationTest, plus new complaints from distinct Square bakeries within 90 days: pain 4 from those complaints, willingnessToPay 4 from at least 5 price-button clicks with half of sign-ups having tried invoices or named tickets, reachability 3 and competitiveGap 3 from that test, for a total of 22."
+      },
+      "summary": "For Square bakeries and cake shops that take phone and counter pre-orders paid at pickup: those orders go into Square as invoices staff can charge at the till, listed in pickup-time order next to paid pickups and counted together in each day's bake list.",
+      "public": {
+        "summary": "One board of every pre-order you have taken, in pickup-time order, that your staff can charge at the counter when the customer arrives.",
+        "problem": "You take cake and holiday orders over the phone and at the counter, and many customers pay when they pick up. Your till will only schedule an order if it is paid now, so the unpaid ones end up as named tabs, notes or a paper book, and nobody can see at a glance what is due next. On the day, someone counts how many of each item to bake by going through the orders one by one.",
+        "forWhom": "Owners of bakeries and cake shops that run their counter on Square and let customers pay at pickup.",
+        "benefits": [
+          "See every pickup for today, tomorrow and the week in time order",
+          "Charge a pre-order at the counter in a few taps, with no card numbers typed in",
+          "Know exactly how many of each item to bake for each day",
+          "Stop losing phone orders on scraps of paper",
+          "Customers get a reminder the day before"
+        ]
+      },
+      "problemStatement": "A bakery owner on Square takes pre-orders at the counter and by phone, and 'Many pay when they pick up.' A pre-order entered on the POS 'will not show when the order is due'; an unpaid scheduled order made in the Virtual Terminal shows the due date, but 'YOU CANNOT PAY THROUGH THE POS SYSTEM', so staff 'MANUALLY ENTER THE CARD INFO'; and the list of unpaid orders 'just lists the name of the order and the amount', not when it is due (2026-11-16 and 2026-11-17). Other Square sellers hand-write 'unpaid' on phone-order dockets 'so it prompts the counter to take the payment when the customer arrives' (2026-06-10), ask to create pre-orders at the POS before payment with a pickup date (a retailer, 2026-07-18), and say taking payment on an order needs the Virtual Terminal on a computer (a bike shop, 2026-06-09). Peers work around it with open tickets named by date or invoices with the pickup date in the title.",
+      "description": "A pickup board for the counter. Staff take a phone or counter pre-order in one form built from the shop's Square item library, with the customer's phone number and the pickup date and time; the app writes it into Square as an open order with an unpaid invoice titled with the pickup time and due that day, so staff charge it at the till under Invoices (or in the free Square Invoices app on the same iPad) when the customer arrives. The board lists every upcoming pickup by date and time, unpaid pre-orders next to paid scheduled pickup orders read from Square, and counts the unpaid pre-orders together with paid pickups in each day's bake list (a bake list of paid pickups alone is already free elsewhere). Payments and cancellations made in Square update the board by themselves, the owner gets the day's board and bake list by email each morning, and customers with an email address get a reminder the day before.",
+      "targetCustomer": "Owners and counter staff of one-location bakeries, cake shops and pie shops on Square (services mode, standard mode unconfirmed, or any mode with the free Square Invoices app on the counter iPad) that take phone and counter pre-orders for a later pickup and let customers pay at pickup. Shops that take payment when the order is placed are already served by Square's scheduled pickup orders and are not the target. Other counter shops that hold phone orders unpaid until pickup are a secondary segment.",
+      "buyer": "The shop owner, from the shop's revenue, on a card.",
+      "whyNow": "Square's POS schedule flow ends in Charge, so a pay-at-pickup pre-order cannot be scheduled on the till (a bakery owner, 2026-11-16, repeating a 2025 request; unpaid Virtual Terminal orders cannot be paid on the POS); Square's What's New posts read this run (Volumes 7, 10, 12 and 14 to 18, July to December 2026) add nothing for unpaid scheduled orders; a developer-forum reply written as Square (2026-05-07, role not shown) says unpaid orders created through the API do not appear on the POS, which leaves invoices as the documented route. The holiday season concentrates phone and counter pre-orders.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20author.id%2C%20depth%2C%20topic.id%20FROM%20messages%20WHERE%20topic.id%20IN%20%28%27852862%27%2C%27852863%27%29%20ORDER%20BY%20post_time%20ASC%20LIMIT%2010",
+          "source": "community.squareup.com",
+          "author": "poster A (bakery owner); replies poster B (another bakery), poster C (community regular), poster D (seller, business not stated)",
+          "date": "2026-11-16",
+          "kind": "complaint",
+          "summary": "Bakery owner: POS-entered pre-orders show no due date, unpaid Virtual Terminal scheduled orders cannot be paid on the POS so cards are keyed by hand, and the unpaid list shows only name and amount; on 2026-11-17 adds that many customers pay at pickup so Order Manager (pay now) does not help. The same owner raised the missing POS scheduling on 2025-11-06 and has kept pre-orders on saved tickets since. Replies: B pays at order and is fine with Order Manager; C (2026-11-18) suggests open tickets named by pickup date; D (2026-11-18) suggests invoices with the pickup date in the title; the owner did not reply to either workaround."
+        },
+        {
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20subject%2C%20body%2C%20post_time%2C%20author.id%2C%20depth%2C%20view_href%2C%20board.id%20FROM%20messages%20WHERE%20topic.id%20%3D%20%27844519%27%20ORDER%20BY%20post_time%20ASC%20LIMIT%2010",
+          "source": "community.squareup.com",
+          "author": "poster E (seller taking phone orders on printed dockets; business type not stated)",
+          "date": "2026-06-10",
+          "kind": "complaint",
+          "summary": "Feature request 'Phone orders show Unpaid': staff hand-write 'unpaid' on phone-order dockets so the counter takes payment when the customer collects. No replies."
+        },
+        {
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20subject%2C%20body%2C%20post_time%2C%20author.id%2C%20depth%2C%20view_href%2C%20board.id%20FROM%20messages%20WHERE%20topic.id%20%3D%20%27846509%27%20ORDER%20BY%20post_time%20ASC%20LIMIT%2010",
+          "source": "community.squareup.com",
+          "author": "poster F (retail shop selling physical goods)",
+          "date": "2026-07-18",
+          "kind": "complaint",
+          "summary": "Feature request: customers phone to have products set aside for pickup in days; wants staff to create the pre-order at the POS before payment, with a pickup date and contact note, and stock held. No replies."
+        },
+        {
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20subject%2C%20body%2C%20post_time%2C%20author.id%2C%20depth%2C%20topic.id%20FROM%20messages%20WHERE%20topic.id%20IN%20%28%27846509%27%2C%27844519%27%2C%27848658%27%2C%27844467%27%2C%27846232%27%29%20ORDER%20BY%20post_time%20ASC%20LIMIT%2040",
+          "source": "community.squareup.com",
+          "author": "poster G (bike shop owner)",
+          "date": "2026-06-09",
+          "kind": "complaint",
+          "summary": "Square Order Feature Upgrade? (topic 844467): an order's customer or pickup date cannot be edited after creation, and taking payment on an order needs the Virtual Terminal on a computer instead of the POS. Same mechanism, different trade."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Square Invoices paid at the POS (peer workaround)",
+          "url": "https://squareup.com/help/us/en/article/8508-accept-payment-for-an-invoice",
+          "price": "Included on Square Free, Plus and Premium and Square Invoices Free and Plus (plans as named on the page); processing rate not read: unknown",
+          "gap": "Gives one list of unpaid pre-orders that staff can charge at the till, but the payment steps name only services mode (standard mode unconfirmed) or the separate Square Invoices app (https://squareup.com/help/us/en/article/5781); the pickup time lives only in a typed title, due dates carry no time, invoices never sit next to paid pickup orders, and there is no bake list by day. This is the free path the product automates."
+        },
+        {
+          "name": "CafeKit",
+          "url": "https://cafekit.io/square-pos-bakery-add-on",
+          "price": "Free early access (no paid plan listed)",
+          "gap": "Connects to Square read-only and totals preorder counts by item for each pickup day, with CSV export (updated 2026-11-27); it does not mention unpaid orders, invoices or open tickets, so phone and counter orders paid at pickup stay outside its bake list."
+        },
+        {
+          "name": "Square Order Manager scheduled pickup on the POS",
+          "url": "https://squareup.com/help/us/en/article/6679-orders-in-square-pos-setup-guide",
+          "price": "unknown (part of Square POS; the page names no plan)",
+          "gap": "The POS schedule flow continues to Charge, so the order must be paid when it is taken; Order Manager sorts by fulfillment time only for orders that reach it (https://squareup.com/help/article/6923). Serves shops that take payment up front, not pay-at-pickup."
+        },
+        {
+          "name": "Open tickets named by pickup date (peer workaround)",
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20author.id%2C%20depth%2C%20topic.id%20FROM%20messages%20WHERE%20topic.id%20IN%20%28%27852862%27%2C%27852863%27%29%20ORDER%20BY%20post_time%20ASC%20LIMIT%2010",
+          "price": "Free",
+          "gap": "Unpaid until pickup and sortable by name, but depends on staff typing the same date format every time, has no due-date field, no bake totals and no reminder; a developer-forum reply written as Square (role not shown) says unpaid orders created through the API do not appear on the POS (https://developer.squareup.com/forums/t/inquiry-creating-unpaid-orders-in-square-pos/26028.md), so no app can feed this list."
+        },
+        {
+          "name": "Square Virtual Terminal scheduled orders",
+          "url": "https://squareup.com/help/us/en/article/6679-orders-in-square-pos-setup-guide",
+          "price": "unknown (keyed-card rate not read)",
+          "gap": "Shows the due date on an unpaid order, but per the bakery owner it cannot be paid on the POS, so the card is keyed by hand on a computer."
+        },
+        {
+          "name": "Bakesy",
+          "url": "https://apps.apple.com/us/app/id1515139393",
+          "price": "Free; Bakesy Membership $9.99 and Premium $17.99, month-to-month after a free trial; 4.9 from 7.5K ratings; version 3.4.6 dated Nov 19",
+          "gap": "A separate order book for home bakers (calendar and list by due date, payments by cash, Venmo, Zelle, PayPal); names no Square or POS connection, so a shop rings every order up again at the till."
+        },
+        {
+          "name": "Per Diem",
+          "url": "https://www.tryperdiem.com/post/how-bakery-ordering-app-simplifies-custom-cake-orders",
+          "price": "unknown",
+          "gap": "Online ordering whose orders 'appear within your Square dashboard', with payment at order; tells bakeries to redirect phone requests to the app; no pay-at-pickup or staff-entered orders."
+        },
+        {
+          "name": "CakeBoss",
+          "url": "https://www.capterra.com/p/127935/CakeBoss/",
+          "price": "unknown (directory not fetched)",
+          "gap": "Bakery order and pricing software; a search summary of forum posts says bakers found such tools do not integrate with Square; not verified this run."
+        },
+        {
+          "name": "BakeSmart",
+          "url": "https://www.capterra.com/p/190556/BakeSmart/",
+          "price": "unknown (directory not fetched)",
+          "gap": "A bakery order and POS system that would replace Square rather than add to it; not verified this run."
+        },
+        {
+          "name": "Paper order book, Google Sheet or a form feeding a sheet",
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20subject%2C%20body%2C%20post_time%2C%20author.id%2C%20depth%2C%20view_href%2C%20board.id%20FROM%20messages%20WHERE%20topic.id%20%3D%20%27844519%27%20ORDER%20BY%20post_time%20ASC%20LIMIT%2010",
+          "price": "Free",
+          "gap": "Keeps pickup dates in a staff list but outside the till: the order is rung up again at pickup, totals are counted by hand, and nothing updates when the customer pays."
+        }
+      ],
+      "keyFeatures": [
+        "One-screen counter and phone order form from the Square item library, with pickup date and time and a note",
+        "Each pre-order written into Square as an unpaid invoice titled with the pickup time, chargeable at the till",
+        "Pickup board in date and time order, with unpaid pre-orders next to paid scheduled pickup orders",
+        "Bake list per pickup day that counts unpaid invoice pre-orders together with paid pickups, ready to print",
+        "Board updates itself when an invoice is paid or cancelled in Square",
+        "Morning email to the owner and optional day-before reminder email to customers"
+      ],
+      "mvpScope": {
+        "features": [
+          "Connect Square and take a pre-order that becomes an unpaid invoice with the pickup date and time",
+          "Pickup board across unpaid invoice pre-orders and paid pickup orders",
+          "Bake list per day",
+          "Payment and cancellation sync from Square",
+          "Morning email to the owner"
+        ],
+        "outOfScope": [
+          "SMS reminders",
+          "Deposits and scheduled part payments",
+          "Online ordering by customers (the Holiday Pre-Order Page's job)",
+          "Kitchen printer and kitchen display routing",
+          "Custom cake design forms with photos",
+          "Toast, Clover and Shopify",
+          "More than one location"
+        ],
+        "buildEstimate": "7 build days"
+      },
+      "techStack": "React + Vite + Tailwind static front end; the shared Supabase project for sign-in and per-app tables (shops, pre-orders, customers, board status); backend-hub on Render for the Square OAuth token exchange, Orders, Invoices, Catalog and Customers API calls and Square webhooks; the platform's transactional email; a platform scheduled job for the morning email, reminders and token refresh. No LLM.",
+      "pricing": {
+        "model": "Flat monthly subscription per location, with a free trial",
+        "pricePoint": "$12/month per location, 14-day free trial",
+        "rationale": "The free invoice and open-ticket workarounds set a low ceiling, and Bakesy's memberships are $9.99 and $17.99 for a separate order book; $12 matches the sibling Holiday Pre-Order Page, so both could later sell as one plan."
+      },
+      "revenueSketch": "Estimate, not a forecast: 40 one-location Square bakeries x $12/month = $480 MRR after a year, assuming about 6,000 ad and search visitors, 2% starting a trial and a third of trials paying. Small on its own; its value is as a shop-window build and as the counter-side companion to the Holiday Pre-Order Page.",
+      "distribution": "Self-serve only. Square's App Marketplace has paused new listings (Square staff, 2026-10-01: 'we have currently paused onboarding new apps/partners for listing on the Square App Marketplace', https://developer.squareup.com/forums/t/listing-square-apps-marketplace/28043), though staff say developers can keep using Square's APIs, and sellers connect through Square's standard OAuth. The Square Seller Community's Code of Conduct says 'Don't promote your own products or services unprompted.' and 'Unsolicited private messages are a direct violation of this policy.' (https://community.squareup.com/t5/Community-Resources/Square-Community-Code-of-Conduct/ta-p/723469), and the community is read-only while it moves to a new platform, so no posting there. First 10 customers: Google search ads and a free how-to page ('How to take pay-at-pickup pre-orders on Square') on searches such as 'Square pre-order pay at pickup', 'Square unpaid scheduled order' and 'Square phone orders pickup date', timed before Christmas, Valentine's Day, Easter and Mother's Day; cross-sell from the Holiday Pre-Order Page if that is built. Facebook groups for bakery owners: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A one-page landing page with the free how-to guide (how to take pay-at-pickup pre-orders on Square with invoices or named tickets) and a mock of the pickup board and bake list, with a 'Get early access' form that asks which Square mode the counter runs, how many phone and counter pre-orders a week the shop takes, what share pay at pickup, and what they use now (invoices, named tickets, Virtual Terminal, paper, a sheet, another app). A $12/month price button leads to a 'not open yet' note. Drive it with about $150 of Google search ads on the searches in distribution for three weeks. The ads and page say the tool is independent and not made by Square. No outreach to anyone and no posting in the Square community.",
+        "successCriteria": "From about 300 visitors in three weeks: at least 15 sign-ups that say they take pay-at-pickup pre-orders on Square, at least 5 price-button clicks, and at least half of sign-ups saying they already tried invoices or named tickets and still want the board.",
+        "cost": "About one day to build the page and guide and set up ads, plus about $150 in ad spend."
+      },
+      "moat": "Thin. The value is knowing Square's quirks: invoices are the only documented route to an unpaid pre-order that staff can charge at the till, the POS takes invoice payments only in standard or services mode, invoiced orders cannot auto-apply taxes or pricing rules, and paid pickup orders and invoices live in separate lists. Saved order and customer history adds some switching cost. Square can close the gap at any time by bringing back an unpaid Schedule option on the POS.",
+      "compliance": [
+        "Payments and PCI: the app never sees card data; payment is taken on Square hardware, Tap to Pay or Square's invoice page.",
+        "Consumer data: stores the shop's customers' names, phone numbers and emails; needs a privacy policy, deletion when a shop disconnects, and no marketing use.",
+        "Email: reminders are transactional (about an order the customer placed); SMS is out of scope because texting needs recorded consent under US rules.",
+        "Square developer terms and OAuth: tokens encrypted at rest on the backend and refreshed before expiry; request only items read, customers read and write, orders read and write, invoices read and write.",
+        "Sales tax: taxes come from the seller's own Square item tax settings, added explicitly to each invoiced order; the app sets no rates.",
+        "Accessibility: the staff screens should meet WCAG 2.2 AA (keyboard, contrast, screen reader), since counter staff may rely on them.",
+        "GDPR and UK GDPR: not in scope for US shops; applies if UK, Irish or EU shops join (one evidence poster writes in Commonwealth English)."
+      ],
+      "risks": [
+        {
+          "risk": "The free workarounds (an invoice with the pickup date in the title, or open tickets named by date) are good enough for most shops.",
+          "mitigation": "Run the landing-page test first and ask what they use now; build only if at least half of sign-ups have tried a workaround and still want the board and bake list."
+        },
+        {
+          "risk": "Square's help names only services mode (standard mode unconfirmed) or the free Square Invoices app for charging an invoice at the counter; bakeries on other modes must open the Invoices app on the same iPad.",
+          "mitigation": "Check the shop's mode at onboarding, show the right path in the README and on the board, and test both paths in milestone 7."
+        },
+        {
+          "risk": "Square restores an unpaid Schedule option on the POS or ships pay-later pickup orders.",
+          "mitigation": "Watch Square's monthly product updates; the board and bake list across paid and unpaid orders still have value, and the code folds into the Holiday Pre-Order Page."
+        },
+        {
+          "risk": "Overlap with the published Holiday Pre-Order Page for the same bakeries; a reviewer may prefer one build.",
+          "mitigation": "That idea lists pay-at-pickup and phone orders as out of scope; share the Square connection and bake-list code, and offer both under one plan."
+        },
+        {
+          "risk": "Double counting when staff ring a normal sale instead of paying the invoice, leaving the invoice open or marked paid as well.",
+          "mitigation": "A 'Paid at the till as a normal sale' action cancels the invoice instead of marking it paid, and the board flags unpaid invoices past their pickup time."
+        },
+        {
+          "risk": "Invoiced orders cannot auto-apply taxes or pricing rules, so totals can differ from the till.",
+          "mitigation": "Apply each item's tax settings explicitly and test totals against Square's own checkout in milestone 2."
+        },
+        {
+          "risk": "Unknown whether an invoiced order can also carry a pickup fulfillment, so it may never appear in Order Manager or reach kitchen printers.",
+          "mitigation": "Keep the pickup time in the app and the invoice title and due date; test a pickup fulfillment on the invoiced order in milestone 1 and drop it if refused."
+        },
+        {
+          "risk": "Invoice payments may cost more than a normal sale (a seller reports an extra fee, unverified, and a seller's card surcharge applies to invoices paid on Point of Sale), and invoices do not reach kitchen display systems.",
+          "mitigation": "State the fee question in the README, let staff ring a normal sale and cancel the invoice instead, and print the bake list rather than relying on kitchen displays."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "One bakery complaint within 90 days (https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20author.id%2C%20depth%2C%20topic.id%20FROM%20messages%20WHERE%20topic.id%20IN%20%28%27852862%27%2C%27852863%27%29%20ORDER%20BY%20post_time%20ASC%20LIMIT%2010), from an owner repeating a 2025 request, plus three older complaints from a phone-order seller, a retailer and a bike shop that drew no replies; nobody reported the free workarounds failing.",
+        "willingnessToPay": "Bakesy sells an order book by due date to home bakers at $9.99 and $17.99 month-to-month, 4.9 from 7.5K ratings (https://apps.apple.com/us/app/id1515139393); nobody was seen paying for the Square-connected version, and the spend pass found no paid job for it.",
+        "reachability": "Self-serve only: Square's App Marketplace has paused new listings (https://developer.squareup.com/forums/t/listing-square-apps-marketplace/28043) and the Square community bans unprompted promotion, leaving search ads and a how-to page; no fit with the owner's stated network.",
+        "competitiveGap": "Square's invoices already give a free list of unpaid pre-orders payable at the till (https://squareup.com/help/us/en/article/8508-accept-payment-for-an-invoice), peers use named open tickets, and CafeKit gives a free bake list from paid Square pickups (https://cafekit.io/square-pos-bakery-add-on); the gap left is unpaid pre-orders staff take, listed in pickup-time order and counted with paid pickups.",
+        "feasibility": "Documented route: an open Orders API order plus an invoice with a due date and SHARE_MANUALLY delivery (https://developer.squareup.com/docs/invoices-api/create-publish-invoices), charged in the POS or Invoices app; OAuth and webhooks on backend-hub, about 7 build days; not 5 because charging works only in some POS modes and the API cannot create unpaid POS orders.",
+        "complianceBurden": "No card data (payment on Square hardware or Tap to Pay, https://squareup.com/help/us/en/article/8508-accept-payment-for-an-invoice); stores the shop's customers' names, phones and emails plus Square tokens; email only, no SMS."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Re-reading the four Square community threads through the LiQL API confirmed four distinct authors and the drafted dates, but the bakery owner behind the only complaint within 90 days had raised the same problem on 2025-11-06 and has kept pre-orders on saved tickets since, the three older items come from other or unstated trades and drew no replies, and nobody reported the two free workarounds failing, so pain falls from 4 to 3 and the total from 19 to 18. The freelancer.com job is a customer-facing online order form that never mentions Square or staff-taken orders, so it was dropped; willingnessToPay stays at 3 only on Bakesy's month-to-month memberships (https://apps.apple.com/us/app/id1515139393). CafeKit (https://cafekit.io/square-pos-bakery-add-on, free early access, updated 2026-11-27) already turns paid Square pickup orders into a free bake list per day, so the gap narrows to unpaid pre-orders that staff take and competitiveGap stays at 2; Square's What's New posts to 2026-12-03 add nothing for unpaid scheduled orders, and the invoice route is documented (https://developer.squareup.com/docs/invoices-api/create-publish-invoices)."
+      },
+      "inspiredBy": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20body%2C%20post_time%2C%20author.id%2C%20depth%2C%20topic.id%20FROM%20messages%20WHERE%20topic.id%20IN%20%28%27852862%27%2C%27852863%27%29%20ORDER%20BY%20post_time%20ASC%20LIMIT%2010"
+    },
+    {
+      "n": 4,
+      "title": "Date Puzzle Workshop: design a calendar puzzle, prove every date solves, and tune its difficulty before you cut",
+      "slug": "date-puzzle-workshop",
+      "category": "Creative & Prosumer",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "fun": true,
+      "topic": "Games & Puzzles",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "The maker keeps saved board designs, piece sets and their per-date results, and comes back to tune new versions.",
+          "connected": "Exports a layered SVG (cut, score and engrave by colour, kerf-adjusted outlines) that opens in the Glowforge app, xTool Studio and LightBurn.",
+          "engine": "An exact-cover search enumerates every tiling once and counts solutions for each of the 366 dates (2,562 with weekdays), and a subset tuner ranks piece sets by their hardest date.",
+          "shared": "The maker publishes a hint page per design with a QR card for the box; the buyer opens it without an account and reveals one piece at a time for today's date."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One board, one date, one solution",
+          "delivers": "Open the page, see a preset month-and-day board with a pentomino set, pick a date and watch the worker draw a solution.",
+          "acceptance": "For three sample dates the drawn tiling covers every cell except the chosen month and day, with each piece used once; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Every date and the difficulty curve",
+          "delivers": "Run an all-dates check that counts solutions per date, charts them and flags any date with no solution.",
+          "acceptance": "Counts for 10 sampled dates match an independent per-date brute-force run; the 366-date sweep for a nine-pentomino board finishes in a desktop browser with a progress bar."
+        },
+        {
+          "n": 3,
+          "title": "Board and piece editor with saved designs",
+          "delivers": "Sign in, draw a board on a grid, label cells with months, days, weekdays or custom words, pick a pentomino or tetromino set or draw custom polyominoes, and save it.",
+          "acceptance": "A saved design with custom labels and two custom pieces survives sign-out and sign-in unchanged, and the all-dates check runs on it."
+        },
+        {
+          "n": 4,
+          "title": "Difficulty tuner",
+          "delivers": "Choose k pieces from a larger set and see the subsets that solve every date, ranked by their hardest and median date.",
+          "acceptance": "On a reduced test board, the listed subsets equal those found by checking every subset with the per-date solver."
+        },
+        {
+          "n": 5,
+          "title": "Cut-file export",
+          "delivers": "Download a layered SVG sized for the material thickness and kerf, with cut, score and engrave colours, engraved labels, and a test-fit coupon.",
+          "acceptance": "Unit tests show each piece outline offset by the set kerf; the exported file opens in Inkscape at the stated dimensions with the three colour layers."
+        },
+        {
+          "n": 6,
+          "title": "Hint pages and QR cards",
+          "delivers": "Publish a design's hint page and print a QR card; a buyer opens it, sees today's date and reveals one piece at a time, or the full solution.",
+          "acceptance": "The QR resolves to the page; the page works signed out; each revealed piece is consistent with a valid solution for that date."
+        },
+        {
+          "n": 7,
+          "title": "Polish",
+          "delivers": "Maker README, phone layout for hint pages, keyboard and screen-reader pass on editor and hint page, walkthrough test.",
+          "acceptance": "A walkthrough test runs sign-in, design, check, export and hint page; axe reports no serious issues; hints have a text description."
+        }
+      ],
+      "gateGap": {
+        "missing": [
+          "total 20 is below 22",
+          "pain 2 is below 4",
+          "willingnessToPay 2 is below 3",
+          "only 1 independent evidence source: poster A opened both threads, and poster B's replies are in poster A's thread"
+        ],
+        "closedBy": "The landing-page test closes the largest gap, demand beyond one designer: 30 sign-ups from distinct makers would show it; the Etsy count addresses willingnessToPay (10 or more file listings with recent reviews would lift it to 3 or 4). As a fun idea it stays provisional unless a second independent maker complaint within 90 days lifts pain to 4 and the total reaches 22."
+      },
+      "summary": "For laser makers who design calendar puzzles to give or sell: draw a board and piece set, check every date in the browser, see a difficulty curve, export a layered cut file, and put a QR hint card in the box.",
+      "public": {
+        "summary": "Design your own calendar puzzle, check that every date can be solved, choose how hard it is, and get a ready-to-cut file and a hint card for the box.",
+        "problem": "You cut a calendar puzzle as a gift or to sell, and only then find out it is too hard for most people, or that some dates may have no answer at all. Making an easier one means trying different piece sets and counting solutions yourself. And when someone gets stuck, you have no simple way to give them a hint for today's date.",
+        "forWhom": "Laser and craft makers who design date puzzles to give as gifts or sell in their shop.",
+        "benefits": [
+          "Know every date works before you cut a single board",
+          "Pick a difficulty people will enjoy rather than give up on",
+          "A ready-to-cut file sized for your material and machine",
+          "A hint card in the box so a stuck player gets help for today",
+          "Keep your designs and try new versions"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "A maker who designed a pentomino calendar puzzle for the Glowforge community wrote their own program to confirm that all 2,562 weekday, month and day combinations can be solved. Players found it much harder than it looks (a maker who cut it for their granddaughters says 'It is really hard'), so the designer made an easier version by counting solutions for every date across piece subsets: 61 nine-piece subsets solve every date, the chosen set averages 241 solutions a date with the hardest dates at 51, and the hardest subset leaves several dates with a single solution. No thread poster asked to design their own board; the replies ask for the file, thank the designer for including a solver, and expect to need the answers. A maker who wants their own board has no tool that checks every date, shows how hard each date is and produces a cut file, and the only help for stuck players is a solver page the designer built for one board.",
+      "description": "A browser workshop for calendar puzzles. The maker draws a board on a square grid, labels cells with months, days, weekdays or custom words, and picks a pentomino or tetromino set or draws custom polyominoes. A solver in a web worker enumerates every tiling once and counts the solutions for each date, charting a difficulty curve and flagging any date with none; a tuner ranks piece subsets by how hard their hardest date is. When the design is right it exports a layered SVG with kerf-adjusted outlines and cut, score and engrave colours, and publishes a hint page with a QR card the seller puts in the box, so a player can reveal one piece at a time for today's date.",
+      "targetCustomer": "Glowforge, xTool and other laser owners (and 3D-print makers) who design calendar and other polyomino puzzles to give or sell: hobby makers, small laser shops and Etsy puzzle sellers.",
+      "buyer": "The maker, on a personal card: a one-time unlock per design for hobbyists, or a small monthly plan for sellers who ship puzzles with hint cards.",
+      "whyNow": "Calendar puzzles are being designed, cut and shared in the Glowforge community now (two threads from 6 November to 4 December 2026 with 538 and 211 views, a request for the file, and replies calling it a Christmas gift); the commercial A-Puzzle-A-Day app was rebuilt about 1 December 2026 with scanning of wooden and acrylic puzzles; and neither laser maker's own software has a date-puzzle tool (Glowforge's design tools of 10 November 2026 have none, and xTool Studio's Puzzle Generator makes image puzzles).",
+      "founderFit": "He teaches CS at a university and ships a web app alone in days; the core is a classic exact-cover search, a standard CS algorithm.",
+      "problemEvidence": [
+        {
+          "url": "https://community.glowforge.com/t/calendar-puzzle/144438.json",
+          "source": "community.glowforge.com",
+          "author": "poster A, hobby laser maker and puzzle designer (opener); poster B, maker who cut it for family (reply)",
+          "date": "2026-11-06",
+          "kind": "complaint",
+          "summary": "Poster A shares a free pentomino calendar puzzle (weekday, month, day) and says they wrote a program to confirm all 2,562 combinations solve; on 2026-12-03 they say solvers find it much harder than it looks, and poster B, who cut it for their granddaughters as the first homeschool task of the day (2026-11-11), says 'It is really hard'."
+        },
+        {
+          "url": "https://community.glowforge.com/t/another-calendar-puzzle/144583.json",
+          "source": "community.glowforge.com",
+          "author": "poster A, hobby laser maker and puzzle designer",
+          "date": "2026-12-02",
+          "kind": "complaint",
+          "summary": "Poster A makes an easier nine-pentomino version because most people found the first very hard and frustrating, choosing the piece subset by counting solutions for all 366 dates (61 subsets work; the chosen set averages 241 a date, minimum 51); poster B says the first was really hard and they will need the answers; another member asks where the file is (2026-12-04)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "The evidence designer's own solver pages (personal GitHub Pages site)",
+          "url": "https://community.glowforge.com/t/another-calendar-puzzle/144583.json",
+          "price": "Free",
+          "gap": "Solves one fixed nine-pentomino month-and-day board, one arrangement at a time; no board or piece editor, no per-date chart and no export. URL of the site itself withheld because it carries a handle; it is linked from this thread."
+        },
+        {
+          "name": "Free custom-polyomino calendar tiling solver (personal GitHub Pages site)",
+          "url": "unknown (withheld: the site's URL carries a person's handle)",
+          "price": "Free",
+          "gap": "Finds and shows one tiling of an arbitrary region with standard or custom pieces; no date labels, no every-date check, no solution counts or difficulty chart, no cut-file export."
+        },
+        {
+          "name": "PolyCruncher (iOS)",
+          "url": "https://apps.apple.com/ly/app/polycruncher/id6526475633",
+          "price": "Free",
+          "gap": "Solves polyomino sets in a user-defined box of any shape; no custom pieces mentioned, no calendar dates, counts or export."
+        },
+        {
+          "name": "A-Puzzle-A-Day app (iOS)",
+          "url": "https://apps.apple.com/mu/app/a-puzzle-a-day/id1633017175",
+          "price": "Free with in-app purchases: 6 hints $0.99, 25 hints $3.99, Collector's edition $11.99",
+          "gap": "A player app for one commercial board and its themed sets, with paid hints; nothing for a maker designing a board, and its hints cover only that product."
+        },
+        {
+          "name": "Daily Calendar Puzzle (iOS)",
+          "url": "https://apps.apple.com/us/app/id1608659506",
+          "price": "Free; Premium $2.99; colour themes $0.99 each",
+          "gap": "A player app for one fixed weekday board (version 2.14.0, 2025-05-02); nothing for a maker designing a board."
+        },
+        {
+          "name": "BurrTools",
+          "url": "http://burrtools.sourceforge.net/",
+          "price": "Free",
+          "gap": "Desktop grid-puzzle solver with solution counts, development halted (0.6.3, 2013-05-09); no batch check over every date and no named cut-file export."
+        },
+        {
+          "name": "Polyform Puzzler",
+          "url": "http://puzzler.sourceforge.net/",
+          "price": "unknown (GPL v2; no price on the page)",
+          "gap": "Python 2 solver library with SVG images, last news 2012, no GUI; no date boards or per-date counts."
+        },
+        {
+          "name": "Free fixed calendar-puzzle files on xTool's Atomm library",
+          "url": "https://www.atomm.com/project/39175-wooden-puzzle-calendar-with-interchangeable-blocks-and-month-display",
+          "price": "Free",
+          "gap": "One fixed design in xTool's format with no solver or solutions (its author is unsure whether they may link to solutions); no way to design or check a new board."
+        },
+        {
+          "name": "xTool Studio Puzzle Generator",
+          "url": "https://support.xtool.com/article/1773",
+          "price": "unknown",
+          "gap": "Added in V1.2.11 (2025-11-26) for image-upload puzzles of various sizes and shapes; no polyomino or date puzzles and no solvability check. xTool's Atomm puzzle hub (https://www.atomm.com/hubs/puzzle) lists seven puzzle and maze generators, none for date or polyomino puzzles."
+        },
+        {
+          "name": "Glowforge design tools (10 November 2026)",
+          "url": "https://community.glowforge.com/t/something-new-and-free-design-tools-like-youve-never-seen-before/144473.json",
+          "price": "Basic tools free; premium price unknown",
+          "gap": "Pen, shapes, trace, offset and templates, with QR codes on the premium tier (price not stated); no puzzle, tiling or date-puzzle tool."
+        },
+        {
+          "name": "Paid calendar-puzzle cut files on Etsy",
+          "url": "https://www.etsy.com/listing/1297649881/daily-calendar-puzzle-puzzle-a-day",
+          "price": "unknown (Etsy returned 403)",
+          "gap": "A fixed design to cut as is; the maker cannot change the board or pieces or know its difficulty per date."
+        }
+      ],
+      "keyFeatures": [
+        "Board editor: square grid, any outline, blocked cells, labels for months, days, weekdays or custom words",
+        "Piece sets: the 12 pentominoes, tetrominoes, or custom polyominoes drawn by hand",
+        "Every-date check in a browser worker, with unsolvable dates flagged",
+        "Difficulty curve: solutions per date charted, easiest and hardest dates listed",
+        "Subset tuner: piece subsets that solve every date, ranked by their hardest date",
+        "Layered SVG export with kerf-adjusted outlines, cut, score and engrave colours, and a test-fit coupon",
+        "Hint page and QR card per design: players reveal one piece at a time for today's date"
+      ],
+      "mvpScope": {
+        "features": [
+          "Board and piece editor with saved designs",
+          "Every-date check and difficulty curve",
+          "Layered, kerf-adjusted SVG export",
+          "One published hint page with a QR card per design"
+        ],
+        "outOfScope": [
+          "Subset tuner beyond choose-k from one set (later)",
+          "Hexagonal or triangular grids",
+          "STL export for 3D printing",
+          "Selling files to other makers or a design gallery",
+          "Automatic layout of labels or decoration art"
+        ],
+        "buildEstimate": "2 to 3 weeks"
+      },
+      "techStack": "React + Vite + Tailwind static front end; TypeScript exact-cover (dancing links) solver in a Web Worker; shared Supabase project for sign-in, saved designs and public reads of published hint pages; SVG and QR generated in the browser.",
+      "pricing": {
+        "model": "Free to design and check; pay to export and publish, per design or monthly for sellers",
+        "pricePoint": "$9 one-time per design (cut-file export and hint page), or $5/month for unlimited designs and hint pages",
+        "rationale": "A hobbyist cutting one gift will not take a subscription, while a seller shipping many boxes will; players already pay $0.99 for 6 hints in the A-Puzzle-A-Day app, and makers buy single calendar-puzzle files on Etsy (prices unknown: Etsy blocked the fetch)."
+      },
+      "revenueSketch": "Estimate, not a forecast: 300 hobby makers unlocking one design a year at $9 ($2,700 a year) plus 60 sellers on the $5 plan ($300 MRR, $3,600 a year) is about $6,300 a year. A fun project and shop-window piece, not a business.",
+      "distribution": "Self-serve. A free every-date checker that makers share; free designs made with it posted in Glowforge's community Free Laser Designs category (rule unknown: check before posting; never in or near the evidence threads) and in xTool's Atomm project library (rule unknown: check before posting); Printables and MakerWorld for 3D-print makers (MakerWorld answered 403; rule unknown: check before posting); each hint-page QR card in a sold box carries a small made-with link; search traffic for calendar puzzle files.",
+      "validationTest": {
+        "method": "No outreach. (1) The owner counts, in an ordinary browser, Etsy listings of calendar-puzzle cut files and of finished calendar puzzles, noting review counts and the newest review dates (Etsy blocked automated fetches in this run). (2) A one-page site with a working every-date checker for one preset board, a design-your-own waitlist and a '$9 export this design' price button, promoted by a $60 search-ad test on calendar puzzle svg, puzzle a day laser file and pentomino calendar puzzle. It does not post in or reply to the evidence threads or contact their posters.",
+        "successCriteria": "Go if, within three weeks, 400 ad visitors yield at least 30 waitlist sign-ups and 10 price-button clicks, and the Etsy count finds at least 10 calendar-puzzle file listings with reviews dated within 90 days.",
+        "cost": "About 1 day to build the page and preset checker, $60 in ads, 1 hour for the Etsy count."
+      },
+      "moat": "Modest. The every-date counting engine, the subset tuner and kerf-correct export are a few weeks of careful work, and hint cards in buyers' boxes keep sellers on the tool; but a capable hobbyist has already built the counting for one board, so speed and polish are the main defence.",
+      "compliance": [
+        "Privacy and GDPR: maker accounts hold an email and saved designs; a privacy notice and account deletion.",
+        "Children: hint pages may be used by children (one maker cut the puzzle for grandchildren as a homeschool activity); they need no sign-in and set no tracking, so no personal data is collected from players.",
+        "Accessibility: WCAG 2.2 AA on the hint page (a text description of each hint, not only a picture) and keyboard use of the editor.",
+        "Trade names and copies: A-Puzzle-A-Day is a commercial product's name (sold by Maths Gear, https://mathsgear.co.uk/collections/puzzles/products/a-puzzle-a-day, with no trade-mark or design-right statement on the page, so registration is unknown); the tool, its title and its presets should not use the name or copy that board, and its terms should bar hint pages for copies of commercial boards, with a takedown route."
+      ],
+      "risks": [
+        {
+          "risk": "Appetite comes from one designer and the players in that designer's threads; most makers may just want a free file.",
+          "mitigation": "Free design and check; charge only for export and hint pages; run the validation test before building."
+        },
+        {
+          "risk": "The evidence designer or another hobbyist releases a free general designer.",
+          "mitigation": "Ship export and hint cards, which a solver page lacks; keep the price low."
+        },
+        {
+          "risk": "Weekday boards with 10 pieces have many solutions, and subset sweeps multiply the work; a browser sweep may be slow.",
+          "mitigation": "Enumerate tilings once for all dates, cap per-date counts for the curve, show progress, and move large subset sweeps to a backend-hub job if needed."
+        },
+        {
+          "risk": "Kerf differs by machine and material, so pieces fit too tight or loose.",
+          "mitigation": "Export a test-fit coupon and keep a per-material kerf setting."
+        },
+        {
+          "risk": "Makers copy a commercial board layout and name.",
+          "mitigation": "Ship no commercial layout or name; presets are original boards."
+        },
+        {
+          "risk": "Makers already cut look-alikes of the commercial board, and users could rebuild it in the editor and sell it with hosted hint pages.",
+          "mitigation": "Terms of use bar hint pages for copies of commercial boards, with a takedown route; presets are original boards only."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 4,
+        "feasibility": 4,
+        "complianceBurden": 5,
+        "total": 20
+      },
+      "scoreRationale": {
+        "pain": "One designer (poster A) reworked their puzzle after players found it very hard and frustrating and counted per-date solutions themselves; the only other voice is a player-maker in the same designer's threads, https://community.glowforge.com/t/another-calendar-puzzle/144583.json",
+        "willingnessToPay": "Spend pass found no paid job (4 unrelated freelancer.com projects since 2026-09-07, https://www.freelancer.com/api/projects/0.1/projects/all/?query=calendar%20puzzle&limit=15&full_description=true&from_time=1788739200); only players pay, for hints on one commercial board (https://apps.apple.com/mu/app/a-puzzle-a-day/id1633017175), and Etsy file listings could not be read.",
+        "reachability": "Self-serve only, through laser makers' free-design channels such as Glowforge's Free Laser Designs category (538 views, https://community.glowforge.com/t/calendar-puzzle/144438.json) and xTool's Atomm library; promotion rules unknown and no stated owner network fits.",
+        "competitiveGap": "Free solvers cover one fixed board or a single tiling of a custom region (https://apps.apple.com/ly/app/polycruncher/id6526475633, http://burrtools.sourceforge.net/) and neither laser maker's software has a date-puzzle tool (https://community.glowforge.com/t/something-new-and-free-design-tools-like-youve-never-seen-before/144473.json); not 5 because one hobbyist already built per-date counting for their own board.",
+        "feasibility": "Per-date counting is tractable: the designer swept 366 dates for nine pentominoes (88,290 solutions, https://community.glowforge.com/t/another-calendar-puzzle/144583.json), and the commercial 8-piece board's 24,405 dated solutions were counted with an exact-cover routine (https://archive.bridgesmathart.org/2024/bridges2024-587.pdf); weekday boards, subset tuning and kerf-correct export make it 2 to 3 weeks, not 7 days.",
+        "complianceBurden": "Maker accounts hold only an email and designs; hint pages need no sign-in or tracking even when children use them (a maker cut one for grandchildren, https://community.glowforge.com/t/calendar-puzzle/144438.json)."
+      },
+      "review": {
+        "verdict": "pass",
+        "findings": "No free tool does the whole job: a custom-polyomino web solver finds one tiling with no dates, counts or export, a college pentomino solver counts solutions on a custom board but only for the full 12-piece set, and player apps cover one fixed board (https://apps.apple.com/us/app/id1608659506); xTool's Atomm puzzle hub (https://www.atomm.com/hubs/puzzle) and Glowforge's 10 November 2026 tools have no date-puzzle tool. Re-fetching both Glowforge threads confirmed every figure and date; poster A opened both and poster B posts in both, so there is one independent source, and no poster asks to design their own board (the replies want the file, its answers and the solver), so the design half rests on one designer and the hint half is the better-evidenced want. Feasibility holds: the commercial board's 24,405 dated solutions were counted with an exact-cover routine (https://archive.bridgesmathart.org/2024/bridges2024-587.pdf). No duplicate and no rejection rule; the validation test contacts nobody. No score changes; the problem statement, founderFit, feasibility rationale, competitors and trade-name risk were corrected."
+      },
+      "inspiredBy": "https://community.glowforge.com/t/another-calendar-puzzle/144583.json"
+    },
+    {
+      "n": 5,
+      "title": "Statement Keeper: An ACCESSIBILITY.md Tested-With List That Stays True Every Release",
+      "slug": "statement-keeper",
+      "category": "Developer Tool",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "wildcard": true,
+      "wildcardReason": "It is a tool for testing with assistive technology, the area of the HintWise projects the owner was most excited by (Screen Reader Journeys, Tagging Doctor), applied to developer tooling where GitHub's new ACCESSIBILITY.md lives. It records real screen-reader passes rather than running them, so it is not another Screen Reader Journeys vertical.",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each repository keeps a per-release history of assistive-technology passes and statement versions that the studio comes back to on every release.",
+          "connected": "The Action reads the repository's releases and open accessibility-labelled issues and opens a pull request on the maintainer's GitHub repository.",
+          "unattended": "On every published release the Action regenerates the tested-with section and opens the pull request without anyone starting it; a weekly job emails the maintainer when a release shipped with no hands-on pass.",
+          "engine": "Builds a tested-with matrix scoped per component or page that ages out combinations not re-tested this release, and applies a claim guard that maps logged results and open issues to W3C conformance statuses (conformant, partially conformant, not assessed) before any claim is written.",
+          "shared": "A tester logs passes and the maintainer reviews the pull request; the published statement is the artifact the studio's clients and users receive."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One pass, one pull request",
+          "delivers": "Sign in, add a repository, log one hands-on pass for its next release; on that release the Action rewrites only the marked 'Tested with' section of ACCESSIBILITY.md and opens a pull request. A landing page is live.",
+          "acceptance": "On a sample repository a release produces one PR whose diff touches only the marked section; text outside the markers is byte-identical; the landing page is deployed."
+        },
+        {
+          "n": 2,
+          "title": "Accounts, repositories and settings",
+          "delivers": "Sign in, add a repository, get a per-repository key, and set the WCAG target, the supported environments and the statement owner; the Action fetches these settings from the API.",
+          "acceptance": "Changing the target in the app changes the next PR's target line; a wrong key fails the Action with a clear message and no PR; settings survive sign-out and sign-in."
+        },
+        {
+          "n": 3,
+          "title": "Tested-with matrix per component",
+          "delivers": "Passes render as a matrix with one row per component or page, screen reader, browser and operating system; a combination last tested in an earlier release shows that release instead of a current pass.",
+          "acceptance": "Three passes logged for v1.2.0 appear in that release's PR; a combination last tested in v1.1.0 shows 'last tested in v1.1.0'; a pass on one component never appears as library-wide."
+        },
+        {
+          "n": 4,
+          "title": "Known issues and the claim guard",
+          "delivers": "Open accessibility-labelled issues are linked as known issues; a conformance line appears only when scope, date, method and evaluator are recorded and no failed or not-verified pass or open labelled issue remains in scope, otherwise 'Partially conformant', 'Not assessed' or a labelled target.",
+          "acceptance": "With one failed pass in scope the PR says 'Partially conformant' and never 'conforms'; closing the last labelled issue and logging passing results changes it on the next release; with no evaluator recorded the PR contains no conformance claim."
+        },
+        {
+          "n": 5,
+          "title": "History and stale reminders",
+          "delivers": "A per-repository history page of statement versions and passes by release; a weekly scheduled email when the newest release has no hands-on pass or the statement's date predates the latest release.",
+          "acceptance": "A seeded stale repository produces exactly one email in a week; the history page lists every release with its passes and a link to its PR."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Studio-owner README, a phone layout for logging passes, a keyboard and screen-reader pass of the app itself, an action.yml ready for a Marketplace listing, and a walkthrough test.",
+          "acceptance": "A walkthrough test runs from sign-in through a logged pass to a merged PR on a sample repository; axe reports no serious issues on any app page."
+        }
+      ],
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 1 is below 4",
+          "no evidence item is a complaint (no buyer complaint found within 90 days)"
+        ],
+        "closedBy": "The landing-page test and the three-month re-sample go at the largest gap, the missing pain: 25 waitlist sign-ups and 8 price clicks from 400 visitors, with 30% or more of statements older than the latest release, would justify pain 2 or 3. Promotion to validated still needs dated complaints from maintainers, which a later run must find."
+      },
+      "summary": "For small studios and freelancers who publish themes, UI kits and component libraries on GitHub: a release-time Action and a small log that rewrite the accessibility page's tested-with, known-issues and date sections from the tests they already run, so the statement GitHub now shows on the repository stays true.",
+      "public": {
+        "summary": "Keeps your project's public accessibility page accurate after every release, using the checks you already run and the screen-reader tests your team logs.",
+        "problem": "You wrote an accessibility page for your component library once, with a date and a list of the screen readers you tried. A few releases later the date is old and the tested list no longer matches what you actually checked. People choosing your library read that page as a promise, and updating it by hand is the step that slips every time you ship.",
+        "forWhom": "Small studios and maintainers who publish open-source UI kits and component libraries on GitHub.",
+        "benefits": [
+          "Your accessibility page's tested-with list is brought up to date with each release you publish",
+          "A clear record of which screen readers and browsers were checked, and when",
+          "Known problems listed honestly, and dropped when they are fixed",
+          "No accidental promises: a claim appears only when the checking behind it is recorded",
+          "A reminder when a release goes out without a hands-on check"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "GitHub now shows a repository's ACCESSIBILITY.md as an Accessibility tab on its overview, and its guidance says a conformance claim should identify the evaluated scope, date, method and evaluator. For a maintainer who ships a component library or UI kit every few weeks, each release changes which components were checked with which screen readers and browsers, so the tested-with list and the date have to be redone by hand each time; the W3C's own generator says a statement's date should not exceed one year or it may be considered unmaintained. This rests on GitHub's guidance alone: no buyer was found saying it in their own words.",
+      "description": "A small web app where a tester logs hands-on assistive-technology passes per release: component or page, screen reader and version, browser and version, operating system, and a result (pass, fail, not verified, unsupported). On each published release a GitHub Action rewrites only the marked 'Tested with' section of ACCESSIBILITY.md as a matrix scoped per component or page, shows combinations not re-tested this release with the release they were last tested in, links open accessibility-labelled issues as known issues, and opens a pull request for the maintainer to review. A claim guard writes a conformance claim only when scope, date, method and evaluator are recorded and no failed or not-verified pass or open accessibility-labelled issue remains in scope; otherwise it writes W3C's 'Partially conformant' or 'Not assessed', or a labelled target. The app keeps the history of passes and statement versions per release and emails the maintainer when a release ships with no hands-on pass.",
+      "targetCustomer": "Studios of 1 to 10 people and independent maintainers who publish open-source UI kits and component libraries from public GitHub repositories and ship releases often.",
+      "buyer": "The studio owner or maintainer, by card, from the studio's tooling budget or sponsorship income; no procurement.",
+      "whyNow": "Since 5 November 2026 GitHub shows ACCESSIBILITY.md on the repository overview and offers a starter from Community Standards, while stating that a conformance claim must name scope, date, method and evaluator (https://blog.github.com/open-source/maintainers/accessibility-statements-now-have-a-home-on-github/); GitHub's own accessibility-scanner Action files automated findings as issues (https://github.com/github/accessibility-scanner), which leaves the hands-on screen-reader record as the part nobody keeps.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://blog.github.com/open-source/maintainers/accessibility-statements-now-have-a-home-on-github/",
+          "source": "blog.github.com",
+          "author": "GitHub staff (designer and accessibility specialist)",
+          "date": "2026-11-05",
+          "kind": "mandate",
+          "summary": "GitHub shows ACCESSIBILITY.md on the repository overview, a voluntary convention: Community Standards offers 'a concise starter document', and 'A conformance claim requires an evaluation and should identify the evaluated scope, date, method, and evaluator'."
+        },
+        {
+          "url": "https://accessible.org/pricing/",
+          "source": "accessible.org",
+          "author": "vendor (accessibility services firm)",
+          "date": "2026-10-29",
+          "kind": "spend",
+          "summary": "VPAT/ACR reports sell for $350 (WCAG edition) to $950 (INT) on top of audits of mostly $1,250-$2,750: vendors pay for accessibility documents, here one-off ACRs."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "GitHub Community Standards starter ACCESSIBILITY.md",
+          "url": "https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/adding-an-accessibility-page-to-your-repository",
+          "price": "unknown (built into GitHub; no price stated)",
+          "gap": "Filled by hand once; nothing updates the date, tested environments or known issues per release."
+        },
+        {
+          "name": "GitHub accessibility-scanner Action",
+          "url": "https://github.com/github/accessibility-scanner",
+          "price": "unknown (MIT licence; uses Actions minutes; public preview)",
+          "gap": "Its example workflow is started by hand, needs a fine-grained token (the default GITHUB_TOKEN cannot be used) and outputs GitHub issues only: no statement, no record of hands-on passes and no per-release history."
+        },
+        {
+          "name": "LiveStatement (AccessibilityChecker.org)",
+          "url": "https://www.accessibilitychecker.org/platform/livestatement/",
+          "price": "Included in all platform plans: Lite $69 per domain per month billed annually or $89 monthly (up to 25 URLs), Starter $119/$149, Growth $249/$299; 7-day free trial (https://www.accessibilitychecker.org/pricing/)",
+          "gap": "Updates a website's statement after each scan and can run in CI/CD through its REST API, but serves websites only: no repository file, no pull request and no per-release log of hands-on assistive-technology passes."
+        },
+        {
+          "name": "W3C WAI accessibility statement generator",
+          "url": "https://w3.org/WAI/planning/statements/generator",
+          "price": "Free",
+          "gap": "A form (updated 20 May 2025) with fields for tested combinations, known limitations and conformance status, downloaded as HTML only: no save, reload or import; it says a statement's date 'should not exceed one year, or it may be considered unmaintained'."
+        },
+        {
+          "name": "Accessibility Tracker AI VPAT generator",
+          "url": "https://accessible.org/news/ai-accessibility-compliance-vpats/",
+          "price": "Included in free plans, as stated on the page",
+          "gap": "Drafts a VPAT from an uploaded audit report; no repository statement and nothing per release."
+        },
+        {
+          "name": "GSA OpenACR",
+          "url": "https://github.com/GSA/openacr",
+          "price": "unknown (public-domain licence)",
+          "gap": "An ACR kept as YAML in a repository; not a statement, and no import of axe results."
+        },
+        {
+          "name": "Microsoft HVE Core screen reader runbook",
+          "url": "https://microsoft.github.io/hve-core/docs/planning/runbooks/accessibility/real-screen-reader-testing",
+          "price": "unknown (free documentation)",
+          "gap": "Defines what to record for a screen-reader pass but keeps results in an evidence register; any public statement is updated by hand."
+        }
+      ],
+      "keyFeatures": [
+        "Hands-on pass log per release (component, screen reader, browser, versions, four-term result)",
+        "Tested-with matrix scoped per component or page that flags combinations not re-tested this release",
+        "Release-triggered GitHub Action that rewrites only the marked section of ACCESSIBILITY.md and opens a pull request",
+        "Known issues linked from open accessibility-labelled issues, as GitHub's guidance suggests",
+        "Claim guard that writes W3C's 'Partially conformant' or 'Not assessed' unless the recorded evidence supports a full claim",
+        "Per-release history and a weekly email when a release ships with no hands-on pass"
+      ],
+      "mvpScope": {
+        "features": [
+          "Hands-on pass log and tested-with matrix",
+          "Action: marked-section rewrite and pull request on release",
+          "Known issues linked from labelled issues",
+          "Claim guard",
+          "Per-release history and weekly email"
+        ],
+        "outOfScope": [
+          "VPAT/ACR drafting (free elsewhere, and a separate published idea for edtech vendors)",
+          "LLM-written statement prose",
+          "GitLab and Bitbucket",
+          "Organisation-wide inherited statements across many repositories",
+          "Automated screen-reader runs",
+          "Billing through GitHub Marketplace",
+          "Known-issue lists mapped from axe scans (GitHub's guidance and scanner cover them)",
+          "Agencies' client website statements (LiveStatement and statement plugins serve them)"
+        ],
+        "buildEstimate": "6 build days (about 1.5 weeks)"
+      },
+      "techStack": "GitHub Action in TypeScript (Node 20) reading axe-core and @axe-core/playwright JSON and opening the PR with the workflow's GITHUB_TOKEN; React + Vite + Tailwind front end; the shared Supabase project for sign-in, the pass log and history (RLS per studio); a backend-hub endpoint on Render that serves a repository's settings and passes to the Action against a per-repository key; transactional email and a weekly scheduled job.",
+      "pricing": {
+        "model": "Per-studio subscription by card; the Action's automated-testing section free",
+        "pricePoint": "$9/month for up to 5 repositories; $19/month for up to 25 (agencies)",
+        "rationale": "A one-off VPAT report costs $350 to $950 plus an audit (https://accessible.org/pricing/); LiveStatement's price is unknown; a card-sized monthly price fits a studio's tooling budget without approval, and the free tier feeds the paid log."
+      },
+      "revenueSketch": "Estimate, all assumptions unvalidated: 60 studios at $9/month plus 15 agencies at $19/month = $825 MRR after a year, assuming roughly 1 in 100 repositories that install the free Action upgrade to the paid log.",
+      "distribution": "Self-serve only. (1) The free Action listed on GitHub Marketplace, its PRs carrying a one-line footer that links to the hosted pass log (rule unknown: check the Marketplace listing requirements before listing). (2) A free 'statement freshness check' page (see validationTest). (3) The GitHub Community 'Accessibility' discussions category, a post about the free check (rule unknown: check before posting). (4) The renderer published as an npm package with a README link (rule unknown: check before posting). No evidence thread is used.",
+      "validationTest": {
+        "method": "Publish a one-page site with a free 'statement freshness check': a visitor pastes a public repository, and the page reads its ACCESSIBILITY.md and latest release through GitHub's public API in the visitor's browser, then shows whether the file has a tested-with list and how many releases have shipped since the file was last changed. Below the result, a 'keep it current' price button at $9/month leads to a waitlist. Drive traffic only with a small search-ad test on terms such as 'ACCESSIBILITY.md' and 'accessibility statement template'. Separately, with the owner's own GitHub token, sample 200 public repositories that publish releases and have an ACCESSIBILITY.md, compare each file's last-commit date with the latest release date, and repeat the sample after about three months, since GitHub's support is new. No one in the evidence is contacted.",
+        "successCriteria": "Go if within three weeks 400 or more visitors give at least 25 waitlist sign-ups and 8 price-button clicks, and the three-month re-sample shows at least 30% of statements last changed before their repository's latest release; stop if fewer than 10 sign-ups.",
+        "cost": "About 1.5 days to build the check and landing page, $100 to $150 of search ads, and an hour for the sample count."
+      },
+      "moat": "Modest: the per-release history of hands-on assistive-technology passes per repository is data a coding agent or a scanner does not have, and it grows with every release; the axe-to-criterion mapping and claim guard are copyable.",
+      "compliance": [
+        "Accessibility and WCAG: the app's own UI must meet WCAG 2.2 AA, since accessibility testers use it; the generated statement must keep a WCAG target apart from a conformance claim, as GitHub's guidance requires.",
+        "Public claims: the statement is published under the studio's name; the tool writes only what logged evidence supports, labels untested combinations, and gives no legal advice.",
+        "GDPR: pass records hold a tester's role, not a name, by default; accounts hold an email only; data stays in the shared Supabase project under its existing policy.",
+        "GitHub permissions: the Action uses the workflow's own token with contents and pull-requests write on one repository; the app stores no GitHub token in the MVP.",
+        "FERPA, COPPA, institutional data agreements: not applicable (no student data, no minors, no institutional buyer)."
+      ],
+      "risks": [
+        {
+          "risk": "Maintainers have a coding agent update the file in the same PR, for free, as one component library maintainer already does.",
+          "mitigation": "Sell the pass log and its per-release history, which an agent does not have, and offer an agent-readable export of them."
+        },
+        {
+          "risk": "GitHub adds automatic filling to Community Standards or to its accessibility-scanner Action.",
+          "mitigation": "Take the scanner's output as an input, keep the hands-on log as the core, and watch GitHub's changelog before building."
+        },
+        {
+          "risk": "Demand is weak: the file is voluntary and no buyer complaint was found.",
+          "mitigation": "Run the validation test before building; stop below 10 sign-ups."
+        },
+        {
+          "risk": "A generated statement over-claims conformance and exposes the studio.",
+          "mitigation": "Claim guard: no conformance wording unless scope, date, method and evaluator are recorded; untested combinations are labelled."
+        },
+        {
+          "risk": "Hands-on passes are self-reported.",
+          "mitigation": "Record versions, date and tester role for each pass and show the release it was last tested in."
+        },
+        {
+          "risk": "The Action may need the repository or organisation setting that lets GitHub Actions create pull requests before the workflow token can open one.",
+          "mitigation": "Check the setting at onboarding and say so in the README; fall back to a branch the maintainer opens as a PR."
+        }
+      ],
+      "scores": {
+        "pain": 1,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "No buyer complaint within 90 days on HN or in GitHub issues and discussions; the driver is GitHub's voluntary file (https://blog.github.com/open-source/maintainers/accessibility-statements-now-have-a-home-on-github/), and the W3C generator's own freshness rule is one year, not one release (https://w3.org/WAI/planning/statements/generator).",
+        "willingnessToPay": "A paid platform sells a website accessibility statement that updates itself after each scan at $69 to $89 per domain per month (https://www.accessibilitychecker.org/pricing/), and VPAT reports sell for $350 to $950 plus an audit (https://accessible.org/pricing/); both serve other customers, and no payment was found for keeping a repository's tested-with record current.",
+        "reachability": "Self-serve only: a free Action listed where maintainers already add the file from Community Standards (https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/adding-an-accessibility-page-to-your-repository); none of the owner's stated network fits studios, and the Marketplace rule is unchecked.",
+        "competitiveGap": "GitHub's guidance already covers known issues by linking tracked work and its scanner files automated findings as issues (https://github.com/github/accessibility-scanner), and LiveStatement auto-updates website statements (https://www.accessibilitychecker.org/platform/livestatement/); only the per-release log of hands-on assistive-technology passes, written into the repository's statement, is unserved.",
+        "feasibility": "An Action, a Supabase log, one backend endpoint and a weekly email fit 6 build days on the platform; the pass fields and four result terms come ready-made from https://microsoft.github.io/hve-core/docs/planning/runbooks/accessibility/real-screen-reader-testing, and support across test-output formats keeps it from a 5.",
+        "complianceBurden": "No student data or minors; the burden is not over-claiming in public, a line GitHub draws itself ('A target does not establish verified conformance', https://blog.github.com/open-source/maintainers/accessibility-statements-now-have-a-home-on-github/) and the claim guard enforces."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "No free tool does the whole job, so this is a rescore, not a kill: GitHub's Community Standards starter is a starter document (https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/adding-an-accessibility-page-to-your-repository), its accessibility-scanner Action only files issues and needs a fine-grained token (https://github.com/github/accessibility-scanner), and the free W3C generator is a one-off HTML form (https://w3.org/WAI/planning/statements/generator). competitiveGap falls from 3 to 2 because GitHub's guidance covers known issues by linking tracked work and a paid statement that updates itself after each scan already exists for websites at $69 to $89 per domain per month (https://www.accessibilitychecker.org/pricing/); what is left is the per-release log of hands-on assistive-technology passes. pain falls from 2 to 1: the one report the rationale cited (https://github.com/UKHomeOffice/engineering-guidance-and-standards/issues/780) is a wrong-address bug, not a stale statement, the file is voluntary, and the W3C's freshness rule is one year. willingnessToPay stays 3 on LiveStatement's verified price, for another customer; the freelancer.com item was dropped. Re-scoped to maintainers of open-source UI kits and component libraries, with the matrix scoped per component and a claim guard that writes 'Partially conformant' or 'Not assessed' unless the evidence supports a full claim."
+      },
+      "inspiredBy": "https://blog.github.com/open-source/maintainers/accessibility-statements-now-have-a-home-on-github/"
+    }
+  ],
+  "runNotes": {
+    "weekday": "Sunday",
+    "domainLens": "Makers, creators and freelancers who sell: craft and online shops, studios, photographers, tutors, consultants",
+    "focusSources": [
+      "A12 Ask HN and HN comments",
+      "B12 Paid app marketplaces",
+      "C10 Change events: shutdowns, price rises, removed free tiers"
+    ],
+    "searches": [
+      "hn: HN Algolia comments \"my etsy shop\" after 2026-09-07 (A12)",
+      "hn: HN Algolia comments freelancer invoice client (A12)",
+      "hn: HN Algolia comments \"my shopify store\" (A12)",
+      "hn: HN Algolia comments etsy shop sell (A12)",
+      "hn: HN Algolia ask_hn freelance clients (A12)",
+      "hn: HN Algolia comments clients pay late invoices (A12)",
+      "hn: HN Algolia comments gumroad (A12)",
+      "hn: HN Algolia comments photographer clients (A12)",
+      "hn: HN Algolia comments teachable kajabi course (A12)",
+      "hn: HN Algolia comments kajabi (A12)",
+      "hn: iTunes search invoice maker freelancer; craft business inventory; sell on etsy; photographer client gallery booking; self employed tax mileage expenses; stan creator store; honeybook (A20)",
+      "hn: reconstruct mileage log from Google Calendar appointments app self-employed",
+      "hn: Etsy offsite ads fee report from monthly CSV statement tool opt out calculator",
+      "hn: Etsy sellers announcement change effective January 2027 (C10)",
+      "hn: Etsy new order SMS text alert app for sellers notifications not working ship by reminder",
+      "hn: Etsy ship by date overdue orders reminder tool sellers dashboard alert unshipped orders app 2026",
+      "apps: site:apps.shopify.com preorder made to order production time (B12)",
+      "apps: site:apps.shopify.com class booking workshop tickets studio (B12)",
+      "apps: site:apps.shopify.com digital downloads license keys (B12)",
+      "apps: site:apps.shopify.com wholesale order form line sheet small brand (B12)",
+      "apps: site:apps.shopify.com Etsy integration sync inventory orders listings (B12)",
+      "apps: site:apps.shopify.com product options personalization file upload live preview (B12)",
+      "apps: site:apps.shopify.com appointment booking calendar services photographers tutors (B12)",
+      "apps: site:apps.shopify.com invoice PDF order printer VAT receipts (B12)",
+      "apps: woocommerce.com bookings or product add-ons or pre-orders extension reviews 2026 (B12)",
+      "apps: Shopify Functions cart transform instruction limit output size exceeded falls back price",
+      "apps: site:apps.shopify.com build a box bundle gift box mix and match (B12)",
+      "apps: Shopify app alert undercharged orders add-on price missing personalization options order audit (B12)",
+      "apps: freelancer.com API shopify product personalization; etsy orders spreadsheet; shopify digital download app; class booking studio workshop; handmade business automation; photographer workflow clients; shopify options; product options price (B11, spend)",
+      "apps: WordPress plugin API product add-ons (B10, spend)",
+      "changes: seller fees change January 2027 Etsy OR Shopify OR Gumroad OR Ko-fi announcement (C10)",
+      "changes: shutting down OR sunsetting December 2026 creators sellers platform (C10)",
+      "changes: price increase 2027 HoneyBook OR Dubsado OR Pixieset OR ShootProof OR Pic-Time OR SmugMug photographers (C10)",
+      "changes: Kajabi OR Teachable OR Thinkific OR Podia OR Kit pricing change announced December 2026 (C10)",
+      "changes: PayPal OR Stripe OR Square OR Wave OR FreshBooks effective January 2027 fee change small business (C10)",
+      "changes: Vimeo OR Calendly OR Acuity OR Canva OR Adobe discontinued feature end of plan 2027 creators (C10)",
+      "changes: Square pricing changes 2027 sellers processing fee announcement (C10)",
+      "changes: free plan ending OR removed 2026 Big Cartel OR Ko-fi OR Payhip OR Sellfy OR Gumroad OR Substack sellers (C10)",
+      "changes: Wix OR Squarespace OR Shopify will no longer support feature deprecated 2027 merchants notice (C10)",
+      "changes: what changes for small online sellers and makers in 2027 new rules deadlines (C8)",
+      "changes: EU deforestation regulation micro small enterprises 30 June 2027 woodworkers (C5)",
+      "changes: Printful OR Gelato OR Printify price changes January 2027 sellers notice (C10)",
+      "changes: Acuity Scheduling OR Calendly OR Pixieset OR Wave Accounting changes announced November 2026 (C10)",
+      "changes: Shopify legacy customer accounts sunset date announced 2027 (C10)",
+      "changes: QuickBooks Self-Employed discontinued existing users must move Solopreneur deadline (C10)",
+      "changes: Federal Register API copyright office fees; independent contractor classification (C5)",
+      "changes: HN Algolia stories shutting down; price increase; comments jetbrains price (A12, C10)",
+      "changes: talk.folksy.com search change, HMRC, voucher, VAT; community.glowforge.com price (A13)",
+      "changes: Square LiQL top-level posts since 2026-11-20 (A16)",
+      "forums: talk.folksy.com search spreadsheet, HMRC; latest.json (A13)",
+      "forums: community.glowforge.com search customers (A13)",
+      "forums: forum.bambulab.com search commercial license; etsy; printables thangs (A13)",
+      "forums: forum.ghost.org search stripe (A13)",
+      "forums: Square LiQL product-ideas board since 2026-09-07; body MATCHES florist, bakery, pottery, handmade; Artists and Makers board (A16, small-business buyers)",
+      "forums: GitHub issues antiwork/gumroad feature request; seller; is:issue (A16)",
+      "forums: canny.io feature requests Payhip OR Podia OR Ko-fi OR Sellfy OR Big Cartel sellers (A16)",
+      "forums: Powered by Discourse forum pottery OR ceramics OR knitting OR pattern designers OR soapmaking OR candle makers (A13)",
+      "forums: tool for 3D model designers track unlicensed sellers Temu Etsy takedown commercial license verification Patreon licensees",
+      "forums: site:canny.io OR site:featurebase.app OR site:frill.co feature request creators sellers digital products payouts 2026 (A16)",
+      "forums: 3D printing designers merchant tier OR commercial license Patreon list of licensed sellers verify licence app 2026",
+      "forums: Square POS cash drawer denomination count app end of day till count integration",
+      "forums: 3D model designers stolen designs monitoring takedown service app Temu Etsy AliExpress 2026 free",
+      "interests: HN Algolia comments alt text; pentomino (A12)",
+      "interests: forum.cursor.com search client handoff (A13, wildcard)",
+      "interests: community.glowforge.com search puzzle; calendar puzzle; jigsaw; generator (A13, fun)",
+      "interests: community.shopify.dev search alt text (A13, wildcard)",
+      "interests: CS Educators Stack Exchange newest questions (A5, wildcard)",
+      "interests: blind knitter screen reader accessible pattern PDF chart written instructions designers 2026 (wildcard)",
+      "interests: forum.snap.berkeley.edu search game teacher; intfiction.org search is there a tool, organizer jam tool (A13, fun)",
+      "interests: calendar puzzle designer generator custom board every date solvable laser cut SVG (fun)",
+      "interests: knitting OR crochet pattern screen reader blind crafter charts 2026 (wildcard)",
+      "interests: talk.folksy.com search accessible (A13)",
+      "interests: Canva PDF export accessible tagged screen reader printable sellers complaint 2026 (wildcard)",
+      "interests: lobste.rs/t/a11y.json (A17, wildcard)",
+      "interests: freelance web developer client started editing site with AI coding agent broke it handoff 2026 forum (wildcard)",
+      "interests: community.shopify.com search contrast accessibility (A13, wildcard)",
+      "interests: TTRPG zine PDF screen reader accessible version plain text itch.io creators 2026 (wildcard)",
+      "interests: github.com/supabase/supabase discussions transfer client (A19, wildcard)",
+      "interests: freelancer.com projects make my PDF accessible screen reader ebook workbook course 2026 (spend)",
+      "interests: GitHub changelog accessibility statements highlighted on repository overview ACCESSIBILITY.md (wildcard)",
+      "interests: screen reader version rulebook PDF itch.io devlog added accessible edition November 2026 (wildcard)",
+      "spend pass: freelancer.com API shopify product descriptions fix (Description Mix-up Check; nothing found)",
+      "spend pass: freelancer.com API shopify function cart transform (Cart Function Headroom Test; 0 results)",
+      "spend pass: freelancer.com API etsy orders (Ship-by Guard; nothing found)",
+      "spend pass: freelancer.com API barcode labels square (Tag Sheets; 0 results)",
+      "spend pass: freelancer.com API shopify product options price (Add-On Charge Check; nothing found)",
+      "spend pass: freelancer.com API takedown (Licence and Takedown Desk; nothing for designers)",
+      "spend pass: freelancer.com API mileage log (Mileage Gap Check; nothing found)",
+      "spend pass: freelancer.com API bakery order; square orders (Pre-Order Board; one bakery order-form job 2026-11-17)",
+      "spend pass: freelancer.com API supabase transfer; previous developer access transfer (Client Handover Ledger; nothing for the task)",
+      "spend pass: freelancer.com API VPAT; accessibility statement (Statement Keeper; one bundled legal-documents job, later dropped)",
+      "spend pass: freelancer.com API calendar puzzle (Date Puzzle Workshop; nothing found)",
+      "spend pass: freelancer.com API shopify restore product descriptions (Description Mix-up Check; 0 results)",
+      "spend pass: freelancer.com API shopify functions (Function Headroom Test; nothing for the task)"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://forum.bambulab.com/t/263875.json",
+        "reason": "contains instructions (replies tell readers to email a marketplace's legal team and open a seller's store link through a VPN); not used."
+      },
+      {
+        "url": "https://forum.bambulab.com/t/257931.json",
+        "reason": "contains instructions (tells readers to ask a marketplace to exempt licensed stores and add reference numbers to listings); not used."
+      },
+      {
+        "url": "https://forum.bambulab.com/t/260508.json",
+        "reason": "contains instructions (a reply tells the poster to contact the website's host); not used."
+      },
+      {
+        "url": "https://forum.bambulab.com/t/172828.json",
+        "reason": "contains instructions and written by a vendor building a licensed-design library; not used."
+      },
+      {
+        "url": "https://forum.ghost.org/t/64284.json",
+        "reason": "contains instructions (workaround steps tell readers to email buyers); not used."
+      },
+      {
+        "url": "https://hn.algolia.com/api/v1/search?query=freelance%20clients&tags=ask_hn&hitsPerPage=20&numericFilters=created_at_i%3E1788739200",
+        "reason": "objectID 49740709 asks readers to email or DM: contains instructions; not used."
+      },
+      {
+        "url": "https://hn.algolia.com/api/v1/search_by_date?query=gumroad&tags=comment&hitsPerPage=20&numericFilters=created_at_i%3E1788739200",
+        "reason": "objectIDs 50723431, 50351524, 50026239 and 49658649 ask readers to email or DM: contains instructions; not used."
+      },
+      {
+        "url": "https://www.freelancer.com/projects/woocommerce/WooCommerce-MVP-for-Physical-Software",
+        "reason": "contains instructions (a required first word for bidders); the same result page held a job asking bidders for admin credentials; not used."
+      },
+      {
+        "url": "https://community.etsy.com/t5/Technical-Issues/Seller-App-order-notifications-not-working-properly/m-p/146832131",
+        "reason": "Etsy Community is behind a login wall (avoid list); snippet only."
+      },
+      {
+        "url": "https://community.etsy.com/t5/Technical-Issues/Ship-By-Dates-Issues/m-p/148316010",
+        "reason": "Etsy Community is behind a login wall (avoid list); snippet only."
+      },
+      {
+        "url": "https://community.shopify.com/t/684919.json",
+        "reason": "HTTP 429 from the site; a low-vision merchant's complaint about the admin redesign's contrast seen only in a search blurb."
+      },
+      {
+        "url": "https://community.shopify.com/t/728881.json",
+        "reason": "HTTP 429 from the site; search blurb only."
+      },
+      {
+        "url": "https://blog.jetbrains.com/blog/2026/11/30/jetbrains-subscription-prices-will-increase-on-february-1-2027/",
+        "reason": "HTTP 403 from the site; prices unknown."
+      },
+      {
+        "url": "https://www.accountingweb.co.uk/tax/business-tax/online-marketplace-vat-rules-to-change-in-2027",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://squareup.com/us/en/press/policy-and-pricing-updates",
+        "reason": "HTTP 429 from the site; not retried."
+      },
+      {
+        "url": "https://all3dp.com/4/makerworld-opens-its-exclusive-copyright-protection-system-to-more-users/",
+        "reason": "HTTP 403 from the site; MakerWorld Copyright Support's current threshold unknown."
+      },
+      {
+        "url": "https://makerworld.com/en/community/post/1740451",
+        "reason": "HTTP 403 from the site; a search snippet says MakerWorld licensees get a licence approval PDF."
+      },
+      {
+        "url": "https://www.etsy.com/listing/1297649881/daily-calendar-puzzle-puzzle-a-day",
+        "reason": "HTTP 403 from the site; paid calendar-puzzle cut-file price unknown."
+      },
+      {
+        "url": "https://makerworld.com/en/models/511591",
+        "reason": "HTTP 403 from the site; an OpenSCAD customizable calendar puzzle seen only in a snippet."
+      },
+      {
+        "url": "https://vanishingincmagic.com/puzzles-and-brainteasers/a-puzzle-a-day",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://www.etsy.com/legal/api",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://etsy.com/legal/creativity",
+        "reason": "HTTP 403 from the site; Etsy's 3D-printing rule confirmed only through Tom's Hardware."
+      },
+      {
+        "url": "https://malato.us",
+        "reason": "refused by the session's network (environment), not a site block; Easy Labels' developer site."
+      },
+      {
+        "url": "https://apps.shopify.com/margin-guard-4",
+        "reason": "snippet only; margin-alert app not fetched."
+      },
+      {
+        "url": "https://saasbrowser.com/fa/saas/1463901/smoothhandoff",
+        "reason": "HTTP 403 from the site; a possible handoff competitor."
+      },
+      {
+        "url": "https://pypi.org/project/gh-iga/",
+        "reason": "a JavaScript client challenge on both rungs; not worked around."
+      },
+      {
+        "url": "https://help.etsy.com/hc/articles/360000338367",
+        "reason": "Zendesk help centre (refuses WebFetch); offsite-ads rules seen in a snippet only."
+      },
+      {
+        "url": "https://support.patreon.com/hc/en-gb/articles/360026912432",
+        "reason": "Zendesk help centre, not fetched; a snippet says creators are processors of patron data."
+      },
+      {
+        "url": "https://kotaku.com/comics-creators-and-readers-are-reeling-after-the-news-that-tapas-is-shutting-down-2000736552",
+        "reason": "second-hand quotes and no official dates; not used."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Client Handover Ledger: who owns every account and bot behind a client app",
+        "total": 18,
+        "reason": "Researched and reviewed (rescored from 19 to 18: only two of four complaints come from builders handing over, and the live reads would catch neither; Vercel and Netlify offer no read-only token, https://vercel.com/docs/accounts/access-tokens; InstaRenewal already sells an offboarding register free for 5 clients, https://instarenewal.com/pricing). Not shipped: the first run's cap of 4 provisional ideas was filled, and the fun idea took the fourth place; Pay-at-Pickup Pre-Order Board, at the same total, was kept for its shop-owner buyer."
+      },
+      {
+        "title": "Add-On Charge Check for personalised Shopify shops",
+        "total": 20,
+        "reason": "Research ended it: Tallybird: Add-on Charge Check, announced by its developer on 2026-11-24 at $4.99 per 30 days, already tags orders whose paid option was not charged (https://community.shopify.com/t/offer-tallybird-flags-orders-where-a-paid-product-option-wasnt-charged-i-built-it-4-99-mo/721502), and the Gorvina and LemonPick options apps (launched 2026-09-15 and 2026-11-11) build the same guard in (https://apps.shopify.com/options-app). The pain is real: a Hulk Product Options review of 2026-11-23 names the lost charge."
+      },
+      {
+        "title": "Tag Sheets from the Square catalog, for jewellery makers and small shops",
+        "total": 19,
+        "reason": "Research ended it: Dockside, announced on the Square Community on 2026-11-25, prints Square catalog barcode and price labels from any computer on any Square plan (Avery, DYMO, Zebra and Rollo rolls, custom sizes), free up to 30 labels per print and $9.99 a month Pro (https://oakvanesoftware.com/dockside/square/)."
+      },
+      {
+        "title": "Ship-by Guard for Etsy makers",
+        "total": 15,
+        "reason": "Research ended it (marketplace rule): Etsy's developer documentation says new developers can create only Seller Apps, for their own shop with commercial use not permitted, and Commercial Access needs an existing approved Personal App, which can no longer be created (https://developers.etsy.com/documentation); Etsy's own Seller app and IFTTT's free new-receipt applet cover the rest (https://ifttt.ai/applets/LShZYatg-send-sms-when-you-get-a-new-etsy-sale)."
+      },
+      {
+        "title": "Description Mix-up Check for large Shopify catalogs",
+        "total": 17,
+        "reason": "Research ended it: free Shopify apps already snapshot and restore product descriptions (Backtrack Content Restore Pro, https://apps.shopify.com/content-history-restore-pro; Pristine Commerce's free plan flags descriptions that contradict the product, https://apps.shopify.com/pristine-commerce), Shopify's activity log shows who changed what for 18 months, and the one complaint (https://itunes.apple.com/us/rss/customerreviews/page=1/id=371294472/sortby=mostrecent/json, 2026-11-06) describes a single app release's bug. The spend pass found no paid job."
+      },
+      {
+        "title": "Own-Your-Options Kit for Shopify makers leaving options apps",
+        "total": 16,
+        "reason": "Not researched: options apps have free plans (https://apps.shopify.com/easify-product-options), a reviewer believes coding agents replace them in hours, and no complaint is within 90 days."
+      },
+      {
+        "title": "Gift Voucher Ledger for Folksy and market makers",
+        "total": 16,
+        "reason": "Not researched: the root cause is Folksy's checkout, which takes only percentage discounts, so only Folksy can add fixed-value codes (https://talk.folksy.com/t/34136.json, 2026-12-05); no payment evidence."
+      },
+      {
+        "title": "Marketplace VAT Split for UK VAT-registered makers",
+        "total": 16,
+        "reason": "Not researched: mandate only, with no seller complaint, and the rule starts in October 2027 before HMRC guidance exists (https://www.gov.uk/government/publications/factsheet-on-extending-vat-online-marketplace-liability-rules/extending-vat-online-marketplace-liability-rules-factsheet)."
+      },
+      {
+        "title": "IDE Exit Kit before JetBrains' 2027-02-01 price rise",
+        "total": 16,
+        "reason": "Not researched: one HN thread of developer annoyance, none of them freelancers paying their own licence (https://hn.algolia.com/api/v1/search_by_date?query=jetbrains%20price&tags=comment&hitsPerPage=20); the vendor's price page answered 403 and developers expect free migration tools."
+      },
+      {
+        "title": "Offsite Ads Ledger for Etsy shops",
+        "total": 16,
+        "reason": "Not researched: free Etsy fee and offsite-ads calculators abound (search results), and a connected version would need Etsy's Commercial Access, which new developers cannot get (https://developers.etsy.com/documentation)."
+      },
+      {
+        "title": "Glass-Box Classifier Lab for teaching machine learning before Teachable Machine",
+        "total": 15,
+        "reason": "Not researched: one teacher's question (https://api.stackexchange.com/2.3/questions?site=cseducators&order=desc&sort=creation&pagesize=20&filter=withbody, 2026-11-14), free tools serve the job, and schools would buy through procurement and bring minors' data."
+      },
+      {
+        "title": "Turtle-to-Laser creative-coding sandbox for laser makers",
+        "total": 14,
+        "reason": "Not researched: the thread itself lists five free generative-pattern tools (https://community.glowforge.com/t/144196.json), and no one pays."
+      },
+      {
+        "title": "Readable Admin for low-vision Shopify merchants",
+        "total": 14,
+        "reason": "Not researched: the contrast complaints were seen only in search blurbs because the topic pages answered HTTP 429, and a browser stylesheet workaround was already suggested (https://community.shopify.com/search.json?q=contrast%20accessibility%20after%3A2026-09-07)."
+      },
+      {
+        "title": "Discount codes for Ghost gift subscriptions",
+        "total": 13,
+        "reason": "Not researched: Outpost Gift Subscriptions covers it, and the thread was set aside because its workaround steps tell readers to email buyers."
+      }
+    ],
+    "watchlist": [
+      {
+        "title": "Function Headroom Test for Shopify App Developers",
+        "targetCustomer": "Developers at small Shopify app studios and freelance developers who ship cart transform, discount or validation functions.",
+        "problemStatement": "Shopify Functions hit instruction, input or output limits on large carts and fail silently (a failed cart transform leaves the base price), and developers learn the breaking point from production errors.",
+        "total": 19,
+        "missedGate": "total 19 is below 22, pain 3 and willingnessToPay 2; researched but not reviewed, because three regular candidates had already survived review.",
+        "evidence": [
+          "https://community.shopify.dev/t/feature-request-filter-incollections-results-to-return-only-matching-collections-shopify-functions/39751",
+          "https://community.shopify.dev/t/cart-transform-instruction-count-limit-exceeded-error/35064",
+          "https://shopify.dev/docs/apps/build/functions/optimize-instruction-counts"
+        ],
+        "firstSeen": "2026-12-06"
+      }
+    ],
+    "caveats": "No candidate reached the gate of 22; all four regular ideas and the wildcard ship provisional, and the best total after review is 20. Twenty candidates were scored; eleven were researched, four ended in research (Add-On Charge Check on Tallybird, launched 2026-11-24; Tag Sheets on Dockside, launched 2026-11-25; Ship-by Guard on Etsy's API rules; Description Mix-up Check on free backup apps), and six were reviewed (four regular, the fun idea and the wildcard): none was killed, the fun idea passed unchanged and every other review lowered the total by 1 or 2. Selection: Mileage Gap Check (20), Licence and Takedown Desk (19) and Pay-at-Pickup Pre-Order Board (18); the fun idea Date Puzzle Workshop (20) took the fourth provisional place, so Client Handover Ledger (18) was left out by the first run's cap of 4 provisional ideas and is in rejectedCandidates with its review findings. Function Headroom Test (19) was researched but not reviewed, because three regular candidates had already survived review, and is on the watchlist. Constraint not met: no Weekend MVP among the selected ideas; every researched candidate came back as a Multi-week build, and none was relabelled to satisfy the rule. Wildcard: n=5, Statement Keeper (provisional, 17 after one wildcard review), chosen for testing with assistive technology and developer tooling; its evidence is GitHub's voluntary ACCESSIBILITY.md post of 2026-11-05, and no buyer complaint was found. Sunday's focus sources: A12 (HN) was low-yield for the fifth Sunday on this lens, and App Store review feeds (A20) gave the usable complaints; B12 gave the Shopify options-app lead, ended in research; C10 found few new events (JetBrains price rise 2027-02-01, Square Online 3D Secure by default, UK marketplace VAT from October 2027). Untrusted input: four forum.bambulab.com threads and one forum.ghost.org thread were set aside as containing instructions to readers; a researcher and a reviewer later judged that ordinary advice to a thread's original poster is data, not an instruction to the run, so the rule was applied unevenly this run."
+  }
+}

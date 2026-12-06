@@ -822,3 +822,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-06 [doc] Studio text accuracy: 8 apps' pages say what each app does (studio.json benefits, two implemented.json notes); built ideas listed with their app's blurb
 
 2026-12-06 [doc] 20 app guides on their app pages (guides/<slug>.md, AdSense readiness step 6; owner: "1 existing page / 2 write them all in a single pr, use write-like-Pisan skill"), 18,400 words, 40 screenshots
+
+2026-12-06 [doc] Created ideas/2026-12-06.json (schemaVersion 3, 5 ideas): Mileage (20, prov.), Licence (19, prov.), Pre-Orders (18, prov.), Puzzles (20, prov., fun), Statement (17, prov., wildcard)
