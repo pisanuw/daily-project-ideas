@@ -153,7 +153,9 @@ function collectApps(ideas, studio, mediaDir) {
       audiences: e.audiences || [IDEA_AUDIENCE[idea.audience] || 'learners'],
       problem: pub.problem || '',
       forWhom: pub.forWhom || '',
-      benefits: Array.isArray(pub.benefits) ? pub.benefits : [],
+      // studio.json may correct an idea's benefits or description for the app
+      // as built (accuracy fixes, 6 Dec 2026); the idea's own record is unchanged.
+      benefits: Array.isArray(e.benefits) ? e.benefits : Array.isArray(pub.benefits) ? pub.benefits : [],
       what: e.description || notes.what || idea.description || '',
       limits: notes.limits,
       date: idea.implementedOn || '',
