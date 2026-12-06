@@ -803,6 +803,28 @@ for (const s of SCENARIOS) {
   }
 }
 
+// App guides (guides/<slug>.md, 6 Dec 2026): each one is on its app's page,
+// every screenshot it names exists in dist/ with a caption, it has a checked
+// date, and it is long enough to be a guide (500 words or more).
+{
+  const { renderGuide, loadGuides } = require('../guides');
+  const guides = loadGuides(path.join(__dirname, '..'));
+  const problems = [];
+  for (const [slug, md] of guides) {
+    const pageFile = path.join(DIST, 'apps', slug, 'index.html');
+    if (!fs.existsSync(pageFile)) { problems.push(`${slug}: no app page`); continue; }
+    if (!fs.readFileSync(pageFile, 'utf8').includes('class="guide"')) problems.push(`${slug}: guide not on the page`);
+    const p = [];
+    const g = renderGuide(md, { webDir: DIST, problems: p });
+    for (const x of p) problems.push(`${slug}: ${x}`);
+    if (g.words < 500) problems.push(`${slug}: ${g.words} words`);
+  }
+  const ok = problems.length === 0;
+  if (!ok) failures += 1;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${guides.size} app guides on their pages, images present, ${problems.length} problems` +
+    (problems.length ? `: ${problems.slice(0, 4).join('; ')}` : ''));
+}
+
 if (failures) {
   console.log(`\n${failures} page(s) failed. Run with VERBOSE=1 for stack traces.`);
   process.exit(1);
