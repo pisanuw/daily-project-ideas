@@ -496,7 +496,7 @@ for (const idea of built.ideas) {
   const h = fs.readFileSync(file, 'utf8');
   const subject = encodeURIComponent(`${idea.implemented ? 'Something like ' : 'Build this: '}${idea.title} (${idea.id})`);
   const need = [
-    [`<link rel="canonical" href="https://studio.hintwise.org/ideas/${idea.id}/" />`, 'canonical'],
+    [`<link rel="canonical" href="https://hintwise.org/ideas/${idea.id}/" />`, 'canonical'],
     ['class="site-nav"', 'nav'], ['class="site-footer"', 'footer'], ['aria-label="Breadcrumb"', 'breadcrumb'],
     [`mailto:builder@hintwise.org?subject=${subject}`.replace(/'/g, '&#39;'), 'build-this email'],
     ['<meta name="description" content="', 'meta description'],
@@ -570,7 +570,7 @@ for (const f of built.families) {
     const h = fs.readFileSync(file, 'utf8');
     const crumbs = (h.match(/<nav class="crumbs" aria-label="Breadcrumb">([\s\S]*?)<\/nav>/) || [])[1] || '';
     const need = [
-      [`<link rel="canonical" href="https://studio.hintwise.org/topics/${t.slug}/" />`, 'canonical'],
+      [`<link rel="canonical" href="https://hintwise.org/topics/${t.slug}/" />`, 'canonical'],
       ['class="site-nav"', 'nav'], ['class="site-footer"', 'footer'],
       [`href="/browse.html?topic=${t.slug}"`, 'filter link'],
     ];
@@ -669,11 +669,11 @@ const sitemap = fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
 const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, '&'));
 if (!/^<\?xml version="1.0" encoding="UTF-8"\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/.test(sitemap)) siteProblems.push('not a sitemap');
 const fileOf = (u) => {
-  const p = decodeURIComponent(u.replace('https://studio.hintwise.org', ''));
+  const p = decodeURIComponent(u.replace('https://hintwise.org', ''));
   return path.join(DIST, p.endsWith('/') ? `${p}index.html` : p);
 };
 for (const u of locs) {
-  if (!u.startsWith('https://studio.hintwise.org/')) siteProblems.push(`off-site ${u}`);
+  if (!u.startsWith('https://hintwise.org/')) siteProblems.push(`off-site ${u}`);
   if (/\/notes(\/|$)/.test(u)) siteProblems.push(`names the notes: ${u}`);
   if (!fs.existsSync(fileOf(u))) siteProblems.push(`no page for ${u}`);
 }
@@ -694,7 +694,7 @@ for (const p of ['contact', 'privacy', 'terms']) if (!fs.existsSync(path.join(DI
 const wantPages = 1 + 1 + apps.apps.length + 3 + built.topics.length + 3;
 if (locs.length !== wantPages) siteProblems.push(`${locs.length} pages, expected ${wantPages}`);
 const robots = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
-if (!/^Sitemap: https:\/\/studio\.hintwise\.org\/sitemap\.xml$/m.test(robots)) siteProblems.push('robots.txt has no Sitemap line');
+if (!/^Sitemap: https:\/\/hintwise\.org\/sitemap\.xml$/m.test(robots)) siteProblems.push('robots.txt has no Sitemap line');
 if (/notes/i.test(robots) || /^Disallow: \/$/m.test(robots)) siteProblems.push('robots.txt names the notes or blocks the site');
 const siteOk = siteProblems.length === 0;
 if (!siteOk) failures += 1;

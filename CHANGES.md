@@ -814,3 +814,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-05 [doc] ideas/sources.json: B5 Acquisition marketplaces blocked to partial (Flippa listings through the fetch helper, Acquire public listings through WebFetch, no listing dates)
 
 2026-12-05 [code] AdSense readiness (owner's yes to steps 1-2): idea pages noindex and out of sitemap.xml; new /contact/, /privacy/, /terms/ (site-info.js); nav Contact opens /contact/
+
+2026-12-06 [code] Apex move (owner, "Step5 A"): Studio canonical address https://hintwise.org; studio.hintwise.org 301s to it (netlify.toml). Merge only after the Cloudflare and Netlify domain steps

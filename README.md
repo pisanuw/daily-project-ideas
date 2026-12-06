@@ -1,6 +1,6 @@
 # Daily Project Ideas
 
-**Live site: https://studio.hintwise.org/** (HintWise Studio; the ideas are on its [Next up](https://studio.hintwise.org/next-up.html) page)
+**Live site: https://hintwise.org/** (HintWise Studio; the ideas are on its [Ideas](https://hintwise.org/next-up.html) page)
 
 Automated daily product ideas curated by a Claude Code scheduled routine.
 
@@ -28,10 +28,11 @@ rather than from guesses.
 
 ## Website
 
-Since 2026-11-08 the site is **HintWise Studio** at **https://studio.hintwise.org/**
-(Netlify site `hintwise`, auto-deployed from `main`), the showcase of the apps
-HintWise has built. Every page declares its studio.hintwise.org address as
-canonical and carries Open Graph and Twitter card tags with `web/og-image.png`.
+Since 2026-11-08 the site is **HintWise Studio**, at **https://hintwise.org/** since
+6 December 2026 (before that https://studio.hintwise.org/, which now answers 301
+to the same path on hintwise.org; netlify.toml). Netlify site `hintwise`,
+auto-deployed from `main`; the showcase of the apps HintWise has built. Every
+page declares its hintwise.org address as canonical and carries Open Graph and Twitter card tags with `web/og-image.png`.
 
 - **Home** (`/`): hero, the featured apps with demo videos, who it is for, how
   it works, about.
