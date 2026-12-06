@@ -817,4 +817,4 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 
 2026-12-06 [code] Apex move (owner, "Step5 A"): Studio canonical address https://hintwise.org; studio.hintwise.org 301s to it (netlify.toml). Merge only after the Cloudflare and Netlify domain steps
 
-2026-12-06 [doc] Studio text accuracy: five app pages (consent-leak-watch, health-page-tracker-watch, popup-check, accessibility-lens, bombe-bench) say what each app does; studio.json overrides
+2026-12-06 [doc] Studio text accuracy: 8 apps' pages say what each app does (studio.json benefits, two implemented.json notes); built ideas listed with their app's blurb

@@ -676,7 +676,7 @@
       families: DATA.families || [], legacy: AUDIENCE_QUERY, other: '/apps/',
       hay: function (i) {
         var pub = i.public || {};
-        return i.title + ' ' + (i.summary || '') + ' ' + (pub.summary || '') + ' ' + (i.description || '') + ' ' + (i.topic || '');
+        return i.title + ' ' + (i.summary || '') + ' ' + (pub.summary || '') + ' ' + (i.appBlurb || '') + ' ' + (i.description || '') + ' ' + (i.topic || '');
       },
       row: function (i) { return ideaRow(i); },
     };
