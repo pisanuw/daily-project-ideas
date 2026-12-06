@@ -820,3 +820,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-06 [code] About page /about/ (AdSense readiness step 3): owner-voiced text word for word from hintwise-workflow ABOUT.md; header About link, footer link, sitemap
 
 2026-12-06 [doc] Studio text accuracy: 8 apps' pages say what each app does (studio.json benefits, two implemented.json notes); built ideas listed with their app's blurb
+
+2026-12-06 [doc] 20 app guides on their app pages (guides/<slug>.md, AdSense readiness step 6; owner: "1 existing page / 2 write them all in a single pr, use write-like-Pisan skill"), 18,400 words, 40 screenshots

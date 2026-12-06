@@ -492,7 +492,10 @@ ${apps.map((a) => appCard(a, studio, 2, { sizes: CARD_SIZES.catalog })).join('\n
   });
 }
 
-function appPage(app, apps, studio, forLabels = {}) {
+// App guides (guides.js): rendered under the app's own sections.
+const { loadGuides, guideSection } = require('./guides');
+
+function appPage(app, apps, studio, forLabels = {}, guide = null) {
   const p = (text) => String(text).split(/\n{2,}/).map((t) => `<p>${esc(t.trim())}</p>`).join('\n          ');
   const sections = [];
   if (app.problem) sections.push(`<section><h2>The problem</h2>\n          ${p(app.problem)}</section>`);
@@ -518,7 +521,7 @@ function appPage(app, apps, studio, forLabels = {}) {
       ${app.image ? `<figure class="app-shot">${media(app, { video: true, eager: true })}</figure>` : ''}
       <div class="app-cols">
         <div class="prose">
-          ${sections.join('\n          ')}
+          ${sections.join('\n          ')}${guide ? `\n          ${guide.html}` : ''}
         </div>
         <aside class="side">
           <div class="side__box">
@@ -1054,10 +1057,22 @@ function buildStudio({ root, dist, ideas, structure }) {
   fs.writeFileSync(path.join(dist, 'index.html'), homePage(apps, studio));
   fs.mkdirSync(path.join(dist, 'apps'), { recursive: true });
   fs.writeFileSync(path.join(dist, 'apps', 'index.html'), appsPage(apps, studio));
+  // Guides (guides/<slug>.md) go on their app's page; a guide for an app
+  // that does not exist is a build error, so a renamed app cannot lose it.
+  const guides = loadGuides(root);
+  const slugs = new Set(apps.map((a) => a.slug));
+  for (const slug of guides.keys()) if (!slugs.has(slug)) throw new Error(`guides/${slug}.md: no app with that slug`);
+  let guideWords = 0;
   for (const app of apps) {
     const dir = path.join(dist, 'apps', app.slug);
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'index.html'), appPage(app, apps, studio, labelsOf(structure || {}).for));
+    let guide = null;
+    if (guides.has(app.slug)) {
+      guide = guideSection(guides.get(app.slug), { webDir: path.join(root, 'web'), title: app.title });
+      for (const p of guide.problems) console.warn(`  warning: guides/${app.slug}.md: ${p}`);
+      guideWords += guide.words;
+    }
+    fs.writeFileSync(path.join(dir, 'index.html'), appPage(app, apps, studio, labelsOf(structure || {}).for, guide));
   }
   const ideaPages = writeIdeaPages(dist, ideas, apps, structure || {});
   writeInfoPages(dist, apps);
@@ -1065,7 +1080,7 @@ function buildStudio({ root, dist, ideas, structure }) {
   const mapped = writeSitemap(dist, sitemapPaths(apps, ideas, structure));
   const missing = apps.filter((a) => !a.image).map((a) => a.slug);
   const noThumb = apps.filter((a) => a.image && !a.thumb).map((a) => a.slug);
-  console.log(`  Studio: home, apps page and ${apps.length} app pages (${(studio.featured || []).length} featured), ${ideaPages} idea pages, ${topicPages} topic pages; sitemap.xml with ${mapped} pages`);
+  console.log(`  Studio: home, apps page and ${apps.length} app pages (${(studio.featured || []).length} featured, ${guides.size} with a guide, ${guideWords} guide words), ${ideaPages} idea pages, ${topicPages} topic pages; sitemap.xml with ${mapped} pages`);
   if (missing.length) console.log(`    no image for ${missing.join(', ')}; run node scripts/studio_media.js <claude-built-apps>`);
   if (noThumb.length) console.log(`    no small image for ${noThumb.join(', ')} (the full one is used); run python3 scripts/studio_thumbs.py`);
   return apps;
