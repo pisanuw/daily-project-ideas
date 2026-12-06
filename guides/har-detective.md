@@ -45,4 +45,4 @@ A slow page whose time goes into JavaScript running after the downloads will loo
 
 The format is older than it looks. The W3C page is a historical draft from 2012 marked "DO NOT USE", never published by the working group, and browsers and tools each add their own fields. A HAR from another tool can give slightly different types and sizes.
 
-A HAR is one visit on one connection. Timings from your laptop on hotel Wi-Fi are not your users' timings, and a recording made with the cache warm hides the caching problems. Record with **Disable cache** ticked when you want the first-visit picture, and record twice before you trust a slow-server finding. The waterfall draws at most 400 rows, though the report still counts every request.
+A HAR is one visit on one connection. Timings from your laptop on hotel Wi-Fi are not your users' timings, and a recording made with the cache warm hides the caching problems. Record with **Disable cache** checked when you want the first-visit picture, and record twice before you trust a slow-server finding. The waterfall draws at most 400 rows, though the report still counts every request.

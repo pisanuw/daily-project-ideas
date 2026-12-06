@@ -8,7 +8,7 @@ The Bombe is easier to follow when you already know the answer, so start on the 
 
 The slider under the lampboard steps back through all 46 keypresses, and the wiring view draws the current one, orange on the way in and blue on the way back. The windows ended at KEL, so the middle rotor stepped once along the way. Have a look at the **Permutations and cycles** panel too. At KEL the whole rotor stack plus reflector is 13 swapped pairs, every letter paired with exactly one other, so no letter can ever come out as itself. The attack leans on that fact before anything else.
 
-![The Machine tab after typing the sample message: settings, the B lamp lit for the last letter G, and that keypress traced through plugboard, three rotors and reflector](/media/guides/bombe-bench-2.jpg)
+![The Machine tab after typing the sample message: settings, the B lamp lit for the last letter G, and that keypress traced through plugboard, three rotors and reflector](/media/guides/bombe-bench-1.jpg)
 
 ## Breaking it with a guessed word
 
@@ -22,7 +22,7 @@ Bletchley Park describes a crib as ["a guessed piece of message text that gave t
 
 The decrypt came back as `WEATHERFORECASTFORTHENORTHSEARAINLATELCLEARCNG`. Nine of the ten plugs were recovered. D and K never appear in the menu, so their plug stayed unknown and two letters near the end are wrong. **Load into the Machine tab**, add `DK` to the plugboard and the tail reads LATER CLEARING.
 
-![The Attack tab: the menu for WEATHERFORECAST with its one loop, and the Bombe run with 217 stops, one passing the checking machine at II IV I, KDS](/media/guides/bombe-bench-1.jpg)
+![The Attack tab: the menu for WEATHERFORECAST with its one loop, and the Bombe run with 217 stops, one passing the checking machine at II IV I, KDS](/media/guides/bombe-bench-2.jpg)
 
 ## Why loops matter
 
@@ -30,7 +30,7 @@ Each edge in the menu says that at one crib position, the scramblers map the plu
 
 The sample crib had one loop, and the test letter A was not on it, so the diagonal board did nearly all the work. **Trace one hypothesis** makes this visible. At the true position, 1 of 26 hypotheses survived. With **Diagonal board** unticked, all 26 survived. **Random wrong position** gave 0 of 26 three times in a row with the board on, and 26 of 26 with it off. For contrast, a generated challenge with a 24-letter crib had 4 loops and produced exactly 1 stop in 0.6 seconds.
 
-The diagonal board has a name attached. Bletchley Park says Alan Turing [originally developed the Bombe](https://www.bletchleypark.org.uk/our-story/6-facts-about-the-bombe/) to work out the settings of Naval Enigma, which the existing hand methods could not break, and that a Bombe was like several Enigma machines strapped together. GCHQ credits Gordon Welchman, head of Hut 6, with [conceiving the diagonal board](https://www.gchq.gov.uk/person/gordon-welchman), "a dramatic improvement to Turing's Bombe."
+A little history. Bletchley Park says Alan Turing [originally developed the Bombe](https://www.bletchleypark.org.uk/our-story/6-facts-about-the-bombe/) to work out the settings of Naval Enigma, which the existing hand methods could not break, and that a Bombe was like several Enigma machines strapped together. GCHQ credits Gordon Welchman, head of Hut 6, with [conceiving the diagonal board](https://www.gchq.gov.uk/person/gordon-welchman), "a dramatic improvement to Turing's Bombe."
 
 ## Challenges for a class
 
@@ -38,7 +38,7 @@ On the **Challenge** tab, pick a message from the bank (or random), the number o
 
 ## What the model leaves out
 
-- The Bombe here assumes the middle rotor does not step inside the crib. Generated challenges guarantee it. Your own messages may not, and then the true setting never shows up as a stop. Pick start positions so the right rotor does not reach its notch during the crib.
+- The Bombe here assumes the middle rotor does not step inside the crib. Generated challenges guarantee it; your own messages may not. Starting the sample message at KDK instead, so the middle rotor steps at the seventh letter, gave 4,553 stops, and the three that passed the checking machine were all wrong. Pick start positions so the right rotor does not reach its notch during the crib.
 - Stops are reported with ring settings at A. If the message used other ring settings, the decrypt is right through the crib and drifts after the first turnover, and adjusting ring and position together is left to you.
 - The checking machine is a consistency check on the implied plugs and the other parts of the menu. It is not a model of the historical checking machine, and there are no drums, relays or mechanical stop.
 - Enigma I only, with rotors I to V and reflectors A, B and C. There is no four-rotor naval machine.

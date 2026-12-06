@@ -8,7 +8,7 @@ Say you are checking a sample matrix-vector product, `y[i] += A[i][j] * x[j]` wi
 
 Both kernels make 16,384 accesses. Row order misses 528 times (3.2%), and every one is compulsory: 512 for `A`, one per 8-double line, plus 8 each for `x` and `y`. Column order misses 4,180 times (25.5%). 528 of those are compulsory, none are capacity, and 3,652 are conflict misses. Every single read of `A` missed, 4,096 out of 4,096.
 
-The Theater shows why. Pick Kernel B and press **Next miss** until access 350, a read of `A[23][1]` in set 56. It is a conflict miss, and it evicts `A[7][0..7]`. Set 56 holds `A[23]` and `A[15]` and nothing else. Each row of `A` is 512 bytes, 8 lines, so rows 0, 8, 16, 24 and so on all land in the same set. A column walk spreads its 64 lines over just 8 of the 64 sets, 16 slots in total. The memory map makes the same point: one block of 16 cached rows, sliding down the left edge of the array.
+The Theater shows why. Pick Kernel B and press **Next miss** until access 350, a read of `A[23][1]` in set 56. It is a conflict miss, and it evicts `A[7][0..7]`. Set 56 holds `A[23]` and `A[15]` and nothing else. Each row of `A` is 512 bytes, 8 lines, so rows 7, 15, 23, 31 and so on all land in set 56. A column walk spreads its 64 lines over just 8 of the 64 sets, 16 slots in total. The memory map makes the same point: one block of 16 cached rows, sliding down the left edge of the array.
 
 ![The Theater stopped at access 350 of the column-order kernel: a conflict miss on A[23][1] in set 56, with the memory map showing only 16 rows of the first column block cached](/media/guides/cache-miss-theater-1.jpg)
 

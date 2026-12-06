@@ -28,7 +28,7 @@ Each result names its data ("Package data as of 2026-11-19") and the list's comm
 
 1. **Add \DocumentMetadata**, accepted by default, with `en-US` because the document set no language. Change it in the field if you need to.
 2. **Remove inputenc and fontenc**, accepted by default, because the copy is meant for LuaLaTeX.
-3. **Load unicode-math**, skipped by default, because it can change how some symbols look.
+3. **Load unicode-math**, skipped by default. The card warns that it can change how some symbols look.
 
 Under them, "Needs your attention (6)" listed what the patch cannot fix, such as `caption` and `wrapfig` with "No tested replacement".
 

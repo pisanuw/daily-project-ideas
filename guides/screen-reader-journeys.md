@@ -6,7 +6,7 @@ checked: 2026-12-06
 
 A journey is a short script of what a keyboard and screen reader user does on a page: press Tab until the "Place hold" button has focus, press Enter, expect to hear "Hold placed". The tool runs it in a real Chromium browser with real key presses and writes a transcript of what a screen reader would say after each one. It also flags common problems on the way, and each journey can carry checks of its own.
 
-The hosted service's public journey list had six entries on the day of this check: the generic "Home page: Tab order", which Tabs through a page once and reports every stop, and five written for the STEM Accessibility frontend (braille and tactile downloads, math, sonification and its Summary view).
+The hosted service's public journey list had six entries on the day of this check. Five were written for the STEM Accessibility frontend (braille and tactile downloads, math, sonification and its Summary view). The sixth, "Home page: Tab order", works anywhere. It Tabs through a page once and reports every stop.
 
 There are two modes, and a run uses both unless you uncheck one:
 
@@ -15,7 +15,7 @@ There are two modes, and a run uses both unless you uncheck one:
 
 ## A sample page with four problems
 
-Runs on the hosted service need a sign-in, so this example used the open-source command-line version from [the project's repository](https://github.com/pisan-labs/screen-reader-journeys). The hosted worker runs the same journey code in the same two modes, and its reports are the same files. The page was a made-up library page, "Maple Street Library (sample)", with four mistakes built in: an icon button with an empty `aria-label`, a `span` with `tabindex="0"` and no role, a link inside an `aria-hidden` block, and a focus outline removed with CSS.
+Runs on the hosted service need a sign-in, so this example used the open-source command-line version from [the project's repository](https://github.com/pisan-labs/screen-reader-journeys). The hosted worker runs the same journey code in the same two modes, and its reports are the same files. The page was a made-up one, "Maple Street Library (sample)", with four mistakes built in. An icon button has an empty `aria-label`, a `span` has `tabindex="0"` and no role, CSS removes that span's focus outline, and a link sits inside an `aria-hidden` block.
 
 "Home page: Tab order" found 7 stops. The walker heard "Skip to main content, link", "Catalog, link", "Events, link", "Place hold, button", then just "button", then "Fantasy, generic", then "Holiday hours, link". It reported 2 errors and 2 warnings.
 
@@ -37,7 +37,7 @@ From the dashboard's source, this is the flow once you have signed in with Googl
 
 1. Give a public web address.
 2. Pick journeys and modes. Both modes start checked.
-3. Press **Start run** and keep the page open. The worker sleeps after 15 minutes without visitors. Waking its health check from cold took 43 seconds, and the dashboard warns that if the server sleeps while nobody has the page open, the run goes back in the queue.
+3. Press **Start run** and keep the page open. The worker sleeps after 15 minutes without visitors. The first request to the sleeping worker took 43 seconds to answer, and the dashboard warns that if the server sleeps while nobody has the page open, the run goes back in the queue.
 4. Read the results table: journey, mode, result, checks passed, findings, and a download link for each report. **Downloads** lists every file the run wrote.
 
 Finished runs are deleted after 30 days, and you keep your latest 20, so download the reports you want to keep.
@@ -45,6 +45,8 @@ Finished runs are deleted after 30 days, and you keep your latest 20, so downloa
 ## What it cannot tell you
 
 It reaches public sites only. The worker resolves every address the page connects to and allows only public ones on ports 80 and 443, so `localhost` or a staging server on a private network will not work. The command-line version runs anywhere you can run Node and Chromium, and it is also where your own journeys live. The hosted service runs only the journeys in its own repository.
+
+It walks the home page, whatever address you give. The Tab-order journey starts at `/`, and the code resolves that against your address, so `https://example.org/courses/intro/` is walked as `https://example.org/`. To test a deeper page you need a journey of your own, which means the command line.
 
 Announcements are an approximation. The walker reports a live region's whole text after each change, while real screen readers also apply `aria-atomic`, `aria-relevant` and their own timing. NVDA, VoiceOver and Orca also differ from each other. The focus-indicator check looks only for an outline or box shadow, so a focus style made with a border or a background color gets flagged anyway. Check it by eye.
 
