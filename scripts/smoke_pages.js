@@ -662,7 +662,7 @@ if (!navOk) failures += 1;
 console.log(`${navOk ? 'PASS' : 'FAIL'}  menu says Ideas (at /next-up.html) on ${htmlFiles.length} pages, no Next up, ${navProblems.length} problems` +
   (navProblems.length ? `: ${navProblems.slice(0, 4).join('; ')}` : ''));
 
-// sitemap.xml names every public page once, each one a file in dist/, and
+// sitemap.xml names every indexable public page once, each one a file in dist/, and
 // never the owner's notes; robots.txt points at it and does not name them.
 const siteProblems = [];
 const sitemap = fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
@@ -678,10 +678,20 @@ for (const u of locs) {
   if (!fs.existsSync(fileOf(u))) siteProblems.push(`no page for ${u}`);
 }
 if (new Set(locs).size !== locs.length) siteProblems.push('a page twice');
+// Idea pages carry noindex and stay out of the sitemap (AdSense readiness,
+// 5 Dec 2026); a page marked noindex must not be in it, every other must.
 const publicPages = htmlFiles.filter((f) => !path.relative(DIST, f).startsWith('notes'));
+const isNoindex = (f) => /<meta name="robots" content="[^"]*noindex/.test(fs.readFileSync(f, 'utf8'));
 const mappedFiles = new Set(locs.map(fileOf));
-for (const f of publicPages) if (!mappedFiles.has(f)) siteProblems.push(`not in the sitemap: ${path.relative(DIST, f)}`);
-const wantPages = 1 + 1 + apps.apps.length + 3 + built.topics.length + built.ideas.length;
+for (const f of publicPages) {
+  const rel = path.relative(DIST, f);
+  const hidden = isNoindex(f);
+  if (rel.startsWith('ideas/') && !hidden) siteProblems.push(`idea page without noindex: ${rel}`);
+  if (hidden && mappedFiles.has(f)) siteProblems.push(`noindex page in the sitemap: ${rel}`);
+  if (!hidden && !mappedFiles.has(f)) siteProblems.push(`not in the sitemap: ${rel}`);
+}
+for (const p of ['contact', 'privacy', 'terms']) if (!fs.existsSync(path.join(DIST, p, 'index.html'))) siteProblems.push(`no /${p}/ page`);
+const wantPages = 1 + 1 + apps.apps.length + 3 + built.topics.length + 3;
 if (locs.length !== wantPages) siteProblems.push(`${locs.length} pages, expected ${wantPages}`);
 const robots = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
 if (!/^Sitemap: https:\/\/studio\.hintwise\.org\/sitemap\.xml$/m.test(robots)) siteProblems.push('robots.txt has no Sitemap line');

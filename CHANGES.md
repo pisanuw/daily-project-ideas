@@ -812,3 +812,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-05 [doc] Created ideas/2026-12-05.json (schemaVersion 3, 5 ideas): Drill Log (19, prov.), Rule-to-Gate (18, prov.), Rosters (17, prov.), Twine (17, prov., fun), Touch (16, prov., wildcard)
 
 2026-12-05 [doc] ideas/sources.json: B5 Acquisition marketplaces blocked to partial (Flippa listings through the fetch helper, Acquire public listings through WebFetch, no listing dates)
+
+2026-12-05 [code] AdSense readiness (owner's yes to steps 1-2): idea pages noindex and out of sitemap.xml; new /contact/, /privacy/, /terms/ (site-info.js); nav Contact opens /contact/
