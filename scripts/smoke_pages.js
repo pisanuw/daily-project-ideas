@@ -649,6 +649,9 @@ for (const f of htmlFiles) {
   const foot = (h.match(/<p class="site-footer__links">([\s\S]*?)<\/p>/) || [])[1] || '';
   if (!/<a href="\/next-up\.html"( aria-current="page")?>Ideas<\/a>/.test(header)) navProblems.push(`${rel}: no Ideas in the menu`);
   if (!foot.includes('<a href="/next-up.html">Ideas</a>')) navProblems.push(`${rel}: no Ideas in the footer`);
+  // The About link opens the About page (6 Dec 2026), not the home page's band.
+  if (!/<a class="nav-about" href="\/about\/"( aria-current="page")?>About<\/a>/.test(header)) navProblems.push(`${rel}: menu About does not open /about/`);
+  if (!foot.includes('<a href="/about/">About</a>')) navProblems.push(`${rel}: no About in the footer`);
   const shown = h.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
   if (/Next up/i.test(shown) || /Next%20up/.test(shown)) navProblems.push(`${rel}: still says Next up`);
 }
@@ -690,8 +693,8 @@ for (const f of publicPages) {
   if (hidden && mappedFiles.has(f)) siteProblems.push(`noindex page in the sitemap: ${rel}`);
   if (!hidden && !mappedFiles.has(f)) siteProblems.push(`not in the sitemap: ${rel}`);
 }
-for (const p of ['contact', 'privacy', 'terms']) if (!fs.existsSync(path.join(DIST, p, 'index.html'))) siteProblems.push(`no /${p}/ page`);
-const wantPages = 1 + 1 + apps.apps.length + 3 + built.topics.length + 3;
+for (const p of ['about', 'contact', 'privacy', 'terms']) if (!fs.existsSync(path.join(DIST, p, 'index.html'))) siteProblems.push(`no /${p}/ page`);
+const wantPages = 1 + 1 + apps.apps.length + 3 + built.topics.length + 4;
 if (locs.length !== wantPages) siteProblems.push(`${locs.length} pages, expected ${wantPages}`);
 const robots = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
 if (!/^Sitemap: https:\/\/hintwise\.org\/sitemap\.xml$/m.test(robots)) siteProblems.push('robots.txt has no Sitemap line');
