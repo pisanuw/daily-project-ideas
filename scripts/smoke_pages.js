@@ -637,6 +637,25 @@ if (!themeOk) failures += 1;
 console.log(`${themeOk ? 'PASS' : 'FAIL'}  theme switch on ${htmlFiles.length} pages, ${themeProblems.length} problems` +
   (themeProblems.length ? `: ${themeProblems.slice(0, 4).join('; ')}` : ''));
 
+// The icon is a file, /favicon.svg (6 Dec 2026): every page links it in its
+// head, none keeps the old data: address, and dist/favicon.svg is an SVG.
+const iconProblems = [];
+const iconFile = path.join(DIST, 'favicon.svg');
+if (!fs.existsSync(iconFile)) iconProblems.push('no dist/favicon.svg');
+else if (!/^<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg'[\s\S]*<\/svg>$/.test(fs.readFileSync(iconFile, 'utf8'))) iconProblems.push('dist/favicon.svg is not an SVG');
+for (const f of htmlFiles) {
+  const h = fs.readFileSync(f, 'utf8');
+  const head = h.slice(0, h.indexOf('</head>'));
+  const rel = path.relative(DIST, f);
+  const icons = head.match(/<link rel="icon"[^>]*>/g) || [];
+  if (icons.length !== 1 || icons[0] !== '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />') iconProblems.push(`${rel}: icon link ${icons.length ? icons.join(' ') : 'missing'}`);
+  if (h.includes('data:image/svg+xml')) iconProblems.push(`${rel}: a data: SVG address`);
+}
+const iconOk = iconProblems.length === 0;
+if (!iconOk) failures += 1;
+console.log(`${iconOk ? 'PASS' : 'FAIL'}  icon /favicon.svg in dist/ and linked on ${htmlFiles.length} pages, ${iconProblems.length} problems` +
+  (iconProblems.length ? `: ${iconProblems.slice(0, 4).join('; ')}` : ''));
+
 // The menu calls the topic map "Ideas" (owner's default, 1 Dec 2026; it was
 // "Next up"), at the same address: the header and footer link on every page,
 // the eyebrows back to it, and its own title and heading. No page shows the

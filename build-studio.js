@@ -199,7 +199,9 @@ const THEME_INIT = fs.readFileSync(path.join(__dirname, 'web', 'hw-theme-init.js
 const THEME_HEAD = `<script>${THEME_INIT}</script>`;
 const THEME_SCRIPT = '<script defer src="/hw-theme.js"></script>';
 
-const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232443c9'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23fff'%3EH%3C/text%3E%3C/svg%3E";
+// The icon is a file, web/favicon.svg (a data: address failed the HTML checker
+// and left no icon file for search engines; 6 Dec 2026).
+const FAVICON_LINK = '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />';
 
 // robots: a robots meta value, e.g. 'noindex, follow' (idea pages); none by default.
 function head({ title, description, pathname, robots }) {
@@ -225,7 +227,7 @@ function head({ title, description, pathname, robots }) {
   <meta name="twitter:title" content="${esc(title)}" />
   <meta name="twitter:description" content="${esc(description)}" />
   <meta name="twitter:image" content="${OG_IMAGE}" />
-  <link rel="icon" href="${FAVICON}" />
+  ${FAVICON_LINK}
   <link rel="preload" href="/fonts/atkinson-next-latin-var.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/nunito-latin-var.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/styles.css" />
@@ -1015,7 +1017,7 @@ function fillShell(html) {
     .replace('<!-- @theme-script -->', THEME_SCRIPT)
     .replace(/<!-- @nav:([a-z-]+) -->/, (_, k) => nav(k))
     .replace('<!-- @footer -->', footer())
-    .replace('<!-- @favicon -->', `<link rel="icon" href="${FAVICON}" />`);
+    .replace('<!-- @favicon -->', FAVICON_LINK);
 }
 
 // What the browser needs to know about the apps, for the topic map and the
