@@ -421,7 +421,7 @@ ${tiles}
           <p class="about__role">Chief Education Officer, HintWise</p>
         </div>
         <div class="about__text">
-          <p>HintWise apps are built with Claude and guided by experts. Claude writes the code; people who know the field pick the problems, set the bar and review the results.</p>
+          <p>HintWise apps are built with Claude and guided by experts. Claude writes the code. I pick the problems, set the bar and decide what goes live.</p>
           <p>Want to see what might come next? <a href="/next-up.html">Ideas</a> lists problems we could solve, with new ones every morning.</p>
           <p class="about__links">
             <a class="btn btn--quiet btn--small" href="/about/">More about HintWise</a>
