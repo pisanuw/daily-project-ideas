@@ -8,7 +8,7 @@ A journey is a short script of what a keyboard and screen reader user does on a 
 
 The hosted service's public journey list had six entries on the day of this check: the generic "Home page: Tab order", which Tabs through a page once and reports every stop, and five written for the STEM Accessibility frontend (braille and tactile downloads, math, sonification and its Summary view).
 
-There are two modes, and a run uses both unless you untick one:
+There are two modes, and a run uses both unless you uncheck one:
 
 - **Keyboard walker:** each Tab stop's role, name and states, read from Chromium's accessibility tree (the data a screen reader gets), plus live-region announcements.
 - **Emulated screen reader:** Guidepup's Virtual Screen Reader running inside the page, with its own speech for each step.
@@ -36,7 +36,7 @@ Running both modes also writes a comparison, one row per step.
 From the dashboard's source, this is the flow once you have signed in with Google or an emailed code:
 
 1. Give a public web address.
-2. Pick journeys and modes. Both modes start ticked.
+2. Pick journeys and modes. Both modes start checked.
 3. Press **Start run** and keep the page open. The worker sleeps after 15 minutes without visitors. Waking its health check from cold took 43 seconds, and the dashboard warns that if the server sleeps while nobody has the page open, the run goes back in the queue.
 4. Read the results table: journey, mode, result, checks passed, findings, and a download link for each report. **Downloads** lists every file the run wrote.
 
@@ -46,6 +46,6 @@ Finished runs are deleted after 30 days, and you keep your latest 20, so downloa
 
 It reaches public sites only. The worker resolves every address the page connects to and allows only public ones on ports 80 and 443, so `localhost` or a staging server on a private network will not work. The command-line version runs anywhere you can run Node and Chromium, and it is also where your own journeys live. The hosted service runs only the journeys in its own repository.
 
-The emulated speech is an approximation. The walker reports a live region's whole text after each change, while real screen readers also apply `aria-atomic`, `aria-relevant` and their own timing. NVDA, VoiceOver and Orca also differ from each other. The focus-indicator check looks only for an outline or box shadow, so a focus style made with a border or a background color gets flagged anyway. Check it by eye.
+Announcements are an approximation. The walker reports a live region's whole text after each change, while real screen readers also apply `aria-atomic`, `aria-relevant` and their own timing. NVDA, VoiceOver and Orca also differ from each other. The focus-indicator check looks only for an outline or box shadow, so a focus style made with a border or a background color gets flagged anyway. Check it by eye.
 
 So treat a clean run as "nothing obvious on the keyboard path". Then have someone listen.
