@@ -9,6 +9,7 @@ The catalog lists 275 pages. Pick one and stay a while. Here it is **Binary heap
 Now press **Extract**. The 50 goes into a max box, the last key (14) moves up to the root, and the sift-down begins. Step back and nothing is lost. At step 45 of 48 the narration reads "A[1] = 14 has children 29 and 42. The larger is 42 at A[3], and 42 > 14, so swap them." Lines 15 and 16 of the pseudocode, `if largest ≠ i` and `swap A[i] and A[largest]`, are highlighted, and the variables panel shows i = 1, l = 2, r = 3 and largest = 3, with 2 comparisons and 1 swap so far.
 
 ![Screenshot: the binary heap page partway through an extract](/media/guides/stepwise-1.jpg "The binary heap page partway through an extract: 14 has just swapped with 42, with the narration, the highlighted pseudocode lines and the variables beside it")
+
 A few controls are worth finding early:
 
 - **Detail** sets how fine the steps are: Milestones, Normal or Every detail.
@@ -22,6 +23,7 @@ A few controls are worth finding early:
 The Learn tab says building a heap bottom-up costs O(n) and inserting the keys one at a time costs O(n log n). **Compare**, then **Binary heap with other options**, puts two copies of the page side by side, and each side keeps its own options. Open the right side's **Options**, choose "Insert the keys one at a time", and build the same ten keys. The left side took 14 comparisons and 5 swaps in 19 steps. The right side took 15 comparisons and 8 swaps in 32 steps, and it ended with a different heap (50 42 36 29 ... instead of 50 29 42 25 ...). Both are valid. There is no single right heap for a list.
 
 ![Screenshot: binary heap compared with itself](/media/guides/stepwise-2.jpg "Binary heap compared with itself: the same ten keys built bottom-up on the left and by repeated insertion on the right, giving different heaps and different counts")
+
 Ten mixed-up keys hide most of the gap. The Learn text says ascending order is the worst case for insertion into a max-heap, so try a sorted list. With 15 ascending keys (3 to 80), bottom-up took 22 comparisons and 11 swaps, and insertion took 34 and 34. Every new key climbed to the root.
 
 ## Sharing, embedding and practice

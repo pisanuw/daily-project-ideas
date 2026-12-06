@@ -7,11 +7,13 @@ checked: 2026-12-06
 Before you record anything, click **Try the example shop**. It loads three files the app generates for a made-up candle shop called Fernhill Candles: a check saved last month, and two fresh recordings, one where the visitor ignores the banner and one where they click Reject all. The verdict is 3 trackers before choosing and 1 after Reject all.
 
 ![Screenshot: the made-up Fernhill Candles shop](/media/guides/consent-leak-watch-1.jpg "The made-up Fernhill Candles shop: 3 trackers before choosing, 1 after Reject all, and the plugin update the app blames")
+
 The "Since your last check" box is the part to read first. Between the two checks, Meta for WooCommerce went from 3.7.5 to 3.7.6, and that plugin is the source named on the new Meta Pixel leak, so the app lists it as the likely cause. Recording 1 has the evidence: a request to `connect.facebook.net/en_US/fbevents.js`, one to `facebook.com/tr/`, and the `_fbp` cookie, all before any choice. After Reject all, `_fbp` and a `facebook.com/tr/` request still show up.
 
 The other two leaks are traced differently. The TikTok Pixel fired too, but the app could not name its plugin, because Autoptimize had combined the file that loaded it, and it suggests turning combining off for one recording. A YouTube video pasted into the product page as an iframe set YouTube's `YSC` cookie as soon as the player loaded. Three more items sit under "worth knowing" (a Google Analytics hit sent with consent denied, Google Fonts, and the gtag.js loader), and a table lists the 4 plugins it saw, with version numbers.
 
 ![Screenshot: recording 1 of the example](/media/guides/consent-leak-watch-2.jpg "Recording 1 of the example: the Meta Pixel traced to Meta for WooCommerce 3.7.6, the TikTok Pixel hidden behind Autoptimize")
+
 ## Recording your own shop
 
 The app's page walks you through the clicks. These are the steps that are easy to get wrong:

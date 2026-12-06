@@ -21,9 +21,11 @@ Say you sell RubricPal 1.3, a made-up web app for building grading rubrics.
 The scan alone set four criteria to Does Not Support: 1.1.1 (an image with no `alt`), 1.4.3 (pale gray text), 3.1.1 (no `lang` on the page) and 4.1.2 (an icon button with no text and an unlabeled `select`). One mistake slipped through. A text field labeled only by its placeholder passed the scan, so 3.3.2 Labels or Instructions got a Partly with the note "The criterion name field has only placeholder text, which disappears once you type."
 
 ![Screenshot: the 1.1.1 card](/media/guides/acr-draft-1.jpg "The 1.1.1 card: marked Passes with an evidence note, but the report says Partially Supports and asks you to fix the conflict with the scan before sending")
+
 Marking 1.1.1 as Passes, with a confident note about checking every image in NVDA, did not make it Supports. It became Partially Supports, and a red "Fix before sending" box said the scan had found a failed rule on the Rubric editor. Marking 2.1.1 Keyboard as Passes with no note at all gave "Marked as passing with no evidence note."
 
 ![Screenshot: the report tab for the sample](/media/guides/acr-draft-2.jpg "The report tab for the sample: 2 Supports, 2 Partially Supports, 3 Does Not Support, 12 Not Applicable, 31 Not Evaluated, and 33 issues to fix before sending")
+
 The **Report** tab added it up: 2 Supports, 2 Partially Supports, 3 Does Not Support, 12 Not Applicable, 31 Not Evaluated, and "33 issues to fix before you send this to a buyer". The Word file still downloaded, with "DRAFT: 33 issues must be resolved before this report is sent to a buyer." near the top. The stamp stays until that count reaches zero.
 
 ## The rules behind the warnings

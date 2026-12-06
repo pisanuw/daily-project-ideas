@@ -13,6 +13,7 @@ https://game-palette-inspector.hintwise.org/#p=1e2230.c8423b.4e9a3f.3a6ea5.d9a44
 `bg=0` marks the first color as the background and `t=4.5` sets the contrast target. The Vision lab shows the palette through eight kinds of color vision, one row each.
 
 ![Screenshot: the six-color sample HUD palette in the Vision lab](/media/guides/game-palette-inspector-1.jpg "The six-color sample HUD palette in the Vision lab, from typical vision down to achromatopsia")
+
 Against the background, at 4.5 to 1, the text passes at 12.45, gold at 7.04 and green just scrapes through at 4.54. Red reads 3.24 and blue 2.98, so both fail. The Confusion report flags 2 critical pairs and 2 warnings. Red and blue become nearly identical under achromatopsia, with the perceptual distance dropping from 0.26 to 0.02, and red and green become nearly identical under deuteranopia (0.27 to 0.04). Green and gold get hard to tell apart under protanopia, and green and blue under tritanopia.
 
 The Fix studio offers nothing yet. For both red and blue it says no lightness of that hue reaches 4.5 to 1 without a new clash, because the nearest one becomes nearly identical to the green under achromatopsia, and it suggests changing the hue or adjusting the other color first.
@@ -22,6 +23,7 @@ The Fix studio offers nothing yet. For both red and blue it says no lightness of
 So adjust the other color. Change the green to a lighter `#7bc96f` and the report changes on the spot. The red and green deuteranopia pair is gone. A new critical pair appears, green and gold under achromatopsia (0.14 to 0.03), and the Fix studio now offers two replacements: red nudged lighter to `#e55c53` at 4.51 to 1, and blue nudged lighter to `#588cc5` at 4.50 to 1.
 
 ![Screenshot: the palette after the green is changed](/media/guides/game-palette-inspector-2.jpg "After the green is changed: two critical pairs, and the Fix studio offering lighter red and blue")
+
 Press **Apply all 2 fixes** and only the red changes. The button re-checks each fix against the palette as already edited, and the lighter blue would now be nearly identical to the new red under achromatopsia, so blue drops back to "no safe fix". The label promised two fixes and you get one. The end state is one critical pair (green and gold, achromatopsia), blue still at 2.98, and red at 4.51. That is a fair answer. Some pairs cannot be rescued by lightness alone, and the Confusion report says what to do then: give the pair a second channel, such as a shape, icon, outline or lightness step. That lines up with WCAG's [Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color), which says color should not be the only visual means of conveying information or distinguishing a visual element.
 
 ## Where the numbers come from

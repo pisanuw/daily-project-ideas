@@ -20,6 +20,7 @@ Runs on the hosted service need a sign-in, so this example used the open-source 
 "Home page: Tab order" found 7 stops. The walker heard "Skip to main content, link", "Catalog, link", "Events, link", "Place hold, button", then just "button", then "Fantasy, generic", then "Holiday hours, link". It reported 2 errors and 2 warnings.
 
 ![Screenshot: the walker report for the sample page](/media/guides/screen-reader-journeys-1.jpg "The walker report for the sample page: Result Pass, 0 of 0 checks, and four findings, no-name, no-role, focus-indicator and focus-in-aria-hidden, each with the element and the step")
+
 The four findings map onto WCAG 2.1 criteria you may already know. `no-name` (the icon button) and `no-role` (the span) are [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG21/#name-role-value). `focus-indicator` is a heuristic for [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG21/#focus-visible). `focus-in-aria-hidden` is the nasty one: the "Holiday hours" link takes focus, but a screen reader has been told to ignore it. The tool also catches keyboard traps, [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG21/#no-keyboard-trap).
 
 Look at the result line, though. **Pass**, with "0 of 0" checks. The Tab-order journey has no checks, so it passes unless something stops it, and the findings sit in their own column. Read the findings, not the badge.
@@ -27,6 +28,7 @@ Look at the result line, though. **Pass**, with "0 of 0" checks. The Tab-order j
 Running both modes also writes a comparison, one row per step.
 
 ![Screenshot: the comparison for the sample page](/media/guides/screen-reader-journeys-2.jpg "The comparison for the sample page: walker and virtual agree on the first five stops, then the virtual screen reader is silent at steps 6, 7 and 8")
+
 "3 of 9 steps differ." For the role-less span and the hidden link, the emulated screen reader said nothing at all. The project's notes say silence after Tab is sometimes right (focus went into `aria-hidden`) and often a missing name or role. A second, custom journey (Tab to **Place hold**, press Enter, expect "hold placed") passed 2 of 2 checks. The walker heard "status: Hold placed for The Hobbit." and the emulated reader "polite: Hold placed for The Hobbit."
 
 ## Running it on the hosted service

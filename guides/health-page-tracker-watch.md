@@ -7,6 +7,7 @@ checked: 2026-12-06
 Click **Try the example practice** to see a full report without recording anything. It sets the profile to a practice covered by HIPAA that serves people in Washington, loads last month's saved check, and adds this month's recording of a made-up counseling practice, Harborview Counseling, with 5 pages. The result is 5 tools to review now and 6 to confirm, and 3 of the 5 pages count as health pages.
 
 ![Screenshot: the example practice](/media/guides/health-page-tracker-watch-1.jpg "The example practice: 5 tools to review, and what changed since last month's check")
+
 The box headed "Since your check of 2026-10-06" is the monthly news. Hotjar is new, on /services/anxiety-therapy, /book and /new-client-forms, and the Meta Pixel has spread onto /book. Google Analytics runs on 3 health pages and received the full page address, for example /services/anxiety-therapy, so Google can tell which service the visitor was reading about. Because the profile says Washington, the card adds a line about that state's consent rules. Jane, the practice-management system, lands under "Signs a BAA", and Google Maps, which only appears on /about, sits under "Not on health pages".
 
 ## Recording versus pasting page source
@@ -14,6 +15,7 @@ The box headed "Since your check of 2026-10-06" is the monthly news. Hotjar is n
 The app takes either a browser recording (a HAR file) or a page's source. Recording finds more. Say a practice called Maple Street Counseling has a booking page with a Google Analytics 4 tag, a Meta Pixel snippet, a Calendly widget and Google Fonts. Pasting that page's source with the address https://maple-street-counseling.example/book-appointment (sample data, not a real site) gives 2 tools to review now, Calendly and the Meta Pixel, and 2 to confirm, Google Fonts and "Google Tag Manager / Google tag".
 
 ![Screenshot: a made-up booking page pasted as source](/media/guides/health-page-tracker-watch-2.jpg "A made-up booking page pasted as source: Calendly and the Meta Pixel to review, and the page-source warning")
+
 Google Analytics is missing from that list. The page source only contains the `gtag.js` loader from googletagmanager.com; the hits to google-analytics.com happen later, in the browser, so the app files the tag as a loader to confirm instead of analytics to review. Page source also cannot tell whether a tool received the page address, so the "full page address" line only appears for recordings. Treat a pasted-source check as a quick first look and record the booking and intake pages properly.
 
 The monthly routine, then:

@@ -11,6 +11,7 @@ On its own, the panel reports 8 problems, 2 worth a look, 0 passed and 1 not tes
 Escape is the "not tested yet" item, because pressing Escape might close the popup, so it waits until you ask. Press **Guided keyboard test**, press Tab ten times and Escape once, then press Done. The result changes to 9 problems: your first Tab press went to the "Back to Popup Check" link behind the popup, and Escape did not close it.
 
 ![Screenshot: the badly built sample popup with the panel open after the guided test](/media/guides/popup-check-1.jpg "The badly built sample popup with the panel open after the guided test: focus left the popup on the first Tab, and Escape did nothing")
+
 For comparison, the well-built discount popup gets 11 passed and 0 problems, and the age gate gets 8 passed. The cookie banner has one hidden problem: "Manage choices" is a `span` the keyboard cannot reach. The chat button is a round icon with no name, so a screen reader says only "button".
 
 ## Checking your own store
@@ -25,6 +26,7 @@ For comparison, the well-built discount popup gets 11 passed and 0 problems, and
 If no popup is open you get "No open popup found on this page". That is what the bookmark said on hintwise.org and on example.com, neither of which has a popup.
 
 ![Screenshot: the full report](/media/guides/popup-check-2.jpg "The full report: date, page, counts, and a Fix line under each problem")
+
 ## What the bookmark does
 
 The bookmark runs a script inside the page you are looking at. It finds open overlays (anything marked as a dialog, plus boxes pinned on top of the page) and sorts them into email popups, age gates, cookie banners and chat buttons by their text, size and the marks that about 35 known apps leave behind. Then it reads names, roles, labels, sizes and text colors. The automatic Tab and Escape tests send the key events a popup's own code listens for and work out where focus would go, because a web page is not allowed to press real keys. The guided test records where focus actually went while you pressed them.

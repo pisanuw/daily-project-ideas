@@ -11,6 +11,7 @@ The HintWise Studio home page, hintwise.org, scored 100 in every group. example.
 The interesting one is the W3C's [inaccessible demo home page](https://www.w3.org/WAI/demos/bad/before/home.html), which is built badly on purpose. It scored 0. The scanner found 45 issues: 33 images without alt text (serious), 8 links with no text at all (critical), 2 links that just say "Click here" (moderate), one form control without a label, and no page language. Low vision and screen reader both scored 0. Color blindness and keyboard only both scored 100, and the last section of this guide explains why that does not mean what it seems to.
 
 ![Screenshot: the scan of the W3C's inaccessible demo page](/media/guides/accessibility-lens-1.jpg "Scanning the W3C's deliberately inaccessible demo page: an overall score of 0, with 100 for color blindness and keyboard only")
+
 Each issue card names the WCAG criterion and level, explains the impact, shows the offending HTML, and has a "Suggested fix" you can open. On the demo page, a 10-pixel border image with no alt attribute gets the advice to add a description, or `alt=""` if the image is only decoration.
 
 ## The screen-reader view
@@ -18,6 +19,7 @@ Each issue card names the WCAG criterion and level, explains the impact, shows t
 The Screen reader tab is the part to spend time on. It throws away the layout and lists the page as the stream of roles and text a screen reader would announce, top to bottom: 107 entries for the demo page. Right after "Demo starts here" come four "(undescribed image)" lines, an "(empty link)", three more undescribed images, and a form field that reads out a whole menu of city services as one line. Reading that list for a minute is a good way to understand why alt text matters.
 
 ![Screenshot: the screen-reader stream for the demo page](/media/guides/accessibility-lens-2.jpg "The screen-reader stream for the demo page: a row of undescribed images and an empty link")
+
 Two quirks to know about. A paragraph that contains links shows up twice: once as a TEXT line, then each link again on its own line. On the studio page, "Open StepWise About this app" appears as text and then as two links. A screen reader reading straight through would hear it once. And every `section` element is listed as a region landmark, with no name shown, whether or not it has one.
 
 ## The other three tabs

@@ -12,6 +12,7 @@ Say you do the books for a small landscaping company with four hourly staff. The
 4. Read **4. Results**.
 
 ![Screenshot: results for the sample crew](/media/guides/qualified-overtime-checker-1.jpg "Results for the sample crew: three of four Box 12 code TT figures are off, each with the likely cause")
+
 The checker caught all three mistakes and named each one. Alex's $900.00 included a week worked from 27 December 2026 to 2 January 2027 but paid on 8 January 2027, so $60 of it belongs on the 2027 W-2. Casey works two jobs, $20 an hour on the crew and $27 on the equipment, and the $600.00 had used $20 for all 60 overtime hours. Jordan's $721.50 left out a $650 season bonus. The **W-2c list** download held exactly those three rows, with the reported figure, the correct one and the cause.
 
 An earlier version of the test file had no Amount column, so the bonus row carried no figure, and the import said "1 rows not used". Opening that list showed why: "Line 801: Season bonus: no amount to add to the regular rate." Adding the column fixed it. Read the skipped rows every time.
@@ -25,6 +26,7 @@ Casey's busy weeks had 30 hours at $20 and 14 at $27. That is $978.00 for 44 hou
 Bonuses are the fiddly part. Under [29 CFR 778.209](https://www.ecfr.gov/current/title-29/section-778.209), a promised bonus is spread back over the weeks it was earned in, and each overtime week gets half the bonus's hourly share for each overtime hour. Jordan's $650 was earned from 1 June to 31 August, so $49.46 landed in each full week. That raised the regular rate from $18.50 to $19.5752 and added $3.23 of premium to each 46-hour week. The week that ran into September got $14.13, for its two days in August.
 
 ![Screenshot: week-by-week detail for one sample employee](/media/guides/qualified-overtime-checker-2.jpg "Week-by-week detail for one sample employee: the season bonus raises the regular rate and adds $3.23 of qualified overtime to each summer week")
+
 Paid time off is not time worked. Alex had an 8-hour holiday on 3 July, so a week that paid 45 hours counted 37 worked and no overtime. And a week goes on the W-2 for the year of its check, since the fact sheet ties timing to when wages count as paid (Q3). That is how the January 2027 check moved Alex's last $60 out of 2026.
 
 ## Why one figure matters so much

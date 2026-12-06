@@ -44,7 +44,7 @@ function inline(text) {
     return `\u0000${codes.length - 1}\u0000`;
   });
   s = esc(s);
-  s = s.replace(/\[([^\]]+)\]\(((?:https:\/\/|\/(?!\/))[^)\s]+)\)/g, (_, t, u) => `<a href="${u}">${t}</a>`);
+  s = s.replace(/\[([^\]]+)\]\(((?:https:\/\/|\/(?!\/))(?:[^()\s]|\([^()\s]*\))+)\)/g, (_, t, u) => `<a href="${u}">${t}</a>`);
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   return s.replace(/\u0000(\d+)\u0000/g, (_, n) => codes[Number(n)]);
 }

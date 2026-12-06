@@ -11,6 +11,7 @@ Both kernels make 16,384 accesses. Row order misses 528 times (3.2%), and every 
 The Theater shows why. Pick Kernel B and press **Next miss** until access 350, a read of `A[23][1]` in set 56. It is a conflict miss, and it evicts `A[7][0..7]`. Set 56 holds `A[23]` and `A[15]` and nothing else. Each row of `A` is 512 bytes, 8 lines, so rows 7, 15, 23, 31 and so on all land in set 56. A column walk spreads its 64 lines over just 8 of the 64 sets, 16 slots in total. The memory map makes the same point: one block of 16 cached rows, sliding down the left edge of the array.
 
 ![Screenshot: the Theater stopped at access 350 of the column-order kernel](/media/guides/cache-miss-theater-1.jpg "The Theater stopped at access 350 of the column-order kernel: a conflict miss on A[23][1] in set 56, with the memory map showing only 16 rows of the first column block cached")
+
 ## Padding beats ways
 
 The obvious fix is more associativity. The **Sweep** panel says otherwise. Varying associativity over 1, 2, 4, 8 and 16 ways left Kernel B at 4,180 misses from 2-way to 16-way (direct-mapped was 4,461). Doubling the ways halves the number of sets, so the column still lands in 16 slots.
@@ -18,6 +19,7 @@ The obvious fix is more associativity. The **Sweep** panel says otherwise. Varyi
 Padding the rows works. Declare `double A[N][N + PAD];` with `#define PAD 0` in both kernels, choose `PAD` under **Vary** and give it `0, 1, 2, 4, 8`.
 
 ![Screenshot: a sweep over PAD](/media/guides/cache-miss-theater-2.jpg "A sweep over PAD: column-order misses fall from 25.5% at PAD 0 to 3.6% at PAD 1, rise to 7.3% at PAD 2, and reach 3.3% at PAD 8, while row order stays near 3.2%")
+
 One extra `double` per row took column order from 4,180 misses to 584. PAD 2 and PAD 4 were worse than PAD 1 (1,201 and 967), and PAD 8 got to 533, within a handful of row order. The curve is not monotonic, so run the sweep rather than trusting a rule of thumb.
 
 ## Using it

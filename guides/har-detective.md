@@ -13,11 +13,13 @@ Then drop the file on the page, or click the drop zone to choose it. **Try the s
 For a worked example, here is this app's Studio page, recorded at studio.hintwise.org with Playwright's `recordHar` option before this guide was added. The narrative at the top said: "This session made 10 requests to 1 origin, transferring 187.3 KB over 934 ms. 2 issues were found, 2 of them high severity."
 
 ![Screenshot: HAR Detective's report for a recording of the Studio page](/media/guides/har-detective-1.jpg "HAR Detective's report for a recording of this app's Studio page, before this guide was added: 10 requests, 187.3 KB, and two high findings, the first about HTTP/1.x connections")
+
 The first finding is "served 10 requests over HTTP/1.x with 10 new connections", worth about 1.39 s. It is wrong about the site. The recording went through an intercepting proxy (the HAR's certificate details name the proxy's own certificate authority), which answered over HTTP/1.1 with `Connection: close` on every response, so each request opened a new connection. The detector read the file correctly and blamed the wrong machine. If you record from an office network or through a debugging proxy, check the `httpVersion` and the connection headers before you send that finding to anyone.
 
 The second finding is "9 static assets served without usable cache headers", about 184.0 KB, and "Problems seen: max-age=0 (9)". Open it and press **Show in waterfall** to light up the nine rows.
 
 ![Screenshot: the cache finding opened](/media/guides/har-detective-2.jpg "The cache finding opened, with the nine fonts, scripts and images highlighted in the waterfall")
+
 This one is true, with a footnote. Every file had `Cache-Control: public,max-age=0,must-revalidate` and an `ETag`. Under [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.3), a browser holding such a file asks the server again with its validator, and an unchanged file comes back as a short 304 instead of the whole body. So a repeat visit pays nine round trips, not 184 KB. The report's "will be re-downloaded on every visit" overstates it. The fix it suggests, long `max-age` with `immutable` for fingerprinted files, still removes those round trips, but only for files whose names change when their content does.
 
 A smaller recording of the W3C's HAR draft page made a second test. It found one low finding, a 301 from `w3c.github.io` to `webperfwg.org` costing about 670 ms. Even the HAR spec has moved.
