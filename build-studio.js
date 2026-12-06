@@ -153,8 +153,10 @@ function collectApps(ideas, studio, mediaDir) {
       audiences: e.audiences || [IDEA_AUDIENCE[idea.audience] || 'learners'],
       problem: pub.problem || '',
       forWhom: pub.forWhom || '',
-      benefits: Array.isArray(pub.benefits) ? pub.benefits : [],
-      what: e.description || notes.what || idea.description || '',
+      // studio.json may correct an idea's benefits for the app as built
+      // (accuracy fixes, 6 Dec 2026); the idea's own record is unchanged.
+      benefits: Array.isArray(e.benefits) ? e.benefits : Array.isArray(pub.benefits) ? pub.benefits : [],
+      what: notes.what || idea.description || '',
       limits: notes.limits,
       date: idea.implementedOn || '',
     });
@@ -674,7 +676,7 @@ function ideaRow(idea, L, level = 3) {
   if (idea.size) tags.push(`<span class="tag tag--size">${esc(L.size[idea.size] || idea.size)}</span>`);
   return `<article class="idea-row">
           <h${level} class="idea-row__title"><a href="${ideaPath(idea)}">${esc(idea.title)}</a></h${level}>
-          <p class="idea-row__summary">${esc(pub.summary || idea.summary)}</p>
+          <p class="idea-row__summary">${esc((idea.implemented && idea.appBlurb) || pub.summary || idea.summary)}</p>
           <p class="idea-row__meta">${tags.join('')}<span class="idea-row__date">${esc(fmtDate(idea.date))}</span></p>
         </article>`;
 }
@@ -697,12 +699,16 @@ function ideaPage(idea, ctx) {
     // original write-up (description, key features) is the owner's notes: it
     // often names the tech stack.
     // A summary still cut off mid-sentence is left out; What it does leads.
-    lead = wholeSentences(pub.summary || idea.summary);
+    // The page says the idea is live as an app, so it describes the app as
+    // built: the app's blurb leads and the app's benefits are listed, which
+    // carry studio.json's corrections (accuracy fixes, 6 Dec 2026).
+    lead = wholeSentences((app && app.blurb) || pub.summary || idea.summary);
     if (lead.endsWith('\u2026')) lead = '';
     if (idea.publicNotes) sections.push(`<section><h2>What it does</h2>\n            ${p(idea.publicNotes)}</section>`);
     if (pub.problem) sections.push(`<section><h2>The problem</h2>\n            ${p(pub.problem)}</section>`);
     if (pub.forWhom) sections.push(`<section><h2>Who it is for</h2>\n            ${p(pub.forWhom)}</section>`);
-    if (benefits) sections.push(`<section><h2>What you get</h2>\n            ${list(benefits)}</section>`);
+    const builtBenefits = app && app.benefits.length ? app.benefits : benefits;
+    if (builtBenefits) sections.push(`<section><h2>What you get</h2>\n            ${list(builtBenefits)}</section>`);
   } else {
     // An older idea's summary is its description cut short; lead with the
     // description's opening sentences instead and go on with the rest, so
@@ -982,6 +988,17 @@ Sitemap: ${SITE}/sitemap.xml
 
 // ---- Entry points -------------------------------------------------------------
 
+// The blurb of each built app, by idea id, for the idea lists (build.js puts
+// it on each built idea as appBlurb): a built idea is shown with what the app
+// does today, not with the Finder's summary of what it might do.
+function appBlurbs(ideas, root) {
+  const apps = collectApps(ideas, loadStudio(root), path.join(root, 'web', 'media'));
+  const bySlug = new Map(apps.map((a) => [a.slug, a.blurb]));
+  const out = new Map();
+  for (const i of ideas) if (i.implemented && i.url && bySlug.has(slugOf(i.url))) out.set(i.id, bySlug.get(slugOf(i.url)));
+  return out;
+}
+
 function loadStudio(root) {
   const file = path.join(root, 'studio.json');
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { apps: {}, featured: [], audiences: [] };
@@ -1054,4 +1071,4 @@ function buildStudio({ root, dist, ideas, structure }) {
   return apps;
 }
 
-module.exports = { buildStudio, fillShell, hintwiseLinks, splitNotes, loadStudio, slugOf, SITE, APP_FOR };
+module.exports = { buildStudio, fillShell, hintwiseLinks, splitNotes, loadStudio, slugOf, appBlurbs, SITE, APP_FOR };
