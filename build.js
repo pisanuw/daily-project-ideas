@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Zero-dependency build step for HintWise Studio (https://studio.hintwise.org),
+// Zero-dependency build step for HintWise Studio (https://hintwise.org),
 // formerly the Daily Project Ideas site.
 //
 // Reads project ideas from ideas/YYYY-MM-DD.{json,md}, merges the curated

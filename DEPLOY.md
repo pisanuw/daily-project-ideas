@@ -15,7 +15,7 @@ cd dist && python3 -m http.server 8000
 
 ## Deploy to Netlify (continuous, recommended)
 
-This is already set up: the site is HintWise Studio, live at https://studio.hintwise.org/ (canonical;
+This is already set up: the site is HintWise Studio, live at https://hintwise.org/ (canonical since 6 December 2026; https://studio.hintwise.org/ answers 301 to it through netlify.toml;
 the Netlify site is being renamed from `daily-project-ideas` to `hintwise`) and auto-deploys from `main`. The steps below are for reference / re-connecting.
 
 1. Push this repo to a Git host Netlify can read (GitHub/GitLab/Bitbucket).

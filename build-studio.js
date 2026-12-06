@@ -26,7 +26,10 @@ const fs = require('fs');
 const path = require('path');
 const { INFO_PAGES } = require('./site-info');
 
-const SITE = 'https://studio.hintwise.org';
+// The canonical address since the apex move (owner, "Step5 A", 6 Dec 2026):
+// Studio is served at hintwise.org itself, and studio.hintwise.org answers
+// 301 to it (netlify.toml). AdSense reviews the bare domain.
+const SITE = 'https://hintwise.org';
 const CONTACT = 'builder@hintwise.org';
 const ACADEMIC_URL = 'https://pisanorg.github.io/yusuf/';
 const NAME = 'HintWise Studio';
@@ -39,7 +42,8 @@ const esc = (s) => String(s == null ? '' : s)
 const mailto = (subject) => `mailto:${CONTACT}?subject=${encodeURIComponent(subject)}`;
 
 // Every app moved from <app>.pisan.me to <app>.hintwise.org on 2026-11-08, and
-// this site from daily-project-ideas.pisan.me to studio.hintwise.org. Older
+// this site from daily-project-ideas.pisan.me to studio.hintwise.org (and to
+// hintwise.org on 2026-12-06). Older
 // records still name the old hosts; links are rewritten on the way out.
 function hintwiseLinks(text) {
   return String(text)
