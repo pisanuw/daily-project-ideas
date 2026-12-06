@@ -24,7 +24,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { INFO_PAGES } = require('./site-info');
+const { INFO_PAGES, aboutInfo } = require('./site-info');
 
 // The canonical address since the apex move (owner, "Step5 A", 6 Dec 2026):
 // Studio is served at hintwise.org itself, and studio.hintwise.org answers
@@ -153,8 +153,10 @@ function collectApps(ideas, studio, mediaDir) {
       audiences: e.audiences || [IDEA_AUDIENCE[idea.audience] || 'learners'],
       problem: pub.problem || '',
       forWhom: pub.forWhom || '',
-      benefits: Array.isArray(pub.benefits) ? pub.benefits : [],
-      what: e.description || notes.what || idea.description || '',
+      // studio.json may correct an idea's benefits for the app as built
+      // (accuracy fixes, 6 Dec 2026); the idea's own record is unchanged.
+      benefits: Array.isArray(e.benefits) ? e.benefits : Array.isArray(pub.benefits) ? pub.benefits : [],
+      what: notes.what || idea.description || '',
       limits: notes.limits,
       date: idea.implementedOn || '',
     });
@@ -239,7 +241,7 @@ function nav(active) {
       <nav class="site-nav__links" aria-label="Main">
         <a href="/apps/"${cur('apps')}>Apps</a>
         <a href="/next-up.html"${cur('next-up')}>Ideas</a>
-        <a class="nav-about" href="/#about">About</a>
+        <a class="nav-about" href="/about/"${cur('about')}>About</a>
         <a class="site-nav__cta" href="/contact/"${cur('contact')}>Contact</a>
       </nav>
       <hw-theme-toggle></hw-theme-toggle>
@@ -262,7 +264,7 @@ function footer() {
         Academic page: <a href="${ACADEMIC_URL}">${ACADEMIC_URL}</a>
       </p>
       <p class="site-footer__name">Yusuf Pisan, Chief Education Officer, HintWise</p>
-      <p class="site-footer__links"><a href="/apps/">All apps</a><a href="/next-up.html">Ideas</a><a href="/#how">How it works</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></p>
+      <p class="site-footer__links"><a href="/apps/">All apps</a><a href="/next-up.html">Ideas</a><a href="/#how">How it works</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></p>
     </div>
   </footer>`;
 }
@@ -421,9 +423,10 @@ ${tiles}
           <p class="about__role">Chief Education Officer, HintWise</p>
         </div>
         <div class="about__text">
-          <p>HintWise apps are built with Claude and guided by experts. Claude writes the code; people who know the field pick the problems, set the bar and review the results.</p>
+          <p>HintWise apps are built with Claude and guided by experts. Claude writes the code. I pick the problems, set the bar and decide what goes live.</p>
           <p>Want to see what might come next? <a href="/next-up.html">Ideas</a> lists problems we could solve, with new ones every morning.</p>
           <p class="about__links">
+            <a class="btn btn--quiet btn--small" href="/about/">More about HintWise</a>
             <a class="btn btn--quiet btn--small" href="${ACADEMIC_URL}">Academic page</a>
             <a class="btn btn--quiet btn--small" href="/apps/">More apps</a>
           </p>
@@ -676,7 +679,7 @@ function ideaRow(idea, L, level = 3) {
   if (idea.size) tags.push(`<span class="tag tag--size">${esc(L.size[idea.size] || idea.size)}</span>`);
   return `<article class="idea-row">
           <h${level} class="idea-row__title"><a href="${ideaPath(idea)}">${esc(idea.title)}</a></h${level}>
-          <p class="idea-row__summary">${esc(pub.summary || idea.summary)}</p>
+          <p class="idea-row__summary">${esc((idea.implemented && idea.appBlurb) || pub.summary || idea.summary)}</p>
           <p class="idea-row__meta">${tags.join('')}<span class="idea-row__date">${esc(fmtDate(idea.date))}</span></p>
         </article>`;
 }
@@ -699,12 +702,16 @@ function ideaPage(idea, ctx) {
     // original write-up (description, key features) is the owner's notes: it
     // often names the tech stack.
     // A summary still cut off mid-sentence is left out; What it does leads.
-    lead = wholeSentences(pub.summary || idea.summary);
+    // The page says the idea is live as an app, so it describes the app as
+    // built: the app's blurb leads and the app's benefits are listed, which
+    // carry studio.json's corrections (accuracy fixes, 6 Dec 2026).
+    lead = wholeSentences((app && app.blurb) || pub.summary || idea.summary);
     if (lead.endsWith('\u2026')) lead = '';
     if (idea.publicNotes) sections.push(`<section><h2>What it does</h2>\n            ${p(idea.publicNotes)}</section>`);
     if (pub.problem) sections.push(`<section><h2>The problem</h2>\n            ${p(pub.problem)}</section>`);
     if (pub.forWhom) sections.push(`<section><h2>Who it is for</h2>\n            ${p(pub.forWhom)}</section>`);
-    if (benefits) sections.push(`<section><h2>What you get</h2>\n            ${list(benefits)}</section>`);
+    const builtBenefits = app && app.benefits.length ? app.benefits : benefits;
+    if (builtBenefits) sections.push(`<section><h2>What you get</h2>\n            ${list(builtBenefits)}</section>`);
   } else {
     // An older idea's summary is its description cut short; lead with the
     // description's opening sentences instead and go on with the rest, so
@@ -925,13 +932,13 @@ function writeTopicPages(dist, ideas, apps, structure, studio) {
 
 function infoPage(info) {
   const body = `    <div class="wrap">
-      <p class="crumbs"><a href="/">Home</a> / ${esc(info.title)}</p>
+      <p class="crumbs"><a href="/">Home</a> / ${esc(info.crumb || info.title)}</p>
       <header class="app-hero">
         <h1 class="app-hero__title">${esc(info.heading)}</h1>
         <p class="app-hero__lead">${esc(info.lead)}</p>
       </header>
       <div class="prose info">
-        ${info.sections.map((s) => `<section><h2>${esc(s.heading)}</h2>\n          ${s.html}</section>`).join('\n        ')}
+        ${info.sections.map((s) => (s.heading ? `<section><h2>${esc(s.heading)}</h2>\n          ${s.html}</section>` : s.html)).join('\n        ')}
         ${info.updated ? `<p class="side__note">Last updated ${esc(info.updated)}.</p>` : ''}
       </div>
     </div>
@@ -939,8 +946,12 @@ function infoPage(info) {
   return page({ title: `${info.title} · ${NAME}`, description: info.description, pathname: info.pathname, active: info.key, body });
 }
 
-function writeInfoPages(dist) {
-  for (const info of INFO_PAGES) {
+// Every info page: contact, privacy, terms and about. One list, used for the
+// pages themselves and for the sitemap.
+const infoPages = (apps) => [...INFO_PAGES, aboutInfo(apps.length)];
+
+function writeInfoPages(dist, apps) {
+  for (const info of infoPages(apps)) {
     const dir = path.join(dist, info.pathname.replace(/^\/|\/$/g, ''));
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), infoPage(info));
@@ -957,7 +968,7 @@ function writeInfoPages(dist) {
 function sitemapPaths(apps, ideas, structure) {
   const paths = ['/', '/apps/', ...apps.map((a) => `/apps/${a.slug}/`), '/next-up.html', '/browse.html', '/topics.html'];
   for (const f of (structure && structure.families) || []) for (const t of f.topics) paths.push(topicPath(t.slug));
-  paths.push(...INFO_PAGES.map((p) => p.pathname));
+  paths.push(...infoPages(apps).map((p) => p.pathname));
   // The idea pages are left out on purpose: they carry noindex (ideaPage).
   return paths;
 }
@@ -979,6 +990,17 @@ Sitemap: ${SITE}/sitemap.xml
 }
 
 // ---- Entry points -------------------------------------------------------------
+
+// The blurb of each built app, by idea id, for the idea lists (build.js puts
+// it on each built idea as appBlurb): a built idea is shown with what the app
+// does today, not with the Finder's summary of what it might do.
+function appBlurbs(ideas, root) {
+  const apps = collectApps(ideas, loadStudio(root), path.join(root, 'web', 'media'));
+  const bySlug = new Map(apps.map((a) => [a.slug, a.blurb]));
+  const out = new Map();
+  for (const i of ideas) if (i.implemented && i.url && bySlug.has(slugOf(i.url))) out.set(i.id, bySlug.get(slugOf(i.url)));
+  return out;
+}
 
 function loadStudio(root) {
   const file = path.join(root, 'studio.json');
@@ -1053,7 +1075,7 @@ function buildStudio({ root, dist, ideas, structure }) {
     fs.writeFileSync(path.join(dir, 'index.html'), appPage(app, apps, studio, labelsOf(structure || {}).for, guide));
   }
   const ideaPages = writeIdeaPages(dist, ideas, apps, structure || {});
-  writeInfoPages(dist);
+  writeInfoPages(dist, apps);
   const topicPages = writeTopicPages(dist, ideas, apps, structure || {}, studio);
   const mapped = writeSitemap(dist, sitemapPaths(apps, ideas, structure));
   const missing = apps.filter((a) => !a.image).map((a) => a.slug);
@@ -1064,4 +1086,4 @@ function buildStudio({ root, dist, ideas, structure }) {
   return apps;
 }
 
-module.exports = { buildStudio, fillShell, hintwiseLinks, splitNotes, loadStudio, slugOf, SITE, APP_FOR };
+module.exports = { buildStudio, fillShell, hintwiseLinks, splitNotes, loadStudio, slugOf, appBlurbs, SITE, APP_FOR };
