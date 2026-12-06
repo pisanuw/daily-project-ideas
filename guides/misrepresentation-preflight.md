@@ -4,7 +4,7 @@ checked: 2026-12-06
 
 ## A dry run on the sample shop
 
-The checker only looks at a store you own, or one whose owner said yes, and it asks you to tick a box saying so. The run below used the app's built-in sample, Fernhill Candle Co., a made-up candle shop that lives inside the page and never touches the network. A real store goes through the same comparison, with its pages fetched by the checker's server.
+The checker is meant for a store you own, or one whose owner said yes, and it asks you to tick a box saying so. The run below used the app's built-in sample, Fernhill Candle Co., a made-up candle shop that lives inside the page and never touches the network. A real store goes through the same comparison, with its pages fetched by the checker's server.
 
 1. Type your store's address. For a real check, add your product feed (in Merchant Center: Products, All products, Download) and open **What you told Merchant Center** to copy in your business name, phone, email, postcode, return window, and handling and transit times.
 2. Tick the box. Without it you get "Tick the box to confirm the store is yours (or that you have permission)." and nothing is fetched.

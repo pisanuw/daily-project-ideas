@@ -4,9 +4,9 @@ checked: 2026-12-06
 
 ## Two checks that need no account
 
-The scheduled canary needs a sign-in, a connected shop and a Gmail account kept for test orders. Two of the five cards on the page need none of that, and they are a good way to see what the tool looks for. The examples below use a made-up preset shop, Bramble & Byte, on the reserved `.example` domain.
+The scheduled canary needs a sign-in, a connected shop and a Gmail account kept for test orders. Two of its five checks need none of that, and they are a good way to see what the tool looks for. The examples below use a made-up preset shop, Bramble & Byte, on the reserved `.example` domain.
 
-**One delivery email.** The test email was written to have a bad day: order #2217's download email, filed in Spam, with a failed DKIM signature, a DMARC failure, an SPF softfail, 47 minutes between its first and last mail server, and a plain `http` download link under a "40% off" banner.
+**One delivery email.** The test email was made to fail in several ways at once. It was order #2217's download email, filed in Spam, with a failed DKIM signature, a DMARC failure, an SPF softfail, 47 minutes between its first and last mail server, and a plain `http` download link under a "40% off" banner.
 
 1. In Gmail, open the download email, choose More (the three dots), then "Download message".
 2. Drop the .eml file into **Check a delivery email**, or paste the message source.
@@ -22,7 +22,7 @@ The built-in sample is a useful contrast. Its email reached the Promotions tab a
 
 ![The orders scan on a sample Shopify export: three paid download orders still unfulfilled after the one-hour grace period](/media/guides/delivery-canary-2.jpg)
 
-With the default 1-hour grace period it flagged #2211, #2213 and #2215, oldest first, said #2213 was partly delivered, and gave the recent, unpaid and refunded orders a line each instead of a flag. The parcel-only order was left out. It also listed the columns it threw away as it read the file: Email, Billing Name, Billing City, Shipping Name, Notes and Tags.
+With the default 1-hour grace period it flagged #2211, #2213 and #2215, oldest first, said #2213 was partly delivered, and counted the recent, unpaid and refunded orders separately instead of flagging them. The parcel-only order was not checked at all. It also listed the columns it threw away as it read the file: Email, Billing Name, Billing City, Shipping Name, Notes and Tags.
 
 The rule underneath is simple. Delivery apps mark a download fulfilled when they send its email, so a paid line item that needs no shipping and is still unfulfilled after the grace period probably never reached the buyer. Shopify's [order export](https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders) has a "Lineitem requires shipping" column, which is how the app tells a download from a parcel. An export of more than 50 orders is emailed to you rather than downloaded, so expect to wait for it.
 
@@ -39,7 +39,7 @@ On a schedule, you get an email for Spam, a failed check, no email within 40 min
 
 ## What the sender checks mean
 
-Google's [sender guidelines](https://support.google.com/a/answer/81126) ask everyone who sends to Gmail to set up SPF or DKIM, and senders of more than 5,000 messages a day to set up SPF, DKIM and DMARC. DMARC passes only when SPF or DKIM passes for the same domain as the From address. A shop on Shopify's shared signature passes DKIM for `shopifyemail.com`, not for its own name, which is what the "Signed by someone else's domain" warning is about. Small shops are unlikely to hit the 5,000 line, so I think of DMARC as worth doing rather than urgent.
+Google's [sender guidelines](https://support.google.com/a/answer/81126) ask everyone who sends to Gmail to set up SPF or DKIM, and senders of more than 5,000 messages a day to set up SPF, DKIM and DMARC. DMARC passes only when SPF or DKIM passes for the same domain as the From address. A shop on Shopify's shared signature passes DKIM for `shopifyemail.com`, not for its own name, which is what the "Signed by someone else's domain" warning is about. Google's own advice on the same page is to set up all three, whatever your volume.
 
 ## Before you connect a shop
 

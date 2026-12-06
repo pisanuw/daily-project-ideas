@@ -15,7 +15,7 @@ Say you do the books for a small landscaping company with four hourly staff. The
 
 The checker caught all three mistakes and named each one. Alex's $900.00 included a week worked from 27 December 2026 to 2 January 2027 but paid on 8 January 2027, so $60 of it belongs on the 2027 W-2. Casey works two jobs, $20 an hour on the crew and $27 on the equipment, and the $600.00 had used $20 for all 60 overtime hours. Jordan's $721.50 left out a $650 season bonus. The **W-2c list** download held exactly those three rows, with the reported figure, the correct one and the cause.
 
-The first attempt had a gap worth mentioning. The bonus row had no amount column at all, and the import said "1 rows not used". Opening that list showed why: "Line 801: Season bonus: no amount to add to the regular rate." Adding an Amount column fixed it. Read the skipped rows every time.
+An earlier version of the test file had no Amount column, so the bonus row carried no figure, and the import said "1 rows not used". Opening that list showed why: "Line 801: Season bonus: no amount to add to the regular rate." Adding the column fixed it. Read the skipped rows every time.
 
 ## The arithmetic, one week at a time
 
@@ -31,9 +31,7 @@ Paid time off is not time worked. Alex had an 8-hour holiday on 3 July, so a wee
 
 ## Why one figure matters so much
 
-For tax years after 2025, your staff can deduct only what you report in Box 12 code TT (FS-2026-13, Q20). If you report too little, the employee needs a W-2c from you to claim the rest (Q22), and an employer who finds an error has to file a W-2c with the SSA and give a copy to the employee as soon as possible (Q11). The box shows the full qualified amount, even above the $12,500 deduction limit (Q10). The limit is applied later, on the employee's own return.
-
-Better to find an error before filing, when the fix is one number in your payroll software.
+For tax years after 2025, your staff can deduct only what you report in Box 12 code TT (FS-2026-13, Q20). If you report too little, the employee needs a W-2c from you to claim the rest (Q22), and an employer who finds an error has to file a W-2c with the SSA and give a copy to the employee as soon as possible (Q11). The box shows the full qualified amount, even above the $12,500 deduction limit (Q10). The limit is applied later, on the employee's own return. Better to find an error before filing, when the fix is one number in your payroll software.
 
 ## What it will not catch
 

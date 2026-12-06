@@ -39,5 +39,5 @@ A few things to watch:
 
 - The postage bands start as examples, and they are not Royal Mail's prices. Put in what Click & Drop charges you, or every postage figure is made up.
 - The tariff data is bundled and only moves when the app is updated. The header said "Revision 22 (2026), in force from 30 Oct 2026". On 6 December 2026, [hts.usitc.gov](https://hts.usitc.gov/) already showed Revision 23. The four rates used here were the same in both, but have a look at your own codes there.
-- The textile and wood notes are reminders, not checks. The tea towel and hat got a note about fibre-content labels, and the spoon one about plant-origin declarations for some wooden goods. The app does not know whether yours comply.
+- The textile and wood notes are reminders, not checks. The tea towel and hat got a note about fiber-content labels, and the spoon one about plant-origin declarations for some wooden goods. The app does not know whether yours comply.
 - Everything stays in your browser. Download a backup from **Postage and settings** now and then.

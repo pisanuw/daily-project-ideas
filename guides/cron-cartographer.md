@@ -35,7 +35,7 @@ The GitHub Actions reading is out of date. GitHub's [schedule event docs](https:
 
 The same docs say the shortest interval is once every 5 minutes, that `@daily` and the other `@` shortcuts are not supported, and that runs can be delayed under load, especially at the start of every hour. The app accepted a snippet with `* * * * *` (1,440 a day) and one with `@daily` without a word. It also draws only the first `- cron:` entry; with two entries you get a note and half the picture.
 
-DST gaps are handled differently by different schedulers. The app counts a firing in the missing hour as skipped. The [cron(8) man page](https://man7.org/linux/man-pages/man8/cron.8.html) says jobs that would have run in the skipped interval run immediately after the change, and GitHub says a time-zone-aware schedule moves a 2:30 run to 3:00. So the 364 above is the app's answer. Your server may well run 365.
+DST gaps are handled differently by different schedulers. The app counts a firing in the missing hour as skipped. The [cron(8) man page](https://man7.org/linux/man-pages/man8/cron.8.html) for cronie says fixed-time jobs that would have run in the skipped interval run immediately after the change, and GitHub says a time-zone-aware schedule moves a 2:30 run to 3:00. So the 364 above is the app's answer. Your server may well run 365.
 
 A few more things to watch:
 
