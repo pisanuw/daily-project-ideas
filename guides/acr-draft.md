@@ -6,7 +6,7 @@ checked: 2026-12-06
 
 The VPAT is a template from the Information Technology Industry Council. Once you fill it in for one product, the finished document is an Accessibility Conformance Report, or ACR. [ITI's VPAT page](https://www.itic.org/voluntary-product-accessibility-template-vpat/) says ITI does not review, approve or certify completed reports, and there is no pass or fail score. The current version is VPAT 2.5Rev (April 2025), in four editions: WCAG, Section 508, EN 301 549 and an International edition that holds all three.
 
-Why universities ask now: the Department of Justice's [ADA Title II web rule](https://www.ada.gov/resources/2024-03-08-web-rule/) lists public universities and community colleges among the state and local governments it covers. It requires WCAG 2.1 Level AA, including for web content provided through "an arrangement with someone else". An interim rule published on April 20, 2026 moved the compliance dates to April 26, 2027 for governments with a population of 50,000 or more, and to April 26, 2028 for smaller ones and special districts.
+Why universities ask now: the Department of Justice's [ADA Title II web rule](https://www.ada.gov/resources/2024-03-08-web-rule/) lists public universities and community colleges among the state and local governments it covers. It requires WCAG 2.1 Level AA, including for web content provided through "an arrangement with someone else". An [interim rule published on April 20, 2026](https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web) moved the compliance dates to April 26, 2027 for governments with a population of 50,000 or more, and to April 26, 2028 for smaller ones and special districts.
 
 ## A sample report, start to finish
 
@@ -20,12 +20,10 @@ Say you sell RubricPal 1.3, a made-up web app for building grading rubrics.
 
 The scan alone set four criteria to Does Not Support: 1.1.1 (an image with no `alt`), 1.4.3 (pale gray text), 3.1.1 (no `lang` on the page) and 4.1.2 (an icon button with no text and an unlabeled `select`). One mistake slipped through. A text field labeled only by its placeholder passed the scan, so 3.3.2 Labels or Instructions got a Partly with the note "The criterion name field has only placeholder text, which disappears once you type."
 
-![The 1.1.1 card: marked Passes with an evidence note, but the report says Partially Supports and asks you to fix the conflict with the scan before sending](/media/guides/acr-draft-1.jpg)
-
+![Screenshot: the 1.1.1 card](/media/guides/acr-draft-1.jpg "The 1.1.1 card: marked Passes with an evidence note, but the report says Partially Supports and asks you to fix the conflict with the scan before sending")
 Marking 1.1.1 as Passes, with a confident note about checking every image in NVDA, did not make it Supports. It became Partially Supports, and a red "Fix before sending" box said the scan had found a failed rule on the Rubric editor. Marking 2.1.1 Keyboard as Passes with no note at all gave "Marked as passing with no evidence note."
 
-![The report tab for the sample: 2 Supports, 2 Partially Supports, 3 Does Not Support, 12 Not Applicable, 31 Not Evaluated, and 33 issues to fix before sending](/media/guides/acr-draft-2.jpg)
-
+![Screenshot: the report tab for the sample](/media/guides/acr-draft-2.jpg "The report tab for the sample: 2 Supports, 2 Partially Supports, 3 Does Not Support, 12 Not Applicable, 31 Not Evaluated, and 33 issues to fix before sending")
 The **Report** tab added it up: 2 Supports, 2 Partially Supports, 3 Does Not Support, 12 Not Applicable, 31 Not Evaluated, and "33 issues to fix before you send this to a buyer". The Word file still downloaded, with "DRAFT: 33 issues must be resolved before this report is sent to a buyer." near the top. The stamp stays until that count reaches zero.
 
 ## The rules behind the warnings

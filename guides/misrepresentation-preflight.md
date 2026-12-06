@@ -12,14 +12,12 @@ The checker is meant for a store you own, or one whose owner said yes, and it as
 
 The sample run read 13 pages and a 5-product feed, and came back with "9 to fix first, 5 to fix soon, 0 worth a look."
 
-![The first findings for the sample candle shop: a 30-day return window on the policy against 14 days in the FAQ, and two different handling times](/media/guides/misrepresentation-preflight-1.jpg)
-
+![Screenshot: the first findings for the sample candle shop](/media/guides/misrepresentation-preflight-1.jpg "The first findings for the sample candle shop: a 30-day return window on the policy against 14 days in the FAQ, and two different handling times")
 Each finding quotes both sides. The refund policy said "We offer a 30-day return policy" (as did 4 other pages), while the FAQ said "You have 14 days to return an unused candle." The shipping policy promised processing in 1-2 business days and the FAQ said 3-5. The feed's transit time of 6-9 business days disagreed with the store's 3-5. One product page showed $28.00 while its hidden product data still said $24.00, and another page carried two sets of product data, at $30.00 and $32.00. The "fix soon" group had two phone numbers, a Gmail address next to the store's own, a "Clinically proven to reduce stress" line, and two free-shipping minimums ($50 in the announcement bar, $75 in the policy).
 
 Then **Check the sample store again, after fixes** runs the same shop after its owner has worked through most of the list. The second run said "13 fixed, 0 new, 1 still open." The one left was the old brand name, Wick & Wonder, still sitting in the site name tag. The sample leaves it there on purpose: an old name in the theme settings is easy to miss.
 
-![The re-check after fixes: 13 findings fixed, nothing new, one still open](/media/guides/misrepresentation-preflight-2.jpg)
-
+![Screenshot: the re-check after fixes](/media/guides/misrepresentation-preflight-2.jpg "The re-check after fixes: 13 findings fixed, nothing new, one still open")
 The re-check log keeps both runs with their counts, and **Download the log (CSV)** gives one row per check with its findings listed. That, plus the Markdown file from **Download the report**, is a dated record to have in hand before you press the review button.
 
 ## How it reads a store

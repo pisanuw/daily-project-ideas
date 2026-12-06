@@ -804,12 +804,15 @@ for (const s of SCENARIOS) {
 }
 
 // App guides (guides/<slug>.md, 6 Dec 2026): each one is on its app's page,
-// every screenshot it names exists in dist/ with a caption, it has a checked
-// date, and it is long enough to be a guide (500 words or more).
+// every screenshot it names exists in dist/ with alt text and a different
+// caption, every line starting with ![ is a figure, no Markdown is left
+// unrendered, it has a checked date and 600 words or more, and every file in
+// web/media/guides is used.
 {
   const { renderGuide, loadGuides } = require('../guides');
   const guides = loadGuides(path.join(__dirname, '..'));
   const problems = [];
+  const used = new Set();
   for (const [slug, md] of guides) {
     const pageFile = path.join(DIST, 'apps', slug, 'index.html');
     if (!fs.existsSync(pageFile)) { problems.push(`${slug}: no app page`); continue; }
@@ -817,8 +820,12 @@ for (const s of SCENARIOS) {
     const p = [];
     const g = renderGuide(md, { webDir: DIST, problems: p });
     for (const x of p) problems.push(`${slug}: ${x}`);
-    if (g.words < 500) problems.push(`${slug}: ${g.words} words`);
+    if (g.words < 600) problems.push(`${slug}: ${g.words} words (guides/README.md asks for 600 to 1,000)`);
+    for (const src of g.images) used.add(path.basename(src));
   }
+  // Every screenshot in web/media/guides is used by a guide.
+  const mediaDir = path.join(__dirname, '..', 'web', 'media', 'guides');
+  if (fs.existsSync(mediaDir)) for (const f of fs.readdirSync(mediaDir)) if (!used.has(f)) problems.push(`web/media/guides/${f} is not used by any guide`);
   const ok = problems.length === 0;
   if (!ok) failures += 1;
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${guides.size} app guides on their pages, images present, ${problems.length} problems` +

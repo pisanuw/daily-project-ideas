@@ -14,12 +14,10 @@ Say you are the treasurer of a small community garden. The example here uses a m
 6. On **Receipts**, press **Issue 21 receipts**. They came out as WCG-00041 to WCG-00061, in date order, $996.40 in total.
 7. On **Statements**, pick 2025-26.
 
-![The Gifts tab after importing a sample bank file: 19 of 21 gifts have a clear donor match, and the cash deposit only gets a weak one](/media/guides/donation-receipts-1.jpg)
-
+![Screenshot: the Gifts tab after importing a sample bank file](/media/guides/donation-receipts-1.jpg "The Gifts tab after importing a sample bank file: 19 of 21 gifts have a clear donor match, and the cash deposit only gets a weak one")
 The statements page said 5 donors gave $966.40 in 2025-26. That is $30 less than the receipts, which is right: the last Osko payment landed on 5 July 2026 and belongs to 2026-27. Importing the same file a second time gave "Imported 0 gifts; 24 were already here and were skipped", so overlapping exports are safe.
 
-![The 2025-26 statement for one sample donor: four $75 gifts, each with its receipt number, totalling $300](/media/guides/donation-receipts-2.jpg)
-
+![Screenshot: the 2025-26 statement for one sample donor](/media/guides/donation-receipts-2.jpg "The 2025-26 statement for one sample donor: four $75 gifts, each with its receipt number, totalling $300")
 ## How it guesses the donor
 
 Bank text is messy, so the app strips the words banks add (OSKO, TRANSFER, FROM, DIRECT CREDIT and a long list of others) and compares what is left with your donor names. A full name scores highest, then an initial plus surname ("B OKAFOR" for Bola Okafor), then a surname or first name on its own. Only the strong matches go through the clear-match button.
@@ -34,7 +32,7 @@ All of this happens in your browser. The app reads .xlsx files with its own smal
 
 The law asks for less than you might expect. If a deductible gift recipient (DGR) issues a receipt, [section 30-228 of the Income Tax Assessment Act 1997](https://www.legislation.gov.au/C2004A05138/latest/text) says it must state the organization's name, its ABN (if it has one) and the fact that the receipt is for a gift. The [ATO's receipts page](https://www.ato.gov.au/businesses-and-organisations/not-for-profit-organisations/gifts-and-fundraising/receiving-tax-deductible-gifts/receipts) says the same. The app's DGR receipts add the donor, the date, the amount in figures and in words, and a line saying no goods or services were given in return.
 
-Here is where to be careful. The app still uses the old $2 rule. The $1.40 round-up got a receipt saying "Gifts of less than $2 are not tax deductible", and that donor's statement put their deductible total at $0.00. The current text of [section 30-15](https://www.legislation.gov.au/C2004A05138/latest/text) has no $2 minimum for gifts of money, and the [ATO says](https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/deductions-you-can-claim/gifts-and-donations) the change covers gifts made from 1 July 2024. Until the app catches up, I suggest you hold back any receipt or statement that includes a gift under $2, since its wording is out of date.
+Here is where to be careful. The app still uses the old $2 rule. The $1.40 round-up got a receipt saying "Gifts of less than $2 are not tax deductible", and that donor's statement put their deductible total at $0.00. The current text of [section 30-15](https://www.legislation.gov.au/C2004A05138/latest/text) has no $2 minimum for gifts of money. The [Treasury Laws Amendment (Delivering an Efficient and Trusted Tax System) Act 2026](https://www.legislation.gov.au/C2026A00058/asmade/text) removed it (Schedule 1, item 7), and the [ATO says](https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/deductions-you-can-claim/gifts-and-donations) the change covers gifts made from 1 July 2024. The old rule is in the wording of every document, too: receipts say "Gifts of $2 or more are tax deductible", statements total "Your gifts of $2 or more", and the setup screen says the same. Until the app catches up, I suggest you hold back any receipt or statement that includes a gift under $2, and read the "$2 or more" line on the others before you send them.
 
 ## Before you send the first batch
 

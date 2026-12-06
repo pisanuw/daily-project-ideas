@@ -518,8 +518,7 @@ function appPage(app, apps, studio, forLabels = {}, guide = null) {
       ${app.image ? `<figure class="app-shot">${media(app, { video: true, eager: true })}</figure>` : ''}
       <div class="app-cols">
         <div class="prose">
-          ${sections.join('\n          ')}
-          ${guide ? guide.html : ''}
+          ${sections.join('\n          ')}${guide ? `\n          ${guide.html}` : ''}
         </div>
         <aside class="side">
           <div class="side__box">

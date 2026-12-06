@@ -12,16 +12,14 @@ The scheduled canary needs a sign-in, a connected shop and a Gmail account kept 
 2. Drop the .eml file into **Check a delivery email**, or paste the message source.
 3. Say where it landed (Inbox, Promotions, Spam, Other folder or Not sure) and press **Check this email**.
 
-![The email check on a sample download email: Spam, failed DKIM and DMARC, an SPF softfail, a 47-minute delay and an http link](/media/guides/delivery-canary-1.jpg)
-
+![Screenshot: the email check on a sample download email](/media/guides/delivery-canary-1.jpg "The email check on a sample download email: Spam, failed DKIM and DMARC, an SPF softfail, a 47-minute delay and an http link")
 It said "Buyers may not get their download", with 6 things to fix: 3 problems (Spam, DKIM, DMARC) and 3 warnings (the softfail, the slow arrival, the `http` link). The link itself was not tested, because a signed-out page cannot open another site's file. Signed in, the server downloads it once and compares its size and fingerprint with a baseline file you saved earlier.
 
 The built-in sample is a useful contrast. Its email reached the Promotions tab and passed SPF and DKIM, but it was signed by `shopifyemail.com` rather than the shop's own domain, and the shop had no DMARC record. Verdict: "Works, with problems to fix."
 
 **Late download orders.** The test export had 8 orders: one delivered, three paid but unfulfilled for between 7 hours and 2 days, one paid 15 minutes earlier, one unpaid, one refunded, and one with only a printed item.
 
-![The orders scan on a sample Shopify export: three paid download orders still unfulfilled after the one-hour grace period](/media/guides/delivery-canary-2.jpg)
-
+![Screenshot: the orders scan on a sample Shopify export](/media/guides/delivery-canary-2.jpg "The orders scan on a sample Shopify export: three paid download orders still unfulfilled after the one-hour grace period")
 With the default 1-hour grace period it flagged #2211, #2213 and #2215, oldest first, said #2213 was partly delivered, and counted the recent, unpaid and refunded orders separately instead of flagging them. The parcel-only order was not checked at all. It also listed the columns it threw away as it read the file: Email, Billing Name, Billing City, Shipping Name, Notes and Tags.
 
 The rule underneath is simple. Delivery apps mark a download fulfilled when they send its email, so a paid line item that needs no shipping and is still unfulfilled after the grace period probably never reached the buyer. Shopify's [order export](https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders) has a "Lineitem requires shipping" column, which is how the app tells a download from a parcel. An export of more than 50 orders is emailed to you rather than downloaded, so expect to wait for it.

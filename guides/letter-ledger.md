@@ -8,12 +8,10 @@ The quickest way to see the whole loop is the demo. **Load demo** gives you Prof
 
 Under **Your request link**, press **Preview as a student**. The form opens with Rivera's rules at the top: 21 days' notice, up to 8 programs, one course at B+ or better, and a CV and statement required. Say Sam asks for two letters, an MS due 15 January 2027 (40 days away) and a fictional summer research program due 18 December 2026 (12 days away). He attaches two small text files and presses **Create my request file** without signing. Two errors block the file, and a warning says the summer program is under the 21-day notice. Sign, press again, read the warning, press a third time, and the browser downloads `letter-request-sam-whitfield-2026-12-06.ledger`. It is 1,730 bytes.
 
-![The student form's FERPA release: what the letter may discuss, the waiver choice, the generated release text and the typed signature](/media/guides/letter-ledger-1.jpg)
-
+![Screenshot: the student form's FERPA release](/media/guides/letter-ledger-1.jpg "The student form's FERPA release: what the letter may discuss, the waiver choice, the generated release text and the typed signature")
 Back on the professor side, pick that file under **Dashboard**. The app says "Filed Sam Whitfield (2 programs, first due Dec 18, 2026)" and opens the request with the short-notice warning on top, a green "FERPA release signed" badge and a button for **Notes on Sam (2)**. It found his earlier notes by email address. **Fact outline** builds Markdown from the release terms, your two dated notes and both programs, with a five-paragraph structure where paragraph 4 changes per program. Its "Before you write" checklist pointed out that nothing yet says why Sam fits the summer program.
 
-![The imported request: the short-notice warning, the signed release, both programs with their deadlines, and the two documents Sam attached](/media/guides/letter-ledger-2.jpg)
-
+![Screenshot: the imported request](/media/guides/letter-ledger-2.jpg "The imported request: the short-notice warning, the signed release, both programs with their deadlines, and the two documents Sam attached")
 ## Setting up your own link
 
 1. Open **Your request link** and fill in your name, institution and the email address students should send files to.

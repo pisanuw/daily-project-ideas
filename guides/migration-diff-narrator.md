@@ -6,8 +6,7 @@ checked: 2026-12-06
 
 Say you look after the database for a small community garden (a made-up one). Version 1 has a `gardeners` table and a `plots` table. In version 2 someone renamed two columns, widened `email` from `VARCHAR(100)` to `VARCHAR(255)`, added a required `joined_on DATE NOT NULL`, changed `gardener_id` from `INT` to `BIGINT`, added a `season SMALLINT NOT NULL DEFAULT 2027` and an index, and edited the `plot_size` enum. Paste version 1 into **Before** and version 2 into **After**. The result updates as you type.
 
-![The two versions of the sample garden schema side by side, and the first four of the seven changes: two renames, a breaking NOT NULL column and a safe VARCHAR widening](/media/guides/migration-diff-narrator-1.jpg)
-
+![Screenshot: the two versions of the sample garden schema](/media/guides/migration-diff-narrator-1.jpg "The two versions of the sample garden schema side by side, and the first four of the seven changes: two renames, a breaking NOT NULL column and a safe VARCHAR widening")
 The summary line said "7 changes", with 1 breaking, 3 caution and 3 safe, and "read as SQL DDL" on the right. The breaking one is `joined_on`: "A NOT NULL column without a DEFAULT fails on any existing row; add a DEFAULT or backfill in a separate step." The two renames, `display_name` to `name` and `phone` to `phone_number`, came out as renames, each with the `ALTER TABLE gardeners RENAME COLUMN ...` line to use. A drop-and-add would run without an error and leave the new column empty, so the renames are worth reading first.
 
 Now look at the enum. `plot_size` lost `'medium'` and gained `'raised_bed'`, and the `size` column still has `DEFAULT 'medium'`. None of that appears in the list. More on that below.
@@ -21,8 +20,7 @@ Now look at the enum. `plot_size` lost `'medium'` and gained `'raised_bed'`, and
 
 A second sample, MySQL this time, renamed the table `plots` to `allotments`, dropped `'medium'` from an inline `ENUM(...)`, shrank `DECIMAL(6,2)` to `DECIMAL(5,2)` and turned `notes TEXT` into `VARCHAR(500)`. It found all of it: 5 changes, 3 breaking, and the removed enum value named in the note.
 
-![The MySQL sample: the plots table recognized as renamed to allotments, the removed 'medium' enum value, a narrower DECIMAL and a new 500-character limit, all marked](/media/guides/migration-diff-narrator-2.jpg)
-
+![Screenshot: the MySQL sample](/media/guides/migration-diff-narrator-2.jpg "The MySQL sample: the plots table recognized as renamed to allotments, the removed 'medium' enum value, a narrower DECIMAL and a new 500-character limit, all marked")
 ## How it decides
 
 There is no model call. Both texts are parsed into a small description of tables, columns, keys and indexes, and a fixed rule set compares them, so the same pair always gets the same verdicts. A removed column and an added column count as a rename only when they share a type family and either have nearly the same name or sit in the same position with the same type. Tables pair up when at least two column names, and 60% of the smaller table, overlap. Type changes are judged by family. A wider integer or a longer `VARCHAR` is safe, a narrower one is breaking, and a change across families, such as text to integer, is breaking unless it is one of a few known promotions (integer to decimal is safe, a number to text is caution).

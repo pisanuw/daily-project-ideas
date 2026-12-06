@@ -8,8 +8,7 @@ The Bombe is easier to follow when you already know the answer, so start on the 
 
 The slider under the lampboard steps back through all 46 keypresses, and the wiring view draws the current one, orange on the way in and blue on the way back. The windows ended at KEL, so the middle rotor stepped once along the way. Have a look at the **Permutations and cycles** panel too. At KEL the whole rotor stack plus reflector is 13 swapped pairs, every letter paired with exactly one other, so no letter can ever come out as itself. The attack leans on that fact before anything else.
 
-![The Machine tab after typing the sample message: settings, the B lamp lit for the last letter G, and that keypress traced through plugboard, three rotors and reflector](/media/guides/bombe-bench-1.jpg)
-
+![Screenshot: the Machine tab after typing the sample message](/media/guides/bombe-bench-1.jpg "The Machine tab after typing the sample message: settings, the B lamp lit for the last letter G, and that keypress traced through plugboard, three rotors and reflector")
 ## Breaking it with a guessed word
 
 Bletchley Park describes a crib as ["a guessed piece of message text that gave the Codebreakers a starting point"](https://www.bletchleypark.org.uk/our-story/enigma-red-messages/), and the same page notes that one could open up a whole day's worth of messages on an Enigma network. Here the crib is `WEATHERFORECAST`.
@@ -22,8 +21,7 @@ Bletchley Park describes a crib as ["a guessed piece of message text that gave t
 
 The decrypt came back as `WEATHERFORECASTFORTHENORTHSEARAINLATELCLEARCNG`. Nine of the ten plugs were recovered. D and K never appear in the menu, so their plug stayed unknown and two letters near the end are wrong. **Load into the Machine tab**, add `DK` to the plugboard and the tail reads LATER CLEARING.
 
-![The Attack tab: the menu for WEATHERFORECAST with its one loop, and the Bombe run with 217 stops, one passing the checking machine at II IV I, KDS](/media/guides/bombe-bench-2.jpg)
-
+![Screenshot: the Attack tab](/media/guides/bombe-bench-2.jpg "The Attack tab: the menu for WEATHERFORECAST with its one loop, and the Bombe run with 217 stops, one passing the checking machine at II IV I, KDS")
 ## Why loops matter
 
 Each edge in the menu says that at one crib position, the scramblers map the plug partner of one letter to the plug partner of the other. Around a loop the plugboard cancels out, so the loop becomes a test with no unknowns in it. The app checks loops through the test letter first, then floods the implications through the rest of the menu with a diagonal board ("A is plugged to K" also means "K is plugged to A"). At a wrong position all 26 guesses for the test letter contradict themselves and the Bombe moves on. A position where a guess survives is a stop.

@@ -6,14 +6,12 @@ checked: 2026-12-06
 
 Before you record anything, click **Try the example shop**. It loads three files the app generates for a made-up candle shop called Fernhill Candles: a check saved last month, and two fresh recordings, one where the visitor ignores the banner and one where they click Reject all. The verdict is 3 trackers before choosing and 1 after Reject all.
 
-![The made-up Fernhill Candles shop: 3 trackers before choosing, 1 after Reject all, and the plugin update the app blames](/media/guides/consent-leak-watch-1.jpg)
-
+![Screenshot: the made-up Fernhill Candles shop](/media/guides/consent-leak-watch-1.jpg "The made-up Fernhill Candles shop: 3 trackers before choosing, 1 after Reject all, and the plugin update the app blames")
 The "Since your last check" box is the part to read first. Between the two checks, Meta for WooCommerce went from 3.7.5 to 3.7.6, and that plugin is the source named on the new Meta Pixel leak, so the app lists it as the likely cause. Recording 1 has the evidence: a request to `connect.facebook.net/en_US/fbevents.js`, one to `facebook.com/tr/`, and the `_fbp` cookie, all before any choice. After Reject all, `_fbp` and a `facebook.com/tr/` request still show up.
 
 The other two leaks are traced differently. The TikTok Pixel fired too, but the app could not name its plugin, because Autoptimize had combined the file that loaded it, and it suggests turning combining off for one recording. A YouTube video pasted into the product page as an iframe set YouTube's `YSC` cookie as soon as the player loaded. Three more items sit under "worth knowing" (a Google Analytics hit sent with consent denied, Google Fonts, and the gtag.js loader), and a table lists the 4 plugins it saw, with version numbers.
 
-![Recording 1 of the example: the Meta Pixel traced to Meta for WooCommerce 3.7.6, the TikTok Pixel hidden behind Autoptimize](/media/guides/consent-leak-watch-2.jpg)
-
+![Screenshot: recording 1 of the example](/media/guides/consent-leak-watch-2.jpg "Recording 1 of the example: the Meta Pixel traced to Meta for WooCommerce 3.7.6, the TikTok Pixel hidden behind Autoptimize")
 ## Recording your own shop
 
 The app's page walks you through the clicks. These are the steps that are easy to get wrong:
@@ -27,7 +25,7 @@ A clean site gives a slightly confusing answer. A recording of two pages of hint
 
 ## How it decides what leaked, and who did it
 
-A HAR file is the browser's log of every request and cookie during the visit. The app compares cookie names and request addresses against a hand-written list of about 25 advertising and analytics services, and anything before the first request that carries a decided banner choice counts as "before choosing". It recognizes six banners: Complianz, CookieYes, Cookiebot, OneTrust, Borlabs and Real Cookie Banner. With any other banner the findings still hold, but it cannot find the moment you clicked.
+A HAR file is the browser's log of every request and cookie during the visit. The app compares cookie names and request addresses against a fixed list of about 25 advertising and analytics services, and anything before the first request that carries a decided banner choice counts as "before choosing". It recognizes six banners: Complianz, CookieYes, Cookiebot, OneTrust, Borlabs and Real Cookie Banner. With any other banner the findings still hold, but it cannot find the moment you clicked.
 
 To name a plugin, it follows Chrome's note of which script caused each request back to the first file under `/wp-content/plugins/<folder>/`, and reads the `?ver=` number from that address. The comparison with your last check depends on that number. A plugin that changed version and is named on a new leak is the suspect.
 

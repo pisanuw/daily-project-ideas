@@ -11,8 +11,7 @@ Say you sell pottery and knitwear from a Shopify shop in the UK. The test shop h
 3. Open **US price sheet** and choose whether duty goes in the postage or in a separate US price.
 4. Once your shop shows those figures, press **My shop now shows these prices**.
 
-![Editing the sample wool hat: 7.7% duty plus the 10% UK layer plus 2p by weight, with the official tariff wording to confirm](/media/guides/us-duty-price-sheet-1.jpg)
-
+![Screenshot: editing the sample wool hat](/media/guides/us-duty-price-sheet-1.jpg "Editing the sample wool hat: 7.7% duty plus the 10% UK layer plus 2p by weight, with the official tariff wording to confirm")
 ## Picking the code is the real work
 
 From 29 August 2025 the US removed the $800 threshold below which commercial parcels came in duty free, and a full customs process now applies, product codes included. The [UK government's export guidance](https://www.business.gov.uk/export-from-uk/markets/united-states/de-minimis-shipments-us/) has the details. The app suggests a short list of US codes for each kind of product and shows the full legal wording, from the heading down to the last line, so you can check it before you confirm.
@@ -25,8 +24,7 @@ The hat shows the other wrinkle. Knitted wool hats (6505.00.30.90) pay 25.4¢ pe
 
 With duty in the postage, US postage is the label price for the parcel's weight band, plus the duty on the item at your UK price, plus a handling fee, rounded up to the next 50p. The fee defaults to 50p, the figure the app uses for Royal Mail's duty-paid service. For the bowl, 540 g plus 60 g of packaging makes a 600 g parcel, so the £16.50 band. Duty is 19.8% of £32, or £6.34. Then £16.50 + £6.34 + £0.50 = £23.34, which rounds up to £23.50. Each extra bowl in the same parcel adds £6.50.
 
-![The US price sheet for the sample shop, with duty added to US postage](/media/guides/us-duty-price-sheet-2.jpg)
-
+![Screenshot: the US price sheet for the sample shop](/media/guides/us-duty-price-sheet-2.jpg "The US price sheet for the sample shop, with duty added to US postage")
 With duty in the price, the US price is (UK price + fee) ÷ (1 − duty rate), so you still keep your £32 after duty is charged on the higher price. The bowl came out at £41.00 or $53.00, the hat at £45.00, the tea towel at £17.00 and the spoon at £27.00, with postage back to the plain label price. Dollar figures use £1 = $1.30 unless you change it.
 
 ## When something changes
