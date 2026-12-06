@@ -25,7 +25,6 @@
 const fs = require('fs');
 const path = require('path');
 const { INFO_PAGES } = require('./site-info');
-const { loadGuides, guideSection } = require('./guides');
 
 // The canonical address since the apex move (owner, "Step5 A", 6 Dec 2026):
 // Studio is served at hintwise.org itself, and studio.hintwise.org answers
@@ -489,6 +488,9 @@ ${apps.map((a) => appCard(a, studio, 2, { sizes: CARD_SIZES.catalog })).join('\n
     scripts: '\n  <script src="/apps-data.js"></script>\n  <script src="/app.js"></script>',
   });
 }
+
+// App guides (guides.js): rendered under the app's own sections.
+const { loadGuides, guideSection } = require('./guides');
 
 function appPage(app, apps, studio, forLabels = {}, guide = null) {
   const p = (text) => String(text).split(/\n{2,}/).map((t) => `<p>${esc(t.trim())}</p>`).join('\n          ');
