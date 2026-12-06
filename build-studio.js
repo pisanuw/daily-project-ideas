@@ -156,7 +156,7 @@ function collectApps(ideas, studio, mediaDir) {
       // studio.json may correct an idea's benefits or description for the app
       // as built (accuracy fixes, 6 Dec 2026); the idea's own record is unchanged.
       benefits: Array.isArray(e.benefits) ? e.benefits : Array.isArray(pub.benefits) ? pub.benefits : [],
-      what: e.description || notes.what || idea.description || '',
+      what: (e.description && splitNotes(e.description).what) || notes.what || idea.description || '',
       limits: notes.limits,
       date: idea.implementedOn || '',
     });
@@ -698,12 +698,16 @@ function ideaPage(idea, ctx) {
     // original write-up (description, key features) is the owner's notes: it
     // often names the tech stack.
     // A summary still cut off mid-sentence is left out; What it does leads.
-    lead = wholeSentences(pub.summary || idea.summary);
+    // The page says the idea is live as an app, so it describes the app as
+    // built: the app's blurb leads and the app's benefits are listed, which
+    // carry studio.json's corrections (accuracy fixes, 6 Dec 2026).
+    lead = wholeSentences((app && app.blurb) || pub.summary || idea.summary);
     if (lead.endsWith('\u2026')) lead = '';
     if (idea.publicNotes) sections.push(`<section><h2>What it does</h2>\n            ${p(idea.publicNotes)}</section>`);
     if (pub.problem) sections.push(`<section><h2>The problem</h2>\n            ${p(pub.problem)}</section>`);
     if (pub.forWhom) sections.push(`<section><h2>Who it is for</h2>\n            ${p(pub.forWhom)}</section>`);
-    if (benefits) sections.push(`<section><h2>What you get</h2>\n            ${list(benefits)}</section>`);
+    const builtBenefits = app && app.benefits.length ? app.benefits : benefits;
+    if (builtBenefits) sections.push(`<section><h2>What you get</h2>\n            ${list(builtBenefits)}</section>`);
   } else {
     // An older idea's summary is its description cut short; lead with the
     // description's opening sentences instead and go on with the rest, so
