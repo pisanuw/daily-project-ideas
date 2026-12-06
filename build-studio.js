@@ -929,7 +929,7 @@ function infoPage(info) {
         <p class="app-hero__lead">${esc(info.lead)}</p>
       </header>
       <div class="prose info">
-        ${info.sections.map((s) => `<section>${s.heading ? `<h2>${esc(s.heading)}</h2>\n          ` : ''}${s.html}</section>`).join('\n        ')}
+        ${info.sections.map((s) => (s.heading ? `<section><h2>${esc(s.heading)}</h2>\n          ${s.html}</section>` : s.html)).join('\n        ')}
         ${info.updated ? `<p class="side__note">Last updated ${esc(info.updated)}.</p>` : ''}
       </div>
     </div>
@@ -937,8 +937,12 @@ function infoPage(info) {
   return page({ title: `${info.title} · ${NAME}`, description: info.description, pathname: info.pathname, active: info.key, body });
 }
 
+// Every info page: contact, privacy, terms and about. One list, used for the
+// pages themselves and for the sitemap.
+const infoPages = (apps) => [...INFO_PAGES, aboutInfo(apps.length)];
+
 function writeInfoPages(dist, apps) {
-  for (const info of [...INFO_PAGES, aboutInfo(apps.length)]) {
+  for (const info of infoPages(apps)) {
     const dir = path.join(dist, info.pathname.replace(/^\/|\/$/g, ''));
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), infoPage(info));
@@ -955,7 +959,7 @@ function writeInfoPages(dist, apps) {
 function sitemapPaths(apps, ideas, structure) {
   const paths = ['/', '/apps/', ...apps.map((a) => `/apps/${a.slug}/`), '/next-up.html', '/browse.html', '/topics.html'];
   for (const f of (structure && structure.families) || []) for (const t of f.topics) paths.push(topicPath(t.slug));
-  paths.push('/about/', ...INFO_PAGES.map((p) => p.pathname));
+  paths.push(...infoPages(apps).map((p) => p.pathname));
   // The idea pages are left out on purpose: they carry noindex (ideaPage).
   return paths;
 }

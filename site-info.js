@@ -1,5 +1,5 @@
-// Contact, privacy and terms pages for HintWise Studio (build-studio.js,
-// writeInfoPages). Each section's html is trusted markup written here, not
+// Contact, privacy, terms and about pages for HintWise Studio (build-studio.js,
+// infoPages and writeInfoPages; the about page is aboutInfo, below). Each section's html is trusted markup written here, not
 // data from elsewhere. Keep every statement true of the live apps: the facts
 // come from claude-built-apps docs/platform.md (sign-in, LLM gateway, account
 // deletion, first-party analytics) as of 5 December 2026. Change "updated"

@@ -817,4 +817,4 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 
 2026-12-06 [code] Apex move (owner, "Step5 A"): Studio canonical address https://hintwise.org; studio.hintwise.org 301s to it (netlify.toml). Merge only after the Cloudflare and Netlify domain steps
 
-2026-12-06 [code] About page /about/ (AdSense readiness step 3): text by PManager in the owner's voice on the owner's instruction, word for word from hintwise-workflow ABOUT.md; header About link, footer, sitemap
+2026-12-06 [code] About page /about/ (AdSense readiness step 3): owner-voiced text word for word from hintwise-workflow ABOUT.md; header About link, footer link, sitemap
