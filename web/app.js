@@ -90,7 +90,8 @@
         title,
         NOTES_MODE ? el('span', { class: 'card__peppers', text: peppersFor(idea.tierKey) }) : null,
       ]),
-      el('p', { class: 'card__summary', text: (idea.public && idea.public.summary) || idea.summary || '' }),
+      // A built idea shows its app's blurb on the public pages (build.js, appBlurb).
+      el('p', { class: 'card__summary', text: (!NOTES_MODE && idea.implemented && idea.appBlurb) || (idea.public && idea.public.summary) || idea.summary || '' }),
       el('div', { class: 'card__foot' }, tags),
     ]);
     if (NOTES_MODE) node.addEventListener('click', function () { openModal(idea); });
@@ -466,7 +467,7 @@
     if (!NOTES_MODE && idea.url) {
       // A built app: what it does and a way to try it. The original idea's
       // technical write-up is the owner's notes.
-      [para((idea.public && idea.public.summary) || idea.summary, 'detail__lead'),
+      [para(idea.appBlurb || (idea.public && idea.public.summary) || idea.summary, 'detail__lead'),
        detailSection('What it does', para(idea.notes))]
         .forEach(function (b) { if (b) frag.appendChild(b); });
     } else if (isCommercial(idea)) {
@@ -817,7 +818,7 @@
     tags.push(el('span', { class: 'idea-row__date', text: fmtDate(idea.date) }));
     return el('article', { class: 'idea-row' }, [
       el('h' + (level || 2), { class: 'idea-row__title' }, [el('a', { href: ideaHref(idea), text: idea.title })]),
-      el('p', { class: 'idea-row__summary', text: (idea.public && idea.public.summary) || idea.summary || '' }),
+      el('p', { class: 'idea-row__summary', text: (!NOTES_MODE && idea.implemented && idea.appBlurb) || (idea.public && idea.public.summary) || idea.summary || '' }),
       el('p', { class: 'idea-row__meta' }, tags),
     ]);
   }

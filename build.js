@@ -15,7 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { buildStudio, fillShell, hintwiseLinks, loadStudio, slugOf, APP_FOR } = require('./build-studio');
+const { buildStudio, fillShell, hintwiseLinks, loadStudio, slugOf, appBlurbs, APP_FOR } = require('./build-studio');
 
 const ROOT = __dirname;
 const IDEAS_DIR = path.join(ROOT, 'ideas');
@@ -335,7 +335,7 @@ const PUBLIC_KEYS = [
   'id', 'date', 'n', 'title', 'category', 'audience', 'summary', 'description',
   'keyFeatures', 'implemented', 'implementedOn', 'placeholder', 'url', 'repo',
   'notes', 'topic', 'topicSlug', 'problemStatement', 'targetCustomer', 'public',
-  'for', 'kind', 'size', 'family',
+  'for', 'kind', 'size', 'family', 'appBlurb',
 ];
 
 function publicIdea(idea) {
@@ -538,6 +538,11 @@ function build() {
 
   // The labels every idea now carries, for the browse page's facets.
   const structure = { families: familyTree(live), for: FOR, kinds: KINDS, sizes: SIZES };
+
+  // A built idea carries its app's blurb, so the idea lists show what the app
+  // does today (accuracy fixes, 6 Dec 2026).
+  const blurbs = appBlurbs(ideas, ROOT);
+  for (const i of ideas) if (blurbs.has(i.id)) i.appBlurb = blurbs.get(i.id);
 
   const payload = {
     generatedAt: new Date().toISOString(),
