@@ -690,8 +690,8 @@ for (const f of publicPages) {
   if (hidden && mappedFiles.has(f)) siteProblems.push(`noindex page in the sitemap: ${rel}`);
   if (!hidden && !mappedFiles.has(f)) siteProblems.push(`not in the sitemap: ${rel}`);
 }
-for (const p of ['contact', 'privacy', 'terms']) if (!fs.existsSync(path.join(DIST, p, 'index.html'))) siteProblems.push(`no /${p}/ page`);
-const wantPages = 1 + 1 + apps.apps.length + 3 + built.topics.length + 3;
+for (const p of ['about', 'contact', 'privacy', 'terms']) if (!fs.existsSync(path.join(DIST, p, 'index.html'))) siteProblems.push(`no /${p}/ page`);
+const wantPages = 1 + 1 + apps.apps.length + 3 + built.topics.length + 4;
 if (locs.length !== wantPages) siteProblems.push(`${locs.length} pages, expected ${wantPages}`);
 const robots = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
 if (!/^Sitemap: https:\/\/hintwise\.org\/sitemap\.xml$/m.test(robots)) siteProblems.push('robots.txt has no Sitemap line');

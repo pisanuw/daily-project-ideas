@@ -24,7 +24,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { INFO_PAGES } = require('./site-info');
+const { INFO_PAGES, aboutInfo } = require('./site-info');
 
 // The canonical address since the apex move (owner, "Step5 A", 6 Dec 2026):
 // Studio is served at hintwise.org itself, and studio.hintwise.org answers
@@ -239,7 +239,7 @@ function nav(active) {
       <nav class="site-nav__links" aria-label="Main">
         <a href="/apps/"${cur('apps')}>Apps</a>
         <a href="/next-up.html"${cur('next-up')}>Ideas</a>
-        <a class="nav-about" href="/#about">About</a>
+        <a class="nav-about" href="/about/"${cur('about')}>About</a>
         <a class="site-nav__cta" href="/contact/"${cur('contact')}>Contact</a>
       </nav>
       <hw-theme-toggle></hw-theme-toggle>
@@ -262,7 +262,7 @@ function footer() {
         Academic page: <a href="${ACADEMIC_URL}">${ACADEMIC_URL}</a>
       </p>
       <p class="site-footer__name">Yusuf Pisan, Chief Education Officer, HintWise</p>
-      <p class="site-footer__links"><a href="/apps/">All apps</a><a href="/next-up.html">Ideas</a><a href="/#how">How it works</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></p>
+      <p class="site-footer__links"><a href="/apps/">All apps</a><a href="/next-up.html">Ideas</a><a href="/#how">How it works</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></p>
     </div>
   </footer>`;
 }
@@ -424,6 +424,7 @@ ${tiles}
           <p>HintWise apps are built with Claude and guided by experts. Claude writes the code; people who know the field pick the problems, set the bar and review the results.</p>
           <p>Want to see what might come next? <a href="/next-up.html">Ideas</a> lists problems we could solve, with new ones every morning.</p>
           <p class="about__links">
+            <a class="btn btn--quiet btn--small" href="/about/">More about HintWise</a>
             <a class="btn btn--quiet btn--small" href="${ACADEMIC_URL}">Academic page</a>
             <a class="btn btn--quiet btn--small" href="/apps/">More apps</a>
           </p>
@@ -922,13 +923,13 @@ function writeTopicPages(dist, ideas, apps, structure, studio) {
 
 function infoPage(info) {
   const body = `    <div class="wrap">
-      <p class="crumbs"><a href="/">Home</a> / ${esc(info.title)}</p>
+      <p class="crumbs"><a href="/">Home</a> / ${esc(info.crumb || info.title)}</p>
       <header class="app-hero">
         <h1 class="app-hero__title">${esc(info.heading)}</h1>
         <p class="app-hero__lead">${esc(info.lead)}</p>
       </header>
       <div class="prose info">
-        ${info.sections.map((s) => `<section><h2>${esc(s.heading)}</h2>\n          ${s.html}</section>`).join('\n        ')}
+        ${info.sections.map((s) => `<section>${s.heading ? `<h2>${esc(s.heading)}</h2>\n          ` : ''}${s.html}</section>`).join('\n        ')}
         ${info.updated ? `<p class="side__note">Last updated ${esc(info.updated)}.</p>` : ''}
       </div>
     </div>
@@ -936,8 +937,8 @@ function infoPage(info) {
   return page({ title: `${info.title} · ${NAME}`, description: info.description, pathname: info.pathname, active: info.key, body });
 }
 
-function writeInfoPages(dist) {
-  for (const info of INFO_PAGES) {
+function writeInfoPages(dist, apps) {
+  for (const info of [...INFO_PAGES, aboutInfo(apps.length)]) {
     const dir = path.join(dist, info.pathname.replace(/^\/|\/$/g, ''));
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), infoPage(info));
@@ -954,7 +955,7 @@ function writeInfoPages(dist) {
 function sitemapPaths(apps, ideas, structure) {
   const paths = ['/', '/apps/', ...apps.map((a) => `/apps/${a.slug}/`), '/next-up.html', '/browse.html', '/topics.html'];
   for (const f of (structure && structure.families) || []) for (const t of f.topics) paths.push(topicPath(t.slug));
-  paths.push(...INFO_PAGES.map((p) => p.pathname));
+  paths.push('/about/', ...INFO_PAGES.map((p) => p.pathname));
   // The idea pages are left out on purpose: they carry noindex (ideaPage).
   return paths;
 }
@@ -1038,7 +1039,7 @@ function buildStudio({ root, dist, ideas, structure }) {
     fs.writeFileSync(path.join(dir, 'index.html'), appPage(app, apps, studio, labelsOf(structure || {}).for));
   }
   const ideaPages = writeIdeaPages(dist, ideas, apps, structure || {});
-  writeInfoPages(dist);
+  writeInfoPages(dist, apps);
   const topicPages = writeTopicPages(dist, ideas, apps, structure || {}, studio);
   const mapped = writeSitemap(dist, sitemapPaths(apps, ideas, structure));
   const missing = apps.filter((a) => !a.image).map((a) => a.slug);

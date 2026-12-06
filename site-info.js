@@ -159,4 +159,46 @@ const INFO_PAGES = [
   },
 ];
 
-module.exports = { INFO_PAGES };
+// The About page (AdSense readiness plan, step 3). Text by PManager in the
+// owner's voice on the owner's "Write the About text and send it to AdSense
+// session" (6 Dec 2026); source: pisan-labs/hintwise-workflow
+// projects/adsense-readiness/ABOUT.md, kept word for word. The app count comes
+// from the build (apps.length), as on the home page.
+function aboutInfo(appCount) {
+  return {
+    key: 'about',
+    pathname: '/about/',
+    title: 'About HintWise: Yusuf Pisan and how the apps are made',
+    crumb: 'About',
+    heading: 'About HintWise',
+    lead: `I'm Yusuf Pisan, and HintWise is where the software I build with Claude ends up. There are ${appCount} apps here so far, for small businesses, startups, educators and people learning to program.`,
+    description: 'HintWise is where Yusuf Pisan, a Teaching Professor at UW Bothell, puts the small apps he builds with Claude: who he is, how the apps are made, and how to get in touch.',
+    sections: [
+      {
+        heading: 'Who I am',
+        html: `<p>I teach computer science. Since 2017 I have been a Teaching Professor in Computing &amp; Software Systems at the University of Washington Bothell, where my current courses are data structures, AI, game development and operating systems. Before Seattle I spent 20 years in Sydney at UTS, where I founded the UTS Games Studio and the Australasian Conference on Interactive Entertainment. I received the UWB Distinguished Teaching Award in 2023.</p>
+          <p>My PhD (Northwestern, 1998) was in AI, the old-school kind: qualitative reasoning and diagrammatic problem-solving. I built a system that solved 150 problems from a university-level thermodynamics textbook. Today's AI holds a conversation and writes production code. I started building with it in March 2026 and haven't stopped. I write about what works, and what doesn't, on my Substack, Education2AI.</p>`,
+      },
+      {
+        heading: 'Why HintWise',
+        html: `<p>Plenty of people have a problem that a small, focused app would fix, and nobody to write it. A small Australian charity needs numbered donation receipts with the right tax wording. A Shopify shop wants to know when its download emails start landing in spam, before a customer does. A teacher wants an AI tutor that asks questions instead of handing over the homework. None of these is big enough to hire a development team for. Each is the right size for a small app, working in days.</p>
+          <p>The tutor is mine. My data structures students use Digital Student Assistant now. The spam checker, Delivery Canary, started as one of the ideas described below.</p>`,
+      },
+      {
+        heading: 'How the apps are made',
+        html: `<p>Claude writes the code. I pick the problems, set the bar and decide what goes live. Before a change is released, a separate Claude session reviews it against a written plan, and the app has to pass its automated tests.</p>
+          <p>Each app does one small job. If it does that job badly, I want to hear about it.</p>
+          <p>The Ideas pages work differently. Every morning at 5 am a routine reads public forums and the web and writes up problems that software might solve. Claude writes those pages, and I don't edit them. Most of these ideas will never be built. A few have become apps on this site.</p>`,
+      },
+      {
+        heading: 'Get in touch',
+        html: `<p>If you have a problem that might suit a small app, email ${mail('Project idea (via HintWise Studio)')} with a paragraph: who is stuck, what they do today and what it costs them. I'll tell you honestly whether software is the right answer. Paid projects welcome, interesting ones may be done for free :-)</p>`,
+      },
+      {
+        html: `<p>Links: <a href="https://pisanorg.github.io/yusuf/">Academic page</a> · <a href="https://education2ai.substack.com">Education2AI on Substack</a> · <a href="/apps/">All apps</a></p>`,
+      },
+    ],
+  };
+}
+
+module.exports = { INFO_PAGES, aboutInfo };
