@@ -816,3 +816,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-05 [code] AdSense readiness (owner's yes to steps 1-2): idea pages noindex and out of sitemap.xml; new /contact/, /privacy/, /terms/ (site-info.js); nav Contact opens /contact/
 
 2026-12-06 [code] Apex move (owner, "Step5 A"): Studio canonical address https://hintwise.org; studio.hintwise.org 301s to it (netlify.toml). Merge only after the Cloudflare and Netlify domain steps
+
+2026-12-06 [doc] 20 app guides on their app pages (guides/<slug>.md, AdSense readiness step 6; owner: "1 existing page / 2 write them all in a single pr, use write-like-Pisan skill"), 18,400 words, 40 screenshots

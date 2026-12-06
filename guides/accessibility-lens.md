@@ -6,7 +6,7 @@ checked: 2026-12-06
 
 Paste a public address, press **Scan page**, and you get an overall score out of 100 plus a score for each of four groups: low vision, color blindness, keyboard only and screen reader. To see the range, here are three public pages scanned on the day this guide was checked.
 
-The HintWise Studio home page, studio.hintwise.org, scored 100 in every group. example.com scored 93, with one moderate issue: "No headings found on the page" under WCAG 1.3.1. That page is a single paragraph.
+The HintWise Studio home page, hintwise.org, scored 100 in every group. example.com scored 93, with one moderate issue: "No headings found on the page" under WCAG 1.3.1. That page is a single paragraph.
 
 The interesting one is the W3C's [inaccessible demo home page](https://www.w3.org/WAI/demos/bad/before/home.html), which is built badly on purpose. It scored 0. The scanner found 45 issues: 33 images without alt text (serious), 8 links with no text at all (critical), 2 links that just say "Click here" (moderate), one form control without a label, and no page language. Low vision and screen reader both scored 0. Color blindness and keyboard only both scored 100, and the last section of this guide explains why that does not mean what it seems to.
 

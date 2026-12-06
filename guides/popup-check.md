@@ -23,7 +23,7 @@ For comparison, the well-built discount popup gets 11 passed and 0 problems, and
 5. Press **Open full report**. It opens on the Popup Check site with the date, a fix line under every problem, and a "Whose fix is this?" section. For the practice popup, which belongs to no known app, it says to send the message to whoever built your site; for a known app it writes to that app's support.
 6. After you change a setting or swap apps, run it again. The new report lists what is fixed, new and still failing since the last report for the same site. On the practice site, a report for the well-built popup listed 9 checks as fixed compared with the badly built one.
 
-If no popup is open you get "No open popup found on this page". That is what the bookmark said on studio.hintwise.org and on example.com, neither of which has a popup.
+If no popup is open you get "No open popup found on this page". That is what the bookmark said on hintwise.org and on example.com, neither of which has a popup.
 
 ![The full report: date, page, counts, and a Fix line under each problem](/media/guides/popup-check-2.jpg)
 

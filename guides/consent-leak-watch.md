@@ -23,7 +23,7 @@ The app's page walks you through the clicks. These are the steps that are easy t
 3. In recording 2, click Reject all on the first page and open at least one more page afterwards. The app finds the click by reading your banner's own cookie (for Complianz, `cmplz_marketing` and `cmplz_statistics`) and warns you when it finds no rejection.
 4. Save the check as JSON. After your next round of plugin updates, drop it in the third box with two new recordings.
 
-A clean site gives a slightly confusing answer. A recording of two pages of studio.hintwise.org, which made no requests to other sites, came back with 26 requests, no tracking found, and two warnings: no consent banner recognized, and "This recording has no cookies in it at all". That second warning is meant for sanitized exports, but a site that sets no cookies triggers it as well. If you know your export setting is right, you can ignore it.
+A clean site gives a slightly confusing answer. A recording of two pages of hintwise.org, which made no requests to other sites, came back with 26 requests, no tracking found, and two warnings: no consent banner recognized, and "This recording has no cookies in it at all". That second warning is meant for sanitized exports, but a site that sets no cookies triggers it as well. If you know your export setting is right, you can ignore it.
 
 ## How it decides what leaked, and who did it
 

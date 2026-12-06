@@ -10,7 +10,7 @@ Then drop the file on the page, or click the drop zone to choose it. **Try the s
 
 ## The page you are reading, as a HAR
 
-For a worked example, here is this app's own page on studio.hintwise.org, recorded with Playwright's `recordHar` option. The narrative at the top said: "This session made 10 requests to 1 origin, transferring 187.3 KB over 934 ms. 2 issues were found, 2 of them high severity."
+For a worked example, here is this app's own page on hintwise.org, recorded with Playwright's `recordHar` option. The narrative at the top said: "This session made 10 requests to 1 origin, transferring 187.3 KB over 934 ms. 2 issues were found, 2 of them high severity."
 
 ![HAR Detective's report for a recording of this page: 10 requests, 187.3 KB, and two high findings, the first about HTTP/1.x connections](/media/guides/har-detective-1.jpg)
 
