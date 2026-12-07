@@ -740,3 +740,8 @@
 | 2026-12-06 | Pay-at-Pickup Pre-Order Board for Square Bakeries | Small Business Ops | Multi-week | 18 | provisional |  |
 | 2026-12-06 | Date Puzzle Workshop: design a calendar puzzle, prove every date solves, and tune its difficulty before you cut | Creative & Prosumer | Multi-week | 20 | provisional |  |
 | 2026-12-06 | Statement Keeper: An ACCESSIBILITY.md Tested-With List That Stays True Every Release | Developer Tool | Multi-week | 17 | provisional, wildcard |  |
+| 2026-12-07 | IOR Status Desk for Small Customs Brokers | Accessibility & Compliance | Multi-week | 18 | provisional |  |
+| 2026-12-07 | Function Headroom Test for Shopify App Developers | Developer Tool | Multi-week | 18 | provisional |  |
+| 2026-12-07 | SGD Tax Invoice Lines and F5 Worksheet for USD-Base Xero Companies in Singapore | Small Business Ops | Multi-week | 17 | provisional |  |
+| 2026-12-07 | Spoken Grid: tile maps and boards for Twine and web story games that screen-reader players can use | Creative & Prosumer | Multi-week | 18 | provisional |  |
+| 2026-12-07 | SEBI Accessibility Year Desk: the records solo research analysts and investment advisers must keep between audits | Accessibility & Compliance | Multi-week | 18 | provisional, wildcard |  |

@@ -1,0 +1,1776 @@
+{
+  "date": "2026-12-07",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "IOR Status Desk for Small Customs Brokers",
+      "slug": "ior-status-desk-for-small-customs-brokers",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "The brokerage keeps a saved roster of every importer client with its answers, determination, document index, reviewer and verification date, and comes back to it at each re-verification and CBP request.",
+          "connected": "Imports the client list as a CSV exported from the broker's entry-filing system and exports each client's verification summary (PDF and CSV) for a CBP request; the document index points into the broker's own document store.",
+          "unattended": "Scheduled jobs chase clients with open document requests, send re-verification and ownership-change reminders, track each verification's five-year retention clock and email the broker a weekly status digest.",
+          "engine": "Encodes the 19 CFR 110.2 test: individual versus entity, beneficial owners (25% ownership or substantial control) and the 51% U.S.-person-with-control prong, the real-property prong at the greater of $20 million or 100% of prior-year entered value, plus a Form 5106 matcher for the broker's own address, email and phone, PO boxes and contact details shared across clients.",
+          "shared": "Two roles: the client answers the questionnaire and confirms its 5106 contact data through its own link; the licensed broker reviews the papers, records the determination and keeps the file."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One client, one determination",
+          "delivers": "A broker signs in, adds one importer client by hand, works through the U.S. IOR checklist and records a determination (U.S. IOR, foreign IOR, refused) with reviewer and date.",
+          "acceptance": "A signed-in broker saves a client and a determination that survives sign-out and sign-in; a second broker account cannot read it (row-level security test); deployed."
+        },
+        {
+          "n": 2,
+          "title": "Roster import and status board",
+          "delivers": "Import the client list from an entry-filing CSV, map columns, and see every client's status against the January 5 and May 6, 2027 dates, with foreign-IOR clients flagged as needing a CTPAT-validated broker.",
+          "acceptance": "A 400-row sample CSV imports with no lost or duplicated rows; status counts on the board match a hand count of the sample."
+        },
+        {
+          "n": 3,
+          "title": "Client link, questionnaire and document index",
+          "delivers": "The broker sends each client a private link; the client answers the ownership, citizenship and U.S.-asset questions and lists the papers it has sent; the broker ticks CBP's example document list for the prong claimed and records where each paper is filed in its own store, without uploading it.",
+          "acceptance": "A client completes the questionnaire without an account; the broker's checklist shows which prong each answer supports; no file upload path exists and a test confirms no document content is stored."
+        },
+        {
+          "n": 4,
+          "title": "Form 5106 contact sweep and power of attorney record",
+          "delivers": "Enter or import each client's 5106 address, email and phone (no SSN or EIN); the sweep flags the broker's own details, PO boxes, registered-agent style addresses and details shared across clients; the client confirms or corrects them, and the broker records the POA as executed directly with the client and where the signed copy is filed.",
+          "acceptance": "On a seeded roster with 6 planted faults (own email, own phone, own address, PO box, two clients sharing a phone) the sweep flags exactly those 6 and no others; a client correction is logged with date; an import with an SSN column is refused."
+        },
+        {
+          "n": 5,
+          "title": "Unattended reminders and retention clock",
+          "delivers": "Scheduled chasers to clients with open requests, re-verification and ownership-change reminders at a broker-set interval, a five-year retention date per verification, and a weekly digest email to the broker.",
+          "acceptance": "With a test clock, a client with an open request gets exactly one chaser per configured interval, and a verification dated five years ago appears on the retention list; the digest lists every client whose status changed that week."
+        },
+        {
+          "n": 6,
+          "title": "CBP request export and polish",
+          "delivers": "Export one client's verification summary (answers, determination, reviewer, dates and the document index) for a CBP request; business-owner README, phone layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "The export for a seeded client matches the record; a walkthrough test runs sign-in to export; axe reports no serious issues on the broker and client pages."
+        }
+      ],
+      "summary": "A client-verification tracker for small U.S. customs brokerages: it records each importer client's answers to the new U.S. importer-of-record test, the broker's checklist and determination, an index of the papers received and where the broker filed them, sweeps Form 5106 contact data for the errors CBP now voids numbers over, and keeps the five-year retention and re-verification dates. It keeps no identity documents: the broker keeps those in its own store.",
+      "public": {
+        "summary": "Track every importer you file for under the new U.S. importer-of-record rules, and have the summary ready for CBP.",
+        "problem": "From January 2027 you must confirm, before you file, that each client really qualifies as a U.S. importer, collect the papers that prove it and keep them for five years. You have dozens or hundreds of clients, the papers arrive by email in every format, and one wrong address or shared phone number on a client's importer record can get that number cancelled. If a client turns out to be a foreign importer and you are not CTPAT validated, you have to stop filing for it.",
+        "forWhom": "Owners and staff of small licensed customs brokerages in the United States.",
+        "benefits": [
+          "Every client's status and missing papers on one board",
+          "Clients answer the questions through their own link",
+          "Mistakes in clients' importer contact details caught before CBP finds them",
+          "Reminders that chase clients and keep re-checks on schedule without you",
+          "A summary for any client, ready the day CBP asks"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Under CBP's interim final rule (91 FR 69977, effective 2027-01-05), a licensed broker must, before filing a declaration, request and review records proving each client is a U.S. importer of record (citizenship or permanent residence of controlling owners, or significant unencumbered U.S. real property), keep them five years, keep re-verifying for the life of the relationship, and, if not CTPAT validated, stop filing for clients that fail. CBP's own analysis puts the average broker that is not CTPAT validated at about 180 U.S. IORs to document (323 across all brokers) and says the cost 'could be substantial'. A brokerage in the docket objects to having to 'independently verify beneficial ownership, corporate structures, and domestic assets' and asks for a good-faith safe harbor for 'documented due diligence'. Since 2026-09-18 CBP also voids IOR numbers whose Form 5106 data are inaccurate, including a broker's own address, email or phone.",
+      "description": "The broker imports its client list from the entry-filing system's CSV export and gets a status board of every importer client against the 2027-01-05 date and the May 2027 delayed-compliance date. Each client receives a private link to a short questionnaire on the rule's test (individual or entity, beneficial owners and control, U.S.-person share, U.S. real property and domestic assets) and says which papers it has sent. The broker reviews the papers in its own document store, ticks CBP's example document list for the prong claimed, records where each paper is filed, and records a determination (U.S. IOR, foreign IOR, refused) with reviewer and date, with foreign-IOR clients flagged when the broker is not CTPAT validated. The desk never holds passports, green cards, tax returns or bank statements. A Form 5106 sweep over address, email and phone only flags the broker's own contact details, PO boxes and contact details shared across clients, and the client confirms or corrects them. Scheduled jobs chase missing papers, prompt re-verification and ownership-change checks, track each verification's five-year retention date and export a client's summary file for a CBP request.",
+      "targetCustomer": "Owners, licensed brokers and entry or compliance staff at U.S. customs brokerages of 1 to 20 people, most of them among the 2,428 active brokers that are not CTPAT validated.",
+      "buyer": "The owner-broker, from brokerage fee revenue (a business card or account), as a monthly subscription.",
+      "whyNow": "CBP published the interim final rule on 2026-11-06; it takes effect on 2027-01-05, and brokers with approved delayed compliance must be fully compliant in May 2027 (CBP's page gives 2027-05-05 in its table and 2027-05-06 in its FAQ). CBP's page (last modified 2026-12-04) shows no change to the dates despite requests from three trade groups for 2027-07-31 and from brokers for 2028, and its CSMS messages of 2026-11-10 and 2026-11-16 add only ACE data fields (a U.S. IOR indicator and a principal-on-POA field) with no way to collect or keep the proof. CBP's reference guide tells brokers to revise client intake and keep verifying 'on an ongoing basis for the duration of the broker-IOR relationship', so the need continues after May 2027. Separately, since 2026-09-18 CBP voids IOR numbers with inaccurate Form 5106 data.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-06/pdf/2026-22735.pdf",
+          "source": "govinfo.gov",
+          "author": "unknown (U.S. Customs and Border Protection, interim final rule)",
+          "date": "2026-11-06",
+          "kind": "mandate",
+          "summary": "Interim final rule (91 FR 69977): new 19 CFR 111.29(a)(2) requires brokers to request and review client records before declaring a U.S. IOR and keep them five years; the average broker that is not CTPAT validated must document about 180 U.S. IORs (323 across all brokers); 2,428 active brokers are not CTPAT validated; effective 2027-01-05, with delayed compliance to May 2027."
+        },
+        {
+          "url": "https://api.regulations.gov/v4/comments/USCBP-2026-1387-0071?api_key=DEMO_KEY",
+          "source": "api.regulations.gov",
+          "author": "poster D",
+          "date": "2026-12-02",
+          "kind": "complaint",
+          "summary": "A customs brokerage objects to being required 'to independently verify beneficial ownership, corporate structures, and domestic assets' while relying on importers' documents, asks for a good-faith safe harbor for 'documented due diligence', warns that smaller independent brokerages face revenue losses, and asks for a delay (received 2026-12-02, posted 2026-12-03)."
+        },
+        {
+          "url": "https://api.regulations.gov/v4/comments/USCBP-2026-1387-0032?api_key=DEMO_KEY",
+          "source": "api.regulations.gov",
+          "author": "poster C",
+          "date": "2026-11-18",
+          "kind": "complaint",
+          "summary": "A licensed broker running a small brokerage asks CBP to write the U.S. IOR tests into the regulation and explain how the 51 percent test is counted, to cap the penalty for failing to verify a client, and to protect brokers with pending CTPAT applications; about unclear tests and penalties, not the verification workload."
+        },
+        {
+          "url": "https://api.regulations.gov/v4/comments/USCBP-2026-1387-0023?api_key=DEMO_KEY",
+          "source": "api.regulations.gov",
+          "author": "poster B",
+          "date": "2026-11-16",
+          "kind": "complaint",
+          "summary": "An individual licensed customs broker says unvalidated small and mid-sized brokers will lose longstanding foreign-IOR accounts because CTPAT validation cannot finish by 2027-01-05, and asks for a safe harbor to 2028; about CTPAT timing, not the verification workload."
+        },
+        {
+          "url": "https://api.regulations.gov/v4/comments/USCBP-2026-1387-0073?api_key=DEMO_KEY",
+          "source": "api.regulations.gov",
+          "author": "poster A",
+          "date": "2026-12-02",
+          "kind": "complaint",
+          "summary": "A small U.S. importer (agriculture and horticulture, 18 years as an importer of record; the broker's client, not the buyer) expects to be reclassified as a foreign IOR under the ownership and real-property tests and asks for an exemption for established compliant importers."
+        },
+        {
+          "url": "https://www.stattimes.com/air-cargo/afa-urges-cbp-to-delay-new-foreign-importer-rules-12864776",
+          "source": "stattimes.com",
+          "author": "poster E",
+          "date": "2026-12-04",
+          "kind": "complaint",
+          "summary": "A forwarders' trade association's chief executive, with two other trade groups, asks CBP to delay to 2027-07-31: businesses were given 'just 60 days, during peak shipping season'."
+        },
+        {
+          "url": "https://www.cbp.gov/sites/default/files/2026-11/26_1106_foreign_ior_ifr_reference_guide_0.pdf",
+          "source": "cbp.gov",
+          "author": "unknown (U.S. Customs and Border Protection)",
+          "date": "2026-11-06",
+          "kind": "mandate",
+          "summary": "CBP's reference guide tells brokers to revise client intake and verification protocols, retain verification records five years and keep verifying for the life of the relationship, and lists example documents per prong."
+        },
+        {
+          "url": "https://www.cbp.gov/trade/strengthening-customs-enforcement",
+          "source": "cbp.gov",
+          "author": "unknown (U.S. Customs and Border Protection)",
+          "date": "2026-12-04",
+          "kind": "mandate",
+          "summary": "CBP's resource page (last modified 2026-12-04) sets the real-property threshold at the greater of $20 million or 100% of prior-year entered value and shows no change to the 2027-01-05 date."
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/FR-2026-08-19/html/2026-16911.htm",
+          "source": "govinfo.gov",
+          "author": "unknown (U.S. Customs and Border Protection)",
+          "date": "2026-08-19",
+          "kind": "mandate",
+          "summary": "From 2026-09-18 CBP voids IOR numbers with inaccurate Form 5106 data (a broker's or forwarder's address, a PO box, the broker's own email or phone), and the POA must be executed directly with the IOR."
+        },
+        {
+          "url": "https://www.freightwaves.com/?p=581276",
+          "source": "freightwaves.com",
+          "author": "unknown (trade journalist)",
+          "date": "2026-09-21",
+          "kind": "mandate",
+          "summary": "Trade news: CBP has begun voiding IOR numbers with no correction window; a trade law firm describes brokerages that populated their own address, email or phone across hundreds of client records."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "CBP Foreign IOR IFR Reference Guide",
+          "url": "https://www.cbp.gov/document/guidance/foreign-importer-record-interim-final-rule-reference-guide",
+          "price": "Free",
+          "gap": "A two-page list of example documents per prong; no client intake, determination record, 5106 check, reminders or exportable file."
+        },
+        {
+          "name": "CBP Strengthening Customs Enforcement page and FAQ",
+          "url": "https://www.cbp.gov/trade/strengthening-customs-enforcement",
+          "price": "Free",
+          "gap": "Defines the thresholds and dates; offers no form, template or checklist for brokers."
+        },
+        {
+          "name": "Entry-filing (ABI) software with CBP's new 3461/7501 fields",
+          "url": "https://content.govdelivery.com/accounts/USDHSCBP/bulletins/431ee7f",
+          "price": "unknown",
+          "gap": "CBP adds a U.S. IOR Y/N indicator, an acting-on-behalf flag and a principal-on-POA field; no vendor was found (CargoWise, Descartes, Magaya, NetCHB, Customs City, KSI searched) announcing a client-verification workflow, and the indicator does not collect or keep the proof. CSMS 70409426 (2026-11-10, https://content.govdelivery.com/bulletins/gd/USDHSCBP-4325cd2) and CSMS 70449794 (2026-11-16) add the U.S. IOR indicator, the Broker Acting as IOR indicator and the Principal on POA field to ACE records: per-entry fields only, with no collection or storage of proof."
+        },
+        {
+          "name": "Customs City (filing modules for small filers)",
+          "url": "https://customscity.com/cbp-electronic-in-bond-system-pricing/",
+          "price": "In-bond module $39.95, $89.95 or $169.95 a month (100, 500 or unlimited transactions); IOR verification not offered on the page",
+          "gap": "No IOR status verification, 5106 check, KYC or POA feature on the page or its navigation."
+        },
+        {
+          "name": "GingerControl",
+          "url": "https://gingercontrol.com/blog/trade-compliance-software-customs-brokers-2026",
+          "price": "GingerLite $150 a month for 300 credits, for customs brokers and small businesses (vendor page, updated 2026-10-12)",
+          "gap": "A tariff-classification tool already sold to small brokers; no IOR verification, client onboarding, 5106 sweep or POA record."
+        },
+        {
+          "name": "Flexport (broker guidance to its own clients)",
+          "url": "https://www.flexport.com/blog/executive-order-14411-and-foreign-importers-what-your-customs-broker-will-now-ask-you/index.md",
+          "price": "unknown",
+          "gap": "Lists document categories a broker will ask for; no template or tool for other brokers."
+        },
+        {
+          "name": "GoFreight",
+          "url": "https://gofreight.com/blog/customs-brokerage-compliance-workflows",
+          "price": "unknown",
+          "gap": "Forwarder and filing software; its 2026 compliance-workflow guide covers ISF, AMS and AES, with nothing on IOR verification, 5106 or POA."
+        },
+        {
+          "name": "ACE data fields for the rule (CSMS 70449794)",
+          "url": "https://content.govdelivery.com/accounts/USDHSCBP/bulletins/432fa82",
+          "price": "Free (part of ACE)",
+          "gap": "Adds per-entry indicators and a principal-on-POA field (CERT live 2026-11-12, production 2027-01-05); nothing collects the client's answers, records the broker's review or tracks re-verification."
+        },
+        {
+          "name": "A broker's own free intake questionnaire",
+          "url": "https://www.westernoverseas.com/forms-v2/import-brokerage-questionnaire/",
+          "price": "Free (on the broker's own site)",
+          "gap": "Covers related parties, assists, commissions, royalties and rulings with one upload field; nothing on IOR status, ownership, citizenship or U.S. assets, and no determination or re-verification record."
+        }
+      ],
+      "keyFeatures": [
+        "CSV import of the client roster from the entry-filing system, with a status board against the 2027-01-05 date and the May 2027 delayed-compliance date",
+        "Private client link with a questionnaire on the 19 CFR 110.2 test",
+        "Broker checklist per prong with CBP's example documents, a document index pointing to the broker's own store, and a recorded determination (U.S. IOR, foreign IOR, refused), reviewer and date",
+        "Flag for foreign-IOR clients when the broker is not CTPAT validated",
+        "Form 5106 contact sweep (address, email, phone only): broker's own details, PO boxes, contact details shared across clients; client confirms or corrects",
+        "Scheduled chasers, re-verification and ownership-change reminders, five-year retention clock per verification, weekly digest",
+        "One-click export of a client's verification summary for a CBP request"
+      ],
+      "mvpScope": {
+        "features": [
+          "Roster CSV import and status board",
+          "Client questionnaire link",
+          "Per-prong checklist, document index and recorded determination",
+          "Form 5106 contact sweep with client confirmation",
+          "Scheduled chasers, re-verification reminders and retention dates",
+          "Per-client summary export for a CBP request"
+        ],
+        "outOfScope": [
+          "Storing identity, ownership or financial documents (the broker keeps them in its own store)",
+          "Direct sync with entry-filing (ABI) systems",
+          "Filing or certifying anything with CBP, including Form 5106 updates",
+          "Automated reading of identity or ownership documents",
+          "Built-in e-signature for the POA",
+          "CTPAT application help and referrals to CTPAT-validated brokers"
+        ],
+        "buildEstimate": "About 6 build days (3 calendar weeks)"
+      },
+      "techStack": "React + Vite + Tailwind front end; the shared Supabase project for broker sign-in, a client link role and Postgres with row-level security per brokerage, holding answers, checklists, determinations, a document index and 5106 contact data only (no document files, no SSNs or EINs); transactional email for client links, chasers and digests; a scheduled job for reminders and retention dates; client-side PDF and CSV export. No LLM.",
+      "pricing": {
+        "model": "Per-brokerage monthly subscription, by number of active importer clients",
+        "pricePoint": "$99 a month up to 400 active clients; $179 a month above that (estimate, untested)",
+        "rationale": "CBP's analysis puts the average broker that is not CTPAT validated at about 180 U.S. IORs to document, so the base tier covers a typical small brokerage; small filers already pay per-module subscriptions in this range (Customs City's in-bond module is $39.95 to $169.95 a month on its page; GingerControl sells classification credits to small brokers at $150 a month); the rule exposes brokers to penalties under 19 U.S.C. 1641. No direct competitor price was found."
+      },
+      "revenueSketch": "Estimate: CBP counts about 2,600 permitted brokers. If 30 small brokerages pay $99 a month, that is $2,970 MRR; 100 brokerages would be $9,900 MRR. Assumes self-serve sign-up during the 2027-01-05 to 2027-05-06 window and retention for ongoing re-verification; both untested.",
+      "distribution": "Self-serve first: a landing page reached through search ads and organic search on the rule's own terms ('U.S. IOR verification', '111.29 verification', 'foreign importer of record rule broker') from late December 2026 through May 2027. Then trade-association channels: regional customs broker associations' newsletters or vendor sponsorships (rule unknown: check before posting) and NCBFAA's affiliate or vendor listings (rule unknown: check before posting). Never contact, reply to or survey the docket commenters whose comments are this idea's evidence.",
+      "validationTest": {
+        "method": "Publish a one-page landing site for the verification desk with a waitlist form (asks whether the visitor is a licensed broker and how many active importer clients it has) and a price button for a $99-a-month founding plan that takes a refundable pre-order; run a $200, two-week search-ad test on rule-specific queries. No outreach to anyone, and nothing posted in the docket or any evidence page. In February 2027, recheck CBP's CSMS messages and entry-filing vendors' announcements for a priced IOR-verification module.",
+        "successCriteria": "From 400 or more visitors in 14 days: 12 or more waitlist sign-ups self-identified as licensed brokers, and 3 or more refundable pre-orders (payment evidence). Fewer than 4 broker sign-ups means stop.",
+        "cost": "About one day to build the page, $200 in ads, two weeks of running time."
+      },
+      "moat": "Thin. The value is the encoded U.S. IOR test kept current with CBP's FAQ, the 5106 sweep rules and the five-year verification records a brokerage accumulates (a switching cost); a large entry-filing vendor could add a similar module.",
+      "compliance": [
+        "Customs broker rules: the tool is the broker's own instrument. It must never act as an intermediary between importer and broker in forming or executing the power of attorney, never certify or submit Form 5106 data and never make the determination; the licensed broker records it (19 CFR 111.29(a)(2); CBP's limits on importer-services platforms as reported at https://www.strtrade.com/trade-news-resources/str-trade-report/trade-report/march/cbp-clarifies-limits-for-importer-services-tech-platforms).",
+        "Recordkeeping: the broker keeps each verification's documents for five years in its own store and produces them on CBP request (19 CFR 111.21 and 111.23 as amended; 19 U.S.C. 1508); the desk keeps the answers, checklist, determination and a document index, so it must state plainly that it is not the record store.",
+        "Personal data: owners' names, citizenship answers and 5106 contact details (address, email, phone; no SSN or EIN) under 19 CFR 111.24 client confidentiality; per-brokerage isolation, an access log, deletion when a client is removed, and state breach-notification readiness.",
+        "GDPR: foreign-owned clients' owners may be EU residents; record a lawful basis (the broker's legal obligation) and a retention limit.",
+        "Accessibility: WCAG 2.2 AA for the broker pages and the client questionnaire."
+      ],
+      "risks": [
+        {
+          "risk": "CBP delays or changes the rule (three trade groups asked for 2027-07-31; brokers asked for 2028), or changes the tests in the final rule.",
+          "mitigation": "Keep the test and thresholds in a configuration table; a delay lengthens the window rather than removing the duty, and re-verification continues for the life of each client relationship."
+        },
+        {
+          "risk": "Entry-filing vendors ship a client-verification module alongside the new ACE fields.",
+          "mitigation": "Target brokers on lightweight filing tools, rely only on a CSV import, and lead with the client link and the 5106 contact sweep that filing software does not do."
+        },
+        {
+          "risk": "Brokers want the documents in the same place as the checklist, and the no-custody design feels like double work.",
+          "mitigation": "Make the document index fast (a path or link per paper) and offer a later, separately reviewed storage option only with encryption, an access log and retention deletion built and tested first."
+        },
+        {
+          "risk": "Brokers keep using email, shared drives and generic forms.",
+          "mitigation": "Price below one staff day a month and show the time saved on about 180 clients; the 5106 sweep and the retention clock are things a form cannot do."
+        },
+        {
+          "risk": "The tool is read as giving legal advice on who qualifies.",
+          "mitigation": "Present CBP's criteria and examples with citations; the licensed broker makes and signs each determination; clear terms of service."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 4,
+        "feasibility": 4,
+        "complianceBurden": 2,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "One broker comment within 90 days is about the verification duty itself, objecting to having to 'independently verify beneficial ownership, corporate structures, and domestic assets' and asking for a safe harbor for documented due diligence (https://api.regulations.gov/v4/comments/USCBP-2026-1387-0071?api_key=DEMO_KEY); the other broker comments are about CTPAT timing, penalties and unclear tests, so 3.",
+        "willingnessToPay": "Capped at 2: the spend pass found no paid job on freelancer.com for two queries since 2026-09-08 (https://www.freelancer.com/api/projects/0.1/projects/all/?query=importer%20of%20record&limit=15&full_description=true&from_time=1788825600) and no priced client-verification or POA tool for brokers in two app searches.",
+        "reachability": "No stated network fact applies; self-serve channel only: a landing page with search ads on the rule's terms during the 2027-01-05 to 2027-05-06 window, with about 2,600 permitted brokers per CBP (https://www.govinfo.gov/content/pkg/FR-2026-11-06/pdf/2026-22735.pdf).",
+        "competitiveGap": "CBP's free guide is only a document list (https://www.cbp.gov/sites/default/files/2026-11/26_1106_foreign_ior_ifr_reference_guide_0.pdf), filing software only gains a Y/N indicator (https://content.govdelivery.com/accounts/USDHSCBP/bulletins/431ee7f), and no vendor offering verification was found; not 5 because large filing vendors may add it and generic forms are in use.",
+        "feasibility": "Roster import, a client questionnaire, a rule checklist with a document index, a 5106 contact matcher, scheduled reminders and an export fit accounts, database, email and scheduled jobs in about 6 build days; keeping no documents avoids a document vault (https://www.cbp.gov/sites/default/files/2026-11/26_1106_foreign_ior_ifr_reference_guide_0.pdf).",
+        "complianceBurden": "2: the desk holds owners' names, citizenship answers and 5106 contact details under broker confidentiality rules but no identity or financial documents, which the broker must keep for five years in its own store (https://www.govinfo.gov/content/pkg/FR-2026-11-06/pdf/2026-22735.pdf), and it must stay clear of CBP's limits on platforms in POA execution (https://www.strtrade.com/trade-news-resources/str-trade-report/trade-report/march/cbp-clarifies-limits-for-importer-services-tech-platforms)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Re-reading the docket showed that only one of the broker comments is about the verification work itself (https://api.regulations.gov/v4/comments/USCBP-2026-1387-0071?api_key=DEMO_KEY); the others are about CTPAT validation timing, penalties and unclear tests (https://api.regulations.gov/v4/comments/USCBP-2026-1387-0023?api_key=DEMO_KEY, https://api.regulations.gov/v4/comments/USCBP-2026-1387-0042?api_key=DEMO_KEY), so pain drops from 4 to 3. No free or native replacement was found: CBP's page (last modified 2026-12-04, https://www.cbp.gov/trade/strengthening-customs-enforcement) links no form or template, its CSMS messages add only ACE data fields (https://content.govdelivery.com/accounts/USDHSCBP/bulletins/432fa82), and GingerControl sells small brokers classification, not verification (https://gingercontrol.com/blog/trade-compliance-software-customs-brokers-2026), so competitiveGap stays 4. As drafted, holding five years of passports, SSN-bearing records and bank statements would cut feasibility to 3 and complianceBurden to 1 (total 16); the idea is re-scoped so the desk keeps no identity documents (the broker keeps them in its own store) and the 5106 sweep reads contact data only, so feasibility 4 and complianceBurden 2 stand, for a total of 18 (was 19)."
+      },
+      "inspiredBy": "https://www.govinfo.gov/content/pkg/FR-2026-11-06/pdf/2026-22735.pdf",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4: one broker complaint addresses the verification work",
+          "willingnessToPay 2 is below 3: no paid job (freelancer.com, two queries) and no priced verification or POA tool for brokers found"
+        ],
+        "closedBy": "The landing page's refundable pre-orders target willingnessToPay, the largest gap: 3 or more paid pre-orders would support willingnessToPay 3; a second dated broker complaint about the verification workload (for example in the docket's unread broker comments) would support pain 4; with both the total reaches 20, so promotion to validated would also need a narrower competitive gap confirmed, for example no filing vendor shipping a module by February 2027."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Function Headroom Test for Shopify App Developers",
+      "slug": "function-headroom-test-for-shopify-app-developers",
+      "category": "Developer Tool",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Developer Tooling",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Each studio keeps a headroom history per function, per release and per API version, and comes back to it before each release.",
+          "connected": "Reads the developer's own app project (the function's input query and the Function API schema) and runs carts through their installed Shopify CLI; runs as a step in their GitHub CI.",
+          "unattended": "The CI step runs on every push or release without the developer, fails the build when headroom drops below the set margin, and an email goes out when a release cuts headroom.",
+          "engine": "A schema-aware generator that turns any function's GraphQL input query into valid carts of growing size (lines, attributes, selling plans, metafield sizes), and a breaking-point search against instruction, input and output limits that scale proportionally above 200 lines."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One sweep, end to end",
+          "delivers": "Sign in, create a project token, run the CLI on a cart transform function with carts of 1 to 500 plain lines, and see its instruction breaking point in the dashboard.",
+          "acceptance": "A seeded sample function whose cost grows with lines shows a breaking line count in the dashboard that matches a manual app function run at that size within one line; CLI on npm and dashboard deployed."
+        },
+        {
+          "n": 2,
+          "title": "Schema-aware cart generator",
+          "delivers": "Generated carts follow the function's own input query and API version, with line attributes, selling plans and metafield values of chosen sizes, for cart transform and discount functions.",
+          "acceptance": "100 generated carts per target validate against the 2026-04 and 2026-10 Function API schemas with zero errors."
+        },
+        {
+          "n": 3,
+          "title": "All three limits",
+          "delivers": "The report gives input, output and instruction headroom at 50, 100, 200 and 500 lines, and the breaking point for each, with limits scaled above 200 lines.",
+          "acceptance": "For fixtures at 150, 200 and 400 lines, the limits the tool applies equal the limits the Shopify CLI prints for the same inputs."
+        },
+        {
+          "n": 4,
+          "title": "Release history and CI gate",
+          "delivers": "A GitHub Action uploads each run; the dashboard charts headroom per release; the step fails when headroom falls below the studio's margin.",
+          "acceptance": "On a sample repository, a change that doubles instruction use fails the step and appears as a drop on the history chart."
+        },
+        {
+          "n": 5,
+          "title": "Guard threshold and alerts",
+          "delivers": "A suggested maximum line count with a safety margin, a guard snippet for the function and an add-to-cart cap for the storefront, and an email when a release cuts headroom by more than a set share.",
+          "acceptance": "The suggested threshold sits below the measured breaking point by the configured margin; a seeded 25% drop sends exactly one email."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Studio-facing README, phone layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs sign-in to a CI result; axe reports no serious issues."
+        }
+      ],
+      "summary": "For small Shopify app studios and freelance developers who ship discount, pricing or bundle functions: find how close each release comes to Shopify's input, instruction and output limits on carts generated from the function's own input query, and keep that headroom per release, before a merchant loses revenue to a silent fallback.",
+      "public": {
+        "summary": "Find out how big a cart your app's checkout pricing logic can handle before your customers' shoppers do.",
+        "problem": "You ship pricing, bundle or discount logic that runs inside Shopify's checkout, and it works on every cart you try. On a big cart it quietly runs past its compute or size allowance, Shopify skips it, and the order goes through at the plain price. You hear about it from a merchant whose add-on fees went missing.",
+        "forWhom": "Small Shopify app studios and freelance developers who write checkout pricing, discount, bundle or personalisation logic for apps and stores.",
+        "benefits": [
+          "Know the largest cart each release can handle before you ship it",
+          "See when a change eats into your safety margin, release by release",
+          "Get a safe cart-size cutoff to show shoppers instead of a silent wrong price",
+          "Show a merchant what their checkout logic has been tested against"
+        ]
+      },
+      "problemStatement": "A cart transform or discount function works on small test carts, then hits Shopify's instruction, input or output limit on a large cart. Shopify ignores the failed run and, by default, checkout goes on: a failed cart transform leaves the base price, a failed discount run applies no discount. Developers learn the breaking point from production errors (one says the function \"appears to breakdown around 165 line items\" and asks where to set a guard; an app developer says carts \"used to fail at 7-16 personalized items\" before a Rust rewrite; another says \"We often get InputSizeLimitExceededError\"), and merchants find out when orders arrive underpriced.",
+      "description": "A free command-line tool reads a function's own input query and the Function API schema for its API version, and generates valid carts of growing size shaped by that query: more lines, more collections and metafields read, longer attributes, selling plans. It runs each cart through the developer's installed Shopify CLI on their own machine or CI runner and measures headroom against all three limits, input size included, using the limits as they scale above 200 lines; it leads with discount functions whose queries read many collections and metafields. A paid dashboard keeps the headroom per function, per release and per API version, and emails when a release cuts it. The developer's code never leaves their machine; only counts and sizes are uploaded.",
+      "targetCustomer": "Developers at small Shopify app studios and freelance developers who ship cart transform, discount or validation functions (personalisation pricing, bundles, wholesale pricing), and the developers who maintain such functions for merchants.",
+      "buyer": "The developer or studio owner, by card, from the studio's tooling budget.",
+      "whyNow": "Shopify's limits are now dynamic and versioned: the 2026-10 Functions reference lists 11 million instructions, 128 kB input and 40 kB output for carts of up to 200 lines, scaling above with no formula given, while an October 2026 agency post still states 20 kB and takes the scaling rate from function-runner's source rather than Shopify's docs, so headroom depends on the API version a function targets. A discount app developer asked on 2026-11-16 for leaner collection checks because of the instruction limit on larger carts. Free scripts now find the instruction and output breaking point for a fixed cart shape (2026-10-20) and Shopify's CLI lists failed runs as JSON (2026-12-02), but nothing measures input-size headroom from a function's own query or keeps it per release.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.shopify.dev/t/cart-transform-instruction-count-limit-exceeded-error/35064",
+          "source": "community.shopify.dev",
+          "author": "poster A",
+          "date": "2026-06-11",
+          "kind": "complaint",
+          "summary": "App developer with a cart transform function reports growing InstructionCountLimitExceededError failures, says it breaks down around 165 lines and asks where to set a line-count guard; a second developer (poster B) replies that early return is not a real fix and carts can reach 500 lines. The opener put the failures down to 'unrealistically large carts, potentially created by bots'; the accepted answer, from another developer, was a one-line early-exit guard, and the opener said it would optimise only if genuine orders reached 165+ lines."
+        },
+        {
+          "url": "https://apps.shopify.com/product-personalizer/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+          "source": "apps.shopify.com",
+          "author": "poster C",
+          "date": "2026-06-17",
+          "kind": "complaint",
+          "summary": "Developer of a personalisation app, answering a shop owner's 2026-06-10 review (poster D) that add-on fees disappear and customers pay the base price, says its cart transform hit the instruction limit and output cap, Shopify silently fell back to the base price, and carts failed at 7 to 16 personalised items until a Rust rewrite and a storefront output-size check. The vendor's reply says it had already fixed the problem (carts that used to fail at 7 to 16 personalised items now handle 100+, with a check that disables Add to Cart); the app has 1,456 reviews, so it is an established app, not a small studio."
+        },
+        {
+          "url": "https://community.shopify.dev/t/feature-request-filter-incollections-results-to-return-only-matching-collections-shopify-functions/39751",
+          "source": "community.shopify.dev",
+          "author": "poster E",
+          "date": "2026-11-16",
+          "kind": "complaint",
+          "summary": "A public discount app developer asks for leaner collection checks because of the 11 million instruction limit on larger carts; a second app developer (poster F) replies the same day that they often get InputSizeLimitExceededError at 30 lines and 60 collections."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Shopify CLI app function run (with --json and --profile) and app function replay",
+          "url": "https://shopify.dev/docs/apps/build/functions/optimize-instruction-counts",
+          "price": "unknown (no price on the page; part of Shopify's own developer tooling)",
+          "gap": "Prints measured instructions, input and output size against the limits for one input the developer supplies, or replays a saved run; it does not generate carts, sweep cart sizes or find the breaking point, and keeps no history."
+        },
+        {
+          "name": "@shopify/shopify-function-test-helpers",
+          "url": "https://shopify.dev/docs/apps/build/functions/test-debug-functions",
+          "price": "unknown (no price on the page)",
+          "gap": "Test helpers (1.1.0 on 2026-06-04, 1.1.1 on 2026-11-02) that run a function on inputs the developer writes; the 5% instruction baseline gate is in Shopify's guide's test template, so an instruction CI gate is free, but no input generation or input-size headroom."
+        },
+        {
+          "name": "Dev Dashboard function run logs and app logs --type function",
+          "url": "https://shopify.dev/changelog/posts/query-your-app-s-logs-in-shopify-cli-with-shopify-app-logs",
+          "price": "unknown (no price on the page)",
+          "gap": "No alerts; since 2026-12-02 Shopify CLI 5.2's `shopify app logs` lists function runs as JSON for scripts (up to 7 days, 1,000 records), but not with CI automation tokens."
+        },
+        {
+          "name": "Do it by hand: an early-return guard or a Rust rewrite",
+          "url": "https://community.shopify.dev/t/cart-transform-instruction-count-limit-exceeded-error/35064",
+          "price": "free (developer time)",
+          "gap": "The guard threshold is guessed from production errors, and a rewrite moves the breaking point without measuring it; neither tracks headroom per release."
+        },
+        {
+          "name": "Keplaris benchmark and limit-scan scripts",
+          "url": "https://keplaris.com/blogs/shopify-functions",
+          "price": "Free (code published on the page, no licence stated; the publisher sells Shopify Function development services)",
+          "gap": "A seeded cart generator, a benchmark runner, a scanner that grows the cart one line at a time until the instruction or output limit breaks, and a CSV sweep (2026-10-20); carts in one fixed shape rather than from the developer's input query, no input-size check, no history, not packaged or maintained."
+        },
+        {
+          "name": "shopify app logs (Shopify CLI 5.2)",
+          "url": "https://shopify.dev/changelog/posts/query-your-app-s-logs-in-shopify-cli-with-shopify-app-logs",
+          "price": "unknown (part of Shopify's CLI; no price on the page)",
+          "gap": "Lists function runs filtered by type, status and handle with JSON output since 2026-12-02; no alerts, and CI automation tokens do not work with it yet."
+        }
+      ],
+      "keyFeatures": [
+        "Schema-aware cart generator built from the function's own input query and API version",
+        "Breaking-point search for instruction, input and output limits, with scaling above 200 lines",
+        "Headroom report at 50, 100, 200 and 500 lines per release",
+        "CI step that fails the build when headroom drops below a set margin",
+        "Suggested guard threshold with a function guard snippet and a storefront add-to-cart cap",
+        "History per function and API version, with an email when a release cuts headroom"
+      ],
+      "mvpScope": {
+        "features": [
+          "Free npm CLI: generate carts for cart transform and discount functions, run them through the developer's own Shopify CLI, report the breaking point for all three limits",
+          "Paid dashboard: sign-in, project tokens, headroom history per release, GitHub Action, email on a headroom drop"
+        ],
+        "outOfScope": [
+          "Production monitoring of real runs (Shopify's CLI 5.2 lists run logs as JSON, without CI automation tokens)",
+          "Validation, delivery and payment customisation functions",
+          "Running developers' compiled code on HintWise servers",
+          "A Shopify App Store listing or anything merchant-facing",
+          "Theme or storefront code beyond a copyable snippet"
+        ],
+        "buildEstimate": "about 2 weeks (6 build days)"
+      },
+      "techStack": "Node.js CLI on npm (graphql-js to read the input query and schema; calls the developer's installed Shopify CLI app function run --json), a GitHub Action wrapper, React + Vite + Tailwind dashboard, Supabase (sign-in, projects, runs, headroom history), backend-hub on Render for a token-authenticated ingest endpoint, transactional email for headroom alerts.",
+      "pricing": {
+        "model": "Free CLI for local runs; paid per-studio plan for CI history, the dashboard and alerts",
+        "pricePoint": "$19/month per studio (up to 10 functions)",
+        "rationale": "Shopify's own measuring tools, its guide's instruction CI gate and Keplaris's published scan scripts cost developers nothing, so only what is left can be charged for: input-size headroom generated from any function's own input query, history per release and API version, and email when a release cuts headroom; one missed add-on fee on a client's store costs more than a month of this (an assumption, not observed)."
+      },
+      "revenueSketch": "Estimate only: if 100 small studios or freelance developers that ship pricing, bundle or discount functions pay $19/month, that is $1,900 MRR. The number of such studios is unknown; this run found no count.",
+      "distribution": "Self-serve. Publish the free CLI on npm and the CI step as a GitHub Action in GitHub Marketplace (listing rule unknown: check before listing), with docs pages on the owner's own site named after the exact errors developers search for (InstructionCountLimitExceededError, InputSizeLimitExceededError, OutputTooLargeError). A technical write-up in the Shopify Functions category of community.shopify.dev could reach developers (rule on promotion: rule unknown: check before posting), never in an evidence thread. No outreach to anyone in the evidence.",
+      "validationTest": {
+        "method": "A landing page on the owner's own site with a free in-browser check (paste a function's input query and see its estimated input size at 50, 200 and 500 lines against the 128 kB limit), an email waitlist and a $19 refundable pre-order button for the CI history plan. Drive traffic with a two-week search-ad test on the three error names and 'shopify function instruction limit'. No forum posts and no contact with anyone in the evidence.",
+        "successCriteria": "From about 400 visitors in two weeks: at least 40 checks run, 25 waitlist sign-ups and 5 pre-orders, with the error names drawing ad impressions every week. Five pre-orders would support willingnessToPay 3; weekly impressions on the error names would support pain.",
+        "cost": "About 2 days to build the page and the in-browser estimate, about $150 in search ads, and payment-link fees."
+      },
+      "moat": "Thin. A free published script already does the line-by-line scan for a fixed cart shape; only the generator that turns any function's input query into valid, growing carts for each API version, the input-size check and the per-release headroom history a studio builds up are hard to copy quickly, and Shopify could add a sweep to its CLI or test helpers at any time.",
+      "compliance": [
+        "Data: synthetic carts only; the developer's code and compiled module run on their own machine or CI runner and never reach the service; only counts, sizes and versions are stored.",
+        "GDPR: account emails and names of studio team members; a privacy notice, and deletion on request.",
+        "Shopify: no store, order or customer data is read, and no Shopify App Store listing is needed (assumption: no Partner Program app requirement applies to a developer-side tool).",
+        "Accessibility: WCAG 2.2 AA for the dashboard and landing page.",
+        "FERPA and COPPA: not applicable."
+      ],
+      "risks": [
+        {
+          "risk": "Shopify adds a cart-size sweep or a headroom figure to its CLI or test helpers.",
+          "mitigation": "Keep the generator free, put the paid value in history, the CI gate and alerts, and read the developer changelog before each release."
+        },
+        {
+          "risk": "Generated carts miss what makes real carts heavy (long attributes, many metafields, other apps' line properties).",
+          "mitigation": "Let developers seed a sweep from a replayed production input and scale it, and expose attribute and metafield sizes as sweep axes."
+        },
+        {
+          "risk": "The Shopify CLI's function run needs an app link or login, or changes flags, which breaks CI runs.",
+          "mitigation": "Pin tested CLI versions, run a version matrix in the tool's own CI, and document the non-interactive setup."
+        },
+        {
+          "risk": "Limits differ by API version (posts cite a 20 kB output cap; the 2026-10 reference says 40 kB), so a report can mislead.",
+          "mitigation": "Read limits per API version from the reference, show the version on every report, and cross-check against the limits the CLI prints."
+        },
+        {
+          "risk": "A small market: developers fix the problem once (a Rust rewrite) and cancel.",
+          "mitigation": "Sell per-release history and alerts on an annual plan, and support discount and validation functions as well as cart transforms."
+        },
+        {
+          "risk": "Shopify CLI churn: CLI 5.0 removed an earlier app logs command and CLI 5.2.1 shipped on 2026-12-03.",
+          "mitigation": "Pin CLI versions in tests and keep Shopify's open-source function-runner (Apache-2.0, https://github.com/Shopify/function-runner) as a fallback runner."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 1,
+        "feasibility": 4,
+        "complianceBurden": 5,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Three pages about cart-size headroom within 180 days, one within 90 days (https://community.shopify.dev/t/feature-request-filter-incollections-results-to-return-only-matching-collections-shopify-functions/39751, a discount function's input size), and both June posters had already worked around it (https://community.shopify.dev/t/cart-transform-instruction-count-limit-exceeded-error/35064), so 3.",
+        "willingnessToPay": "Capped at 2: the re-research spend searches found no paid job for function limits (https://www.freelancer.com/api/projects/0.1/projects/active/?query=shopify%20functions&limit=15&full_description=true, 0 of 15 results about Functions) and no paid testing or profiling tool, and the one agency with scan scripts gives them away (https://keplaris.com/blogs/shopify-functions).",
+        "reachability": "Self-serve channel only (npm, a GitHub Action, docs pages named after the error strings developers search, as in https://community.shopify.dev/t/cart-transform-instruction-count-limit-exceeded-error/35064); the buyers are outside the owner's stated network.",
+        "competitiveGap": "1: Keplaris's free scripts generate carts and scan for the instruction and output breaking point (https://keplaris.com/blogs/shopify-functions), Shopify's guide gives a free 5% instruction CI gate (https://shopify.dev/docs/apps/build/functions/optimize-instruction-counts) and CLI 5.2 lists run logs (https://shopify.dev/changelog/posts/query-your-app-s-logs-in-shopify-cli-with-shopify-app-logs); only input-size headroom from the function's own query and per-release history are left.",
+        "feasibility": "A CLI that drives the developer's own Shopify CLI plus a Supabase dashboard fits within 7 build days; the work is the schema-aware generator and keeping up with versioned, scaling limits (https://shopify.dev/docs/api/functions/latest).",
+        "complianceBurden": "Synthetic carts only; production run data stays with Shopify (its CLI 5.2 now lists run logs as JSON, https://shopify.dev/changelog/posts/query-your-app-s-logs-in-shopify-cli-with-shopify-app-logs), so the tool never touches store or customer data."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "All five evidence pages were re-fetched: dates and poster ids hold, but only three are about cart size (the 2026-06-11 thread, whose opener blamed bot carts and accepted a one-line guard; the personalisation app review, whose developer had already fixed the problem; and the 2026-11-16 discount request, the one item within 90 days), so two were dropped and pain stays 3. The research missed a free path: an agency's post of 2026-10-20 (https://keplaris.com/blogs/shopify-functions) publishes free scripts that generate carts, scan line by line for the instruction or output breaking point and sweep usage to CSV, and Shopify's guide gives a free 5% instruction CI gate (https://shopify.dev/docs/apps/build/functions/optimize-instruction-counts), so competitiveGap drops from 2 to 1 and the total from 19 to 18. Shopify's CLI 5.2 (2026-12-02) lists failed function runs as JSON but has no alerts and no CI tokens yet (https://shopify.dev/changelog/posts/query-your-app-s-logs-in-shopify-cli-with-shopify-app-logs). Still unserved: input-size headroom from a function's own input query and per-release history, so the idea is re-scoped to those; willingnessToPay stays 2 because the posters fixed the problem in their own code and the one agency with scripts gives them away."
+      },
+      "inspiredBy": "https://community.shopify.dev/t/cart-transform-instruction-count-limit-exceeded-error/35064",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The pre-order button in validationTest closes the largest gap: 5 refundable $19 pre-orders from about 400 visitors would be payment evidence for willingnessToPay 3, and a second dated buyer complaint within 90 days about input size would support pain 4. That gives 20; validated would also need two more points, for example a wider competitive gap if no free script adds input-size checks, and then a re-score."
+      }
+    },
+    {
+      "n": 3,
+      "title": "SGD Tax Invoice Lines and F5 Worksheet for USD-Base Xero Companies in Singapore",
+      "slug": "sgd-tax-invoice-lines-usd-base-xero",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each organisation keeps a saved Xero connection, a rate log with its locked source and dates, a record of stamped invoices and one F5 worksheet per GST period.",
+          "connected": "Connects to the customer's own Xero organisation with OAuth: reads sales invoices, bills, contacts and tax rates, and writes a description-only SGD line onto sales invoices.",
+          "unattended": "A nightly job stamps newly authorised foreign-currency sales invoices that need a tax invoice; a monthly job records the new rate; emails warn when the three-month rate update or the F5 period end is near.",
+          "engine": "IRAS rules: a tax invoice only for standard-rated supplies to GST-registered customers; the three SGD amounts; an approved source updated at least every three months and used for at least a year; input tax at the supplier's SGD amount; net realised exchange gains or losses in Box 3.",
+          "shared": "The bookkeeper prepares and approves the F5 worksheet for the owner, and the stamped tax invoice goes to the customer."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and stamp one invoice",
+          "delivers": "Sign in, connect a Xero organisation, pick one USD sales invoice, enter a rate and its source, preview the SGD block and write it onto the invoice as a description-only line.",
+          "acceptance": "On the Xero demo company, the invoice PDF shows total excluding GST, GST and total including GST in SGD matching a hand-worked example to the cent; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Rate log and source lock",
+          "delivers": "Record the monthly rate with its source and date; the app holds the source for at least a year from the end of the accounting period and asks for an update at least every three months.",
+          "acceptance": "Changing the source inside the lock period is refused with the IRAS reason shown; the rate log exports to CSV with every rate used."
+        },
+        {
+          "n": 3,
+          "title": "Rules filter and batch stamping",
+          "delivers": "See only the foreign-currency invoices that need a tax invoice (standard-rated, GST-registered customer) for a period and stamp them in one batch.",
+          "acceptance": "On a seeded 30-invoice set, exactly the standard-rated invoices to GST-registered contacts are stamped, and a second run adds no duplicate lines."
+        },
+        {
+          "n": 4,
+          "title": "Nightly stamping and reminders",
+          "delivers": "A scheduled job stamps new authorised invoices overnight and emails a digest; reminders before the rate update and the period end.",
+          "acceptance": "A seeded new invoice is stamped in one job run and appears in exactly one digest email."
+        },
+        {
+          "n": 5,
+          "title": "GST F5 worksheet in SGD",
+          "delivers": "Per GST period, the main F5 boxes in SGD assembled from invoices, bills, credit notes, bank transactions and manual journals (the Journals endpoint is on Xero's Advanced tier), with fields for the bookkeeper to key in suppliers' SGD GST and the Box 3 exchange-gain figure, drill-down and CSV or PDF export.",
+          "acceptance": "On the seeded set, every box matches a hand-built spreadsheet to the cent once the keyed-in figures are entered, and each figure links to its source transactions."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Bookkeeper view across client organisations, business-owner README, phone layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs connect to stamp to F5 export; axe reports no serious issues."
+        }
+      ],
+      "summary": "For Singapore GST-registered companies that keep their Xero books in US dollars and send PDF tax invoices to GST-registered customers who are not on InvoiceNow: adds the SGD totals and GST that IRAS requires to each foreign-currency invoice, keeps the exchange-rate log, and builds a GST F5 worksheet in SGD for the bookkeeper to finish.",
+      "public": {
+        "summary": "Adds the Singapore-dollar totals and GST to your US-dollar tax invoices automatically, and prepares your GST return figures in Singapore dollars.",
+        "problem": "Your books are kept in US dollars, but Singapore's tax authority wants the total, the GST and the total with GST in Singapore dollars on every tax invoice to a GST-registered customer. Your accounting software won't print them, so you work them out by hand and type them in. Every quarter you then rebuild your GST return in Singapore dollars from exports and spreadsheets.",
+        "forWhom": "Owners and bookkeepers of Singapore GST-registered companies whose accounts are kept in US dollars or another foreign currency.",
+        "benefits": [
+          "Every tax invoice to a GST-registered customer shows the Singapore-dollar figures without retyping",
+          "One exchange-rate record that follows the tax authority's consistency rule",
+          "Quarterly GST return figures in Singapore dollars, traced back to each invoice",
+          "Fewer manual errors and less time at quarter end"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "A Singapore GST-registered company whose Xero base currency is USD cannot show the SGD equivalent on its invoices, 'even with customised or advanced invoice templates', so it calculates the SGD GST separately, adds it to invoices by hand and keeps separate records for GST reporting. Since 2026-11-16 Xero converts the data it sends over InvoiceNow, and IRAS accepts Peppol invoices sent that way as tax invoices, but PDF tax invoices to customers off the network still carry no SGD amounts, and Xero has no GST F5 for foreign-currency ledgers, so each quarter someone converts transactions to SGD and assembles the return by hand.",
+      "description": "The app connects to a Xero organisation whose base currency is not SGD and finds the foreign-currency sales invoices that IRAS says need a tax invoice (standard-rated supplies to GST-registered customers) and that go out as PDFs rather than over InvoiceNow. For each one it writes a description-only line with the total excluding GST, the GST and the total including GST in SGD, so the PDF Xero sends carries them beside the foreign amounts. A rate log enforces IRAS's rule that the source is updated at least every three months and kept for at least a year, and a nightly job stamps new invoices and emails a digest. Each GST period it builds an F5 worksheet in SGD from sales, bills, credit notes and bank transactions; the bookkeeper keys in suppliers' SGD GST where a bill does not show it and decides the Box 3 exchange-gain figure, then checks and files.",
+      "targetCustomer": "Owners and finance staff of Singapore GST-registered small companies and startups whose Xero organisation uses a USD (or other non-SGD) base currency and who send PDF tax invoices to GST-registered customers not on the InvoiceNow network, and the outside bookkeepers who prepare their GST F5.",
+      "buyer": "The company owner on the company card, or the bookkeeping firm per client organisation from its practice budget.",
+      "whyNow": "On 2026-11-16 Xero closed the request for an SGD GST box by converting only its InvoiceNow submissions for non-SGD-base organisations, and said it does not add an SGD box to the invoice. IRAS's InvoiceNow e-Tax guide (second edition, 2026-03-09) requires InvoiceNow invoices in foreign currency to carry SGD totals and accepts them as tax invoices, so the gap left is PDF invoicing to customers off the network; InvoiceNow becomes mandatory for existing businesses only in phases from 2028-04-01 to 2031-04-01 (the same guide). IRAS updated its foreign-currency page (2026-09-28) and its invoicing page (2026-11-02), and a new complaint arrived on 2026-10-28.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/51862113-singapore-gst-compliance",
+          "source": "productideas.xero.com",
+          "author": "poster A",
+          "date": "2026-10-28",
+          "kind": "complaint",
+          "summary": "A user at a Singapore GST-registered organisation with USD base currency works out SGD GST by hand, adds it to invoices manually and keeps separate GST records; advanced templates cannot show it."
+        },
+        {
+          "url": "https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/50414679-multicurrency-sgd-conversion-box-for-gst-complia",
+          "source": "productideas.xero.com",
+          "author": "poster B",
+          "date": "2025-09-03",
+          "kind": "complaint",
+          "summary": "A Singapore business with a non-SGD base currency asks for an SGD GST box (9 votes); Xero's 2026-11-16 'Completed' covers only InvoiceNow data and 'doesn't add a separate SGD GST box to the invoice itself'."
+        },
+        {
+          "url": "https://productideas.xero.com/forums/967127-practice-tools/suggestions/45025960-singapore-tax-gst-f5-for-foreign-currency-ledger",
+          "source": "productideas.xero.com",
+          "author": "poster C",
+          "date": "2025-09-10",
+          "kind": "complaint",
+          "summary": "A commenter (role not stated; the thread, titled for a USD-reporting company, is in Xero's Practice tools forum) spends a lot of time pulling transactions out in their source currencies and converting them to SGD for the F5 (15 votes); Xero says an F5 for foreign currency is not on its roadmap."
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-sg/other-questions/singapore-gst-registered-company-but-home-currency-is-in-usd-how/00/1445230",
+          "source": "quickbooks.intuit.com",
+          "author": "poster E",
+          "date": "2024-05-24",
+          "kind": "complaint",
+          "summary": "A newly GST-registered Singapore company with USD functional currency needs SGD amounts on its tax invoices and SGD GST reports; QuickBooks staff say the home currency cannot change."
+        },
+        {
+          "url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/charging-gst-(output-tax)/foreign-currency-transactions",
+          "source": "iras.gov.sg",
+          "author": "unknown (IRAS)",
+          "date": "2026-09-28",
+          "kind": "mandate",
+          "summary": "Three SGD amounts on a foreign-currency tax invoice at an approved rate, updated at least every three months and used for at least a year; input tax at the supplier's SGD amount; net realised exchange gains in Box 3."
+        },
+        {
+          "url": "https://www.iras.gov.sg/taxes/goods-services-tax-%28gst%29/basics-of-gst/invoicing-price-display-and-record-keeping/invoicing-customers",
+          "source": "iras.gov.sg",
+          "author": "unknown (IRAS)",
+          "date": "2026-11-02",
+          "kind": "mandate",
+          "summary": "A tax invoice goes to GST-registered customers within 30 days; none is needed for zero-rated, exempt or deemed supplies or for non-GST-registered customers."
+        },
+        {
+          "url": "https://www.iras.gov.sg/media/docs/default-source/uploadedfiles/gst/etaxguide_gst_invoicenow_requirement.pdf",
+          "source": "iras.gov.sg",
+          "author": "unknown (IRAS)",
+          "date": "2026-03-09",
+          "kind": "mandate",
+          "summary": "IRAS's InvoiceNow e-Tax guide: a foreign-currency InvoiceNow invoice must carry its total, GST and total with GST in SGD (para 11.14), Peppol invoices over InvoiceNow are valid tax invoices (para 9.9), and for invoices sent outside InvoiceNow the underlying invoice remains the source document (para 9.10); mandatory phases from 2025-11-01 to 2031-04-01."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Xero standard template currency conversion table",
+          "url": "https://productideas.xero.com/forums/967121-users-setup/suggestions/46547788-invoices-in-other-currencies-compliance-with-hmr",
+          "price": "Included in Xero; multicurrency plan price unknown",
+          "gap": "Shows the base-currency equivalent only, so it serves SGD-base organisations but prints USD for USD-base ones."
+        },
+        {
+          "name": "Xero Reference-field workaround",
+          "url": "https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/50414679-multicurrency-sgd-conversion-box-for-gst-complia",
+          "price": "Free",
+          "gap": "Typed by hand on each invoice; no rate log or consistency check."
+        },
+        {
+          "name": "Xero InvoiceNow conversion for non-SGD-base organisations",
+          "url": "https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/50414679-multicurrency-sgd-conversion-box-for-gst-complia",
+          "price": "Included in Xero",
+          "gap": "Converts the InvoiceNow data for non-SGD-base organisations, including Peppol invoices to customers on the network, which IRAS accepts as tax invoices (whether Xero's Peppol output carries the SGD fields is inferred, not seen); PDF invoices to customers off the network still carry no SGD amounts."
+        },
+        {
+          "name": "Xero Singapore GST Audit report and FX Gains and Losses report",
+          "url": "https://productideas.xero.com/forums/967127-practice-tools/suggestions/45025960-singapore-tax-gst-f5-for-foreign-currency-ledger",
+          "price": "Included in Xero",
+          "gap": "SGD values per transaction, but no F5 for a foreign-currency ledger; boxes and exchange gains are assembled by hand."
+        },
+        {
+          "name": "QuickBooks Online Singapore",
+          "url": "https://quickbooks.intuit.com/learn-support/en-sg/other-questions/singapore-gst-registered-company-but-home-currency-is-in-usd-how/00/1445230",
+          "price": "unknown",
+          "gap": "Same gap for a USD home currency; not a switch target."
+        },
+        {
+          "name": "NetSuite Singapore Localization tax invoice template",
+          "url": "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_11203804424.html",
+          "price": "unknown",
+          "gap": "Prints a GST summary in SGD automatically, but it is an enterprise ERP, not a cheap switch for a small company."
+        },
+        {
+          "name": "MyInvoiceTemplate multi-currency generator",
+          "url": "https://myinvoicetemplate.com/resources/multi-currency-invoicing-software/",
+          "price": "Free (20 PDFs per device per day)",
+          "gap": "A separate document generator with no Xero connection and one tax rate per invoice; the page is written by the tool's maker."
+        },
+        {
+          "name": "HelloBooks (Singapore)",
+          "url": "https://hellobooks.ai/sg",
+          "price": "Free up to 200 transactions; Starter $14.99 a month; Pro US$39.99 a month per entity",
+          "gap": "Prepares the GST F5 with per-entity base currencies and imports from Xero, but the page does not say a non-SGD-base entity gets SGD invoice amounts or an SGD F5, and it is a switch, not an add-on."
+        }
+      ],
+      "keyFeatures": [
+        "Connect a Xero organisation and list the foreign-currency sales invoices that need a tax invoice",
+        "Write the three SGD amounts, the rate and its source onto each invoice as a description-only line",
+        "Rate log that enforces IRAS's update and consistency rule",
+        "Nightly unattended stamping with an email digest and reminders",
+        "GST F5 worksheet in SGD per period with drill-down and export",
+        "Bookkeeper view across several client organisations"
+      ],
+      "mvpScope": {
+        "features": [
+          "Xero connection and the rules filter for invoices that need a tax invoice",
+          "SGD line written onto single invoices and in batches",
+          "Rate log with manual monthly rate entry and source lock",
+          "Nightly stamping and digest email"
+        ],
+        "outOfScope": [
+          "Filing the F5 to IRAS directly",
+          "InvoiceNow or Peppol transmission",
+          "QuickBooks Online Singapore",
+          "Group GST registrations",
+          "Import permit amounts for input tax",
+          "Invoices sent as Peppol e-invoices over InvoiceNow (Xero already converts them)"
+        ],
+        "buildEstimate": "About 7 build days for the plan above; 2 days for invoice stamping alone"
+      },
+      "techStack": "React + Vite + Tailwind front end; Supabase for sign-in, the rate log, stamped-invoice records and F5 worksheets; backend-hub on Render for Xero OAuth, token refresh and API calls; a scheduled job for nightly stamping and the monthly rate; transactional email for digests and reminders. No LLM.",
+      "pricing": {
+        "model": "Per Xero organisation subscription, with a bookkeeper bundle",
+        "pricePoint": "S$29/month per organisation; S$99/month for up to 5 client organisations (assumption)",
+        "rationale": "No paid competitor exists for this customer to anchor against. The price assumes the app saves at least an hour of manual conversion per quarter; no bookkeeper hourly rate was verified in this run."
+      },
+      "revenueSketch": "Estimate only, with assumed counts: 40 organisations x S$29/month + 5 bookkeeping firms x S$99/month = about S$1,655 MRR, less Xero's Plus tier (A$245 a month) once connections pass 50. How many USD-base GST-registered Singapore companies on Xero send PDF tax invoices to customers off InvoiceNow is unknown.",
+      "distribution": "A self-serve Xero App Store listing for Singapore (listing and certification rules: rule unknown: check before listing). Singapore search ads on the exact problem ('Xero SGD GST invoice', 'GST F5 USD base currency', 'SGD equivalent tax invoice'). A how-to page on IRAS's foreign-currency rules that ranks for the same searches. Xero Community (central.xero.com): rule unknown: check before posting. Never post in the evidence threads on productideas.xero.com.",
+      "validationTest": {
+        "method": "A landing page for Singapore GST-registered companies whose books are in USD: SGD lines on tax invoices plus the F5 worksheet in SGD, with a S$29/month price button and a waitlist that asks for the organisation's base currency and whether its invoices go out as PDFs or over InvoiceNow. Traffic comes from a small Singapore search-ad campaign on exact-problem phrases. Also read-only: note the vote counts on the three Xero ideas at the start and after 30 days. No outreach and no posts.",
+        "successCriteria": "From about 300 ad visitors in 3 weeks: at least 10 price-button clicks and at least 5 waitlist sign-ups that state a non-SGD base currency and PDF invoicing.",
+        "cost": "One day to build the page; about S$200 in ads (assumption); 3 weeks."
+      },
+      "moat": "Thin. The moat is the IRAS rule set (which invoices need a tax invoice, the rate-source lock, F5 box mapping with exchange gains) and a niche Xero is unlikely to prioritise, but Xero already converts for InvoiceNow and could add a printed box.",
+      "compliance": [
+        "Singapore GST (IRAS): a tax invoice within 30 days for standard-rated supplies to GST-registered customers, with three SGD amounts at an approved rate updated at least every three months and used for at least a year. The app shows its working; the business stays responsible for its return.",
+        "PDPA (Singapore): invoices carry customer names and addresses. Store invoice ids, amounts and the rate log, not contact data; provide a privacy notice and a deletion path.",
+        "Xero developer terms and app certification: minimal OAuth scopes, tokens held on the backend; Starter is free up to 5 connections, Core A$35 a month up to 50, Plus A$245 a month and certification beyond that (https://www.apideck.com/blog/xero-api-pricing-and-the-app-partner-program); App Store listing rules unknown, check before listing.",
+        "Accessibility: WCAG 2.2 AA for the web app.",
+        "Not tax advice: the F5 worksheet is a working paper the bookkeeper checks and files."
+      ],
+      "risks": [
+        {
+          "risk": "Xero adds an SGD box for non-SGD-base organisations; it already converts for InvoiceNow.",
+          "mitigation": "Keep the build small; the F5 worksheet and rate log remain useful; watch the status of the Xero ideas."
+        },
+        {
+          "risk": "Small niche: USD-base GST-registered Singapore companies on Xero that invoice local GST-registered customers in foreign currency.",
+          "mitigation": "Run the landing-page test first; the F5 worksheet serves every USD-base registrant; QuickBooks Online Singapore has the same gap."
+        },
+        {
+          "risk": "A wrong figure on a tax invoice.",
+          "mitigation": "Show the working on every stamp; hand-checked test fixtures; the bookkeeper approves batches."
+        },
+        {
+          "risk": "Access to MAS rate data not verified in this run.",
+          "mitigation": "Manual monthly rate entry with its source; automate once the access path is confirmed."
+        },
+        {
+          "risk": "Xero's API may not allow editing lines on an invoice after it is authorised or sent (the documentation page did not render in this run).",
+          "mitigation": "Stamp at authorisation, before sending, and test it in milestone 1; a separate SGD statement is not a fallback until IRAS confirms it, since IRAS says the SGD amounts may be shown beside the foreign amounts on the tax invoice."
+        },
+        {
+          "risk": "Xero's API tiers: Starter is free up to 5 connections, Core A$35 a month up to 50, Plus A$245 a month up to 1,000 with App Partner certification (https://www.apideck.com/blog/xero-api-pricing-and-the-app-partner-program).",
+          "mitigation": "Start on Starter for the validation cohort and budget Plus and certification before passing 50 connections."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "One buyer-side complaint within 90 days (poster A, 2026-10-28, 2 votes, https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/51862113-singapore-gst-compliance) plus older independent ones (9 votes 2025-09-03; F5 thread with 15 votes; QuickBooks SG 2024-05-24), not several recent ones.",
+        "willingnessToPay": "The spend pass (freelancer.com API for 'xero invoice template', 'GST F5' and 'Singapore GST' since 2026-09-08) found no paid job for the task and no paid app; the one Singapore Xero job (https://www.freelancer.com/projects/technical-support/Singapore-Remote-Xero-Support-Training, 2026-09-09, S$30-250) names no currency or GST.",
+        "reachability": "Self-serve only, through a Singapore Xero App Store listing and exact-problem search; the buyers gather on Xero's ideas board (https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/50414679-multicurrency-sgd-conversion-box-for-gst-complia) but sit outside the owner's stated network.",
+        "competitiveGap": "IRAS accepts Peppol invoices over InvoiceNow, which must carry SGD totals (https://www.iras.gov.sg/media/docs/default-source/uploadedfiles/gst/etaxguide_gst_invoicenow_requirement.pdf), so Xero's 2026-11-16 conversion covers customers on the network; the Reference field, the GST Audit report and a free generator (https://myinvoicetemplate.com/resources/multi-currency-invoicing-software/) cover parts of the rest, leaving PDF invoices off the network and the SGD F5, so 2.",
+        "feasibility": "3: Xero OAuth, an invoice read, a description-only line write and a monthly rate job are small, but the F5 must be assembled from several endpoints because Journals is on Xero's A$1,445-a-month Advanced tier (https://www.apideck.com/blog/xero-api-pricing-and-the-app-partner-program), suppliers' SGD GST must be keyed in, and IRAS gives no Box 3 rule for USD books (https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/charging-gst-(output-tax)/foreign-currency-transactions).",
+        "complianceBurden": "Accounting data via the customer's own Xero OAuth and PDPA for customer names; no students or minors; the main burden is the correctness of a tax-invoice figure under https://www.iras.gov.sg/taxes/goods-services-tax-%28gst%29/basics-of-gst/invoicing-price-display-and-record-keeping/invoicing-customers."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "IRAS's InvoiceNow e-Tax guide (2026-03-09, https://www.iras.gov.sg/media/docs/default-source/uploadedfiles/gst/etaxguide_gst_invoicenow_requirement.pdf) requires a foreign-currency InvoiceNow invoice to carry its totals and GST in SGD and accepts Peppol invoices over InvoiceNow as tax invoices, so Xero's 2026-11-16 conversion for non-SGD-base organisations should already give a compliant invoice to customers on the network, leaving PDF invoices to customers off it; with the free Reference field, Xero's GST Audit report and a free generator that prints second-currency totals (https://myinvoicetemplate.com/resources/multi-currency-invoicing-software/), competitiveGap falls from 3 to 2 and the idea is re-scoped to PDF invoicing. Feasibility falls from 4 to 3: Xero keeps the Journals endpoint on its A$1,445-a-month Advanced tier (https://www.apideck.com/blog/xero-api-pricing-and-the-app-partner-program), so the F5 is assembled from several endpoints, suppliers' SGD GST must be keyed in, and IRAS gives no Box 3 rule for books kept in USD. The evidence holds (posters A, B, C and E are distinct buyer-side users, one complaint within 90 days), so pain 3, willingnessToPay 2, reachability 3 and complianceBurden 4 stand, and the total falls from 19 to 17."
+      },
+      "inspiredBy": "https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/51862113-singapore-gst-compliance",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 3 is below 4 (only one complaint within 90 days)",
+          "willingnessToPay 2 is below 3 (the spend pass found no paid job or paid app)"
+        ],
+        "closedBy": "The price button on the landing page tests willingnessToPay, the largest gap: five or more sign-ups stating a non-SGD base currency and PDF invoicing, or any pre-order, would support willingnessToPay 3, and a second buyer complaint within 90 days would lift pain to 4; that makes 19, so promotion to validated would also need evidence that Xero's InvoiceNow conversion leaves more customers uncovered than the review found."
+      }
+    },
+    {
+      "n": 4,
+      "fun": true,
+      "title": "Spoken Grid: tile maps and boards for Twine and web story games that screen-reader players can use",
+      "slug": "spoken-grid",
+      "category": "Creative & Prosumer",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "The author signs in and keeps a saved project of maps, boards and room graphs, and comes back to edit them as the game grows.",
+          "connected": "Imports the author's own Tiled map export (.tmj JSON) or an ASCII map, and exports a web-component bundle, a JSON map and SugarCube and Harlowe macro snippets to paste into the game.",
+          "engine": "A phrasing engine: what is near the player within a radius, compass or clock direction and distance, nearest-of-type queries, shortest-route summaries over a room graph, and throttled announcements so a move does not flood the speech queue.",
+          "shared": "The author builds the map and the player receives it inside the game; the studio also gives a no-sign-in preview link the author can hand to a tester."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One map, spoken",
+          "delivers": "Sign in, paste a small JSON grid, move around it with the arrow keys in the studio preview and read the exact text a player would be told; save it.",
+          "acceptance": "A signed-in author saves a 10x10 map and reloads it; arrow keys move focus cell by cell and a unit test matches the announced strings for 10 fixed moves; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Near-me and direction phrasing",
+          "delivers": "A 'what is near me' summary, direction and distance phrasing, nearest-of-type and a verbosity setting, all previewed in the studio.",
+          "acceptance": "A fixture suite of 30 positions on 3 sample maps produces the expected phrases; changing verbosity changes the output as specified."
+        },
+        {
+          "n": 3,
+          "title": "Drop-in component and game snippets",
+          "delivers": "Export a framework-free web component plus the JSON map, and copy-paste SugarCube and Harlowe macros that place it in a passage.",
+          "acceptance": "A sample SugarCube story and a sample Harlowe story with the snippet play keyboard-only in a browser with no console errors, and the component announces moves through its live region."
+        },
+        {
+          "n": 4,
+          "title": "Imports, and room maps as an option",
+          "delivers": "Import a Tiled .tmj layer or an ASCII map; optionally describe a room-and-exits map and get route summaries such as 'three rooms east, then north'.",
+          "acceptance": "A sample Tiled export imports with the right cell count and named objects; a route query on a 12-room graph returns the shortest path phrase."
+        },
+        {
+          "n": 5,
+          "title": "Text-only mode, sound cues, tester link",
+          "delivers": "A text-only mode with a plain list and typed commands, optional sound cues for walls and objects, and a shareable preview link that needs no sign-in.",
+          "acceptance": "Text-only mode gives the same information as the grid for the sample maps; cues mute from one setting; the preview link opens a saved map signed out."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Author README, phone layout with a swipe or button move model, manual NVDA, VoiceOver and iOS VoiceOver check notes, walkthrough test.",
+          "acceptance": "A walkthrough test runs sign-in to export; axe reports no serious issues; manual check notes are recorded for NVDA with Firefox and VoiceOver with Safari."
+        }
+      ],
+      "summary": "A drop-in tile-map and board component for Twine (SugarCube, Harlowe) and custom web story games that blind and low-vision players can explore by keyboard and speech, with a small studio where the author describes the map once and reads exactly what a player will be told.",
+      "public": {
+        "summary": "Add a map, a board or a grid to your browser game that blind and low-vision players can explore and play by keyboard and speech.",
+        "problem": "You draw a map or a board for your game, and players who use a screen reader get nothing useful from it: a picture, or a wall of letters. You could write coordinates and descriptions by hand, but you cannot easily tell whether they work. So those players skip your game, or play it without the map.",
+        "forWhom": "Authors of Twine and other browser story games whose map is an image, a tile grid or a custom board, from hobby writers to tiny studios.",
+        "benefits": [
+          "Players who use a screen reader can move around your map and hear what is near them",
+          "Describe your map once and drop it into your game",
+          "Read exactly what a player will be told before you publish",
+          "A plain-text mode for players who prefer lists and typed commands",
+          "Your maps stay saved, so you can update them as your game grows"
+        ]
+      },
+      "problemStatement": "Screen-reader players say a battle map 'is much trickier to render in pure text in a way that's easy to parse with a screen reader, especially for large maps' and that an entry's map 'is useless to me as a screen reader user'; a 2026 competition entry's update hand-added coordinate text and alt tags to its map and said 'This hasn't been tested' and that not everything on the map can be represented that way. There is no ready component for Twine or custom web story games.",
+      "description": "Spoken Grid is a framework-free web component and a small studio. The author describes a tile grid, a board or a room-and-exits map once (JSON, a Tiled export or an ASCII map); the component renders it as a keyboard grid with row and column moves, announces each move through a live region, answers 'what is near me' with direction and distance, summarises a route to a named place, and offers a text-only mode with typed commands and optional sound cues. The studio saves the author's maps, previews the exact strings the component will speak (read aloud with the browser's own speech if the author wants), and exports the component with SugarCube and Harlowe snippets. It does not drive real screen readers: that is the separate Spoken Playtest idea's job; this gives authors the component itself.",
+      "targetCustomer": "Authors of Twine (SugarCube, Harlowe) and custom web story games with a tile map, a map image or a custom board, and tiny indie studios making such games.",
+      "buyer": "Hobby authors and small studios, from a personal card and a very low budget; most will use the free component and studio.",
+      "whyNow": "Engines are fixing spoken text output (Squiffy 7, released 2026-11-22, has a screen reader read each new piece of text, but its only map is the author's editor view: https://intfiction.org/t/82959.json), so maps and boards are what is left: an update to the IFComp 2026 entry SCAVS hand-added coordinate text and dynamic alt tags to a map on 2026-09-25 and said it had not been tested (https://intfiction.org/t/81833/47.json), and a low-vision player named battle maps as the hard part on 2026-11-06 (https://intfiction.org/t/82740.json). Players already enjoy grid and board games built for screen readers: the October 2026 Audiogames digest (published 2026-11-02) lists several, all native apps (https://buttondown.com/audiogames_digest/archive/audiogamesnet-monthly-digest-october-2026/).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://intfiction.org/t/82740.json",
+          "source": "intfiction.org",
+          "author": "poster A",
+          "date": "2026-11-06",
+          "kind": "complaint",
+          "summary": "A low-vision player who once could 'see well enough to play video games in the usual way' says a battle map is much trickier to render in pure text that is easy to parse with a screen reader, especially for large maps (post 10 of a combat-systems thread)."
+        },
+        {
+          "url": "https://intfiction.org/t/81859.json",
+          "source": "intfiction.org",
+          "author": "poster B",
+          "date": "2026-09-05",
+          "kind": "complaint",
+          "summary": "A blind reviewer of IFComp 2026 entries says of one entry 'the map is useless to me as a screen reader user' and that they cannot remember where the items are, and suggests a find-object command and a text-directions command (post 14); inside 180 days, three days outside 90."
+        },
+        {
+          "url": "https://intfiction.org/t/81833/47.json",
+          "source": "intfiction.org",
+          "author": "poster C",
+          "date": "2026-09-25",
+          "kind": "complaint",
+          "summary": "A post updating the IFComp 2026 entry SCAVS, apparently from its team, hand-adds co-ordinate text and dynamic alt tags to a map screen plus screen-reader-only announcements, and says it 'hasn't been tested' and not everything on the map can be represented this way: the author-side need, done by hand."
+        },
+        {
+          "url": "https://intfiction.org/t/82050.json",
+          "source": "intfiction.org",
+          "author": "poster E (opener), poster A and poster F",
+          "date": "2026-09-16",
+          "kind": "complaint",
+          "summary": "Appetite: a blind player asks for accessible games or fun apps; poster A (the same user as in 82740) recommends a console 2048 that speaks through espeakup and complains about blank lines and unvoiced whitespace on its 4x4 board, and poster F recommends a Windows grid-games app (posts dated 2026-09-16 to 2026-09-18); nobody asks for maps or web games."
+        },
+        {
+          "url": "https://buttondown.com/audiogames_digest/archive/audiogamesnet-monthly-digest-october-2026/",
+          "source": "buttondown.com (audiogames.net monthly digest)",
+          "author": "unknown (the digest's compiler, not named in the part read)",
+          "date": "2026-11-02",
+          "kind": "complaint",
+          "summary": "Appetite: one month of new audio games includes several grid and board games built for screen-reader players (a 2048-style tactics roguelike on a 5x5 to 7x7 board for VoiceOver, a Minesweeper-style game on square, hex and 3D boards, Sea Battle on a grid), all native apps; none of the web games listed uses a grid or board."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "WAI-ARIA Authoring Practices Grid pattern",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/grid/",
+          "price": "Free (W3C guidance)",
+          "gap": "A generic keyboard pattern with layout and data grid examples; the page says nothing about games or maps, gives no 'near me', direction or route phrasing, and leaves each author to build and test it."
+        },
+        {
+          "name": "cm-chessboard accessibility extension",
+          "url": "https://unpkg.com/cm-chessboard@8.12.12/README.md",
+          "price": "Free (MIT code; some piece graphics CC BY-NC-SA 4.0)",
+          "gap": "Braille notation of the position in the board image's alt text, text-input moves, optional table and list views; chess only."
+        },
+        {
+          "name": "Lichess Blind Mode",
+          "url": "https://lichess.org/page/blind-mode-guide",
+          "price": "unknown (seen in search results only)",
+          "gap": "A screen-reader mode on one chess site, not a component an author can put in a game; not fetched."
+        },
+        {
+          "name": "Grid Games (Windows app)",
+          "url": "https://apps.microsoft.com/detail/9n6754vcq6fv",
+          "price": "unknown (store page not fetched)",
+          "gap": "A Windows puzzle-game app that a blind player recommends for sudoku and a Minesweeper-style game; not a web component and not for other authors' games."
+        },
+        {
+          "name": "Native audio games with grids and boards (Tindrift, Applied Explosives, AudioGameAccess Sea Battle, Forgotten Shore)",
+          "url": "https://buttondown.com/audiogames_digest/archive/audiogamesnet-monthly-digest-october-2026/",
+          "price": "Mostly not stated in the digest; Forgotten Shore $10 on itch.io; AudioGameAccess free; Tindrift free with ads",
+          "gap": "Each studio builds its own spatial speech for one native game (iOS, Android, Windows); none is a web component for interactive-fiction or browser-game authors."
+        },
+        {
+          "name": "Squiffy 7",
+          "url": "https://intfiction.org/t/82959.json",
+          "price": "unknown (not stated on the page)",
+          "gap": "Has a screen reader read each new piece of text for players, but its 'story map' is the author's editor view; it gives players no in-game map, grid or board."
+        },
+        {
+          "name": "IFMachine (Android Z-code and Glulx interpreter)",
+          "url": "https://intfiction.org/t/82248.json",
+          "price": "unknown (closed testing; no price on the page)",
+          "gap": "Adds automatic map support and TalkBack features for parser games on Android; not web, not author-controlled, and not for grids or boards."
+        },
+        {
+          "name": "Accessible Settings Menu for Godot 4 (itch.io tool listed under the accessibility tag)",
+          "url": "https://itch.io/tools/newest/tag-accessibility",
+          "price": "$9.00 USD or more",
+          "gap": "A paid drop-in accessibility component for Godot games (text size, contrast, remapping, subtitles); the page mentions no screen-reader support or map narration and it is not for the web."
+        },
+        {
+          "name": "Accessible PuzzleScript",
+          "url": "https://www.npmjs.com/package/puzzlescript",
+          "price": "Free (licence not shown on the page read)",
+          "gap": "Plays any PuzzleScript grid game in the browser for blind players with a cursor that reads each spot's sprite, and can be embedded; PuzzleScript games only, not Twine or custom story games."
+        },
+        {
+          "name": "Audiom",
+          "url": "https://xrnavigation.io",
+          "price": "Pilot quote, then an annual enterprise licence; no price stated",
+          "gap": "An embeddable audio map viewer for GIS data (Esri layers, GeoJSON, KML) for organisations with real-world maps, not game authors."
+        },
+        {
+          "name": "IFTF Accessibility Testing Report (2019)",
+          "url": "https://accessibility.iftechfoundation.org",
+          "price": "Free guidance",
+          "gap": "Blind testers could almost never use a text-drawn map; it recommends an alternative and listing exits and objects separately, which serves room maps but not tile maps or boards."
+        }
+      ],
+      "keyFeatures": [
+        "Keyboard grid with row and column moves and a live-region announcement per move",
+        "'What is near me' summaries with direction and distance, and nearest-of-type queries",
+        "Room-and-exits maps with shortest-route summaries",
+        "Text-only mode with a plain list and typed commands, plus optional sound cues",
+        "Studio with saved maps, a preview of the exact spoken strings and a no-sign-in tester link",
+        "Imports from Tiled exports and ASCII maps; exports a web component with SugarCube and Harlowe snippets"
+      ],
+      "mvpScope": {
+        "features": [
+          "JSON or ASCII grid in, keyboard grid with announcements out",
+          "Near-me, direction and distance phrasing",
+          "Saved maps for a signed-in author",
+          "Web-component export with a SugarCube snippet",
+          "Text-only mode"
+        ],
+        "outOfScope": [
+          "Driving real screen readers in automation (the separate Spoken Playtest idea)",
+          "Line-of-sight and fog of war",
+          "Hex grids and 3D maps",
+          "Ink and Inform adapters",
+          "Multiplayer boards"
+        ],
+        "buildEstimate": "About 2 to 3 weeks: 6 agent build days plus manual NVDA and VoiceOver checks"
+      },
+      "techStack": "React + Vite + Tailwind studio; a framework-free custom element in TypeScript published to npm; Supabase for sign-in and saved maps; the browser's speech synthesis for the optional spoken preview; Playwright and axe-core for tests.",
+      "pricing": {
+        "model": "Free open-source component (MIT) and a free studio; an optional pay-what-you-want supporter download on itch.io",
+        "pricePoint": "$0, suggested $5 supporter price",
+        "rationale": "Interactive-fiction tools are free and the spend pass found no paid job for this task; the nearest paid item is a $9 Godot accessibility menu; this is a fun build and a public piece of accessible-game work, not a revenue line."
+      },
+      "revenueSketch": "Estimate only: 300 downloads in a year x 5% paying a $5 supporter price = about $75 a year. Every number is an assumption; no payment for this task was found.",
+      "distribution": "Self-serve. A free tool listing on itch.io under tools tagged accessibility (the tag lists 155 tools, free and paid; itch.io community forum rule unknown: check before posting); an npm package page; intfiction.org Announcements > Systems & Resources once the tool is released (moderators reject project announcements from new accounts, so the owner needs an established account first; knowledge 2026-12-02 and 2026-12-05); forum.audiogames.net (rule unknown: check before posting; the site answered 403 to this run's fetches); Twine community forums and Discord (rule unknown: check before posting).",
+      "validationTest": {
+        "method": "No outreach: publish a free demo page with two sample maps, a free itch.io tool listing tagged accessibility with a pay-what-you-want supporter price, and the component on npm, with a 'save my maps' sign-up for the studio. Count over six weeks: downloads, npm installs, studio sign-ups, supporter payments, and released itch.io games that embed it.",
+        "successCriteria": "Go: 10 studio sign-ups and 3 supporter payments, or 2 released games that embed the component, within six weeks. Fewer than 3 sign-ups and no embeds is a stop.",
+        "cost": "About 2 build days for the demo and listing; $0 in fees."
+      },
+      "moat": "Thin. The phrasing engine and strings that read well across NVDA and VoiceOver, plus Twine and Tiled adapters, take care and testing to get right, but a free MIT component invites copying, which is acceptable for a fun idea.",
+      "compliance": [
+        "Accessibility (WCAG 2.2): the component is itself the accessibility work: keyboard operable, name, role and value on every cell, status messages through a live region; do not claim WCAG conformance for an author's game.",
+        "Privacy (GDPR, CCPA): sign-in email and saved maps only; a short privacy notice and account deletion.",
+        "COPPA: not directed at children; no child accounts.",
+        "Licensing: MIT for the component; macros are the author's own code inside their story; Tiled's JSON export is an open format."
+      ],
+      "risks": [
+        {
+          "risk": "Screen readers treat ARIA grids differently (browse versus focus mode, VoiceOver quirks), so a grid that works in one may confuse in another.",
+          "mitigation": "Ship the text-only mode with typed commands as a first-class fallback, keep announcements in one live region, and record manual NVDA and VoiceOver checks before release."
+        },
+        {
+          "risk": "Tile-by-tile movement is tedious by speech; a 2019 screen-reader roguelike moved by room for that reason.",
+          "mitigation": "Support room-and-exits maps, jump-to-object and route summaries, not only tile steps."
+        },
+        {
+          "risk": "Engines add their own map support and make a separate component unnecessary.",
+          "mitigation": "Stay engine-agnostic (a plain custom element) and offer the phrasing engine for engines to adopt."
+        },
+        {
+          "risk": "Overlap with the published Spoken Playtest idea (2026-12-02).",
+          "mitigation": "Spoken Playtest tests what engines make screen readers say; Spoken Grid is the component authors put in their game, and its preview shows only its own strings, with no screen-reader automation."
+        },
+        {
+          "risk": "No one pays and the audience is small.",
+          "mitigation": "Keep it free; it is a fun idea and a public demonstration of accessible-game work."
+        },
+        {
+          "risk": "Touch screen readers (VoiceOver on iOS, TalkBack) have no arrow keys, and role=grid support was tested on desktop screen readers only (https://www.powermapper.com/tests/screen-readers/tables/table-role-grid/).",
+          "mitigation": "Give the phone layout a swipe or button move model and test it with VoiceOver on iOS before release; make room-graph routes optional to make room in the plan."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 1,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 5,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Two independent screen-reader players name maps as the obstacle (https://intfiction.org/t/82740.json, 2026-11-06; https://intfiction.org/t/81859.json, 2026-09-05) and one author hand-built map text and alt tags (https://intfiction.org/t/81833/47.json), but all are passing lines in larger threads and nobody asks for a component.",
+        "willingnessToPay": "The spend pass found no paid job (freelancer.com API, 'screen reader game' and 'accessible game blind', 0 results each); the nearest paid item is a $9 Godot accessibility menu with no ratings shown, listed under itch.io's accessibility tag (https://itch.io/tools/newest/tag-accessibility).",
+        "reachability": "Not the owner's CS-educator network; self-serve through an itch.io tool listing, where the accessibility tag already lists 155 tools (https://itch.io/tools/newest/tag-accessibility), and npm.",
+        "competitiveGap": "2: Accessible PuzzleScript already plays PuzzleScript grid games for blind players and can be embedded (https://www.npmjs.com/package/puzzlescript), cm-chessboard covers chess (https://unpkg.com/cm-chessboard@8.12.12/README.md), Audiom serves GIS maps (https://xrnavigation.io) and exit lists serve room maps (https://accessibility.iftechfoundation.org); the gap left is Twine and custom web story games with tile maps and boards.",
+        "feasibility": "A custom element, a phrasing engine and a Supabase-backed studio fit one person on the HintWise platform; role=grid works in current NVDA, JAWS and VoiceOver (https://www.powermapper.com/tests/screen-readers/tables/table-role-grid/), and touch screen readers need their own move model.",
+        "complianceBurden": "Sign-in email and saved maps only, no minors or institutional data; comparable accessibility components ship as plain downloads (https://itch.io/tools/newest/tag-accessibility)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "competitiveGap drops from 3 to 2 because free tools already do part of the job for other authors: Accessible PuzzleScript, a free package that can be embedded, plays any PuzzleScript grid game in the browser for blind players (https://www.npmjs.com/package/puzzlescript), cm-chessboard's MIT accessibility extension covers chess boards (https://unpkg.com/cm-chessboard@8.12.12/README.md), Audiom sells an embeddable audio map viewer for GIS data (https://xrnavigation.io), and for room maps a blind reviewer is satisfied when a game lists where exits lead (https://intfiction.org/t/81859.json), as the IFTF report recommends (https://accessibility.iftechfoundation.org), so the idea is re-scoped to a tile-map and board component for Twine and custom web story games. Two evidence items were misread: the 2048 board answer in https://intfiction.org/t/82050.json comes from poster A, not new posters, and the author's concession in the 81847 thread does not mention the map, so that item is dropped. Pain stays 3 on three independent posters, and feasibility stays 4: role=grid works in current NVDA, JAWS and VoiceOver (https://www.powermapper.com/tests/screen-readers/tables/table-role-grid/), though touch screen readers need their own move model; the total falls from 19 to 18."
+      },
+      "inspiredBy": "https://intfiction.org/t/82740.json",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 1 is below 3 (a fun idea: not held against it)"
+        ],
+        "closedBy": "Pain 4 and willingnessToPay 3 would lift the total to 21, so reaching 22 also needs competitiveGap back to 3: two released Twine or custom web games that embed the component within six weeks would show the re-scoped gap is real, and three or more supporter payments would support willingnessToPay 3."
+      }
+    },
+    {
+      "n": 5,
+      "title": "SEBI Accessibility Year Desk: the records solo research analysts and investment advisers must keep between audits",
+      "slug": "sebi-accessibility-year-desk",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "The practice keeps a saved list of its digital platforms, scans, findings, PDF versions, grievances and training records, and comes back to it through the audit year.",
+          "connected": "Scans the practice's own live website, imports the auditor's findings file (CSV or XLSX, or the PDF report) and free tools' reports, takes the practice's investor PDFs, and exports the Part C field set laid out for BSE's IARA portal (fields to verify against BSE's user manual) and an evidence PDF.",
+          "unattended": "A scheduled job re-scans the site weekly, emails a diff on regressions, escalates grievances past their due time, and sends reminders for 2027-01-31, 2027-04-30 and the next annual audit.",
+          "engine": "Maps axe results and scripted manual checks to WCAG 2.1 success criteria and IS 17802 clauses, checks PDF tagging rules, and computes each deadline by entity type from the SEBI circulars.",
+          "shared": "The practice sends its IAAP-certified auditor a scope pack and a re-test link; the auditor marks findings re-tested without an account."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Platform list and first scan",
+          "delivers": "Sign in, enter the registration number, entity type and website, list digital platforms in SEBI's Table C1 fields, and run an automated scan whose results are mapped to WCAG 2.1 criteria.",
+          "acceptance": "A signed-in user saves a platform list; a scan of a seeded test page returns its known violations, each with a WCAG success criterion; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Guided pre-audit and auditor scope pack",
+          "delivers": "Scripted keyboard, screen-reader and mobile checks per page type (forms, payment pop-up, chat widget, tables, image viewer) mapped to WCAG 2.1 and IS 17802, and a terms-of-reference PDF listing every page, PDF and widget for the auditor.",
+          "acceptance": "For a seeded 10-page site with one PDF, the scope pack lists every page, document and widget, and every check names its WCAG criterion and IS 17802 clause."
+        },
+        {
+          "n": 3,
+          "title": "Investor PDF log",
+          "delivers": "Upload each investor PDF (Investor Charter, research reports) and see tagged, language, title, structure tree, figure alt text and reading-order flags, with each version logged.",
+          "acceptance": "A tagged and an untagged sample PDF get the correct pass or fail on every check; a re-upload creates a new version and keeps the old result."
+        },
+        {
+          "n": 4,
+          "title": "Findings import and remediation plan",
+          "delivers": "Import the auditor's findings into a plan with owner, due date and evidence (screenshot or URL), and send the auditor a re-test link that needs no account.",
+          "acceptance": "A 30-row sample findings file imports with no lost rows; findings extracted from a PDF report need a human confirmation; the auditor link marks items re-tested."
+        },
+        {
+          "n": 5,
+          "title": "Year-round records and reminders",
+          "delivers": "An accessibility grievance log (including SCORES accessibility complaints) with escalation, a record of each human review of a client who declared a disability (client reference only), a third-party widget conformance file, a training record, weekly re-scans and deadline emails.",
+          "acceptance": "A seeded grievance past its escalation time triggers exactly one email; a seeded scan regression produces exactly one diff email; reminders fire on seeded dates."
+        },
+        {
+          "n": 6,
+          "title": "Report pack and polish",
+          "delivers": "Export the Part C field set laid out for BSE's IARA portal (fields to verify against BSE's user manual) and one consolidated evidence PDF; business-owner README, phone layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "Exported fields match SEBI circular 2025/131 Part C and the BSE manual; a walkthrough test runs sign-in to export; axe reports no serious issues on the app itself."
+        }
+      ],
+      "summary": "A year-round desk for one-person SEBI research analysts and investment advisers: the accessibility grievance log, the onboarding disability-review record, the training record, the third-party widget file and the remediation plan with the auditor's re-test that SEBI expects between audits, laid out in the fields BSE asks for, with the free scan and scope tools as inputs.",
+      "public": {
+        "summary": "Keeps the accessibility records SEBI expects between your yearly audits, from complaints to fixes and training, ready when your report to BSE is due.",
+        "problem": "SEBI now asks even a one-person research or advisory practice to have its website and investor documents audited by a certified accessibility auditor, fix what is found, and report every year. Between audits you must also log accessibility complaints, review clients who declare a disability, train staff and keep it all on record, and nothing keeps those records for you.",
+        "forWhom": "SEBI-registered research analysts and investment advisers who run their own website, client onboarding form and investor documents.",
+        "benefits": [
+          "Every accessibility complaint logged and escalated on time",
+          "A record of each client onboarding review SEBI asks for",
+          "Fixes tracked and re-tested by your auditor before the deadline",
+          "Staff and vendor training on record all year",
+          "Your yearly report details ready when they are due"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "A solo SEBI-registered research analyst whose automated checks (Lighthouse, axe) already pass still has to buy an IAAP-certified manual audit of about ten pages and the Investor Charter PDF, with keyboard, screen-reader and mobile testing, a re-test and a letter in the SEBI/BSE format, before the deadline, and then repeat the audit and report every year, while also running an accessibility grievance channel, a disability field on onboarding with human review, accessible PDFs and staff training.",
+      "description": "The desk starts from the practice's website and lists its digital platforms in the fields BSE's IARA portal asks for. It takes the results of free tools the practice already has (an axe scan, the W3C WCAG-EM Report Tool's report, a PDF checker) and the IAAP auditor's findings, and turns them into a remediation plan with evidence and a re-test link the auditor opens without an account. Between audits it keeps the accessibility grievance log with escalation (including complaints that arrive through SCORES), the human-review record for clients who declare a disability, the investor-PDF log, widget and SaaS conformance notes and training records, and a scheduled job sends deadline reminders. It complements the IAAP audit and never certifies compliance.",
+      "targetCustomer": "SEBI-registered research analysts and investment advisers who are proprietors or firms of 1 to 5 people, with their own website, a client onboarding or KYC form and investor PDFs, reporting to BSE; later small portfolio managers and fund managers who file the same SEBI formats.",
+      "buyer": "The proprietor, who is also the deemed Nodal Officer for digital accessibility under the circular, paying from the practice's own account or card.",
+      "whyNow": "SEBI's circular of 2026-10-30 moved IAAP auditor appointment, the audit and remediation to 2027-01-31 after representations from regulated entities, likely before a Multi-week build ships, so the product sells into the annual cycle: the first annual report to BSE is due 2027-04-30, then audits every year. SEBI is adding an investor right to digital accessibility to every Investor Charter (circular of 2025-12-08), and on 2026-12-06 a solo research analyst posted a paid job for the audit, which drew 28 bids within a day.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.freelancer.com/projects/accessibiliy/IAAP-WCAG-Audit-for-SEBI",
+          "source": "freelancer.com",
+          "author": "poster A",
+          "date": "2026-12-06",
+          "kind": "spend",
+          "summary": "A solo SEBI-registered research analyst offers up to INR 12,000 (fixed; listed band INR 1,500 to 12,500) for an IAAP-certified WCAG 2.1 AA and IS 17802 audit of about 10 pages and the Investor Charter PDF, with screen-reader and mobile testing, a free re-test and a letter in the SEBI/BSE format, before 2027-01-15; automated checks already pass; 28 bids averaging INR 8,061 on 2026-12-07."
+        },
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1793363799724.pdf",
+          "source": "sebi.gov.in",
+          "author": "unknown (SEBI)",
+          "date": "2026-10-30",
+          "kind": "mandate",
+          "summary": "Extends IAAP auditor appointment, audit and remediation to 2027-01-31 after representations from regulated entities; all other provisions of five earlier circulars stay; addressed to BSE's IA and RA supervisory bodies among others."
+        },
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/aug-2025/1754651443956.pdf",
+          "source": "sebi.gov.in",
+          "author": "unknown (SEBI)",
+          "date": "2025-07-31",
+          "kind": "mandate",
+          "summary": "Circular 2025/111, Annexure I: the proprietor approves compliance and is the deemed Nodal Officer; an accessibility grievance channel with escalation; tagged PDFs; staff training; a mandatory disability field in KYC with human review before rejection; IAAP audit with usability testing by persons with disabilities; annual IAAP audits."
+        },
+        {
+          "url": "https://apmiindia.org/storagebox/images/Circulars/Extension%20of%20Timelines%20-%20Digital%20Accessibility%20Circular%20-%2029th%20Aug%2725.pdf",
+          "source": "apmiindia.org (copy of SEBI circular 2025/121)",
+          "author": "unknown (SEBI)",
+          "date": "2025-08-29",
+          "kind": "mandate",
+          "summary": "Moves IA and RA reporting to BSE Ltd. and sets the annual audit compliance and final report within 30 days of each financial year, first due 2027-04-30."
+        },
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/sep-2025/1758794128066.pdf",
+          "source": "sebi.gov.in",
+          "author": "unknown (SEBI)",
+          "date": "2025-09-25",
+          "kind": "mandate",
+          "summary": "Circular 2025/131 sets the submission formats (Part C tables: platform list, auditor appointment with IAAP certificate number, initial and final audit reports with terms of reference, remediation measures, status and supporting evidence); research analysts and investment advisers report to BSE rather than by its email route."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Skynet Technologies (SEBI audit and widget)",
+          "url": "https://www.skynettechnologies.com/blog/sebi-digital-accessibility-mandate",
+          "price": "Manual audit from $1000; other services unknown",
+          "gap": "Sells the audit, remediation, an overlay widget and an annual audit and final report service (unpriced), and lists a free accessibility checker and a free PDF checker; no year-round evidence log and no package for solo analysts."
+        },
+        {
+          "name": "Deque (axe DevTools, Axe Monitor, Axe Auditor, audits)",
+          "url": "https://www.deque.com/blog/sebi-sets-a-new-standard-for-digital-accessibility-in-finance-in-india/",
+          "price": "axe DevTools browser extension and axe-core listed as free tools; paid products and audits unknown",
+          "gap": "The free scan is what the analyst already passes; paid tools and services target enterprise teams and keep no SEBI evidence file."
+        },
+        {
+          "name": "BrowserStack Accessibility Testing",
+          "url": "https://www.browserstack.com/accessibility-testing/compliance/sebi-digital-accessibility",
+          "price": "unknown (free trial offered)",
+          "gap": "Testing for development teams; no SEBI report, PDF log, grievance log or annual pack."
+        },
+        {
+          "name": "Continual Engine (audits, PREP PDF remediation)",
+          "url": "https://www.continualengine.com/blog/sebi-digital-accessibility-guidelines/",
+          "price": "unknown (custom quote)",
+          "gap": "Services and PDF conversion for larger publishers; nothing a solo analyst runs year round."
+        },
+        {
+          "name": "OptumFlex (white-label platform for research analysts)",
+          "url": "https://www.optumflex.live/sebi-tools/",
+          "price": "INR 499 a month + GST plus an unstated share of sales",
+          "gap": "Covers onboarding, research delivery and CRM for RAs but shows no accessibility, audit or grievance-for-accessibility module; a likely partner, and a risk if it audits its platform for all tenants."
+        },
+        {
+          "name": "Compliance Calendar LLP (RA compliance services and explainers)",
+          "url": "https://www.compliancecalendar.in/learn/sebi-research-analysts-digital-accessibility-annual-audits",
+          "price": "unknown",
+          "gap": "Explains the rules and sells registration and filing services; tracks no accessibility tasks."
+        },
+        {
+          "name": "SEBI's own formats and SCORES",
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/sep-2025/1758794128066.pdf",
+          "price": "Free",
+          "gap": "The minimum filing is the Part C fields plus the auditor's PDF, which research analysts and investment advisers submit to BSE, and SCORES already has an Accessibility complaint category (circular of 2025-12-08); neither keeps PDF, grievance, onboarding-review and training records between audits."
+        },
+        {
+          "name": "Freelance IAAP-certified auditors",
+          "url": "https://www.freelancer.com/projects/accessibiliy/IAAP-WCAG-Audit-for-SEBI",
+          "price": "28 bids on one job, averaging INR 8,061 (2026-12-07)",
+          "gap": "The audit itself, which the desk never replaces; one-off, with no records kept for the practice between audits."
+        },
+        {
+          "name": "W3C WCAG-EM Report Tool",
+          "url": "https://www.w3.org/WAI/test-evaluate/conformance/wcag-em",
+          "price": "Free (open source)",
+          "gap": "Walks through scope, sample, evaluation and a downloadable report for generic WCAG; no SEBI or IS 17802 fields, no records between audits and no re-test link."
+        },
+        {
+          "name": "BSE IARA portal",
+          "url": "https://teamleaseregtech.com/updates/article/54014/bse-issued-a-notification-regarding-compliance-submission-for-research-analysts/",
+          "price": "Free (the regulator's own portal; reported by a secondary source on 2026-03-26)",
+          "gap": "Takes platform details, readiness and reports; filing only, no records kept for the practice."
+        },
+        {
+          "name": "Free open-source SEBI accessibility scanners on GitHub (two personal repositories from 2026; URLs withheld because they carry their owners' handles)",
+          "url": "https://api.github.com/search/repositories?q=SEBI+accessibility",
+          "price": "Free (MIT and Apache-2.0)",
+          "gap": "One tracks axe-core results for 29 SEBI-regulated platforms, one is a research harness with an obligation register and a PDF checker; neither tracks remediation, grievances or records, and both need a technical user."
+        }
+      ],
+      "keyFeatures": [
+        "Platform list in SEBI's own fields, with an automated scan mapped to WCAG 2.1 and IS 17802",
+        "Imports results of free scanners and the W3C WCAG-EM Report Tool rather than replacing them",
+        "Auditor scope and terms-of-reference pack, which SEBI's audit-report format asks the practice to attach",
+        "Investor PDF log with tagging, language, title and alt-text checks per version",
+        "Findings import into a remediation plan with evidence and an account-free re-test link for the auditor",
+        "Accessibility grievance log (including SCORES complaints) with escalation, a disability-review record by client reference, a widget conformance file and a training record",
+        "Weekly re-scan, deadline reminders, and export of the Part C field set for BSE's IARA portal with an evidence PDF"
+      ],
+      "mvpScope": {
+        "features": [
+          "Platform list, automated scan and guided manual checks",
+          "Auditor scope pack export",
+          "PDF check log",
+          "Findings import, remediation plan and re-test link",
+          "Grievance log with escalation and deadline reminders"
+        ],
+        "outOfScope": [
+          "Mobile app scanning beyond a manual checklist",
+          "Sign-language video, captions or remediation services",
+          "Any certificate, attestation or compliance letter",
+          "Full GIGW mapping beyond the shared WCAG core",
+          "Multi-entity groups such as brokers with many platforms",
+          "Hindi interface"
+        ],
+        "buildEstimate": "7 build days (about 2 weeks elapsed)"
+      },
+      "techStack": "React + Vite + Tailwind front end; Supabase for sign-in, Postgres with row-level security and storage for PDFs and evidence; backend-hub on Render running a headless browser with axe-core for scans and a PDF library for tag checks; the LLM gateway to extract finding rows from an auditor's PDF report, each confirmed by a person; transactional email and a scheduled job for reminders, escalations and weekly re-scans.",
+      "pricing": {
+        "model": "Annual subscription per registered entity, matching SEBI's annual audit cycle, plus an auditor tier",
+        "pricePoint": "INR 2,999 a year per entity (one website, up to 25 PDFs); INR 9,999 a year for an auditor serving up to 25 entities",
+        "rationale": "A solo analyst budgets up to INR 12,000 for the audit itself and 28 bids average INR 8,061, and a full white-label RA platform costs INR 499 a month, so a desk that supports the audit must sit well below the audit's price; the auditor tier turns auditors who serve many small practices into a channel."
+      },
+      "revenueSketch": "Estimate: about 1,000 registered investment advisers (public broadcaster report, March 2026) plus research analysts (count unknown; assume 1,000) gives about 2,000 practices; if 5% buy, 100 x INR 2,999 = about INR 3 lakh a year, plus 10 auditors x INR 9,999 = about INR 1 lakh, so about INR 4 lakh (roughly US$4,700 at an assumed INR 85 per dollar) a year. Small; it grows only if small portfolio managers and fund managers who file the same SEBI formats are added.",
+      "distribution": "First, self-serve search: a landing page and India search ads on deadline queries ('SEBI accessibility audit research analyst', 'IAAP auditor SEBI', 'BSE accessibility report'), whose results today are vendor blogs and compliance explainers, plus explainer posts on the 2027-01-31 and 2027-04-30 dates. Second, white-label RA platform vendors such as OptumFlex, whose page shows no accessibility module, as a referral or bundle partner, approached as a business, never through its customers (rule unknown: check before posting). Third, IAAP-certified auditors who serve many small practices, through the auditor tier. Association of Registered Investment Advisers (ARIA): rule unknown: check before posting. dev.to, where consultants post SEBI explainers: rule unknown: check before posting. Not freelancer.com: a job there is this idea's evidence, and its poster and bidders are never contacted.",
+      "validationTest": {
+        "method": "A landing page with a free between-audits records register (log accessibility complaints, onboarding reviews and training for one practice, export to PDF), a price button for the desk at INR 2,999 a year, and an optional field 'what is hardest about your SEBI accessibility audit?', promoted with a small India search-ad budget on the deadline queries until 2027-04-30. No outreach, and no contact with anyone in the evidence. In parallel, a passive count of new public paid jobs for SEBI accessibility audits through freelancer.com's public API.",
+        "successCriteria": "From up to 1,500 visitors by 2027-04-30: 20 registers started, 8 price-button clicks, and 5 free-text answers from visitors who give an RA or IA registration prefix and name a real difficulty (finding an auditor, cost, what to keep); fewer than 3 clicks means stop.",
+        "cost": "About one day to build the page and scope builder, and about INR 5,000 (roughly US$60, assumed rate) in search ads."
+      },
+      "moat": "Weak: SEBI-specific mapping (WCAG 2.1 to IS 17802 clauses, SEBI's Table C1 to C4 fields and file names, BSE reporting dates) and each practice's accumulating evidence history; a large vendor or an RA platform could copy it, so speed and an auditor tier are the main defence.",
+      "compliance": [
+        "DPDP Act 2023: the analyst or adviser is the Data Fiduciary for investors' grievance and onboarding records and the desk is its Data Processor, so it needs a written processing contract (s.8(2)), reasonable security safeguards (s.8(5)), notice of a breach to the Data Protection Board and affected investors (s.8(6)) and erasure when the purpose ends (s.8(7)); where an investor with a disability acts through a lawful guardian, consent comes from the guardian (s.9(1)). The DPDP Rules 2025 were notified in November 2025 with most duties phased in over 18 months. These points come from the Act's text as known, not from a page fetched in this run: verify before building.",
+        "Data minimisation: store a client reference and the accommodation requested, never a diagnosis or disability type; the circular asks only for a disability-status field and a human review before any rejection (SEBI circular 2025/111, Annexure I, 4.2).",
+        "SEBI and BSE on SaaS: an RA platform tells its customers it supplies an undertaking for BSE's SaaS report, so practices using the desk may need a vendor undertaking; and circular 2025/111, Section 6.1, makes SaaS used by regulated entities conform to WCAG 2.1, so the desk must pass its own audit, which is a recurring cost.",
+        "No attestation: the desk never certifies compliance or issues a letter; SEBI asks for an IAAP-certified auditor's audit with usability testing by persons with disabilities (2025/111, 5.1 and 5.4).",
+        "Accessibility: the desk itself meets WCAG 2.1 AA and IS 17802.",
+        "Hosting: the shared Supabase project may sit outside India; DPDP s.16 allows transfer abroad unless the government restricts the destination country (from the Act's text, not verified on a page this run).",
+        "CSCRF: standalone research analysts and investment advisers are exempt from SEBI's cybersecurity and cyber resilience framework (clarification of 2025-04-30, paragraphs 2.3 and 2.4, https://apmiindia.org/storagebox/images/Circulars/Clarifications%20on%20CSCRF%20for%20SEBI%20Regulated%20Entities%20-%2030th%20April'25.pdf), so its cloud framework does not bind the desk for the core segment; expanding to portfolio managers would bring it in."
+      ],
+      "risks": [
+        {
+          "risk": "SEBI extends or softens again (the 2025-12-08 circular briefly spoke of 'certified accessibility professionals' and a readiness status instead of IAAP appointment), removing the deadline's urgency.",
+          "mitigation": "Sell the year-round records (grievances, PDFs, onboarding reviews, training) and the annual cycle, which every circular keeps."
+        },
+        {
+          "risk": "White-label RA platforms audit their platform once for all tenants, leaving their customers little to do.",
+          "mitigation": "Target practices with their own websites, and offer platforms a bundle or referral instead of competing."
+        },
+        {
+          "risk": "The market is small (about 1,000 IAs plus an unknown number of RAs) and Indian price points are low.",
+          "mitigation": "Add small portfolio managers and fund managers, who file the same SEBI Table C1 to C4 formats, once the RA version sells. That expansion brings SEBI's cybersecurity framework and its cloud rules, so the shared database's location would then matter."
+        },
+        {
+          "risk": "Practices treat the desk as making them compliant, or regulators read its pre-audit as an audit.",
+          "mitigation": "Label every output as preparation for the IAAP audit; issue no certificate or letter."
+        },
+        {
+          "risk": "Holding disability-related investor data invites a DPDP breach claim.",
+          "mitigation": "Client references only, no diagnoses, row-level security, a processing contract, and a breach runbook."
+        },
+        {
+          "risk": "No buyer complaint exists yet; the only buyer signal is one paid job.",
+          "mitigation": "The validation test's free-text field and price button measure demand before any build."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Capped at 3: no buyer complaint found (TradingQnA search and three web searches); pain is inferred from the extension granted on 'representations from Regulated Entities' (https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1793363799724.pdf) and a solo analyst's job noting automated checks already pass (https://www.freelancer.com/projects/accessibiliy/IAAP-WCAG-Audit-for-SEBI).",
+        "willingnessToPay": "3: one dated paid job, up to INR 12,000 for audit, re-test and letter, with 28 bids averaging INR 8,061 (https://www.freelancer.com/projects/accessibiliy/IAAP-WCAG-Audit-for-SEBI); spending is on the audit itself, not on a desk, and no second job was found since 2026-09-08; vendors sell the audit from $1000 (https://www.skynettechnologies.com/blog/sebi-digital-accessibility-mandate).",
+        "reachability": "3: scored on the self-serve channel alone; deadline queries are answered today by vendor blogs and compliance explainers such as https://www.compliancecalendar.in/learn/sebi-research-analysts-digital-accessibility-annual-audits, so a landing page and search ads can reach practices.",
+        "competitiveGap": "2: free paths cover the scan and the scope (the W3C WCAG-EM Report Tool, https://www.w3.org/WAI/test-evaluate/conformance/wcag-em; Skynet's free checkers, https://www.skynettechnologies.com/blog/sebi-digital-accessibility-mandate; two free open-source SEBI scanners from 2026) and BSE's IARA portal takes the filing (https://teamleaseregtech.com/updates/article/54014/bse-issued-a-notification-regarding-compliance-submission-for-research-analysts/), leaving only the records SEBI requires between audits.",
+        "feasibility": "4: a scan, checklists, logs, imports, reminders and exports of SEBI's fixed short formats (https://www.sebi.gov.in/sebi_data/attachdocs/sep-2025/1758794128066.pdf) fit about 7 build days on the platform, with backend-hub running the headless scan and PDF checks.",
+        "complianceBurden": "3: the desk holds investors' disability-status review and grievance records the circular mandates (https://www.sebi.gov.in/sebi_data/attachdocs/aug-2025/1754651443956.pdf, Annexure I 4.2), making it a DPDP data processor, and RA platforms supply undertakings for BSE's SaaS report (https://www.optumflex.live/sebi-tools/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review: competitiveGap falls from 3 to 2 (total 19 to 18) because free and native paths the research missed cover most of the desk outside the year-round records. Research analysts and investment advisers report to BSE rather than by SEBI's email formats (https://www.sebi.gov.in/sebi_data/attachdocs/sep-2025/1758794128066.pdf), and BSE took their platform details and readiness on its IARA portal (https://teamleaseregtech.com/updates/article/54014/bse-issued-a-notification-regarding-compliance-submission-for-research-analysts/); the free W3C WCAG-EM Report Tool (https://www.w3.org/WAI/test-evaluate/conformance/wcag-em), Skynet's free checkers and two free open-source SEBI scanners published on GitHub in 2026 cover the scan and the scope, but none keeps the grievance log, the onboarding disability-review record, the training record or a remediation plan with re-tests, so the idea is re-scoped to those records. The paid job is real and open, now with 28 bids averaging INR 8,061 (https://www.freelancer.com/projects/accessibiliy/IAAP-WCAG-Audit-for-SEBI), and no second job was found since 2026-09-08, so willingnessToPay stays 3 on spending for the audit itself; the rule covers proprietors, no extension after 2026-10-30 was found, and standalone RAs and IAs are exempt from SEBI's cybersecurity framework, so complianceBurden stays 3."
+      },
+      "inspiredBy": "https://www.freelancer.com/projects/accessibiliy/IAAP-WCAG-Audit-for-SEBI",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4",
+          "no complaint among the evidence items: the independent items are a paid job and SEBI mandates"
+        ],
+        "closedBy": "The landing page's price button and its optional 'what is hardest' field: 8 clicks and 5 answers from visitors with an RA or IA registration prefix naming a real difficulty would justify re-scoring pain and willingnessToPay, and the idea is promoted to validated only after a later run fetches and dates a public complaint from a buyer and the total reaches 22."
+      },
+      "wildcard": true,
+      "wildcardReason": "It is accessibility testing and accessible documents for small professional practices, close to what excited the owner in Tagging Doctor and Screen Reader Journeys: screen-reader and keyboard checks, tagged investor PDFs and an auditor's re-test, under a regulator that now makes even one-person practices do it every year."
+    }
+  ],
+  "runNotes": {
+    "weekday": "Monday",
+    "domainLens": "Accessibility and regulatory compliance for small businesses and startups: website accessibility, privacy notices, sales tax, licensing and permits",
+    "focusSources": [
+      "A13 Discourse forums, any niche",
+      "B12 Paid app marketplaces",
+      "C5 Policy and regulation trackers"
+    ],
+    "searches": [
+      "rules C5: Federal Register API, rules effective 2026-12-20 to 2027-07-01 with 'compliance date' and 'small businesses'",
+      "rules C5: Federal Register API, 'small entity compliance guide' rules",
+      "rules C5: Federal Register API, rules since 2026-10-08 with 'recordkeeping requirements' and 'small entities'",
+      "rules C5: Federal Register API, docket lookup for CBP's importer-of-record interim final rule",
+      "rules C5: CBP foreign IOR interim final rule, brokers verify clients",
+      "rules C5: ECGT 27 September 2026 generic claims ban",
+      "rules C5: state laws effective 2027-01-01 for small businesses",
+      "rules C5 complaint: regulations.gov API, comments on docket USCBP-2026-1387",
+      "rules C10: 'will no longer' sales tax, 1099 or payroll feature",
+      "rules C10: Airbnb or Vrbo stops collecting occupancy tax",
+      "rules C8: small brokerage, IOR verification burden",
+      "rules C8: DEA special registration, clinician forum burden",
+      "rules: IOR 51% rule, small-business owner forum",
+      "rules: foreign IOR, Amazon FBA seller forum, 'my broker'",
+      "rules: broker software IOR verification module",
+      "rules: IOR verification portal for brokers",
+      "rules: EmpCo greenwashing checker apps",
+      "apps B12: apps.shopify.com wine shipping compliance",
+      "apps B12: apps.shopify.com digital product passport battery",
+      "apps B12: Atlassian Marketplace 'SOC 2 compliance'",
+      "apps B12/B13 (watchlist re-research, Function Headroom Test): Shopify Functions testing tool instruction count profiling replay",
+      "apps B11 (watchlist re-research, Function Headroom Test): freelancer.com active projects 'shopify functions'",
+      "apps B11: freelancer.com active projects 'WCAG', 'SEBI accessibility', 'IAAP', 'SEBI', 'GIGW', 'ADA compliance', 'compliance audit website', 'permit', 'app store rejected'",
+      "apps B11: PeoplePerHour 'accessibility'",
+      "apps B10: WordPress plugin API 'SEBI' and 'accessibility checker'",
+      "apps B13: Grackle Docs accessibility checker Google Workspace Marketplace",
+      "apps: SEBI circular digital accessibility IAAP audit deadline",
+      "apps: SEBI digital accessibility audit package price",
+      "apps: RBI OR IRDAI OR PFRDA digital accessibility circular 2026",
+      "apps complaint: investment advisers research analysts accessibility audit cost burden",
+      "apps B12: tattoo shop digital consent form app pricing",
+      "apps B12: certified payroll WH-347 app QuickBooks Online",
+      "forums A13: airhostsforum.com 'registration', 'permit', 'tax' since 2026-10-08, and latest.json",
+      "forums A13: forum.manager.io 'MTD', 'e-invoicing', 'tax authority', and latest.json",
+      "forums A13: talk.folksy.com 'regulations'; forum.ghost.org 'GDPR'; community.shopify.dev 'deadline'; community.shopify.com 'health department'; community.glowforge.com 'regulations'; forum.bambulab.com 'commercial license'",
+      "forums A16: Square Seller Community LiQL, product-ideas board since 2026-09-08; body MATCHES 'law', 'compliance', 'VAT'",
+      "forums A16: productideas.xero.com search 'legislation', 'compliance', 'accessibility'",
+      "forums A16: Canny boards for trades (spectora.canny.io: login wall)",
+      "forums A18: Stack Exchange law 'small business' and 'business license'; webmasters 'accessibility'",
+      "forums: cottage-food Discourse; Lightspeed, Loyverse, Jobber and Housecall Pro forums; landlord software boards; site:ideas.aha.io for trades",
+      "forums: IRAS foreign-currency invoices; Xero SGD GST workaround; Square UK modifier VAT; WA sick-leave accrual on overtime",
+      "interests A12: HN Algolia 'VPAT', 'European Accessibility Act', 'accessibility screen reader testing', '\"WCAG\"', 'SOC 2 auditor AI generated code review', 'SOC2 agent'",
+      "interests A11: GitHub issues repo:dequelabs/axe-core is:issue; VPAT is:issue (429)",
+      "interests A13: forum.bubble.io and forum.posit.co 'accessibility' and 'WCAG'; intfiction.org '\"screen reader\"'; Webflow forum 'WCAG' (redirect)",
+      "interests A19: GitHub Discussions Accessibility category",
+      "interests A18: softwarerecs 'accessible'",
+      "interests: developer.apple.com/forums accessibility tag",
+      "interests: '\"asked for a VPAT\"' startup customer; WordPress European Accessibility Act form or booking plugin; SOC 2 change management AI coding agents; agent provenance tools pricing",
+      "fun A12: HN Algolia '\"wish there was a game\"', 'daily puzzle game', 'game teach kids programming'",
+      "fun A13: forum.makecode.com 'game for my class'",
+      "fun: accessibility escape room team event 2026",
+      "spend pass B11 (main session): freelancer.com active projects 'CTPAT', 'customs broker', 'axe accessibility' (0 useful each)",
+      "research sebi-desk: SEBI accessibility audit cost IAAP auditor burden; extension 2027 BSE reporting; BSE format or portal; audit package price; ARIA representation; RA and IA compliance software; complaint query; free checker or template",
+      "research sebi-desk: TradingQnA search 'accessibility audit' and 'IAAP'; spend pass B11 freelancer.com 'SEBI accessibility' and 'IAAP' since 2026-09-08",
+      "research ior-desk: broker software U.S. IOR verification; CBP FAQ and delayed compliance; ABI vendors' client onboarding and POA; customs broker KYC software pricing (spend pass B12); NCBFAA template; ABI release notes for 3461/7501 fields; free IOR checklist; online POA and 5106 portal pricing (spend pass B12)",
+      "research ior-desk: spend pass B11 freelancer.com 'customs broker' and 'importer of record' since 2026-09-08; regulations.gov docket comment list",
+      "research sgd-invoice: Xero invoice template SGD GST; DOCX template converted amounts; Xero Singapore InvoiceNow F5; IRAS tax invoice not required; site:apps.xero.com Singapore GST F5 (spend pass B12); dual-currency invoice add-on (spend pass B12); USD functional currency F5; SGD equivalent tax invoice",
+      "research sgd-invoice: spend pass B11 freelancer.com 'xero invoice template', 'GST F5', 'Singapore GST'; GitHub repository search 'xero gst singapore'",
+      "research takeaway-vat: VAT Notice 709/1 hot and cold food; Notice 700/45 overcharged VAT; modifiers VAT in UK EPOS; Upper Tribunal dip pots decision; Square Orders API modifier taxes; UK EPOS modifier VAT; site:squareup.com app-marketplace VAT (spend pass B12); takeaway VAT apportionment calculator",
+      "research takeaway-vat: spend pass B11 freelancer.com 'square vat' and 'square pos menu'; Square LiQL body MATCHES 'VAT modifier'",
+      "research change-trail: Vanta pull request approvals AI code review; Drata release notes; SOC 2 change evidence tools; Entire, git-ai, Waydev; Vanta and Drata pricing and SOC 2 audit price; GitHub app AI PR approval SOC 2; Copilot approvals changelog; site:github.com SOC 2 change evidence action",
+      "research change-trail: HN Algolia 'SOC2 review' and 'SOC 2 agents approval' since 2026-09-08; spend pass B11 freelancer.com 'SOC 2'",
+      "research spoken-grid: screen-reader accessible grid map web game component; accessible board game chess ARIA grid; Twine accessible map macro; tile map web component nearby announce; site:itch.io screen reader grid",
+      "research spoken-grid: intfiction.org '\"screen reader\" map', 'blind grid', '\"screen reader\" after:2026-09-08'; itch.io tools tag accessibility; GitHub repository search 'screen-reader game grid', 'roguelike screen reader'; rot.js issues; HN 'screen reader game'; spend pass B11 freelancer.com 'screen reader game' and 'accessible game blind'"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://downloads.regulations.gov/USCBP-2026-1387-0057/attachment_1.pdf",
+        "reason": "HTTP 403 to WebFetch; many brokers' comments on the CBP docket are attachment-only."
+      },
+      {
+        "url": "https://api.regulations.gov/v4/comments/USCBP-2026-1387-0036?api_key=DEMO_KEY",
+        "reason": "A regional customs brokers association's comment; text is only 'See attached file'."
+      },
+      {
+        "url": "https://www.seatrade-maritime.com/regulations/cbp-rule-puts-us-customs-brokers-on-the-hook-for-import-fraud",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://www.ajot.com/news/airforwarders-association-warns-new-import-rule-is-unworkable",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://www.freightwaves.com/news/customs-brokers-outline-burdens-of-importer-verification-rule",
+        "reason": "Search snippet only; date unknown."
+      },
+      {
+        "url": "https://www.federalregister.gov/documents/2026/11/23/2026-23777/employee-or-independent-contractor-status-under-the-fair-labor-standards-act-family-and-medical",
+        "reason": "Federal Register API listing only (DOL independent-contractor final rule, effective 2027-01-22); not read."
+      },
+      {
+        "url": "https://www.taxmann.com/post/blog/sebi-allows-cost-accountants-to-audit-ras-and-ias/",
+        "reason": "Search snippet only."
+      },
+      {
+        "url": "https://www.gconnect.in/gc22/wp-content/uploads/2026/07/Circular-Strengthening-of-accessibility-standards-under-the-Rights-of-Persons-with-Disability-Act-2016.pdf",
+        "reason": "Search snippet only (PFRDA circular, 2026-07-15)."
+      },
+      {
+        "url": "https://iaraportal.sebi.gov.in/",
+        "reason": "Login page; not fetched."
+      },
+      {
+        "url": "https://in.tradingview.com/news/moneycontrol%3A7fcfba0fb094b%3A0-sebi-extends-digital-accessibility-compliance-timelines-for-investment-advisors-and-research-analysts",
+        "reason": "Paywalled; lead only."
+      },
+      {
+        "url": "https://taxguru.in/?p=1096989",
+        "reason": "Bot interstitial."
+      },
+      {
+        "url": "https://talk.folksy.com/t/34086",
+        "reason": "Search blurb only: a UK maker asks about rules for selling battery-operated light boxes (2026-11-27)."
+      },
+      {
+        "url": "https://sellercommunity.com/t5/Feature-Requests-Point-of-Sale/VAT-on-modifiers/m-p/187470",
+        "reason": "Redirects to community.squareup.com; thread read through the LiQL API instead (2020 to 2022, older than 180 days)."
+      },
+      {
+        "url": "https://www.crowe.com/uk/insights/kfc-dip-pots-vat-case-single-vs-multiple-supplies",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://quickbooks.intuit.com/learn-support/en-sg/manage-customers-and-income/gst-rules-in-singapore-for-invoicing-in-foreign-currency-needs/00/497938",
+        "reason": "Read, but dated 2020-03-02; context only."
+      },
+      {
+        "url": "https://central.xero.com/s/article/The-Singapore-GST-Audit-report",
+        "reason": "Linked from a fetched page; not fetched."
+      },
+      {
+        "url": "https://community.vanta.com/x/grc/nwnr9uwkwu1y/ai-only-code-reviews-and-soc-2-change-management-e",
+        "reason": "Read; opening post dated 2026-06-03, before the 180-day line, and replies undated; context only."
+      },
+      {
+        "url": "https://devops-actions.github.io/github-actions-marketplace-news/blog/2026/01/15/github-soc2-audit-evidence-exporter",
+        "reason": "HTTP 404; the action's scope and price are unverified."
+      },
+      {
+        "url": "https://forum.audiogames.net/",
+        "reason": "HTTP 403 to WebFetch and to the fetch helper."
+      },
+      {
+        "url": "https://applevis.com/comment/211749",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://foss.heptapod.net/games/harlowe/-/issues/194",
+        "reason": "Bot-protection page; empty."
+      },
+      {
+        "url": "https://itch.io/games/newest/accessibility-blind/tag-tactical",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://apps.shopify.com/batterylane",
+        "reason": "HTTP 429."
+      },
+      {
+        "url": "https://www.capterra.co.uk/software/1241121/waivers-tattoo",
+        "reason": "On the avoid list (A10); not fetched."
+      },
+      {
+        "url": "https://www.producthunt.com/products/evidenttrail",
+        "reason": "On the avoid list (B7); not fetched."
+      },
+      {
+        "url": "https://api.github.com/search/issues?q=VPAT+is%3Aissue+created%3A%3E2026-09-08+sort%3Acreated&per_page=20",
+        "reason": "HTTP 429 (unauthenticated rate limit)."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Change Trail: check AI approvals against your written change policy, for the SOC 2 auditor (wildcard candidate)",
+        "total": 17,
+        "reason": "Researched (20) and reviewed: rescored to 17 because only one first-hand complaint stands and EvidentTrail (https://hnshowcase.com/post/47151920/evidenttrail-turn-github-activity-into-continuous-soc2-audit), GitHub's required reviewer rule and Vanta's 13-month change history already cover most of the job; left out by the first run's cap of 4 provisional ideas, as the lower-ranked of two ideas at 17 (the other, SGD Tax Invoice Lines, has a small-business buyer). Below 19, so not on the watchlist. https://hn.algolia.com/api/v1/items/50409667"
+      },
+      {
+        "title": "Cold Side VAT Split for Square UK Takeaways",
+        "total": 16,
+        "reason": "Researched, not selected: total 16 after research (one complaining business; VAT shown on an invoice must be accounted for unless credit-noted, VAT Notice 700/45 s.3.2, so the tool can only plan the catalog and give the accountant a workpaper; Queenscourt [2026] UKUT 195 backs zero-rated dip pots but HMRC intends to appeal). Below the selected ideas and below 19, so not on the watchlist. https://community.squareup.com/t5/Feature-Requests/Independent-Tax-Rates-for-Modifiers/idi-p/852855"
+      },
+      {
+        "title": "CTPAT Validation Workbook for small customs brokers",
+        "total": 18,
+        "reason": "Not researched: mandate only for brokers (CBP's interim final rule, https://www.govinfo.gov/content/pkg/FR-2026-11-06/pdf/2026-22735.pdf), no broker complaint about the validation paperwork itself, consultants and CBP's free CTPAT portal serve it, and the spend pass (freelancer.com 'CTPAT') found nothing; the same customer is served by the IOR Status Desk."
+      },
+      {
+        "title": "IOR Readiness Pack for small foreign-owned importers",
+        "total": 17,
+        "reason": "Not researched: one importer comment on the docket (https://api.regulations.gov/v4/comments/USCBP-2026-1387-0073?api_key=DEMO_KEY), importers are scattered and reached through their brokers, who now must collect these records themselves; the spend pass (freelancer.com 'customs broker') found no U.S. job. Folded into the IOR Status Desk's client questionnaire."
+      },
+      {
+        "title": "Audit Evidence Tracker for small Indian NBFCs",
+        "total": 17,
+        "reason": "Not researched: one paid coordinator job (freelancer.com project 40853399, 2026-12-06), the governing RBI direction not read, a crowded GRC category (NexusGRC, SOC 2 Evidence Automator, Dike and AppFox on the Atlassian Marketplace, https://marketplace.atlassian.com/rest/2/addons?text=SOC%202%20compliance&limit=10), and close to a coordination service."
+      },
+      {
+        "title": "Sick-Leave Floor Check for Square Payroll employers (Washington first)",
+        "total": 15,
+        "reason": "Not researched: one feature request that is not a compliance worry (Square Seller Community topic 852944, 2026-11-17), state not given; Washington's rule is clear and payroll vendors handle accrual (https://lni.wa.gov/workers-rights/leave/paid-sick-leave/paid-sick-leave-minimum-requirements)."
+      },
+      {
+        "title": "ID-Check Record for Square age-restricted counters",
+        "total": 13,
+        "reason": "Not researched: one request with one supporting reply (Square Seller Community topic 850000, 2026-09-23), the state record rule not read, and only Square can change how a saved cart keeps an ID check."
+      },
+      {
+        "title": "Lesson-End Arcade: a class score board for MakeCode Arcade playtests (fun)",
+        "total": 14,
+        "reason": "Not researched: one teacher's request answered with free games (https://forum.makecode.com/t/46215.json), MakeCode's free Kiosk Mode keeps high scores, and close to the rejected Class Game-Show Board and School Arcade Night (2026-12-01)."
+      },
+      {
+        "title": "DEA telemedicine special-registration tracker for small practices",
+        "total": 14,
+        "reason": "Rejected by the duplicate rule: the same problem for the same customer as the rejected Telemedicine Registration Map (2026-12-05); TeleVerify already sells it; DEA final rule https://www.govinfo.gov/content/pkg/FR-2026-12-02/pdf/2026-24421.pdf."
+      },
+      {
+        "title": "Michigan destination tax for Square Payment Links",
+        "total": 12,
+        "reason": "Rejected by the duplicate rule: the same problem as the rejected Destination Tax for Square Invoices and Payment Links (2026-11-30); the poster solved it with a manual rate."
+      },
+      {
+        "title": "EU green-claims (ECGT) generic-claim sweep for small shops",
+        "total": 13,
+        "reason": "Not researched: crowded (about seven Shopify apps and two WordPress plugins appeared in search results) and no complaint found; the rule applies from 2026-09-27 (https://commission.europa.eu/document/download/3c257883-bb2a-4dd9-a6dc-501d587bb34f_en)."
+      },
+      {
+        "title": "DTC wine shipping compliance for Shopify wineries",
+        "total": 13,
+        "reason": "Not researched: crowded with 2026 apps (Wineport, launched 2026-06-29, https://apps.shopify.com/wineport-dtc-compliance; Compliance Vine Live, https://apps.shopify.com/cv-live) and CrushSuite with all-5-star reviews; no complaint."
+      },
+      {
+        "title": "EU battery passport for small e-bike and battery sellers",
+        "total": 12,
+        "reason": "Not researched: crowded (Voltpass, launched 2026-10-08, https://apps.shopify.com/voltpass, and about seven more in search results); the only thread was from an intermediary."
+      },
+      {
+        "title": "Digital consent forms for tattoo studios",
+        "total": 12,
+        "reason": "Not researched: cheap apps already serve it (search results only) and no dated complaint was found."
+      },
+      {
+        "title": "Certified payroll (WH-347) from QuickBooks Online",
+        "total": 13,
+        "reason": "Not researched: QuickBooks Online documents its own certified payroll report, Payroll4Construction and Miter serve the job, and the only complaint is from 2025-10-31 (https://quickbooks.intuit.com/learn-support/en-us/reports-and-accounting/i-know-qbo-doesn-t-generate-certified-payroll-reports-but-is/00/1585009)."
+      },
+      {
+        "title": "SOC 2 evidence app on the Atlassian Marketplace",
+        "total": 12,
+        "reason": "Not researched: crowded with new low-install apps (https://marketplace.atlassian.com/rest/2/addons?text=SOC%202%20compliance&limit=10)."
+      },
+      {
+        "title": "Contractor classification check for the DOL's 2027 independent-contractor rule",
+        "total": 13,
+        "reason": "Not researched: seen only in the Federal Register API listing (final rule published 2026-11-23, effective 2027-01-22), no complaint, and payroll vendors and free DOL guidance are likely to cover it."
+      },
+      {
+        "title": "Connecticut paid sick leave and Colorado AI hiring notice kit (2027-01-01)",
+        "total": 12,
+        "reason": "Not researched: search results only, likely covered by payroll vendors and free templates, and close to the rejected AI Act notice kits."
+      }
+    ],
+    "watchlist": [
+      {
+        "title": "Checker Disagreement Log: sort accessibility-checker findings into app defects and tool defects, with suppressions that expire",
+        "targetCustomer": "Freelancers, small agencies and app studios (1 to 10 people) whose client terms or CI gates require zero axe errors or a clean Accessibility Inspector or XCTest audit.",
+        "problemStatement": "After the axe-core 4.14.1 upgrade, or with Apple's Accessibility Inspector, checks report violations that are the checker's fault (masked backgrounds, stacked modals, full-viewport backdrops, Dynamic Type text), and developers cannot tell their own defects from the tool's; a suppressed rule with no stated reason weakens a client report.",
+        "total": 19,
+        "missedGate": "total 19 is below 22, pain 3 and willingnessToPay 2 (the spend pass, freelancer.com 'axe accessibility', found no job for checker false positives); not researched or reviewed this run.",
+        "evidence": [
+          "https://github.com/dequelabs/axe-core/issues/5573",
+          "https://github.com/dequelabs/axe-core/issues/5582",
+          "https://developer.apple.com/forums/thread/857560"
+        ],
+        "firstSeen": "2026-12-07"
+      }
+    ],
+    "caveats": "No candidate reached the gate of 22: every idea ships provisional, and the best total after review is 18. Twenty-four new candidates plus the one watchlist entry were scored; six were researched (none ended) and six were reviewed (four regular, one fun, one wildcard), all rescored down by 1 to 3 points and none killed, mostly on free or native paths the research missed (free scan scripts for Shopify Functions, Xero's InvoiceNow conversion, the W3C WCAG-EM Report Tool, EvidentTrail and GitHub's required reviewer rule, Accessible PuzzleScript). Selection: IOR Status Desk for Small Customs Brokers (18, re-scoped in review so it keeps no identity documents), the re-researched watchlist entry Function Headroom Test (18) and SGD Tax Invoice Lines (17, chosen over Change Trail at 17 for its small-business buyer); the fun idea Spoken Grid (18) took the fourth provisional place, so Change Trail (17) and Cold Side VAT Split (16, researched, not reviewed) were left out by the first run's cap of 4 provisional ideas and are in rejectedCandidates. Constraint not met: no Weekend MVP among the selected ideas; SGD Tax Invoice Lines and the takeaway VAT candidate were researched as likely Weekend MVPs, but both researchers found the product worth charging for is a Multi-week build, and none was relabelled to satisfy the rule. Wildcard: n=5, SEBI Accessibility Year Desk (provisional, 18 after one wildcard review), chosen for accessibility testing and accessible documents for small professional practices. Monday's lens is heavily mined: A13 Discourse forums gave nothing new on small-business compliance since 2026-10-08, and the usable leads came from vendor boards (productideas.xero.com, the Square Seller Community LiQL API), the Federal Register and regulations.gov docket for CBP's importer-of-record rule, SEBI's circulars and a dated freelancer.com job, and HN Algolia. The account's five-hour usage limit stopped all five reviewers at about 12:49Z; they were resumed after the 16:40Z reset and finished their reviews, and the watchlist entry was then reviewed because Change Trail had fallen below it. Catalog: C3 was re-probed (probe_sources.py --ids C3) and set to blocked, matching the run log."
+  }
+}
