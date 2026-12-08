@@ -830,3 +830,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-07 [doc] Created ideas/2026-12-07.json (schemaVersion 3, 5 ideas): IOR Desk (18, prov.), Headroom (18, prov.), SGD Lines (17, prov.), Grid (18, prov., fun), SEBI Desk (18, prov., wildcard)
 
 2026-12-07 [doc] ideas/sources.json: C3 set to blocked after probe_sources.py --ids C3 found its probe page without the marker, matching the run log
+
+2026-12-08 [doc] Created ideas/2026-12-08.json (schemaVersion 3, 5 ideas): Checker (18, prov.), Coach (17, prov.), Captivate (15, prov.), Howler (18, prov., fun), Tag Order (16, prov., wildcard)

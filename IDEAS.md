@@ -745,3 +745,8 @@
 | 2026-12-07 | SGD Tax Invoice Lines and F5 Worksheet for USD-Base Xero Companies in Singapore | Small Business Ops | Multi-week | 17 | provisional |  |
 | 2026-12-07 | Spoken Grid: tile maps and boards for Twine and web story games that screen-reader players can use | Creative & Prosumer | Multi-week | 18 | provisional |  |
 | 2026-12-07 | SEBI Accessibility Year Desk: the records solo research analysts and investment advisers must keep between audits | Accessibility & Compliance | Multi-week | 18 | provisional, wildcard |  |
+| 2026-12-08 | Checker Disagreement Log: Accessibility-Check Exceptions Tied to the Upstream Bug, That Reopen When the Fix Ships | Developer Tool | Multi-week | 18 | provisional |  |
+| 2026-12-08 | Coach Week Board for intervals.icu: Wellness Comments and Planning State Across the Roster | Micro-SaaS | Multi-week | 17 | provisional |  |
+| 2026-12-08 | Captivate Classic Library Inventory: a rebuild quote across every published course | Micro-SaaS | Multi-week | 15 | provisional |  |
+| 2026-12-08 | Howler Hunt: Spot-the-Mistake Maths Decks for Tutors | EdTech: K-12 | Multi-week | 18 | provisional |  |
+| 2026-12-08 | Tag Order Desk for PDF Remediators | Accessibility & Compliance | Multi-week | 16 | provisional, wildcard |  |

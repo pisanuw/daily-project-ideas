@@ -1,0 +1,1659 @@
+{
+  "date": "2026-12-08",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Checker Disagreement Log: Accessibility-Check Exceptions Tied to the Upstream Bug, That Reopen When the Fix Ships",
+      "slug": "checker-disagreement-log",
+      "category": "Developer Tool",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Developer Tooling",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each team keeps its projects, their run history and every exception with its reason, upstream link and expiry, and comes back to them at each release.",
+          "connected": "A CI step uploads axe-core, Lighthouse or exported XCTest audit results from the team's own pipeline; the app reads upstream issue state from GitHub and checker versions from the npm registry.",
+          "unattended": "A nightly job checks upstream issues and checker releases, expires or reopens exceptions, and emails the team the list.",
+          "engine": "Matches each finding to exceptions and to a catalogue of known checker bugs by rule id, selector or element fingerprint, symptom and semver range of the checker version, and fails the CI step only on unexplained findings.",
+          "shared": "A studio's developers and lead work from one exception log: one marks a checker bug with its reason and upstream link, the others see it and get the reopen email."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "scheduled",
+        "email",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One upload, one exception",
+          "delivers": "Sign in, create a client project, upload an axe-core result file in the browser, see findings grouped by rule and page, and mark one as a checker defect with a reason and an upstream issue link.",
+          "acceptance": "A signed-in user uploads a sample @axe-core/playwright result, saves an exception, and it is still there after sign-out and sign-in; deployed."
+        },
+        {
+          "n": 2,
+          "title": "CI upload and run history",
+          "delivers": "A project token and a small open-source CI step that posts axe-core or Lighthouse JSON with the checker name and version; exceptions apply to matching findings and the step fails only on unexplained violations.",
+          "acceptance": "A sample repository's workflow uploads two runs; a finding covered by an exception shows as excepted and the step passes, an uncovered violation fails it."
+        },
+        {
+          "n": 3,
+          "title": "Known checker bugs by version",
+          "delivers": "A seeded catalogue of public upstream checker bugs (rule, symptom, affected version range, issue link) that flags findings of that rule under an affected version as possible checker bugs for the team to confirm; teams can add entries.",
+          "acceptance": "Fixture results from axe-core 4.14.1 with color-contrast failures are flagged as possible checker bugs, the same results from 4.14.0 are not, and nothing is marked an exception until a team member confirms it."
+        },
+        {
+          "n": 4,
+          "title": "Expiry and reopen watch",
+          "delivers": "A nightly job reads upstream issue state from GitHub and the latest checker version from npm; an exception expires when its issue closes, its version range is passed or its date arrives, and the team gets one email listing what reopened.",
+          "acceptance": "With one seeded closed issue and one bumped version, exactly the two affected exceptions reopen and a single email lists both."
+        },
+        {
+          "n": 5,
+          "title": "Apple audit import",
+          "delivers": "Import XCTest accessibility-audit issues exported as JSON by a documented script (audit type, element identifier or label, description, screen) into the same project, with the same exceptions.",
+          "acceptance": "A sample export with Dynamic Type and Contrast issues imports with no lost rows, and an exception on one element suppresses it in the next import."
+        },
+        {
+          "n": 6,
+          "title": "Team exception list",
+          "delivers": "One page per project listing every open and reopened exception with reason, upstream link, checker version, dates and expiry, with a note that automated checks do not establish conformance.",
+          "acceptance": "The page shows only that project's exceptions, sorted by expiry, and a reopened exception appears at the top with the reason it reopened."
+        },
+        {
+          "n": 7,
+          "title": "Polish",
+          "delivers": "Business-owner README, phone layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs from sign-in to the client report; axe reports no serious issues on the app's own pages."
+        }
+      ],
+      "summary": "For small studios and teams that gate releases on axe-core or Lighthouse accessibility checks: every exception for a checker bug is tied to the upstream issue and the checker's version range, and reopens on its own when the fix ships.",
+      "public": {
+        "summary": "Keeps a clear record of which automated accessibility failures are the checker's own bug, tied to the bug report, and reminds you to look again when the checker is fixed.",
+        "problem": "You run an automated accessibility check before every release. After a checker update, failures appear that turn out to be the checker's own bug, so you pin the old version or set the rule aside to keep releasing. Months later nobody remembers which exceptions were checker bugs, whether those bugs were fixed, or when to undo them.",
+        "forWhom": "Small software studios and teams who block releases on automated accessibility checks.",
+        "benefits": [
+          "Every exception carries a reason and the bug report behind it",
+          "Exceptions reopen on their own once the checker is fixed",
+          "Releases stay unblocked without hiding real problems",
+          "One list of what was set aside, and why, for the whole team"
+        ],
+        "audience": "teams"
+      },
+      "problemStatement": "After axe-core 4.14.1 (16 November 2026), contrast checks report failures that are the checker's own bugs (a CSS mask, a fixed full-screen backdrop), and developers whose release gate needs a clean check pin the old version ('We have pinned 4.14.0 for now'), which also holds back the release's real fixes; in Xcode 27's accessibility audits, developers say 'too many incorrect warnings in the audit makes it hard to find the real potential accessibility issues'. Nothing ties such an exception to the upstream bug and the checker version, or reopens it when the fix ships.",
+      "description": "A small CI step uploads axe-core or Lighthouse results (and, later, exported XCTest audit results) to a hosted log per project. A team marks a finding as a checker bug only with a reason, a link to the upstream issue and the checker's affected version range; the step then fails only on findings nobody has explained. A nightly job reads the upstream issue's state from GitHub and the checker's latest version from npm, reopens an exception when its issue closes or the checker passes the range, and emails the team. Candidate checker bugs are flagged by version range from a catalogue the team confirms by hand; the tool does not inspect the page itself.",
+      "targetCustomer": "Small software studios, agencies and product teams (1 to 10 people) and open-source maintainers who run axe-core (directly, through Playwright or Cypress, or inside Lighthouse) as a release gate; Apple's audit later.",
+      "buyer": "The studio or team lead, on the business card as a tool subscription; no institutional purchase.",
+      "whyNow": "axe-core 4.14.1 (npm, 2026-11-16) produced two false contrast failures (issues 5573 and 5582) and one change to needs-review (5580) within two weeks; one poster says Lighthouse, which depends on axe-core ^4.10.3, picks up 4.14.1 on a fresh install. Both fix pull requests are open: 5574 unreviewed ('it'll be some time before we can get to this') and 5587's approach turned down on 2026-12-02. On Apple's side, October 2026 forum threads on Xcode 27.1 report audit warnings on standard SwiftUI views (Apple staff reproduced one), and the final Xcode 27.2 release notes list no audit fix.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://github.com/dequelabs/axe-core/issues/5573",
+          "source": "github.com",
+          "author": "poster A",
+          "date": "2026-11-23",
+          "kind": "complaint",
+          "summary": "A developer of an open-source framework project, found while running automated tests: axe-core 4.14.1's color-contrast rule samples a mask-hidden stripe and reports 2.17:1 where the visible ratio is 12.0:1, which 'can fail automated accessibility checks for text that meets the requirement'; a contributor agreed on 2026-11-24 that axe must handle mask-image; the fix PR is open and unreviewed."
+        },
+        {
+          "url": "https://github.com/dequelabs/axe-core/issues/5582",
+          "source": "github.com",
+          "author": "poster B",
+          "date": "2026-11-29",
+          "kind": "complaint",
+          "summary": "A site developer: since 4.14.1 a fixed full-viewport backdrop is left out of the background, Lighthouse 12.8.2 picked the version up on fresh installs and a page 'lost its accessibility score to this false positive'; 'We have pinned 4.14.0 for now'; a contributor replicated it on 2026-12-02."
+        },
+        {
+          "url": "https://developer.apple.com/forums/thread/854036",
+          "source": "developer.apple.com",
+          "author": "poster D",
+          "date": "2026-10-29",
+          "kind": "complaint",
+          "summary": "An iPad and iPhone app developer (page shows 'Created Oct '26'; the poster's update names 29 October): five XCTest accessibility-audit gates fail when a sheet is presented or rows are clipped, with a nil element; the poster seeks a diagnosis, not a waiver ('No warning is filtered or waived'); Apple DTS reproduced it on device and said the documentation does not settle it."
+        },
+        {
+          "url": "https://developer.apple.com/forums/thread/851560",
+          "source": "developer.apple.com",
+          "author": "poster E",
+          "date": "2026-10-15",
+          "kind": "complaint",
+          "summary": "An app developer (page shows month only, 'Created Oct '26'; the post's screenshots are dated 2026-10-15): Xcode 27.1's audit warns on a plain SwiftUI Form section header, and 'too many incorrect warnings in the audit makes it hard to find the real potential accessibility issues'; Apple's engineer asked for the exact warning text and a sample."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "axe-core rule configuration (disableRules, exclude) and violation-fingerprint snapshots, as documented for Playwright",
+          "url": "https://playwright.dev/docs/accessibility-testing",
+          "price": "Free (open source)",
+          "gap": "Suppresses findings in test code; the docs give no reason field, expiry or upstream link, only 'temporarily disable individual rules until you're able to fix the issues', and nothing tells a checker defect from an app defect or reports exceptions to a client."
+        },
+        {
+          "name": "GitHub accessibility-scanner",
+          "url": "https://github.com/github/accessibility-scanner",
+          "price": "No price on the page; open-source Action that runs on the user's Actions minutes",
+          "gap": "Files each axe finding as a GitHub issue and reopens closed ones unless labelled wontfix, with per-URL excludeSelectors; no reason field, expiry, checker-version scope, Apple audit or client report."
+        },
+        {
+          "name": "Pa11y CI ignore lists and thresholds",
+          "url": "https://github.com/pa11y/pa11y-ci",
+          "price": "Free (open source)",
+          "gap": "Global or per-URL ignore and issue-count thresholds, with the axe runner; no reason, expiry or record of what was ignored."
+        },
+        {
+          "name": "Pa11y's cap on axe 'needs review' results",
+          "url": "https://www.github.com/pa11y/pa11y/issues/697",
+          "price": "Free (open source)",
+          "gap": "Since PR 685 (2025-11-24) Pa11y can lower the severity of axe's incomplete results; it does nothing for false violations such as 4.14.1's."
+        },
+        {
+          "name": "Cypress Accessibility (paid add-on)",
+          "url": "https://docs.cypress.io/accessibility/configuration/ignoring-rules-per-element",
+          "price": "Add-on price unknown; Team plan starting at $67/month billed annually at $799, Business at $267/month (https://www.cypress.io/pricing)",
+          "gap": "Per-element data-a11y-ignore by rule id, shown as 'ignored' in its report; no reason field (it suggests code comments), no expiry, Cypress only, nothing for Apple audits."
+        },
+        {
+          "name": "Deque axe Developer Hub",
+          "url": "https://docs.deque.com/developer-hub/2/en/dh-understand-results",
+          "price": "unknown (Deque's pricing page shows no prices: https://www.deque.com/axe/devtools/pricing/)",
+          "gap": "Compares runs with a default-branch baseline and filters to new issues; the page describes no way to mark a false positive, give a reason or set an expiry, and 'needs review' results stay out of the UI."
+        },
+        {
+          "name": "Pinning the previous axe-core version",
+          "url": "https://github.com/dequelabs/axe-core/issues/5582",
+          "price": "Free",
+          "gap": "Holds back the release's real fixes too; dependency bots later propose the upgrade, but not tied to whether the upstream bug was fixed."
+        },
+        {
+          "name": "Xcode performAccessibilityAudit issue handler",
+          "url": "https://developer.apple.com/forums/thread/854036",
+          "price": "Free with Xcode",
+          "gap": "A closure can return true to ignore an issue, but the issue exposes no sampled bounds or colors and may have a nil element (Apple DTS reply), and nothing records why or expires."
+        },
+        {
+          "name": "Equalize Digital Accessibility Checker",
+          "url": "https://equalizedigital.com/accessibility-checker/when-to-ignore-accessibility-errors/",
+          "price": "Free plugin; Pro price not on the page (unknown)",
+          "gap": "Records each dismissal with a reason, comment, user and date, and Pro adds a site-wide Dismissed Issues report; no expiry, no upstream link, WordPress only, no CI."
+        },
+        {
+          "name": "Siteimprove Accessibility dismissals",
+          "url": "https://help.siteimprove.com/support/solutions/articles/80000962686-next-generation-accessibility-how-to-dismiss-occurrences-of-accessibility-issues",
+          "price": "unknown",
+          "gap": "Dismiss as 'false positive' or 'can't fix', reviewed by the vendor, with an Activity page of who, when and why; no expiry or upstream link, and it is site monitoring, not a CI gate."
+        },
+        {
+          "name": "dismiss-alerts Action with GitHub code scanning",
+          "url": "https://github.com/advanced-security/dismiss-alerts",
+          "price": "Free (MIT); whether private repositories need a paid GitHub product is not stated (unknown)",
+          "gap": "Dismisses alerts from SARIF suppressions and reopens them when the suppression is removed; no justification text, expiry or upstream link."
+        },
+        {
+          "name": "AccessLint audit Action",
+          "url": "https://github.com/AccessLint/audit",
+          "price": "Free (MIT)",
+          "gap": "Baseline regression mode and SARIF output, but its own engine rather than axe, and no reason or expiry per finding."
+        },
+        {
+          "name": "Deque axe DevTools Mobile known issues and ignore APIs",
+          "url": "https://docs.deque.com/devtools-mobile/2025.7.2/en/known-issues/",
+          "price": "unknown",
+          "gap": "Deque publishes its own iOS checker's known false positives with workarounds and offers ignore APIs; Apple's own audit and axe-core's web results are not covered by an expiring exception log."
+        }
+      ],
+      "keyFeatures": [
+        "CI upload step for axe-core and Lighthouse results that fails only on unexplained findings",
+        "Exceptions with a required reason, an upstream issue link, the checker's affected version range and an expiry",
+        "A nightly watch of upstream issues and checker releases that reopens exceptions and emails the team",
+        "A catalogue of known checker bugs by version range, confirmed by the team, that suggests which new failures may be checker bugs",
+        "XCTest audit import from a documented JSON export (later)"
+      ],
+      "mvpScope": {
+        "features": [
+          "CI upload of axe-core and Lighthouse JSON with a project token",
+          "Exceptions with reason, upstream link, version range and expiry",
+          "Seeded known-bug catalogue for the axe-core 4.14.1 color-contrast regressions, flagged by version range",
+          "Nightly reopen job with one email",
+          "A team-wide list of open exceptions"
+        ],
+        "outOfScope": [
+          "Running the checkers itself or inspecting pages",
+          "A client-facing report (Proof Pack and Equalize Digital already cover client-facing evidence)",
+          "XCTest audit import (a later milestone)",
+          "Pa11y, WAVE, Siteimprove or Cypress Accessibility imports",
+          "Pull-request comments through a GitHub App",
+          "Fix suggestions or conformance statements"
+        ],
+        "buildEstimate": "About 7 build days (three calendar weeks)"
+      },
+      "techStack": "React + Vite + Tailwind static front end; the shared Supabase project for sign-in and per-workspace tables with row-level security; backend-hub on Render (Flask) for the CI upload endpoint with project tokens and the GitHub and npm reads; a scheduled job; transactional email; a small open-source Node CI step that posts results.",
+      "pricing": {
+        "model": "Per-team subscription by number of projects",
+        "pricePoint": "$15/month for up to 5 projects; $39/month for unlimited projects",
+        "rationale": "Under Cypress's Team plan (from $67/month billed annually, with Accessibility a further paid add-on) and Deque's and Siteimprove's sales-led plans (prices not shown); free configuration and Actions already suppress findings, so the price must sit at a small-tool level."
+      },
+      "revenueSketch": "Estimate, unvalidated: 60 freelancers at $15/month plus 15 agencies at $39/month = $900 + $585 = $1,485 MRR after a year, assuming the free CI step reaches about 1,500 repositories and 5% of them pay.",
+      "distribution": "Self-serve. (1) Publish the CI upload step as an open-source GitHub Action and an npm reporter for @axe-core/playwright and Lighthouse CI, whose README links to the hosted log; GitHub Marketplace listing terms were not read this run: check before listing. (2) A write-up on the owner's own site on handling the axe-core 4.14.1 color-contrast regressions with dated, reasoned exceptions. (3) Communities: the axe-core GitHub tracker is for bug reports, not promotion, and its evidence threads are never posted in; Apple Developer Forums: rule unknown: check before posting, and never in an evidence thread; web-a11y Slack: rule unknown: check before posting; dev.to: rule unknown: check before posting. Not on GitHub's or axe-core's trackers: never post in an evidence thread.",
+      "validationTest": {
+        "method": "No outreach. (a) A landing page with a waitlist and a '$15/month, 5 projects' price button, fed by a two-week search-ad test on queries such as 'axe false positive', 'axe color contrast wrong' and 'Lighthouse accessibility score dropped'. (b) A count, with GitHub code search, of public repositories that commit hand-written axe suppressions (disableRules, exclude, data-a11y-ignore) next to a link to an upstream axe-core issue, or pin axe-core with a comment saying why: the size of the do-it-by-hand population.",
+        "successCriteria": "Go if the page gets at least 20 waitlist sign-ups and 5 price-button presses from 400 or more visitors in two weeks, and the count finds at least 50 repositories that suppress or pin by hand with a stated reason.",
+        "cost": "About one day to build the page and run the count, plus USD 100 in ads."
+      },
+      "moat": "Thin. A catalogue of checker bugs mapped to symptoms, affected versions and fixing releases, plus each team's exception history, makes switching mildly costly; vendors do publish some of their own known issues (Deque's mobile list), and the axe-core bugs will age out once 4.14.2 ships.",
+      "compliance": [
+        "Accessibility (WCAG, ADA Title II, EAA): the exception list must say that automated checks, cleared or excepted, do not establish conformance; Apple's DTS reply in thread 854036 cites the Inspector documentation that eliminating all audit issues does not guarantee accessibility.",
+        "GDPR: account emails and project site URLs; scan results can carry HTML snippets with personal data from staging sites, so keep rule, selector and version and drop node text by default, with deletion per project.",
+        "FERPA and COPPA: not applicable; no student or minor data.",
+        "Client confidentiality: per-project access, revocable report links, and no sharing of a team's exceptions with other workspaces unless the team contributes a known-bug entry.",
+        "The app's own interface meets WCAG 2.2 AA."
+      ],
+      "risks": [
+        {
+          "risk": "axe-core ships a patch for the 4.14.1 regressions and the pain fades.",
+          "mitigation": "Sell the exception history and the reopen watch across checkers (axe-core, Lighthouse, Apple's audit), not one regression; both fix PRs were still open with no milestone on 2026-12-08."
+        },
+        {
+          "risk": "Teams label real defects as checker bugs and the exception list becomes cover.",
+          "mitigation": "Every exception needs an upstream link or a reproduction, expires, and shows on the team's exception list; no conformance wording."
+        },
+        {
+          "risk": "Deque or Cypress add reasons and expiry to their ignore features.",
+          "mitigation": "Stay checker-neutral and cover Apple's own audit later; Deque's mobile product tests iOS apps but does not expire exceptions on Apple's audit."
+        },
+        {
+          "risk": "Free configuration plus a lint rule is enough for most developers, so few pay.",
+          "mitigation": "Run the price-button test and the count of repositories pinning or suppressing by hand before building; lead with the reopen-on-fix watch, which configuration and dismissal logs do not give."
+        },
+        {
+          "risk": "XCTest audit results need an export step and carry little detail (no bounds or colors, sometimes no element).",
+          "mitigation": "Start with web results; ship a documented export script and match Apple issues by audit type, identifier and screen."
+        },
+        {
+          "risk": "Overlap with Proof Pack's client-facing evidence for accessibility fix jobs.",
+          "mitigation": "No client report: the scope is checker exceptions in CI only."
+        },
+        {
+          "risk": "axe-core ships 4.14.2 and the current regressions vanish, as happened when a PDF checker idea lost its bug on 2026-11-27.",
+          "mitigation": "Sell the habit across checker releases, not one regression; each new checker release brings new false failures (5580 and 5593 in two weeks)."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Two complaints within 90 days fit an exceptions product: a site developer who pinned axe-core 4.14.0 after a false failure (https://github.com/dequelabs/axe-core/issues/5582) and an app developer swamped by incorrect audit warnings (https://developer.apple.com/forums/thread/851560); the other two posters want the checker fixed or a diagnosis, not an exception.",
+        "willingnessToPay": "Paid products include dismiss-with-reason: Cypress Accessibility's add-on (Team plan from $67/month, https://www.cypress.io/pricing), Siteimprove and Equalize Digital's Pro (https://equalizedigital.com/accessibility-checker/when-to-ignore-accessibility-errors/); the spend pass found no paid job for triage or suppression.",
+        "reachability": "Self-serve only, through an open-source CI step on npm and GitHub where the axe tooling is distributed (https://registry.npmjs.org/-/v1/search?text=axe%20ignore%20known%20violations&size=20); the buyers are not CS educators, so no network claim.",
+        "competitiveGap": "Dismissal logs with reasons exist (https://equalizedigital.com/accessibility-checker/when-to-ignore-accessibility-errors/, https://help.siteimprove.com/support/solutions/articles/80000962686-next-generation-accessibility-how-to-dismiss-occurrences-of-accessibility-issues) and the free dismiss-alerts Action reopens alerts when a suppression is removed (https://github.com/advanced-security/dismiss-alerts); only expiry tied to an upstream issue and a checker version range is left.",
+        "feasibility": "axe-core and Lighthouse results are JSON with rule ids and selectors (https://playwright.dev/docs/accessibility-testing) and the watch needs public GitHub and npm reads, but result files do not carry the CSS behind these bugs (the fix adds a new message, https://github.com/dequelabs/axe-core/pull/5574), so telling a checker bug from a real failure needs a person or page inspection, and the catalogue needs curation.",
+        "complianceBurden": "No student, minor or end-user data, only project URLs and scan results with node text dropped by default (https://playwright.dev/docs/accessibility-testing); the one duty is not to present exceptions as conformance."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer cut pain from 4 to 3, competitiveGap from 3 to 2 and feasibility from 4 to 3, total 21 to 18. axe-core 4.14.1 is still the latest release, fix PR 5574 is unreviewed and 5587's approach was turned down, and Xcode 27.2's notes list no audit fix, so the regressions persist; but no evidence item comes from a freelancer or mentions a client, and one Apple poster refuses waivers. Equalize Digital's Accessibility Checker and Siteimprove already record dismissals with reasons and the free dismiss-alerts Action reopens alerts (https://github.com/advanced-security/dismiss-alerts), so the idea is re-scoped to exceptions tied to an upstream issue and a checker version range that reopen when the fix ships, without a client report; result files alone cannot tell a checker bug from a real failure."
+      },
+      "inspiredBy": "https://github.com/dequelabs/axe-core/issues/5582",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4"
+        ],
+        "closedBy": "Part (b) of the validation test bears on pain, the largest gap: 50 or more public repositories that pin axe-core or suppress a rule with a stated upstream reason would show the hand-made version of this product is common; with 5 price-button presses at $15/month from 400 visitors, that would support pain 4 and willingnessToPay 4, a total of 20, still short of 22 unless the gap holds when 4.14.2 ships."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Coach Week Board for intervals.icu: Wellness Comments and Planning State Across the Roster",
+      "slug": "coach-week-board-intervals-icu",
+      "category": "Micro-SaaS",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Teaching Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": true,
+        "notes": {
+          "stateful": "The coach's board keeps a planning state per athlete per week, the coach's squads and a history of past weeks.",
+          "connected": "Reads the coach's opted-in athletes, their planned workouts, activities, tags and wellness entries from intervals.icu through the coach's own OAuth authorisation.",
+          "unattended": "A Monday job emails each coach the week's new wellness comments per squad and the athletes still marked to do.",
+          "shared": "A coaching company's head coach and assistant coaches work on one board, and each receives the Monday digest for their squads."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and list the roster",
+          "delivers": "A coach signs in, connects intervals.icu with OAuth and sees every coached athlete, marked readable or not yet shared.",
+          "acceptance": "With a test coach and two test athletes, one opted in to coach apps, the list shows one readable athlete and one 'not yet shared' with a copyable opt-in instruction; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Week board",
+          "delivers": "One row per athlete showing the coming week's planned days from the calendar, and a coach-set state (to do, in progress, done) saved per week.",
+          "acceptance": "Planned-day counts match the calendar for seeded athletes; states survive sign-out; a new week starts at 'to do' while last week's states stay in history."
+        },
+        {
+          "n": 3,
+          "title": "Squads and filters",
+          "delivers": "Squads built from the coach's own athlete tags or made by hand, with per-squad counts of athletes still unplanned.",
+          "acceptance": "On a seeded roster of 40 athletes, tags read from the API map to the right squads and each filter shows exactly the expected rows."
+        },
+        {
+          "n": 4,
+          "title": "Wellness comment digest",
+          "delivers": "Every wellness comment in a chosen date range beside its scores, across the roster, filterable by squad.",
+          "acceptance": "Seeded comments on 5 athletes each appear once, in date order, with their scores; a date filter excludes comments outside the range."
+        },
+        {
+          "n": 5,
+          "title": "Monday email",
+          "delivers": "A scheduled job emails each coach the week's new wellness comments per squad and the athletes still marked to do.",
+          "acceptance": "A seeded week produces exactly one email per coach with the correct two lists; a coach who disconnected gets no email."
+        },
+        {
+          "n": 6,
+          "title": "Team access and polish",
+          "delivers": "Invite an assistant coach to the same board; coach-facing README; phone layout; keyboard and screen-reader pass; walkthrough test.",
+          "acceptance": "An invited assistant sees the same board states; axe reports no serious issues; a walkthrough test runs connect to Monday email."
+        }
+      ],
+      "summary": "A weekly board for endurance coaches on intervals.icu: every athlete's wellness comments for the week in one place beside the scores, and a planning state the coach sets for each athlete that keeps its history, shared by a coaching team.",
+      "public": {
+        "summary": "Read every athlete's notes on how they feel this week on one page, and keep track of which athletes you have already planned.",
+        "problem": "Your athletes write short notes about sleep, soreness and mood, but those notes sit in each athlete's calendar, so reading them means opening every athlete one by one. Nothing marks which athletes you have already planned this week, so now and then someone slips through.",
+        "forWhom": "Endurance coaches and small coaching companies who plan training for ten to a few hundred athletes.",
+        "benefits": [
+          "Every athlete's wellness notes for the week in one place",
+          "Mark who is planned, in progress or still to do",
+          "A weekly email that tells you where to start",
+          "Assistant coaches work from the same board"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Wellness questionnaire scores show across the roster on intervals.icu, but the comments behind them only in each athlete's calendar, so a practitioner in an elite sport setting has to open every athlete to read them; coaches also have no coach-set planning state per athlete for the week (one coach asked for done, to-do and in-progress marks; another, with 35 athletes, wanted to tick athletes off after planning and settled for free tags), and a long-time coach has not found a dashboard that fits daily coaching work.",
+      "description": "The coach connects intervals.icu once with OAuth, and the board lists every coached athlete who has allowed coach apps, grouped into squads from the coach's own tags. A digest page puts every wellness comment of the week beside its scores across the roster, filterable by date and squad. For the coming week the coach sets each athlete's planning state (to do, in progress, done), which resets weekly and keeps a history. Every Monday a scheduled job emails the coach the new wellness comments per squad and the athletes still marked to do. Assistant coaches in the same company share the board.",
+      "targetCustomer": "Endurance coaches (cycling, running, triathlon) and small coaching companies with 10 to 200 athletes on intervals.icu.",
+      "buyer": "The coach on a personal business card, or the owner of a coaching company from its software budget.",
+      "whyNow": "On 2026-11-12 intervals.icu let apps authorised by a coach list and read the coach's athletes who opt in (https://forum.intervals.icu/t/let-your-coaches-or-followers-apps-access-your-data/133622), and its API terms, effective 2026-12-31, allow paid third-party apps (https://www.intervals.icu/api-terms/). The official AI connector, announced on 2026-12-08 for athletes and coaches, has no confirmed coach access to athletes yet, and the free third-party connectors and weekly digests that exist (AskMyCoach, PlanWatts) cover metrics and missed sessions, not the athletes' own comments.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://forum.intervals.icu/t/grouping-athletes/133944",
+          "source": "forum.intervals.icu",
+          "author": "poster A",
+          "date": "2026-11-28",
+          "kind": "complaint",
+          "summary": "Coach who had just moved about 35 athletes to intervals.icu wanted to group athletes and tick them off once their weekly sessions were planned; replies pointed to free athlete tags (one suggested a weekday tag for the day the plan is done) and the coach thanked them after finding the feature."
+        },
+        {
+          "url": "https://forum.intervals.icu/t/checkmark-for-athletes-coaching/133378",
+          "source": "forum.intervals.icu",
+          "author": "poster B",
+          "date": "2026-11-01",
+          "kind": "complaint",
+          "summary": "Coach planning for 10 athletes asked for done, to-do and in-progress checkmarks per athlete to see how much planning work remains; a moderator asked where the marks should show, the coach did not reply, and another user pointed to the free Athletes Plan overview."
+        },
+        {
+          "url": "https://forum.intervals.icu/t/wellness-comments-overview-group-display/133469",
+          "source": "forum.intervals.icu",
+          "author": "poster C",
+          "date": "2026-11-05",
+          "kind": "complaint",
+          "summary": "Elite-sport practitioner sees wellness scores across athletes but must open each calendar to read the comments; wants them beside the scores with date filters."
+        },
+        {
+          "url": "https://forum.intervals.icu/t/coaches-what-does-your-dashboard-and-layout-setup-look-like/132702",
+          "source": "forum.intervals.icu",
+          "author": "poster G",
+          "date": "2026-10-02",
+          "kind": "complaint",
+          "summary": "A long-time intervals.icu coach has not found a dashboard or layout that fits daily coaching work and asks other coaches for theirs (a generic request; a later reply is from a tool vendor)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "intervals.icu Athletes page (Plan tab, compliance tab, tags)",
+          "url": "https://forum.intervals.icu/t/athletes-page-tab-for-tracking-planned-activities/63045",
+          "price": "Free; Supporter $4/month for teams and bulk athlete setup",
+          "gap": "Shows planned days per athlete for this week and the next two, but no coach-set weekly state, no roster view of wellness comments and no emailed digest."
+        },
+        {
+          "name": "Intervals MCP Connector (official)",
+          "url": "https://forum.intervals.icu/t/intervals-mcp-connector-official-mcp-beta-testers-needed/133365",
+          "price": "Supporter $4/month plus the user's own AI plan",
+          "gap": "Announced in the 2026-12-08 News post for athletes and coaches, but no post confirms that coaches can read their athletes through it yet; on demand only, not unattended or shared across a coaching team. Recheck before building."
+        },
+        {
+          "name": "PlanWatts coach tier",
+          "url": "https://forum.intervals.icu/t/project-share-planwatts-i-built-an-ai-assistant-to-build-intervals-workouts/120409?page=10",
+          "price": "Free in preview; planned 'around 19-29 EUR' a month per team",
+          "gap": "Since 2026-09-01 emails coaches a weekly digest flagging missing sessions, under-recovery and fast ramps per athlete; no digest of the athletes' wellness comments and no coach-set planning state described."
+        },
+        {
+          "name": "AskMyCoach",
+          "url": "https://forum.intervals.icu/t/askmycoach-app-free-powerfull-mcp-connector-for-intervals-icu-for-athletes-coaches-and-teams-connect-and-forget/130113",
+          "price": "Free ('no plans to monetize')",
+          "gap": "A free MCP connector that imports a coach's athletes, with team wellness snapshots, 30-day comparisons and health alerts, on demand in an AI chat; wellness comments not described, no email and no shared planning state."
+        },
+        {
+          "name": "TrainingPeaks Coach Edition",
+          "url": "https://www.trainingpeaks.com/pricing/for-coaches",
+          "price": "From $21.99/month; $54.99 base for 5+ Basic athletes; $9/athlete/month coach-paid Premium; $99 start-up fee (free with coupon)",
+          "gap": "Its Home view does this job, but on another platform these coaches are leaving for cost and API access."
+        },
+        {
+          "name": "AutoMate (BaieSukkel)",
+          "url": "https://connect.baiesukkel.co.za",
+          "price": "unknown",
+          "gap": "Athlete companion app that prompts for missing data and writes notes; needs athletes to install it; no roster board or weekly planning state."
+        },
+        {
+          "name": "shapestats",
+          "url": "https://forum.intervals.icu/t/shapestats-a-fitness-management-system-for-coaches-and-athletes-testers-wanted-until-december-15-free-for-life/133779",
+          "price": "Free for testers until 2026-12-15; later price unknown",
+          "gap": "Daily who-needs-attention view across weight, nutrition and bloodwork; no weekly planning state or wellness-comment digest described."
+        },
+        {
+          "name": "Training Monkeys 2.0",
+          "url": "https://forum.intervals.icu/t/new-app-training-monkeys/130925",
+          "price": "From 19 EUR/month (free up to 2 athletes), as shown on the forum page",
+          "gap": "A separate platform for sending workouts; no roster planning state or wellness-comment overview described."
+        }
+      ],
+      "keyFeatures": [
+        "Wellness comment digest across the roster, beside the scores, filterable by date and squad",
+        "Coach-set weekly planning state per athlete (to do, in progress, done) that resets weekly and keeps history",
+        "Squads from the coach's own tags",
+        "Monday email with the week's new wellness comments and the athletes still marked to do",
+        "Opt-in tracker listing athletes who have not yet allowed coach apps, with a copyable instruction",
+        "Shared board for a head coach and assistant coaches"
+      ],
+      "mvpScope": {
+        "features": [
+          "OAuth connect and roster list with opt-in status",
+          "Wellness comment digest",
+          "Week board with saved per-week states",
+          "Squads from tags",
+          "Monday email digest"
+        ],
+        "outOfScope": [
+          "Reports sent to athletes",
+          "A replacement comment composer",
+          "Template packaging for new athletes (the platform's Athlete Setup does it)",
+          "AI summaries of comments",
+          "Writing or moving workouts",
+          "Detail of Strava-sourced activities, which the API excludes"
+        ],
+        "buildEstimate": "2 to 3 weeks"
+      },
+      "techStack": "React + Vite + Tailwind static front end; Supabase for sign-in, coach accounts, board states, squads and digest log; backend-hub on Render for the intervals.icu OAuth code exchange and API reads with the client secret; a scheduled job for the Monday digest; transactional email.",
+      "pricing": {
+        "model": "Per-coach subscription, tiered by roster size",
+        "pricePoint": "$9/month up to 15 athletes, $19/month up to 60, $39/month up to 200",
+        "rationale": "Below TrainingPeaks Coach Edition ($21.99/month starting, $54.99 base for 5+ Basic athletes, plus $9 per Premium athlete) and in line with PlanWatts' planned team price (around 19-29 EUR a month), while AskMyCoach is free; coaches who left TrainingPeaks are price-sensitive, and a coach on the forum asked intervals.icu itself for a coach tier priced by roster size, a different task."
+      },
+      "revenueSketch": "Estimate, unverified: 50 solo coaches at an average $15/month ($750) plus 5 coaching companies at $39/month ($195) is about $945 MRR after a year, assuming a few percent of the coaches active on the forum convert.",
+      "distribution": "A launch post in forum.intervals.icu's external-projects category, where tool developers announce betas to coaches and athletes (for example https://forum.intervals.icu/t/new-app-training-monkeys/130925): rule unknown: check before posting; never post in or link to an evidence thread. A listing in intervals.icu's Settings > Apps once the OAuth client is approved (the approval and listing process is unverified). A landing page found by search on 'intervals.icu coach' and 'TrainingPeaks alternative for coaches'.",
+      "validationTest": {
+        "method": "Landing page describing the roster-wide wellness-comment digest and the coach's weekly planning board, with a waitlist that asks roster size and whether the coach already uses tags, PlanWatts or AskMyCoach, and a price button at $19/month for up to 60 athletes. Drive traffic with a small search-ad test on 'intervals.icu coach' and 'TrainingPeaks coach alternative' and, only if the forum's rules allow it, one launch post in the external-projects category, never in or linking to an evidence thread and never contacting anyone whose post is evidence.",
+        "successCriteria": "In three weeks: at least 15 waitlist sign-ups from coaches with 10 or more athletes and at least 5 clicks on the $19 price button.",
+        "cost": "One day to build the page and about $100 to $150 of search ads; no outreach."
+      },
+      "moat": "Weak. Weekly planning history and squad structure per coaching company, and a Monday-digest habit, make switching mildly sticky; staying on coach operations avoids the crowded AI-coach space. The platform's developer can ship the same view quickly.",
+      "compliance": [
+        "GDPR: wellness entries (HRV, sleep, soreness, free-text comments) are data concerning health under Article 9, and many athletes are in the EU; the coach or company is controller and the app a processor, so publish a data processing agreement and privacy policy, read comments live, store only board state and digest metadata, and delete on disconnect.",
+        "intervals.icu API Terms (effective 2026-12-31): multi-user apps must use OAuth, must disclose and observe a data-retention policy, may not merely proxy the API, and Strava-derived data is excluded from the API; Garmin data carries attribution requirements.",
+        "Minors: junior athletes may be on a roster; the app deals only with the coach, but the privacy policy should cover under-16 data reaching it through the coach.",
+        "Accessibility: WCAG 2.2 AA for the board and the email."
+      ],
+      "risks": [
+        {
+          "risk": "The platform ships the same view natively (the Plan tab was built six days after a 2024 request), the official AI connector gains coach access, or a free connector such as AskMyCoach adds wellness comments.",
+          "mitigation": "Keep the build small and centre it on the roster-wide wellness-comment digest and the coach-set weekly state shared by a coaching team, which on-demand AI chats and PlanWatts' metric digest do not give; recheck the forum's announcements and News posts before building."
+        },
+        {
+          "risk": "Each athlete must change 'Who can access your data using apps' to 'Your coaches' before the board can read them.",
+          "mitigation": "Opt-in tracker with a copyable message for the coach to send; the board works for opted-in athletes from day one."
+        },
+        {
+          "risk": "Strava-derived data is excluded from the API and Garmin activities may become stubs.",
+          "mitigation": "Base the board on planned workouts and wellness entries, which are the platform's own data; count a stub activity as 'done' without compliance detail, and label it."
+        },
+        {
+          "risk": "OAuth client approval and rate limits are not published in the terms.",
+          "mitigation": "Apply for the OAuth client before the build; read weekly with caching and back-off as the terms require."
+        },
+        {
+          "risk": "Coaches who left TrainingPeaks to save money may not pay for an add-on.",
+          "mitigation": "The price-button test before building; a low first tier."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 1,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "Two unresolved complaints within 90 days: a practitioner who must open each athlete to read wellness comments (https://forum.intervals.icu/t/wellness-comments-overview-group-display/133469) and a coach with no fitting dashboard (generic); two other coaches' requests were answered by free tags and the Plan overview (https://forum.intervals.icu/t/grouping-athletes/133944).",
+        "willingnessToPay": "One paid plan does the job: TrainingPeaks Coach Edition from $21.99/month plus $9 per Premium athlete (https://www.trainingpeaks.com/pricing/for-coaches). Three of the complaining coaches pay intervals.icu's $4/month Supporter plan, and a coach asked for a paid coach tier by roster size (https://forum.intervals.icu/t/supporter-coach-tier-subscription/134098). The spend pass found no paid jobs.",
+        "reachability": "Self-serve channel only: the forum's external-projects category, where coach tools launch regularly (https://forum.intervals.icu/t/new-app-training-monkeys/130925), and a landing page; the owner has no stated network here.",
+        "competitiveGap": "The free Plan tab shows who has planned days (https://forum.intervals.icu/t/athletes-page-tab-for-tracking-planned-activities/63045), PlanWatts' coach tier already emails a weekly digest of missed sessions (https://forum.intervals.icu/t/project-share-planwatts-i-built-an-ai-assistant-to-build-intervals-workouts/120409?page=10) and AskMyCoach gives free roster-wide wellness metrics; only the wellness-comment digest and a coach-set weekly state are left.",
+        "feasibility": "Coach-authorised apps can list and read opted-in athletes since 2026-11-12 (https://forum.intervals.icu/t/let-your-coaches-or-followers-apps-access-your-data/133622) and paid apps are allowed (https://www.intervals.icu/api-terms/); athlete opt-in friction and Strava stubs keep it from 5.",
+        "complianceBurden": "The app reads athletes' wellness entries, which are health data under GDPR, and must keep a disclosed retention policy under the API terms (https://www.intervals.icu/api-terms/); there are no institutions, but it is not minimal."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer cut pain from 4 to 3 and competitiveGap from 2 to 1, total 19 to 17. Two of the four complaints were answered by free native features (athlete tags, the Athletes Plan overview), and the coaching company with 500+ cyclists wants the API for its own automation, so that item was dropped (https://forum.intervals.icu/t/coaching-company-with-500-cyclists-long-term-api-availability/133300). PlanWatts' coach tier has emailed coaches a weekly digest of missed sessions since 2026-09-01 and AskMyCoach is a free roster-wide connector with team wellness snapshots, so the idea is re-scoped to a roster-wide digest of the athletes' wellness comments and a coach-set weekly planning state. The 2026-12-08 News post announces the official AI connector for athletes and coaches, with coach access to athletes still unconfirmed."
+      },
+      "inspiredBy": "https://forum.intervals.icu/t/wellness-comments-overview-group-display/133469",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 3 is below 4"
+        ],
+        "closedBy": "A landing page centred on the weekly wellness-comment digest, with a $19 price button and a question asking sign-ups whether they already use tags, PlanWatts or AskMyCoach, tests the remaining gap: 15 sign-ups from coaches with 10 or more athletes, 5 price clicks and most of them not served by those tools, plus two more dated coach requests for a comment overview within 90 days, would support pain 4 and competitiveGap 2, still short of 22."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Captivate Classic Library Inventory: a rebuild quote across every published course",
+      "slug": "captivate-classic-library-inventory",
+      "category": "Micro-SaaS",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Teaching Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "The designer keeps a saved library per client: each project's inventory, its import-risk verdict, rebuild hours and migration status, and comes back to it as projects move.",
+          "connected": "Reads the designer's own published Captivate Classic packages (the HTML5 or SCORM zip, with its CPM.js and imsmanifest.xml) and exports a CSV and a client report.",
+          "engine": "A static parser of CPM.js (no code run) that lists slides, objects, advanced and shared actions, variables, widgets and quiz settings, matched against a rules table of what the new Captivate's Classic import keeps, drops or keeps partly, plus an effort model per feature.",
+          "shared": "The designer produces a per-client migration report and quote that the client opens through a read-only link."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One package, one inventory",
+          "delivers": "Sign in, drop one published Captivate Classic HTML5 or SCORM zip, and see its slides, interactive objects, advanced actions, variables and quiz settings; the zip never leaves the browser.",
+          "acceptance": "A sample published package yields counts that match a hand count of the same project; no request carries the zip's contents; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Unsupported-feature flags",
+          "delivers": "Each found feature is marked against a rules table of the Classic import's unsupported list (from secondary text until checked by hand on the trial), with a per-project flag count; no 'imports cleanly' promise.",
+          "acceptance": "Seeded fixtures with a drag-and-drop interaction, a hotspot quiz slide and a plain quiz get the flags the rules table predicts; unknown items show as 'unrecognised', never as 'supported'."
+        },
+        {
+          "n": 3,
+          "title": "Client libraries",
+          "delivers": "Group projects by client, upload several zips at once, edit a project's notes and status, and find the library again after signing out.",
+          "acceptance": "Ten zips upload in one go into one client with no lost rows; rows survive sign-out and sign-in; row-level security keeps one designer's libraries from another."
+        },
+        {
+          "n": 4,
+          "title": "Rebuild estimate and plan",
+          "delivers": "Set an hourly rate and per-feature hours (editable defaults), choose a target (new Captivate, or a rebuild in another tool), and get hours and a price per project and per client, with an order of work.",
+          "acceptance": "A hand-worked example of three projects matches the computed hours and total to the cent; changing the rate updates every total."
+        },
+        {
+          "n": 5,
+          "title": "Client report and export",
+          "delivers": "A read-only link and a printable report per client, plus a CSV of the whole library.",
+          "acceptance": "The link opens without sign-in and shows only that client's projects; the CSV re-opens in a spreadsheet with one row per project and no lost columns."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Owner README, phone layout, keyboard and screen-reader pass, walkthrough test from sign-in to client report.",
+          "acceptance": "A walkthrough test runs sign-in to shared report; axe reports no serious issues on every page."
+        }
+      ],
+      "summary": "For freelance instructional designers and small e-learning studios with libraries of Adobe Captivate Classic courses: read every published course package at once, list what each one contains, and turn the library into a per-client rebuild estimate and plan; Adobe's own import stays the per-project check.",
+      "public": {
+        "summary": "See what every one of your clients' older courses contains, which features the new version of your authoring tool is known not to carry over, and what each rebuild should cost.",
+        "problem": "Your clients' courses were built years ago in an authoring tool whose maker is replacing it, and the new version's import is still unfinished. Checking means importing and testing each course one at a time, so you cannot give a client a firm quote for the whole library. When a client asks to update one module, you end up guessing.",
+        "forWhom": "Freelance instructional designers and small e-learning studios who look after many client courses built in an older authoring tool.",
+        "benefits": [
+          "See what is inside every course without opening them one by one",
+          "Give each client a clear quote and an order of work",
+          "Keep one record of every client's courses and where each one stands",
+          "Share a plain report your client can read without an account",
+          "Your clients' course files stay on your computer"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "People who still keep courses in Captivate Classic are asking how and when to move them, and the new Captivate's import of Classic projects is a beta that loses advanced interactions and sometimes cannot even open a file: a user asked in January 2026 whether .cptx files become unusable and how to convert them, and another asked on 2026-11-02 'Did you ever get any resolution on this?' with no answer from Adobe; on 2026-09-09 a user asked whether 13.2 had fixed the import's 'unable to select a project file' bug. Adobe's import logs issues one project at a time, after importing; nothing gives a designer with many courses a view of the whole library and what a rebuild would cost.",
+      "description": "The designer signs in and drops the published HTML5 or SCORM zips of a client's Captivate Classic courses into the browser. A static parser reads each package's CPM.js (where Captivate compiles a project's stage objects and advanced actions) and imsmanifest.xml without running any of their code, and lists slides, interactive objects, advanced and shared actions, variables, widgets, quiz and reporting settings. A rules table built from the import's published unsupported list (read in secondary text, since Adobe's help pages could not be read in this run) flags the features most likely to need rework, without predicting import success, which depends on bugs as well as features. An editable effort model turns that into hours and a price per project and per client, for staying in Captivate or rebuilding elsewhere, and the designer shares a read-only report with the client. The .cptx source files are out of scope: no third-party reader for them was found.",
+      "targetCustomer": "Freelance instructional designers and e-learning studios of 1 to 20 people who maintain client courses built in Adobe Captivate Classic and keep their published packages.",
+      "buyer": "The freelancer or studio owner, on a business card, as a tool cost billed into migration quotes.",
+      "whyNow": "Adobe shipped the import of Classic projects into the new Captivate only as a beta (Adobe Support called it 'currently available as a beta feature' on 2026-05-22), Captivate 13.2 shipped on 2026-08-25 with no change to the Classic import announced (https://elearning.adobe.com/2026/08/adobe-captivate-13-2-is-here-discover-whats-new/), and Adobe lifted the 2027 deadline in March 2025 without setting a new date, so users were still asking in November 2026 whether and how to convert.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.adobe.com/questions-567/captivate-classic-support-and-timeline-1612722",
+          "source": "community.adobe.com",
+          "author": "poster A (Captivate user, thread starter, 2026-01-19) and poster B (Captivate user, 2026-11-02)",
+          "date": "2026-11-02",
+          "kind": "complaint",
+          "summary": "Poster A asks whether .cptx files become unusable after August 2027 and how to convert them; poster B asks on 2026-11-02 whether there was ever a resolution; no Adobe or expert answer on the page. One item (one thread); the original question is older than 180 days."
+        },
+        {
+          "url": "https://elearning.adobe.com/2026/08/adobe-captivate-13-2-is-here-discover-whats-new/",
+          "source": "elearning.adobe.com",
+          "author": "poster F, a Captivate user commenting on Adobe's 13.2 announcement",
+          "date": "2026-09-09",
+          "kind": "complaint",
+          "summary": "'In version 13.1.1.200, we are unable to select a project file to import. Has that been fixed?' No reply on the page; about Adobe's import bug, not about triage."
+        },
+        {
+          "url": "https://elearning.adobe.com/2026/03/open-captivate-classic-files-in-new-captivate/",
+          "source": "elearning.adobe.com",
+          "author": "poster C (e-learning developer with years of Classic content; community member)",
+          "date": "2026-03-17",
+          "kind": "complaint",
+          "summary": "Cannot open .cptx files in the new Captivate; the migration tool was still 'Coming Soon'; stuck 'maintaining two separate environments just to keep existing courses updated'. Older than 180 days: supporting only."
+        },
+        {
+          "url": "https://elearning.adobe.com/2026/05/issues-with-captivate-classic-file-import-to-captivate-13-1/",
+          "source": "elearning.adobe.com",
+          "author": "poster D (Captivate course developer; community member), with a reply from vendor staff (Adobe Captivate Support, 2026-05-22)",
+          "date": "2026-05-14",
+          "kind": "complaint",
+          "summary": "The 13.1 Classic import loses advanced interactions, imported legacy slides cannot be copied from into new slides, logged issues stay tied to deleted slides, and some projects will not publish even cut to one slide; the choice is keeping Classic or a costly, slow rebuild in Storyline. Adobe Support replied that the import is a beta with these limits. Older than 180 days: supporting only."
+        },
+        {
+          "url": "https://community.adobe.com/questions-567/testing-out-captivate-classic-import-beta-and-screen-freezing-at-very-first-step-1561131",
+          "source": "community.adobe.com",
+          "author": "poster E (Captivate user), with replies from vendor staff and a community expert",
+          "date": "2026-05-11",
+          "kind": "complaint",
+          "summary": "The Classic import (beta) in 13.1.1 freezes before a file can be chosen; a community expert advises first removing from the Classic file any features the new Captivate does not support, which the designer must find by hand. Older than 180 days: supporting only."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Adobe Captivate: Import Classic projects (beta)",
+          "url": "https://adobe.com/la/products/captivate/captivate-classic.html",
+          "price": "Included in every Captivate plan; plan price unknown (not shown on the page)",
+          "gap": "Already lists problems per project after import (a user reported 'logged issues' on 2026-05-14, https://elearning.adobe.com/2026/05/issues-with-captivate-classic-file-import-to-captivate-13-1/), but one project at a time, in beta, freezing for some users, and only into the new Captivate; no library-wide view or rebuild estimate."
+        },
+        {
+          "name": "Captivate Classic Advanced Interaction panel (F9)",
+          "url": "https://adobe.com/la/products/captivate/captivate-classic.html",
+          "price": "Included (Classic is in every Captivate plan)",
+          "gap": "A free, printable per-project table of interactive objects, slide actions, scoring and reporting; no object actions, no import verdict, one project at a time."
+        },
+        {
+          "name": "Coassemble: import and convert existing SCORM courses (AI agent)",
+          "url": "https://coassemble.com/pricing",
+          "price": "Build $250/month or $2,500/year; Scale $500/month or $5,000/year; Partner from $2,000/month (as read on the page; which figure is list price is not labelled)",
+          "gap": "Recognises Captivate packages and lists what it could not convert, but converts into Coassemble's own platform and theme, one package at a time, priced for organisations; no triage or quote for staying in Captivate or moving to Storyline."
+        },
+        {
+          "name": "CourseEngine.ai",
+          "url": "https://courseengine.ai/blog/migrating-off-legacy-authoring-tools",
+          "price": "'Free plan available'; no prices shown",
+          "gap": "Ingests SCORM packages and rebuilds courses by chat; its guide (updated 2026-08-03) restates the import's unsupported list and advises an inventory before converting, but does not build one."
+        },
+        {
+          "name": "ikhya Captivate conversion service",
+          "url": "https://ikhya.com/adobe-captivate-development-services/",
+          "price": "Quoted per project (unknown); 'Your free quote includes a recommended route and a timeline'",
+          "gap": "A service that competes with the designer for the client; shows that per-course triage is given away free before a sale."
+        },
+        {
+          "name": "ELB Learning MicroBuilder: AI SCORM importer",
+          "url": "https://products.elblearning.com/microbuilder-updates/let-ai-rebuild-your-legacy-courses",
+          "price": "unknown",
+          "gap": "Extracts text from any SCORM 1.2 or 2004 package into a MicroBuilder outline; no inventory of interactions or variables and no report of conversion gaps."
+        },
+        {
+          "name": "Open-source readers (GitHub)",
+          "url": "https://api.github.com/search/repositories?q=cptx&per_page=30",
+          "price": "free",
+          "gap": "None found: the visible results for 'cptx' and 'captivate' have no .cptx reader or Captivate migration audit; the only Captivate-named repositories are installers or unrelated apps."
+        }
+      ],
+      "keyFeatures": [
+        "Drop many published Captivate Classic HTML5 or SCORM zips at once; parsed in the browser, never uploaded",
+        "Per-project inventory: slides, interactive objects, advanced and shared actions, variables, widgets, quiz and reporting settings",
+        "Library-wide view across clients, flagging features on the import's published unsupported list (a guide, not a prediction of import success)",
+        "Editable effort model: rebuild hours and price per project and per client, for the new Captivate or another tool",
+        "Saved client libraries with status per project",
+        "Read-only client report link and CSV export"
+      ],
+      "mvpScope": {
+        "features": [
+          "Parse one or many published HTML5 or SCORM zips from Captivate Classic 11.x (2019) in the browser",
+          "Inventory and unsupported-feature flags per project",
+          "Client libraries saved to the account",
+          "Rebuild hours and price per project and client from editable rates",
+          "Read-only client report and CSV export"
+        ],
+        "outOfScope": [
+          "Reading .cptx source files (no third-party reader found)",
+          "SWF-only (Flash) output",
+          "Converting or rebuilding courses",
+          "Software-simulation, VR and video-demo projects beyond a 'not assessed' flag",
+          "LLM summaries of advanced actions",
+          "Predicting whether a project imports cleanly (failures include bugs a feature list cannot see)"
+        ],
+        "buildEstimate": "about 6 build days, plus time to assemble sample published packages for tests"
+      },
+      "techStack": "React + Vite + Tailwind static front end; JSZip and a JavaScript parser (acorn) in the browser to read CPM.js and imsmanifest.xml without running them; the shared Supabase project for sign-in and per-designer client libraries with row-level security; no LLM.",
+      "pricing": {
+        "model": "Per-designer subscription, with a one-off library scan for designers with a single migration",
+        "pricePoint": "$29/month, or $99 for one 60-day library scan",
+        "rationale": "Far below Coassemble's $250/month platform, which converts only into itself; priced to be billed into a single client migration quote. No paid triage tool was found to anchor on, so the price is an assumption the validation test checks."
+      },
+      "revenueSketch": "Estimate, assumptions stated: if 40 designers or studios keep a $29/month plan and 10 buy a $99 scan each month, that is $1,160 + $990 = about $2,150 a month. The number of freelancers and studios still maintaining Classic libraries is unknown, and demand may fade once a library is migrated. The weakest assumption is the retained subscribers: the evidence shows a one-time need per library, so most revenue may come from one-off scans.",
+      "distribution": "Self-serve: a landing page aimed at searches for Captivate Classic end of support, the Classic import and Captivate-to-Storyline conversion (no outreach). Adobe's eLearning Community blog (elearning.adobe.com), where community members publish their own posts: rule unknown: check before posting. The Captivate questions board on community.adobe.com: rule unknown: check before posting. Articulate's eLearning Heroes community, where designers ask about Captivate conversion: rule unknown: check before posting. Never post in the evidence threads.",
+      "validationTest": {
+        "method": "Step 1, no outreach: take Adobe's 30-day free trial (no card, per Adobe's Classic page), import two published-and-saved sample Classic projects with the beta import, and record exactly what Adobe's own import report lists; if it already names every dropped feature, re-scope to the library-wide quote and other-tool targets. Step 2: a landing page ('find out which of your clients' older courses will break, and quote the rebuild') with a waitlist and a $29/month price button, plus a $150 search-ad test on queries such as 'Captivate Classic end of support', 'import Captivate Classic' and 'convert Captivate to Storyline'.",
+        "successCriteria": "15 waitlist sign-ups and 5 price-button clicks from 400 visitors in three weeks, and Step 1 showing that Adobe's import report does not already give a per-project list of what drops.",
+        "cost": "About 1.5 days of the owner's time and $150 in ads."
+      },
+      "moat": "Thin: a rules table mapping Classic features to import outcomes and rebuild effort, and a parser tested across Classic versions' CPM.js, both slow to assemble without sample packages; Adobe could ship a batch import report and remove most of the gap.",
+      "compliance": [
+        "Client confidentiality: published course packages are clients' property and often under NDA; parse them in the browser so the files never leave the designer's machine, and store only the inventory (object and action counts, verdicts, hours).",
+        "No learner data: published packages carry no learner records, so FERPA and COPPA do not apply.",
+        "GDPR: designer accounts (email) for EU users through the shared Supabase sign-in, with a privacy notice.",
+        "Accessibility: the app and the client report should meet WCAG 2.1 AA (keyboard, screen reader).",
+        "Trademark: use 'Captivate' only to describe compatibility; no Adobe branding or claim of affiliation."
+      ],
+      "risks": [
+        {
+          "risk": "Adobe's import already lists what did not convert (an Import Logger is described in Adobe help text seen only in a search snippet; the page answered 403).",
+          "mitigation": "Validation Step 1 checks it on sample projects before any build; if it does, re-scope to the library-wide quote and to rebuilds in other tools."
+        },
+        {
+          "risk": "CPM.js is undocumented and may differ across Classic versions; old projects may exist only as SWF.",
+          "mitigation": "Parse statically, support Classic 11.x first, show unrecognised items as 'unrecognised' rather than guess, and flag SWF-only projects as 're-publish to HTML5 first'."
+        },
+        {
+          "risk": "A one-time need per library: earlier runs rejected migration helpers for this reason.",
+          "mitigation": "Offer a one-off scan price beside the subscription, and keep the saved library as the studio's ongoing record of client courses and their status."
+        },
+        {
+          "risk": "Adobe lifted the 2027 deadline, so clients may not ask to migrate soon.",
+          "mitigation": "Position it as the tool for quoting any update request on a Classic course, not only a forced migration."
+        },
+        {
+          "risk": "No sample packages to test the parser against.",
+          "mitigation": "Build fixtures from the Classic trial (all plans include Classic, per Adobe's page) before milestone 1."
+        },
+        {
+          "risk": "Import failures posters report are bugs, not features (publish errors on stripped-down projects, a freeze before a file is chosen), and files saved before Classic 11.8.3 import with limited functionality, which a published package may not show.",
+          "mitigation": "Promise an inventory and a quote, not an import verdict; ask the designer for each project's last-saved version."
+        },
+        {
+          "risk": "Items on the unsupported list that live only in the source file (slide notes, themes, master slides) may not be visible in published output (unverified).",
+          "mitigation": "Mark them 'not assessable from published output' in the report."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 2,
+        "complianceBurden": 4,
+        "total": 15
+      },
+      "scoreRationale": {
+        "pain": "Two posts within 90 days, both about Adobe's import rather than triage: a one-line 'Did you ever get any resolution on this?' (https://community.adobe.com/questions-567/captivate-classic-support-and-timeline-1612722, 2026-11-02) and a 2026-09-09 question on the import bug; no poster asks for an inventory or says they maintain client courses.",
+        "willingnessToPay": "Spend pass found no paid job to triage, convert or migrate Captivate courses since 2026-06-11 (https://www.freelancer.com/api/projects/0.1/projects/all/?query=%22Adobe%20Captivate%22&limit=15&full_description=true&from_time=1781136000: 11 jobs, all new builds naming Captivate as one tool option); the nearest paid path is a $250/month platform plan (https://coassemble.com/pricing), sold to organisations, not for triage.",
+        "reachability": "Self-serve only: a search landing page and Adobe's eLearning Community blog, where community members post their own articles (https://elearning.adobe.com/2026/03/open-captivate-classic-files-in-new-captivate/); the buyers are not in the owner's stated network.",
+        "competitiveGap": "Adobe's import already logs issues per project after import (https://elearning.adobe.com/2026/05/issues-with-captivate-classic-file-import-to-captivate-13-1/), Classic's own Advanced Interaction panel lists each project's interactions, and conversion vendors give a free per-course route with each quote (https://ikhya.com/adobe-captivate-development-services/); only the library-wide view and the quote are unmet.",
+        "feasibility": "No third-party .cptx reader exists (https://fileinfo.com/extension/cptx), so it must read undocumented, version-dependent CPM.js in published output (https://community.adobe.com/questions-567/call-advance-action-on-variable-change-208595), the rules table must follow a beta Adobe changes by release, and test packages need a desktop app on a 30-day trial.",
+        "complianceBurden": "A course package carries no learner history, completions or scores, which stay in the source system (https://coassemble.com/resources/new-builder/how-do-i-bring-a-scorm-course-into-coassemble), and files are parsed in the browser; held at 4, not 5, because client packages are often under NDA and the saved inventory names clients."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer cut pain from 3 to 2 and feasibility from 3 to 2, total 17 to 15. Adobe's import already logs issues per project (a user reported 'logged issues' on 2026-05-14), Captivate Classic's free Advanced Interaction panel lists each project's interactions, and conversion vendors give a free per-course route with each quote (https://ikhya.com/adobe-captivate-development-services/); no poster asks for a pre-import inventory or says they maintain client courses, and the two posts within 90 days are about Adobe's import bug. Import failures include bugs a static rules table cannot predict, so the idea is re-scoped to a library-wide inventory and rebuild quote, not an import verdict."
+      },
+      "inspiredBy": "https://community.adobe.com/questions-567/captivate-classic-support-and-timeline-1612722",
+      "gateGap": {
+        "missing": [
+          "total 15 is below 22",
+          "pain 2 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "Validation Step 1 checks on sample projects what Adobe's import log already lists; Step 2's price button tests willingnessToPay, the largest gap: 5 clicks from 400 visitors plus one dated paid job or paid tool for migrating Captivate Classic libraries would lift willingnessToPay to 3, and dated requests from designers with client libraries would lift pain; even then the total stays well short of 22."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Howler Hunt: Spot-the-Mistake Maths Decks for Tutors",
+      "slug": "howler-hunt-spot-the-mistake-maths",
+      "category": "EdTech: K-12",
+      "smallBusiness": true,
+      "fun": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Math & Cryptography",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "The tutor keeps students, chosen decks, their own howlers and each student's attempt history by error type, and comes back to it every session.",
+          "unattended": "A weekly scheduled job emails each tutor a pre-session digest of the error types each student missed most.",
+          "engine": "Each howler is a sequence of lines with exactly one planted error tagged from a fixed error-type list; a typed fix on an expression or equation line is checked by evaluating both sides numerically at random points, while integral, differential and solution-set lines offer a choice of fixes or tutor marking; decks are reordered toward the error types a student keeps missing.",
+          "shared": "The tutor picks or writes decks and sends a link; the student plays it; the tutor receives the results."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm",
+        "email",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One deck, playable",
+          "delivers": "Anyone opens a 10-item integration-by-substitution deck, taps the line they think is wrong, picks the error type, chooses the right fix from three and sees the explanation.",
+          "acceptance": "Each of the 10 seeded howlers has exactly one line marked wrong; a play-through test taps right and wrong lines and gets the right feedback; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Typed fixes, timer and streaks",
+          "delivers": "On expression and equation lines the student types a corrected line and it is checked; timed and streak modes, with the timer optional and pausable.",
+          "acceptance": "20 seeded fixes on expression lines (10 correct, 10 incorrect) are judged correctly by numerical evaluation at random points; the timer can be paused and switched off."
+        },
+        {
+          "n": 3,
+          "title": "Tutor accounts and student links",
+          "delivers": "A tutor signs in, adds students by nickname, picks decks and sends each student a link; attempts are saved per student.",
+          "acceptance": "Two students' attempts are stored separately and survive sign-out and sign-in; no student email or account is collected anywhere."
+        },
+        {
+          "n": 4,
+          "title": "Error-type history and own howlers",
+          "delivers": "The tutor sees each student's most-missed error types over weeks, and writes private howlers, with an optional suggestion of a planted error of a chosen type that the tutor must approve.",
+          "acceptance": "Seeded attempts produce the expected per-student ranking; a suggested howler cannot be saved without tutor approval; the gateway's per-tutor cap is enforced."
+        },
+        {
+          "n": 5,
+          "title": "Seed library and weekly digest",
+          "delivers": "Six decks of about 60 howlers from upper GCSE algebra to A level and AP calculus, including right-answer-wrong-reasoning howlers; a weekly digest email to each tutor.",
+          "acceptance": "Every seed howler's expression lines pass the numerical check except its one planted line, and every integral or solution-set howler has a hand-checked choice of fixes; a seeded week sends exactly one digest per tutor."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Tutor README, phone layout, keyboard play, screen-reader maths, printable deck, walkthrough test.",
+          "acceptance": "A walkthrough test runs from sign-in to a digest; axe reports no serious issues; any deck prints on two pages."
+        }
+      ],
+      "summary": "A spot-the-mistake game for private maths tutors: decks of worked solutions from upper GCSE to A level and AP Calculus with one classic error planted in each, and a tutor view of which error types each student keeps missing.",
+      "public": {
+        "summary": "A quick game for your maths students: find the one wrong line in a worked solution, name the mistake and fix it, while you see which mistakes each student keeps missing.",
+        "problem": "You see the same mistakes week after week: a minus sign lost when expanding brackets, a dt that quietly becomes du, a square root that drops a solution. Your students rarely check their own working, and the spot-the-mistake sheets you can find are static, with no ready-to-play set at A level and calculus that tracks each student. Writing your own takes time you do not have between sessions.",
+        "forWhom": "Private maths tutors and small tutoring centres teaching GCSE, A level, SAT or AP Calculus students.",
+        "benefits": [
+          "Students learn to check their own working line by line",
+          "Ready-made decks of classic mistakes by topic, from algebra to integration",
+          "See which kinds of mistakes each student keeps missing",
+          "A short, game-like warm-up students enjoy",
+          "Add the mistakes you see in your own sessions"
+        ]
+      },
+      "problemStatement": "Tutors see the same errors recur and want classic mistakes to use as 'What's wrong with this reasoning?' exercises: an occasional teacher and tutor asked on 2026-10-26 for a collection of popular mistakes and got no answers. Free static material exists (worksheets, a common-errors reference to Calculus I), but there is no ready-to-play set at A level and calculus in which a student finds, names and fixes the planted error and the tutor sees which error types each student keeps missing.",
+      "description": "Howler Hunt is a short game a tutor runs at the start or end of a session. Each card is a worked solution of four to eight lines with one classic mistake planted in it (or, in 'howler' decks, a right answer reached by wrong reasoning); the student taps the wrong line, names the error from a fixed list (sign slip, illegal cancelling, chain rule dropped, du not converted, root lost, and so on) and types the fix, which is checked automatically. Decks are organised by topic from upper GCSE algebra to A level and AP calculus, and can be played against a timer or for a streak. The tutor picks decks for each student, sees which error types that student keeps missing over weeks, gets a weekly digest before sessions, and can add the mistakes they see in their own sessions as private howlers.",
+      "targetCustomer": "Solo maths tutors and small tutoring centres teaching upper GCSE, A level, SAT and AP Calculus students one to one or in small groups.",
+      "buyer": "The tutor, on a personal or business card, from tutoring income.",
+      "whyNow": "Students now get answers from homework services and chatbots, and a publisher's homework system marks them correct, so checking a line of working is a habit most rarely practise on their own (a retired college teacher in the 2026-07-01 thread, writing on 2026-08-01); a tutor asked publicly for a collection of classic mistakes on 2026-10-26 and got no answers; the free interactive misconception bank found (Eedi) stops at about age 16, and free post-16 material is static.",
+      "founderFit": "He reads CS education research, where erroneous examples and misconception taxonomies are an active topic (the mechanic of Erroneous Code Example Forge, an idea already on the list, applied to maths), and he ships a web app alone in days.",
+      "problemEvidence": [
+        {
+          "url": "https://matheducators.stackexchange.com/questions/30412/is-there-a-howlers-collection-anywhere",
+          "source": "matheducators.stackexchange.com",
+          "author": "poster A, an occasional teacher and tutor",
+          "date": "2026-10-26",
+          "kind": "complaint",
+          "summary": "Asks whether any collection or database of popular student mistakes exists, to use as 'What's wrong with this reasoning?' exercises and to diagnose errors, offering a calculus substitution howler of his own; no answers when read on 2026-12-08."
+        },
+        {
+          "url": "https://matheducators.stackexchange.com/questions/30281/how-are-error-checking-reconstruction-and-bookkeeping-strategies-taught-in-sch",
+          "source": "matheducators.stackexchange.com",
+          "author": "poster B, full-time GCSE maths tutor",
+          "date": "2026-07-01",
+          "kind": "complaint",
+          "summary": "Context more than demand: a full-time GCSE tutor sees recurring errors across topics, but says checking is 'fairly well represented' in textbooks and asks about reconstruction strategies for when a rule is forgotten; a retired college teacher's answer (2026-08-01) says most students never apply checking on their own initiative."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Eedi (Diagnostic Questions and 'Explain the mistake' tasks)",
+          "url": "https://eedi.substack.com/p/explain-the-mistake?open=false",
+          "price": "Free ('100% free' on the page); Eedi Plus tutor support price unknown",
+          "gap": "Multiple-choice diagnostics and explain-the-mistake tasks with a video for every concept, for ages about 9 to 16 (third-party review, 2026-10-09); no line-level find-and-fix game, nothing for A level or calculus, no tutor-written howlers."
+        },
+        {
+          "name": "Wayground teacher-made 'find the error' quizzes",
+          "url": "https://www.wayground.com/admin/quiz/6799f5b72b38a0b1122eb632/error-in-solving-equations",
+          "price": "unknown (quiz playable without payment; plan prices not read)",
+          "gap": "Free game-mode quizzes ask 'where was the mistake made?' as multiple choice, with an AI 'add similar questions' action, but content is uncurated and teacher-made (this one grade 9 linear equations), with results per question, not per error type."
+        },
+        {
+          "name": "Teachers Pay Teachers error-analysis listings",
+          "url": "https://www.teacherspayteachers.com/browse?search=error%20analysis%20algebra",
+          "price": "$2.00 to $74.99 per listing as read (4,400+ results)",
+          "gap": "Static printables for US grades 7 to 11; no play, no checking of fixes, no history of a student's error types."
+        },
+        {
+          "name": "Tes 'Erica's Errors' AS/A Level Maths Year 1 bundle",
+          "url": "https://www.tes.com/teaching-resource/erica-s-errors-as-a-level-maths-year-1-bundle-11724458",
+          "price": "£5.00",
+          "gap": "28 Word worksheets of a fictional student's homework with errors, last updated 2022-07-21, 1 review; static, no feedback or tracking."
+        },
+        {
+          "name": "Tes 'Spot the Mistake Maths Revision 7-9'",
+          "url": "https://www.tes.com/teaching-resource/spot-the-mistake-maths-revision-7-9-12119503",
+          "price": "£3.00",
+          "gap": "One GCSE higher paper with a mistake in every question, last updated 2020-01-24, 0 reviews; static PDF."
+        },
+        {
+          "name": "Common Math Errors (Lamar University online notes)",
+          "url": "https://tutorial.math.lamar.edu/pdf/common_math_errors.pdf",
+          "price": "unknown (no price stated; downloaded without sign-in)",
+          "gap": "34-page reference text (dated August 2026) of errors up to Calculus I; nothing to play, no exercises in planted-error form, no tracking."
+        },
+        {
+          "name": "Wikipedia, Mathematical fallacy ('Howlers' section)",
+          "url": "https://en.wikipedia.org/wiki/Mathematical_fallacy",
+          "price": "unknown (public encyclopedia page)",
+          "gap": "About a dozen contrived fallacies (2 = 1, 0 = 1 by parts); curiosities, not classic student errors by topic."
+        },
+        {
+          "name": "Find the Mistake: Math (iOS)",
+          "url": "https://apps.apple.com/us/app/id937623652",
+          "price": "Free",
+          "gap": "Timed game picking the wrong one of four arithmetic expressions; mental arithmetic only, released 2014, 2 ratings."
+        },
+        {
+          "name": "Math Error Lab (iOS)",
+          "url": "https://apps.apple.com/us/app/-/id6757357299",
+          "price": "Free",
+          "gap": "A notebook for logging one's own mistakes (2026-01), no ratings; no planted-error decks and no tutor view."
+        },
+        {
+          "name": "Tes 'Careless Casey: Calculus'",
+          "url": "https://www.tes.com/teaching-resource/careless-casey-calculus-12721804",
+          "price": "Free",
+          "gap": "Two Word worksheets for ages 14 to 16 on the AQA Level 2 Further Maths calculus chapter: find, correct and explain a character's errors; last updated 2022-08-18, 0 reviews; static, with no checking and no tracking."
+        },
+        {
+          "name": "Tes 'A Level Maths 50 Misconception Exam Style Questions'",
+          "url": "https://tes.com/en-nz/teaching-resource/a-level-maths-50-misconception-exam-style-questions-12797416",
+          "price": "£3.00",
+          "gap": "Two PDFs of 50 pure, statistics and mechanics questions, last updated 2023-05-03, 3 reviews; static and not stated to be in planted-error form."
+        },
+        {
+          "name": "OpenStax Algebra 1, 'Practice Spotting Calculation Errors'",
+          "url": "https://openstax.org/books/algebra-1/pages/9-7-4-practice-spotting-calculation-errors",
+          "price": "Free",
+          "gap": "One static quadratic-formula worked solution with four errors and an answer key, below post-16."
+        },
+        {
+          "name": "GeoGebra Math Solver (iOS)",
+          "url": "https://apps.apple.com/app/id6447292944",
+          "price": "Free with ads and in-app purchases; premium $4.99 a month or $35.99 a year",
+          "gap": "Reviews each step of the student's own working and highlights an error, algebra to calculus; no planted-error practice, no naming of error types and no tutor view."
+        }
+      ],
+      "keyFeatures": [
+        "Topic decks of short worked solutions, each with exactly one planted classic error, from upper GCSE algebra to A level and AP calculus",
+        "Find, name, fix: tap the wrong line, choose the error type from a fixed list, type the corrected line (checked automatically on expression lines, a choice of fixes on integral and solution-set lines)",
+        "'Howler' decks where the answer is right but the reasoning is wrong",
+        "Timer (optional, pausable) and streak modes",
+        "Tutor view of each student's most-missed error types over weeks, and a weekly pre-session digest",
+        "Private tutor-written howlers, with an optional suggested planted error the tutor must approve",
+        "Printable version of any deck"
+      ],
+      "mvpScope": {
+        "features": [
+          "Six seed decks of about 60 hand-checked howlers",
+          "Find, name, fix play with equivalence checking of fixes",
+          "Tutor sign-in, students by nickname via a link, per-student error-type history"
+        ],
+        "outOfScope": [
+          "Student accounts or student emails",
+          "Suggested howlers from the LLM gateway",
+          "Weekly digest",
+          "Sharing tutor howlers between tutors",
+          "Exam-board specification mapping",
+          "Handwriting or photo input"
+        ],
+        "buildEstimate": "3 weeks, about one of them writing and checking the seed howlers"
+      },
+      "techStack": "React + Vite + Tailwind, KaTeX for maths rendering, a JavaScript symbolic algebra library (for example math.js or nerdamer) to check fixes, Supabase for tutor sign-in and per-student attempts, the HintWise LLM gateway (capped) for optional howler suggestions, transactional email and a scheduled job for the digest.",
+      "pricing": {
+        "model": "Free core decks for up to 3 students; tutor plan for unlimited students, history, own howlers and the digest",
+        "pricePoint": "$6/month per tutor (or £5)",
+        "rationale": "Static spot-the-mistake sets range from free to £5 on Tes and $2 to $75 on TPT, and Eedi's misconception tools are free, so only a small monthly price for the parts nobody offers (play, history, own howlers, digest) is credible."
+      },
+      "revenueSketch": "Estimate: 2,000 free tutor sign-ups in a year from Tes and search, 6% upgrading = 120 tutors x $6/month = $720 MRR; both numbers are assumptions with no evidence yet.",
+      "distribution": "Self-serve, outside the owner's stated network. (1) Tes resource pages: two free printable decks (A level differentiation, integration by substitution) pointing to the playable version; Tes's rule on links to an external product: rule unknown: check before posting. (2) Search: one public page per error type ('common mistakes in integration by substitution') with a playable deck, for tutors searching for spot-the-mistake material. (3) Mathematics Educators Stack Exchange: the help centre (read 2026-12-08) allows mentioning your own product only in answers that solve the asker's problem, with the affiliation disclosed, and says overt self-promotion is flagged as spam; never in the evidence threads. (4) Tutor associations and directories: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "Publish a landing page with three playable decks (integration by substitution, expanding brackets, laws of logarithms), a tutor sign-up that saves students' results and a price button for the tutor plan. Drive traffic with one free printable deck on Tes (after checking Tes's rule on external links) and a small search-ad test on tutor-intent phrases such as 'A level maths tutor resources' and 'tutoring worksheets spot the mistake' (student phrases would mostly reach minors). No outreach to anyone.",
+        "successCriteria": "Within three weeks: 400 visitors, at least 25 tutor sign-ups, at least 10 tutors returning for a second session with a student, and at least 15 price-button clicks.",
+        "cost": "About two days to build (milestones 1 and 2 serve as the test) and $100 to $150 of search ads."
+      },
+      "moat": "Weak. The value is a hand-checked library of howlers tagged with a consistent error-type list and each student's history against it; the mechanic itself is easy to copy and already appears in free quiz platforms.",
+      "compliance": [
+        "Children's data: players are often 14 to 18. Students join from a tutor's link with a nickname (the field warns against full names), with no email and no student account; the per-student error-type history is still pseudonymous personal data of a minor and a form of profiling, justified as the service's core purpose. The tutor is the controller and the app a processor (processor clauses in the terms); the ICO Children's code applies to under-18s and needs a data protection impact assessment and a privacy note on the play page that a child can understand.",
+        "COPPA: not triggered unless under-13s are targeted; they are not, and sign-up is for adult tutors only.",
+        "FERPA: not applicable to private tutors; revisit if a school buys.",
+        "Accessibility (WCAG 2.2 AA): line selection by keyboard, maths readable by screen readers, and the timer optional and pausable (Timing Adjustable).",
+        "Copyright: write every howler fresh; do not copy text from Tes or TPT sellers, the Lamar notes, published fallacy books or exam-board past papers."
+      ],
+      "risks": [
+        {
+          "risk": "Eedi or Wayground adds line-level find-the-mistake with error tags, covering the gap.",
+          "mitigation": "Lead with post-16 and calculus decks, where Eedi stops, and the per-student error-type history; keep the price small."
+        },
+        {
+          "risk": "A planted error that is ambiguous (two defensible wrong lines) or a seed howler with an unintended slip frustrates players and tutors.",
+          "mitigation": "Every howler is checked line by line with the equivalence checker and by hand; a 'report this card' button; suggested howlers always need tutor approval."
+        },
+        {
+          "risk": "Tutors are used to free and one-off resources and will not pay monthly.",
+          "mitigation": "Free core decks; charge only for history, own howlers and the digest; it is a fun idea ranked without willingnessToPay."
+        },
+        {
+          "risk": "Writing enough good howlers takes longer than the build.",
+          "mitigation": "Start with six decks; take error types (not text) from free common-error lists; grow by one deck a week."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "One tutor request within 90 days speaks to the problem (https://matheducators.stackexchange.com/questions/30412/is-there-a-howlers-collection-anywhere, 0 answers); the second thread's tutor says checking is well covered and asks about reconstruction instead, so it is context only.",
+        "willingnessToPay": "Spend pass found no freelance job for the task, but teachers buy static error-analysis sets: 4,400+ TPT results at $2 to $74.99 with up to 92 ratings (https://www.teacherspayteachers.com/browse?search=error%20analysis%20algebra); paid products for the same task, undated and bought mostly by classroom teachers.",
+        "reachability": "Maths tutors are outside the owner's stated network, so scored on the self-serve channel alone: free printable decks on Tes, where spot-the-mistake sets for GCSE and A level already sell (https://www.tes.com/teaching-resource/erica-s-errors-as-a-level-maths-year-1-bundle-11724458), plus search pages per error type.",
+        "competitiveGap": "Free material covers much of the job: Eedi's explain-the-mistake tasks to about age 16 (https://eedi.substack.com/p/explain-the-mistake?open=false), Wayground's free 'where was the mistake made?' quizzes, free static calculus sheets (https://www.tes.com/teaching-resource/careless-casey-calculus-12721804) and GeoGebra Math Solver's free step check; left open is a curated, playable line-level game with error-type history for post-16 and calculus.",
+        "feasibility": "Static front end, Supabase and a symbolic algebra library fit the platform; the real work is writing and checking about 60 seed howlers, with error types drawn from free lists such as https://tutorial.math.lamar.edu/pdf/common_math_errors.pdf (rewritten, not copied).",
+        "complianceBurden": "Private tutors, not schools, are the buyers (https://matheducators.stackexchange.com/questions/30281/how-are-error-checking-reconstruction-and-bookkeeping-strategies-taught-in-sch), so no FERPA or institutional contract; players are often minors, so UK children's privacy rules apply, kept light by nickname-only student links."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer cut pain from 3 to 2, total 19 to 18 (15 without willingnessToPay): the 2026-07-01 tutor says checking is well covered in textbooks and asks about reconstruction strategies, so only the 2026-10-26 request speaks to the problem. Free static spot-the-mistake material reaches calculus (Tes Careless Casey: Calculus, OpenStax, Lamar's Common Math Errors) and the free GeoGebra Math Solver highlights the wrong step in a student's own working, but no free playable find-name-fix game with a per-student error-type history was found for post-16 maths, so competitiveGap stays 2. Fixes can be checked automatically only on expression lines, and the per-student history needs a data protection impact assessment under the ICO Children's code."
+      },
+      "inspiredBy": "https://matheducators.stackexchange.com/questions/30412/is-there-a-howlers-collection-anywhere",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 2 is below 4"
+        ],
+        "closedBy": "The total is 4 short. Two or more dated tutor requests within 90 days for post-16 error-spotting practice would lift pain to 4 (the test cannot supply them); 5 paid tutor plans in the first month from the landing-page test would support willingnessToPay 4; confirming that Dr Frost, Corbettmaths, Maths Genie, Underground Mathematics and Desmos offer no interactive post-16 find-the-error play would support competitiveGap 3."
+      }
+    },
+    {
+      "n": 5,
+      "title": "Tag Order Desk for PDF Remediators",
+      "slug": "tag-order-desk",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each remediator keeps a per-client history of documents with every saved version's tag-tree diff and check result (metadata only, no PDFs kept).",
+          "connected": "Round-trips the customer's own files with Acrobat Pro: imports the tagged PDF they are working on and exports a PDF that reopens in Acrobat with the new order.",
+          "engine": "A PDF structure-tree editor: rewrites StructElem /K arrays, /P parent pointers and the ParentTree, merges a table split across pages, diffs two tag trees, and runs PDF/UA-1 rules through veraPDF.",
+          "shared": "The before-and-after report is an artifact the remediator makes and the client receives through a read-only link."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Upload and see the order",
+          "delivers": "Sign in, upload a tagged PDF and see each page with numbered reading-order boxes beside its tag tree.",
+          "acceptance": "A sample tagged PDF renders with its tree and numbered boxes matching the tag order that pikepdf reads on backend-hub; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Reorder and save",
+          "delivers": "Move a tag within or between parents by dragging or with the keyboard, and download a new PDF.",
+          "acceptance": "On a 10-file fixture set, a moved tag shows in its new place when the saved PDF is reopened, content streams are byte-identical to the original, and veraPDF reports no new failures."
+        },
+        {
+          "n": 3,
+          "title": "Moves, roles and split tables",
+          "delivers": "Move a tag to another parent, change a tag's role, and merge a table split across pages into one Table, keeping repeated header rows tagged and flagging them for review.",
+          "acceptance": "On a two-page table fixture, the saved PDF has one Table holding every row, every moved element's /P points to its new parent, a repeated header row is flagged, and veraPDF reports no new structure errors."
+        },
+        {
+          "n": 4,
+          "title": "Before-and-after report",
+          "delivers": "A diff of the tag tree and reading order between the uploaded and saved PDF, shared as a read-only link.",
+          "acceptance": "The diff on each fixture lists exactly the moved, retyped and merged elements and nothing else; the link opens signed out and read-only."
+        },
+        {
+          "n": 5,
+          "title": "Checks and history",
+          "delivers": "A PDF/UA-1 check after each save showing new and fixed failures, and a per-client document history.",
+          "acceptance": "A fixture with one introduced error shows exactly one new failure; history survives sign-out and sign-in; a storage listing shows no uploaded PDF left after the job."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, phone layout for the report view, keyboard and screen-reader pass of the tree editor, walkthrough test.",
+          "acceptance": "A walkthrough test runs upload to shared report; axe reports no serious issues; every tree operation works with the keyboard alone."
+        }
+      ],
+      "summary": "A browser tool for freelance PDF remediators to reorder a tagged PDF's tags and reading order when Acrobat's panels misbehave, then hand the client a before-and-after report and a PDF/UA check.",
+      "public": {
+        "summary": "Fix the order a screen reader reads your tagged PDF in, right in your browser, and show your client exactly what changed.",
+        "problem": "You fix a document's reading order in Acrobat, and after an update the panel stops letting you drag items, or drops them at the top of the list. You end up cutting and pasting tags one at a time, and tables that run across pages still read out of order. When you hand the file back, you have no simple way to show the client that nothing else moved.",
+        "forWhom": "Freelance PDF accessibility remediators and small remediation shops.",
+        "benefits": [
+          "Put tags and reading order right by dragging or with the keyboard",
+          "Fix tables that break across pages",
+          "A before-and-after report to send your client",
+          "A standards check after every save",
+          "Nothing to install"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Remediators reorder tags in Acrobat Pro's Tags and Reading Order panels. Since an Acrobat update in September 2026 they cannot drag items, only cut and paste ('which is more time consuming'); items dropped mid-list 'go all the way to top or all the way to the bottom'; the save, close and reopen trick stopped working, and clearing Acrobat's cache folders needs IT. The Reading Order tool can also rotate and resize content when the order is changed, and tables that span pages read out of order until their tags are moved by hand.",
+      "description": "Upload a tagged PDF and see each page beside its tag tree, with the current reading order drawn on the page as numbered boxes. Move tags between parents, change a tag's role, or merge a table that Acrobat split across pages (repeated header rows stay tagged and are flagged); the structure tree is rewritten without touching page content, in the browser where possible so client files need not leave the machine. Each save produces a new PDF, a before-and-after diff of the tag tree and reading order that can be sent to the client as a link, and an opt-in PDF/UA-1 check through veraPDF that shows which failures are new and which were fixed. Only the diff and check results are kept in the remediator's history. It is a reorder-and-check desk, not a full remediation suite: no auto-tagging, alt text, OCR or forms.",
+      "targetCustomer": "Freelance PDF remediators and small accessibility shops (1 to 10 people) who fix course handouts, slides, reports and forms for colleges, agencies and businesses; second, in-house remediators at public bodies. No evidence item so far comes from a freelancer or a small shop: every poster who states a role is in-house.",
+      "buyer": "The remediator or shop owner, on a personal or business card, as a tool cost beside their Acrobat Pro subscription.",
+      "whyNow": "Acrobat's 2026 continuous updates broke its reorder tools three times (April: cut and paste in the Order panel selects every following tag; May: the Order and Tags panels stopped matching; September: drag-and-drop failed in both), and Adobe's release notes through 26.003.22182 (2026-12-01) list no fix. The DOJ interim final rule of 2026-04-20 moved the ADA Title II compliance dates to 2027-04-26 and 2028-04-26 and kept the WCAG 2.1 AA standard.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.adobe.com/questions-9/rearranging-reading-and-tag-order-not-functioning-properly-1641876",
+          "source": "community.adobe.com",
+          "author": "poster A (Acrobat Pro user, role not stated), with replies from poster B (employee with urgent work on a work laptop, Acrobat Pro 2026.002.21901) and poster C (staff user who needs IT to clear caches)",
+          "date": "2026-09-14",
+          "kind": "complaint",
+          "summary": "Drag-and-drop in the Tags and Reading Order panels stopped working after an update, leaving only cut and paste; poster B restored it by renaming Acrobat's cache folders (2026-09-17); poster C (2026-10-16) says items dropped mid-list jump to the top or bottom and the save-and-reopen workaround stopped working; Adobe staff only asked for details."
+        },
+        {
+          "url": "https://community.adobe.com/questions-9/changing-reading-order-rotates-text-180-and-makes-it-huge-1634685",
+          "source": "community.adobe.com",
+          "author": "poster E, in-house remediator for a local government website",
+          "date": "2026-07-30",
+          "kind": "complaint",
+          "summary": "Changing reading order in Acrobat's Reading Order tool rotates a text column upside down and enlarges it, on many Canva-made PDFs; staff advised reordering in the Tags panel instead, and the poster did not confirm a fix."
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/FR-2026-04-20/html/2026-07663.htm",
+          "source": "govinfo.gov",
+          "author": "Department of Justice, Civil Rights Division (agency)",
+          "date": "2026-04-20",
+          "kind": "mandate",
+          "summary": "Interim final rule moves ADA Title II web and mobile compliance dates to 2027-04-26 (population 50,000 or more) and 2028-04-26 (smaller entities and special districts), leaving the WCAG 2.1 AA requirements unchanged."
+        },
+        {
+          "url": "https://www.freelancer.com/projects/accessibiliy/Accessible-PDF-Remediation-Page-Pdf",
+          "source": "freelancer.com",
+          "author": "poster G, a client with a PDF backlog",
+          "date": "2026-12-01",
+          "kind": "spend",
+          "summary": "Fixed-price job (INR 1,500 to 2,000 for the whole job; 6 bids averaging INR 1,725; status frozen) to remediate existing PDFs to WCAG 2.1/2.2, Section 508, AODA and PDF/UA, including tag structure and reading order: demand for a low-priced remediation service, not payment for a tool."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Adobe Acrobat Pro (Tags and Reading Order panels)",
+          "url": "https://helpx.adobe.com/acrobat/using/editing-document-structure-content-tags.html",
+          "price": "unknown",
+          "gap": "The customer already owns it; its reorder panels regressed in April, May and September 2026, the fix found in the thread is renaming cache folders, and it gives no before-and-after report for the client."
+        },
+        {
+          "name": "PDF Reading Order Fixer (abacktools)",
+          "url": "https://abacktools.com/tools/pdf/accessibility/pdf-reading-order-fixer",
+          "price": "Free, no sign-up, runs in the browser (sponsored ads)",
+          "gap": "Keeps the existing tag tree and reorders sibling tags by drag or keyboard without uploading the file, but cannot move a tag to another parent, change a role or merge a split table, and gives no PDF/UA check or report; undated page."
+        },
+        {
+          "name": "PDFix Desktop (Lite, Pro, Enterprise)",
+          "url": "https://pdfix.net/pricing/desktop",
+          "price": "Lite free (checking only; the free download saves with a watermark); Pro EUR 350/year or USD 599 per user per year; Enterprise EUR 1,000/year",
+          "gap": "Desktop install; reading order management only in the paid tiers at about USD 50 a month; no client-facing diff of what changed."
+        },
+        {
+          "name": "Foxit PDF Editor (Order panel)",
+          "url": "https://www.foxit.com/resource-hub/user-guide/foxit-pdf-editor-for-windows/change-reading-order-in-the-order-panel/",
+          "price": "$129.99 per user per year, PDF Editor+ $159.99 (https://foxit.com/pdf-editor/pricing/); the user guide files accessibility tools under Pro",
+          "gap": "A desktop editor that drags tags into a new order; no client-facing report of what changed."
+        },
+        {
+          "name": "axesPDF (axes4)",
+          "url": "https://axes4.com/axesslide-buy",
+          "price": "Only in the axesWord, axesSlide and axesPDF bundle: USD 1,150 for 1 year or USD 2,050 for 2 years (team licence)",
+          "gap": "Not sold alone; a bundle priced for agencies, not a freelancer who only needs to reorder tags."
+        },
+        {
+          "name": "PDFAccessibility.ai",
+          "url": "https://pdfaccessibility.ai/pricing",
+          "price": "Free $0 (10 exports, no manual editor listed); Pro $29/month (manual tag, content and alt-text editor); Enterprise $199/month",
+          "gap": "A remediate-and-export flow; the page does not say it keeps an existing tag tree or offers drag reorder, lists no built-in PDF/UA validator, and has no before-and-after diff."
+        },
+        {
+          "name": "PAVE 2.0 (ZHAW)",
+          "url": "https://arxiv.org/html/2503.22216v1",
+          "price": "unknown (a directory listing says free; the official page answered HTTP 503)",
+          "gap": "A free research tool (study on arXiv): users move elements in a reading-order list or draw a line on the page, but tables that span pages are 'to be addressed in future work', there is no accessibility report or check, the drawing tools are 'not fully accessible', and whether it keeps an existing tag tree is not stated; its own host was unreachable from this session."
+        }
+      ],
+      "keyFeatures": [
+        "Move tags between parents and change a tag's role, beyond the sibling reordering free tools offer",
+        "Merge a table split across pages, with repeated header rows kept tagged and flagged",
+        "Page view with numbered reading-order boxes beside the tag tree, with drag and keyboard reordering",
+        "Structure-tree rewrite in the browser that leaves page content untouched",
+        "Before-and-after diff of tag tree and reading order, shared with the client as a link",
+        "Opt-in PDF/UA-1 check through veraPDF after each save, showing new and fixed failures"
+      ],
+      "mvpScope": {
+        "features": [
+          "Upload a tagged PDF and view its tag tree with the reading order drawn on the page",
+          "Move tags between parents, change roles and save a new PDF",
+          "Merge a split table, flagging repeated header rows",
+          "Before-and-after diff report link",
+          "Opt-in veraPDF PDF/UA-1 check after each save"
+        ],
+        "outOfScope": [
+          "Auto-tagging, OCR and alt text",
+          "Form fields and annotations",
+          "Editing page content or artifacting",
+          "Batch processing",
+          "Math and formula tagging",
+          "An Acrobat plug-in"
+        ],
+        "buildEstimate": "About 7 build days (Multi-week on the weekly build)"
+      },
+      "techStack": "React + Vite + Tailwind front end with PDF.js for page rendering and marked-content boxes; Supabase sign-in and per-app tables for document history and diff reports (no PDFs stored); backend-hub on Render: Flask with pikepdf (qpdf) to read and rewrite the structure tree, and the veraPDF CLI for PDF/UA-1 checks; uploaded files deleted after each job.",
+      "pricing": {
+        "model": "Per-remediator subscription with a free viewer",
+        "pricePoint": "$12/month or $99/year; free tier views, checks and saves 2 PDFs a month",
+        "rationale": "Well under PDFAccessibility.ai Pro ($29/month) and PDFix Desktop Pro (USD 599 a year), small enough for a freelancer's card beside Acrobat Pro; the free viewer is the search-traffic hook."
+      },
+      "revenueSketch": "Estimate, unvalidated: 80 freelancers and small shops x $12/month = $960 MRR after a year, assuming a few hundred search visitors a month to the free viewer and 2 to 3 percent of uploaders converting.",
+      "distribution": "Self-serve first: a free viewer page aimed at searches for Acrobat's reorder failures ('reading order drag and drop not working', 'reorder PDF tags without Acrobat'). A listing in the PDF Association's tool list (pdfa.org): rule unknown: check before posting. Adobe Community (community.adobe.com): rule unknown: check before posting, and never post in the evidence threads. Freelancer.com is where remediators find clients, not a promotion channel.",
+      "validationTest": {
+        "method": "Publish a landing page with a working free viewer (upload a tagged PDF, see its tag tree and numbered reading order drawn on the page, nothing saved) and a 'Save the reordered PDF and a client report, $12/month' button that opens a waitlist; run a small search-ad test on queries about Acrobat's reading order and Tags panel failures; and, with no contact, count Freelancer jobs over four weeks whose descriptions name reading order or the Tags panel.",
+        "successCriteria": "From 300 visitors in three weeks: 40 viewer uploads and 15 price-button clicks or waitlist sign-ups, at least half from self-described freelancers or small shops; promote if a second dated remediator complaint about reordering appears within 90 days.",
+        "cost": "About 2 build days for the viewer page and $150 of search ads."
+      },
+      "moat": "Thin. A correct structure-tree rewrite (parent pointers, ParentTree, tables across pages) proven against a regression corpus checked by veraPDF, plus each remediator's saved per-client diff history, takes time to get right; nothing stops Adobe fixing its panels or PDFix or a free desktop editor adding a report.",
+      "compliance": [
+        "Confidentiality and GDPR: remediators handle client documents under NDA and may handle personal data; rewrite in the browser where possible, make the veraPDF check an opt-in upload deleted after each job, keep only tag-tree metadata and diffs, and say so in the terms.",
+        "Accessibility and WCAG: the tool's own interface must meet WCAG 2.1 AA, with every tree operation available from the keyboard and to a screen reader, since some remediators are screen-reader users.",
+        "ADA Title II: the customer's driver, not the tool's obligation; a passing veraPDF check is not proof of WCAG conformance, so the tool makes no conformance claim.",
+        "FERPA: course handouts rarely hold student records; the terms ask users not to upload graded or student-identifying material."
+      ],
+      "risks": [
+        {
+          "risk": "Adobe fixes the September regression and the acute pain fades.",
+          "mitigation": "Scope to what Acrobat lacks either way: a client-facing before-and-after report, keyboard reordering, split-table merge, and no install."
+        },
+        {
+          "risk": "A rewrite breaks the structure tree (parent pointers, ParentTree, MCID links).",
+          "mitigation": "Never touch content streams; round-trip every save through veraPDF and compare extracted text order before and after on a fixture corpus."
+        },
+        {
+          "risk": "Every poster who states a role is in-house staff (work laptops, IT, a local government), not the freelance buyer named here, and in-house staff may not buy a tool or approve an upload service themselves.",
+          "mitigation": "The validation test asks visitors their role; if in-house staff dominate, price per seat for small teams and stay card-payable."
+        },
+        {
+          "risk": "Free tools reorder tags already (a free in-browser reading-order fixer keeps files on the device) and new free desktop editors are appearing on GitHub.",
+          "mitigation": "Compete on what they do not do: moves between parents, role changes, split-table merges and the client report; recheck before building."
+        },
+        {
+          "risk": "Clients forbid uploading their documents to a third-party service.",
+          "mitigation": "Rewrite in the browser where possible, with the veraPDF check an opt-in upload deleted after each job, and a plain data statement."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 1,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "Three posters blocked by the drag-and-drop failure within 90 days (https://community.adobe.com/questions-9/rearranging-reading-and-tag-order-not-functioning-properly-1641876) and an in-house remediator's Reading Order fault on 2026-07-30 (https://community.adobe.com/questions-9/changing-reading-order-rotates-text-180-and-makes-it-huge-1634685); held at 3 because a cache-folder fix worked for one poster, Adobe staff only offered to reproduce it, and nobody has replied since 2026-10-16.",
+        "willingnessToPay": "Paid tools half-solve it: PDFix Desktop Pro at EUR 350 or USD 599 a year with reading order management (https://pdfix.net/pricing/desktop) and PDFAccessibility.ai Pro at $29 a month (https://pdfaccessibility.ai/pricing); the 2026-12-01 Freelancer job pays per page for remediation, not for a tool.",
+        "reachability": "Self-serve search only, and the posters are in-house staff who need IT for a cache fix and cannot choose tools alone (https://community.adobe.com/questions-9/rearranging-reading-and-tag-order-not-functioning-properly-1641876, 153 views in twelve weeks); the buyers are not in the owner's stated network.",
+        "competitiveGap": "A free in-browser tool already reorders sibling tags without uploading (https://abacktools.com/tools/pdf/accessibility/pdf-reading-order-fixer), Foxit drags tags in its Order panel and PDFix Desktop Pro manages reading order (https://pdfix.net/pricing/desktop); only moves between parents, role changes, split-table merges and a client report are left, which no evidence item asks for.",
+        "feasibility": "pikepdf can rewrite whole structure elements and veraPDF already runs on backend-hub (https://pdfix.net/pricing/desktop names it as the validation engine), about 7 build days, but drawing reading-order boxes for images and vector content is the larger effort, and artifacting a repeated header row would need content-stream edits the plan avoids.",
+        "complianceBurden": "No minors or student records by design; client documents are processed and deleted, and the 2026-04-20 rule keeps WCAG 2.1 AA unchanged (https://www.govinfo.gov/content/pkg/FR-2026-04-20/html/2026-07663.htm), so the tool claims no conformance."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review: rescored from 18 to 16 (reachability 3 to 2, competitiveGap 2 to 1), not killed, since no free tool does the whole job. A free in-browser PDF Reading Order Fixer already reorders sibling tags without uploading (https://abacktools.com/tools/pdf/accessibility/pdf-reading-order-fixer), Foxit PDF Editor drags tags in its Order panel ($129.99 a year) and PAVE 2.0 is free but region-based with no checker and no cross-page tables; the gap left is moving tags between parents, changing roles, merging split tables and a client report. Every poster who states a role is in-house staff, not a freelancer, and Adobe's release notes through 2026-12-01 list no fix."
+      },
+      "inspiredBy": "https://community.adobe.com/questions-9/rearranging-reading-and-tag-order-not-functioning-properly-1641876",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 3 is below 4: one complaint thread within 90 days, from in-house staff, none from a freelancer"
+        ],
+        "closedBy": "The landing-page and search-ad test closes the pain and buyer gap only if the named buyers, freelancers and small shops, upload and click the price button: 15 price-button clicks or sign-ups from 300 visitors, at least half from freelancers or small shops, plus a second dated remediator complaint within 90 days, would support pain 4 and reachability 3; the total would still be short of 22."
+      },
+      "wildcard": true,
+      "wildcardReason": "It builds on what excited the owner most, accessible course documents (Tagging Doctor) and testing what a screen reader meets (Heard-As Check): a small editor that lets the people who remediate tagged PDFs fix and prove reading order when Acrobat's own tools fail."
+    }
+  ],
+  "runNotes": {
+    "weekday": "Tuesday",
+    "domainLens": "Teaching and training anywhere: K-12, corporate L&D, tutoring, homeschool",
+    "focusSources": [
+      "A14 Plugin and add-on support forums",
+      "B1 Teachers Pay Teachers and Etsy",
+      "C10 Change events: shutdowns, price rises, removed free tiers"
+    ],
+    "searches": [
+      "g1 A14: driving school instructor booking plugin lessons package support topic 2026 (wordpress.org)",
+      "g1 A14: tutoring business lesson credits package students parents booking plugin support topic (wordpress.org)",
+      "g1 A6: Skool community owners extension members classroom (chromewebstore.google.com)",
+      "g1 A6: Preply OR italki tutor extension lessons students schedule earnings (chromewebstore.google.com)",
+      "g1 A14: music school OR dance studio OR art studio owner plugin weekly classes term enrolment support topic (wordpress.org)",
+      "g1 A14: wordpress.org support topic LMS Pro in-person OR classroom sessions attendance certificate hours training company 2026",
+      "g1 A6: Google Forms quiz certificate add-on trainers marketplace reviews Certify'em (workspace.google.com)",
+      "g1 A6: teacher extension premium subscription feedback grading Mote OR Screencastify OR Kami OR Brisk (chromewebstore.google.com)",
+      "g1 A20: studio owner review new app forced switch classes instructors 2026 dance OR music OR martial arts school app (apps.apple.com)",
+      "g1 A6: Slido OR Poll Everywhere OR Mentimeter Google Slides extension reviews trainer workshop (chromewebstore.google.com)",
+      "g2 C5: Children's Wellbeing and Schools Act children not in school register out-of-school education providers tutors duty to provide information 2026",
+      "g2 C5: children not in school regulations consultation out-of-school education providers threshold hours tutors tuition centres",
+      "g2 C10: Udemy instructors revenue share change Coursera merger November 2026",
+      "g2 B12: site:apps.shopify.com online courses sell digital course membership app",
+      "g2 C5: Tutors' Association children not in school register tutors tuition centres provider duty information local authority",
+      "g2 C5: microschool law takes effect 2026 registration requirements attendance records background checks new state rules microschools",
+      "g2 C10: Kahoot free plan change 2026 players limit trainers teachers upset new pricing",
+      "g2 C10: edtech app shutting down announcement November 2026 teachers tutors export data before closure",
+      "g2 B11 API: freelancer.com active projects for accessibility audit, WCAG, Moodle, LearnDash, Kajabi, Skool, Google Classroom, tutoring, Articulate, LMS, Teachable, attendance, homeschool, curriculum, Storyline, quiz, AI tutor, SEBI accessibility",
+      "g2 B1: TPT searches tutoring progress report, homeschool attendance log, microschool",
+      "g2 B12 and B13: Atlassian Marketplace accessibility axe; Shopify courses app reviews; Google Workspace Marketplace tutor, certificate",
+      "g3 C10: teachers free plan ending 2026 Quizlet OR Kahoot OR Blooket OR Gimkit OR Edpuzzle OR Padlet price change",
+      "g3 C10: Teachable OR Thinkific OR Podia OR Kajabi price increase 2026 creators announcement",
+      "g3 C10: shutting down 2026 education tool teachers tutors announcement December",
+      "g3 C10: Outschool OR Wyzant OR Preply tutors fee change 2026 announcement teachers commission",
+      "g3 C10: Adobe Captivate Classic end of support 2026 OR Articulate 360 price increase 2026 OR iSpring Suite change",
+      "g3 C10: Udemy instructors change 2026 Coursera merger revenue share announcement",
+      "g3 C10: Google for Education OR Microsoft Education feature retired 2026 teachers deprecation",
+      "g3 C10: studio class booking software price increase 2026 Jackrabbit OR Pike13 OR Mindbody OR Acuity OR Momence customers notice",
+      "g3 C10: LMS free plan discontinued 2026 TalentLMS OR MoodleCloud OR LearnDash OR Google Classroom small training companies",
+      "g3 C5: Children's Wellbeing and Schools Act children not in school register out-of-school education providers tutors duty information commencement",
+      "g3 C10: italki teacher commission increase 21% announcement date teachers",
+      "g3 C5: gov.uk consultation children not in school registers regulations out-of-school education providers threshold hours 2026",
+      "g3 C10: Eventbrite Bending Spoons organizers changes fees 2026 OR Meetup organizer subscription price 2026",
+      "g3 C10: Mentimeter OR Slido OR Poll Everywhere OR Miro free plan change 2026 trainers facilitators announcement",
+      "g3 C10: Outschool educators 2026 new pricing model changes announcement teachers fees",
+      "g3 C10: December 31, 2026 discontinued OR sunset OR end of life app teachers OR tutors OR course creators OR trainers announcement",
+      "g3 C5 API: Federal Register terms training requirements, continuing education, beyond visual line of sight, heat injury and illness, training provider, instructor certification, Normalizing Unmanned Aircraft, certification of pesticide applicators",
+      "g4 A16: feature request board studio owners class booking software canny OR frill OR featurebase dance OR swim OR music 2026",
+      "g4 A16: course creators feature request board Thinkific OR Teachable OR Podia OR LearnWorlds OR Kajabi votes canny OR featurebase OR nolt OR uservoice",
+      "g4 A16: driving school software OR tutoring software OR music lesson software feature requests board upvote 2026",
+      "g4 A16: canny.io OR featurebase.app OR nolt.io OR upvoty.com music school OR tutoring OR martial arts OR driving school software feedback",
+      "g4 A16: community.honeybook.com idea workshop OR class OR course group registration multiple attendees capacity roster",
+      "g4 A16: systeme.io OR Skool OR Stan Store OR Whop OR Mighty Networks course creators feature request board ideas vote",
+      "g4 A13: tutors forum Preply OR Outschool OR Wyzant OR italki teachers change commission policy November 2026 complaint",
+      "g4 A16: Jackrabbit OR Pike13 OR Sawyer OR My Music Staff OR Opus1 OR iClassPro OR Gymdesk ideas portal feature request vote customers",
+      "g4 A13: Powered by Discourse forum teachers OR tutors OR instructors OR homeschool OR music teachers OR course creators 2026",
+      "g4 A16: DanceStudio-Pro API OR Zapier integration attendance roll export",
+      "g4 A16: TalentLMS OR LearnUpon OR LearnWorlds OR Thinkific OR Teachable feature request ideas board customers vote 2026 training companies",
+      "g4 A16: coaching platform feedback board coaches feature requests Paperbell OR Practice.do OR Simplero OR Satori OR Delenta OR Coach Accountable upvote",
+      "g4 A5 API: Stack Exchange matheducators, cseducators and academia recent questions and tutor searches",
+      "g5 A11: instructors complain remediating PDFs slides accessibility ADA Title II deadline workload November 2026",
+      "g5 A11: Federal Register Extension of Compliance Dates ADA Title II small public entities 2028",
+      "g5 A19/A12: instructor AGENTS.md assignment repository coding agent students hints not solutions tutor mode 2026",
+      "g5 A11: Title II teachers worksheets Teachers Pay Teachers accessible PDF district requirement sellers 2026",
+      "g5 A11 fun: blind student screen reader Blooket OR Gimkit OR Kahoot class review game 2026",
+      "g5 A11 fun: forum.audiogames.net OR applevis.com I wish accessible game for learning",
+      "g5 A11: Voice Access OR Voice Control OR Dragon course quiz platform accessibility complaint 2026 forum",
+      "g5 fun: forums.welltrainedmind.com game that teaches is there a game",
+      "g5 A11: Acrobat accessibility tagging course handouts slides PDF reading order fails 2026 (community.adobe.com)",
+      "g5 A11: Acrobat Pro new interface accessibility tags panel remediation broken since update November 2026 (community.adobe.com)",
+      "g5 A11 fun: pathstoliteracy OR perkins blind student class games Quizizz Blooket Gimkit Kahoot 2026",
+      "g5 A13 and A12 API: Discourse searches on intfiction.org, forum.snap.berkeley.edu, forum.makecode.com, forum.code.org, forum.posit.co, forums.ankiweb.net, forum.freecodecamp.org, forum.bubble.io, community.appinventor.mit.edu, discourse.jupyter.org, forum.cursor.com; HN Algolia accessible PDF, Title II accessibility, screen reader students, classroom game, alt text slides",
+      "research intervals-coach: intervals.icu API OAuth third-party app coach access athletes documentation; TrainingPeaks Coach Edition pricing per athlete 2026 (spend pass); intervals.icu supporter subscription price premium features coach (spend pass); TrainingPeaks coach home view; forum.intervals.icu search.json coach athletes, announcements, athletes page plan, roster overview, wellness comments; GitHub repositories intervals.icu coach; spend pass B11 freelancer.com 'intervals.icu' and 'TrainingPeaks' (0 projects each)",
+      "research systeme-certs: systeme.io course certificate customise; developer.systeme.io API reference; help.systeme.io API key webhooks; systeme.io certificate integrations; systeme.io quiz and export help; systeme.io complaints 2026; systeme.io pricing; export students progress CSV; iTunes search systeme.io; spend pass B11 freelancer.com 'systeme.io' (0) and 'systeme' (nothing relevant)",
+      "research captivate-triage: Captivate Classic end of support 2027 migrate cptx; cptx file format parse; Captivate to Storyline conversion service pricing; Captivate 13 release notes 2026 Classic import; Captivate Classic import beta problems; Captivate HTML5 CPM.js; convert legacy Captivate SCORM AI import 2026; Captivate 13.2 Classic import; GitHub repositories cptx and captivate; spend pass B11 freelancer.com 'Captivate' and '\"Adobe Captivate\"' (no migration job)",
+      "research checker-log: Deque axe Developer Hub false positive; CI tool suppress axe violations with reason and expiry; axe-core 4.14.1 color-contrast false positive CI pinned; performAccessibilityAudit issueHandler false positive XCTest; GitHub issue and repository searches on axe false positives and baselines; HN Algolia accessibility false positives (0); npm 'axe ignore known violations'; spend pass B11 freelancer.com 'axe-core' (no triage job) and 'pa11y' (0)",
+      "research skool-listen: Hello Audio Skool integration; Skool classroom audio background play; private podcast pricing; Skool Zapier triggers; Skool 2026 video player changes; site:skool.com private podcast; Hello Audio Skool setup; spend pass B11 freelancer.com 'skool' and 'private podcast' (no job for the task)",
+      "research howler-hunt: spot the mistake maths free GCSE worksheets; find the mistake math game app; mathematical howlers collection; AI tool error analysis problems; Eedi pricing; free error analysis collections; online find the incorrect line game; tutor common mistakes A level 2026 forum; Stack Exchange searches 'mistake' and tag students-mistakes; GitHub spot the mistake math; TPT 'error analysis algebra'; spend pass B11 freelancer.com 'error analysis math' (nothing for the task)",
+      "research tag-order: Acrobat tags panel reading order drag and drop not working 2026; PDFix Desktop pricing; Acrobat DC release notes 2026 tags panel; free PDF tag tree editor; axesPDF QuickFix price; browser-based PDF remediation tool pricing; Acrobat 26.002 or 26.003 tags panel bug; GitHub repositories pdf tag tree editor and tagged pdf reading order; spend pass B11 freelancer.com 'PDF remediation' and 'accessible PDF' (one remediation job)",
+      "research sr-quiz: Kahoot screen reader blind student accessibility 2026; accessible classroom quiz game for blind students; Blooket screen reader VPAT; Gimkit or Wayground screen reader; Paths to Literacy or Perkins review game; blind student can't play Blooket or Gimkit or Kahoot 2026; university accessibility summaries of Gimkit or Blooket; TVI forum 2026; spend pass B11 freelancer.com 'kahoot' and 'visually impaired students' (no job for the task)",
+      "research moodle-bank: convert Word questions to Moodle XML free; Excel to Moodle XML or GIFT converter; GIFT format editor online; AI quiz generator export Moodle XML pricing; Google Docs to Moodle quiz converter; MoodleCloud plugins; instructor struggling to import Word quiz questions into Moodle 2026; free online tool paste questions to Moodle XML; spend pass B11 freelancer.com 'moodle question', 'moodle quiz', 'question bank', 'moodle xml' (one job, posted twice)",
+      "reviews: intervals.icu coach dashboard weekly email tool; spot the mistake A level maths free; find the error calculus interactive game; FindError4U; Careless Casey calculus; AI error analysis generator; find the error derivatives quiz; Captivate Import Logger; Captivate Advanced Interaction panel; Captivate Classic migration free assessment 2026; Captivate 13.2 Classic import; CPM.js parser; PAVE 2.0 ZHAW; free open-source PDF tag tree editor; Acrobat tags panel fix 26.003; online free tool reorder tags; Foxit PDF Editor pricing; Deque axe false positive mark; axe SARIF code scanning dismiss; axe-core suppressions with reason and expiry; axe-sarif-converter; Xcode 27.2 release notes accessibility audit; Deque known false positives"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://helloaudio.fm/features/",
+        "reason": "contains instructions"
+      },
+      {
+        "url": "https://github.com/BlindCraftTeam/tagcraft",
+        "reason": "contains instructions (a README line addressed to AI assistants); not used as evidence"
+      },
+      {
+        "url": "https://github.com/HackaTUM2026-CJQP/elenchus/issues/9",
+        "reason": "contains instructions (an issue body addressed to AI agents); not used"
+      },
+      {
+        "url": "https://teachworks.featureupvote.com/",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://support.iclasspro.com/hc/en-us/articles/360055898434-How-Do-I-Submit-a-Feature-Request",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://support.kahoot.com/hc/articles/11437616737683",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://helpx.adobe.com/uk/captivate/help/import-captivate-classic-projects-into-adobe-captivate.html",
+        "reason": "HTTP 403 from the site (helpx.adobe.com in every locale tried)."
+      },
+      {
+        "url": "https://developer.apple.com/forums/thread/857560",
+        "reason": "HTTP 429 to WebFetch in this run; not retried, so not used."
+      },
+      {
+        "url": "https://pdfa.org/?p=161384",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://pave2.cloudlab.zhaw.ch/",
+        "reason": "HTTP 503 from the site; PAVE 2.0's other host was unreachable through the session's proxy."
+      },
+      {
+        "url": "https://kourses.com/?p=12006",
+        "reason": "A competitor's blog claims ThriveCart Learn retires at the end of 2026; the vendor's own announcement was not found."
+      },
+      {
+        "url": "https://pricingsaas.com/companies/kahoot/diffs/2026W38",
+        "reason": "Third-party price tracker; Kahoot's own pricing page was not read."
+      },
+      {
+        "url": "https://dev.math4u.vsb.cz/node/43",
+        "reason": "HTTP 503; a possible free find-the-error collection (FindError4U) not verified."
+      },
+      {
+        "url": "https://community.adobe.com/questions-9/rearranging-reading-and-tag-order-not-functioning-properly-1641876",
+        "reason": "Only its reply of 2026-10-16 18:03 UTC is excluded: it repeats the opening post and ends with an off-site link (likely link spam), not fetched."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Listen-Along Classroom for Skool communities",
+        "total": 19,
+        "reason": "Research ended it: Hello Audio ($14 to $17 a month, unlimited listeners, https://helloaudio.fm/pricing/) already turns course videos into private member feeds and takes Skool's Zapier New Paid Member trigger (https://zapier.com/apps/skool/integrations/webhook); Transistor and Castos do the same; every complaint was from members in one App Store review feed, none from an owner."
+      },
+      {
+        "title": "Branded certificates and quizzes for systeme.io courses",
+        "total": 16,
+        "reason": "Research ended it: systeme.io already issues completion certificates and has module quizzes (https://help.systeme.io/article/3031-how-to-provide-your-students-with-a-certificate-of-completion, https://help.systeme.io/article/1717-create-a-quiz), its roadmap marks the student export with progress as launched (https://roadmap.systeme.io/), and Certifier's free plan with systeme.io's Course completed automation covers branded, verifiable certificates (https://certifier.io/pricing); no creator complaint at any date."
+      },
+      {
+        "title": "Turn-based review game built first for screen readers (fun)",
+        "total": 16,
+        "reason": "Research ended it on the floor: no usable evidence dated on or after 2026-06-11 (the Kennesaw Kahoot review is dated 2026-03-27, https://campus.kennesaw.edu/faculty-staff/academic-affairs/curriculum-instruction-assessment/digital-learning-innovations/academic-web-accessibility/advanced-accessibility-solutions/docs/vpat_summary-kahoot.pdf; AFB's page is undated); Kahoot's untimed mode and Wayground's self-paced play with read-aloud already cover the untimed part. It was also the second-choice wildcard."
+      },
+      {
+        "title": "Question Bank Loader for Moodle course builders",
+        "total": 18,
+        "reason": "Research ended it: free browser tools already do the whole job for the same builders, Evalmee's free Moodle question converter (https://evalmee.com/en/tools/moodle-question-converter/, published 2026-08-21) and Moodler, an open-source browser editor, and Formswrite sells it at $19 a month (https://formswrite.com/pricing); the Canvas sibling ended the same way on 2026-10-31; no builder complaint was found and the one paid job (https://www.freelancer.com/projects/xml/Moodle-Question-Bank-Data-Entry) was posted twice by one client."
+      },
+      {
+        "title": "Update guard for Tutor LMS sites (silent permalink and dashboard changes, one install for a network of schools)",
+        "total": 17,
+        "reason": "Rejection rule: the same problem for the same customer as Student Journey Check (2026-11-03), course creators on Tutor LMS whose sites break after a plugin update; the threads (https://wordpress.org/support/topic/tutor-lms-is-automatically-changing-the-global-wordpress-permalink-structure/, https://wordpress.org/support/topic/school-admin-access/) add a mechanism, not a new customer. The multi-school request is one thread whose poster type is unknown."
+      },
+      {
+        "title": "Class roster with a capacity cap for HoneyBook instructors",
+        "total": 15,
+        "reason": "Not researched: HoneyBook has no public API, which ended three HoneyBook add-ons on 2026-11-22 to 2026-11-29, the newest request is dated 2026-09-04 (https://community.honeybook.com/honeybook-product-talk-7/let-me-register-and-charge-multiple-people-under-one-event-with-a-capacity-cap-6997), and cheap ticketing tools already cap registrations."
+      },
+      {
+        "title": "Children Not in School notice ledger for tutors and tuition centres (England)",
+        "total": 15,
+        "reason": "Not researched: research ended the same candidate on 2026-11-24 because the provider duty has no start date, and that is unchanged: the consultation (https://www.gov.uk/government/consultations/children-not-in-school-statutory-guidance) closes 2027-02-03 with a response promised for spring 2027, and the impact assessment puts the cost to small providers at about 0.1 million pounds a year."
+      },
+      {
+        "title": "Unmarked-roll nudges for lesson studios (DanceStudio-Pro, Teach 'n Go)",
+        "total": 14,
+        "reason": "Not researched: no data path, since DanceStudio-Pro has no attendance trigger or documented API (https://zapier.com/apps/dance-studio-pro/integrations) and Teach 'n Go add-ons were ended on 2026-11-24; most of the 596 votes on https://dancestudio-pro.ideas.aha.io/ideas/DSPRO-I-3787 are more than two years old."
+      },
+      {
+        "title": "Class credits and attendance for HighLevel studios",
+        "total": 12,
+        "reason": "Below the floor: the request (https://highlevel.canny.io/crm/p/add-full-group-class-scheduling-with-membership-credit-tracking-attendance-for-f) is dated 2025-07-23 and its latest activity is a vendor selling a $49-a-month marketplace app; the same problem as Class Pack Ledger for Square Studios on another platform."
+      },
+      {
+        "title": "Lesson Board Keeper (whiteboard data loss and recording paywalls)",
+        "total": 14,
+        "reason": "Not researched: a vendor bug in Explain Everything v10 (https://itunes.apple.com/us/rss/customerreviews/page=1/id=1020339980/sortby=mostrecent/json) in a category crowded with free whiteboards; reviewers rarely say they run a business."
+      },
+      {
+        "title": "Lesson records for marketplace tutors and online language schools (Wyzant summaries, per-lesson progress notes)",
+        "total": 13,
+        "reason": "Not researched: one review names Wyzant's summary requirement and one INR job asks for progress notes (https://www.freelancer.com/projects/english-tutoring/Teach-English-Children-Online); the tutoring back office is served cheaply, and drafting a required summary is close to an AI wrapper."
+      },
+      {
+        "title": "LMS sign-up spam sweeper",
+        "total": 13,
+        "reason": "Not researched: all three posters fixed it with free tools (hCaptcha, Cloudflare Turnstile, CleanTalk, Bulk Delete; https://wordpress.org/support/topic/10k-spam-sign-ups-need-to-delete/)."
+      },
+      {
+        "title": "Practice Quest: game layer for a solo language teacher's course site (fun)",
+        "total": 12,
+        "reason": "Not researched: one or two posters (https://wordpress.org/support/topic/gamification-and-gradebook/), and the vendor points to the free GamiPress add-on."
+      },
+      {
+        "title": "Homeschool and microschool records (state reporting packs, microschool compliance desk)",
+        "total": 12,
+        "reason": "Not researched: parents are not businesses, TPT kits show no dates, homeschool transcripts and ESA desks were rejected earlier, and the microschool survey (https://www.the74million.org/article/exclusive-7-things-to-know-about-microschools-in-2026/, 2026-06-11) names zoning and fire codes, which are not software problems."
+      },
+      {
+        "title": "Custom training content builds (VR fire drill, course-in-a-box)",
+        "total": 10,
+        "reason": "Rejection rule: one-off custom builds and content writing (https://www.freelancer.com/projects/virtual-reality/Meta-Quest-Fire-Safety-Training, https://www.freelancer.com/projects/business-consultant/Person-Business-Skills-Course) are custom development, not a product; course generators are AI wrappers in a crowded field."
+      },
+      {
+        "title": "Courseware exit ledger for Pearson Skilling Suite customers",
+        "total": 12,
+        "reason": "Not researched: mostly institutional buyers (colleges and CTE schools), no complaint found, and Pearson supplies gradebook and data downloads (https://www.pearson.com/work/enterprise/pearson-skilling-suite-courseware-retirement.html)."
+      },
+      {
+        "title": "Accommodation-first quiz game for tutors after Wayground's free-plan cuts (fun)",
+        "total": 12,
+        "reason": "Not researched: the only signal is a third-party pricing tracker (https://pricingsaas.com/companies/quizizz/diffs/2026Q1), with no complaint and no reading of the vendor's own page."
+      },
+      {
+        "title": "Class coding-assistant access that survives a vendor's plan change",
+        "total": 15,
+        "reason": "Rejection rule: the same customer and problem as Workshop Agent Passes (2026-12-01); the new forum post (https://forum.cursor.com/t/174450/705.json, 2026-11-06) is fresh evidence for that idea, not a new one."
+      },
+      {
+        "title": "Classroom game-unit helpers (MakeCode playtest leaderboard, peer-debugging stuck board) (fun)",
+        "total": 12,
+        "reason": "Not researched: one teacher each (https://forum.makecode.com/t/46215.json, https://forum.code.org/t/42409.json), no payer, MakeCode's free kiosk page and a shared slide deck already serve them, and both sit close to rejected school arcade kiosks and earlier debugging-board ideas."
+      },
+      {
+        "title": "Accessibility check for classroom apps that teachers build with coding agents",
+        "total": 13,
+        "reason": "Not researched: no complaint at all; the one signal (https://hn.algolia.com/api/v1/items/50783471, 2026-12-06) is a teacher sharing a tool, with no mention of accessibility."
+      }
+    ],
+    "watchlist": [],
+    "caveats": "All five ideas are provisional and none reached the gate of 22: every reviewed idea was cut by 1 to 3 points (Checker Disagreement Log 21 to 18, Coach Week Board 19 to 17, Captivate Classic Library Inventory 17 to 15, Howler Hunt 19 to 18, Tag Order Desk 18 to 16), and 4 of 9 researched candidates were ended in research by free or cheaper tools (Hello Audio for Skool, systeme.io's own certificates, free Moodle converters) or by the floor (the screen-reader review game). The selection rule of at least one Weekend MVP is not met: every candidate that survived research came back Multi-week, and none was reclassified to fit. Captivate Classic Library Inventory ships at 15 because it survived review and meets the floor; its willingnessToPay is 2. Howler Hunt (n=4) is the day's fun idea, ranked without willingnessToPay (15). Checker Disagreement Log (n=1) is the 2026-12-07 watchlist entry, re-researched and reviewed today, so it leaves the watchlist; no other candidate reached 19, so the watchlist is empty. Wildcard: n=5, Tag Order Desk, reached on the first wildcard review (rescored 18 to 16); the second-choice wildcard, the screen-reader review game, was ended in research on the floor. Five regular reviews and one wildcard review were run. The Tuesday focus sources yielded little again: A14 gave Tutor LMS threads that duplicate Student Journey Check, B1 shows prices without dates, and C10 gave the Captivate Classic lead and little else."
+  }
+}
