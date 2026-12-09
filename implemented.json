@@ -728,9 +728,11 @@
         "date": "2026-10-17",
         "n": 3
       },
-      "placeholder": true,
-      "slug": "bot-ladder",
-      "notes": "In progress since 2026-12-01, day 8 of 7 (the owner extended the build to day 11), milestones 1 to 5 live (m5 released 2026-12-08); milestones 6a (viewer keys, README, docs page) and 6b (polish, practice console drops) approved and accepted, releases wait for the next day; milestone 7 (launch) next"
+      "url": "https://bot-ladder.hintwise.org",
+      "repo": "https://github.com/pisanuw/claude-built-apps/tree/main/bot-ladder",
+      "implementedOn": "2026-12-10",
+      "notes": "Vite + TypeScript page on Netlify with the platform sign-in (Supabase: Google or emailed code; schema app_bot_ladder with row level security, migrations 0001 to 0004). A tick-based strategy game on fixed maps, played by bots written in JavaScript: each bot runs in a QuickJS WebAssembly sandbox in a worker, with fuel per tick, a 16 MB heap, a stack limit and no clock, network or randomness of its own, so a match replays identically from its seed. The page runs practice matches against four house bots with a replay viewer (vision, a bot console with log lines, errors and dropped commands). The ladders run on backend-hub (mounted at /bot-ladder/) on a schedule: every entered bot plays the others and the house bots on every map and from both sides, with Elo ratings and a win rate with its interval, capped at 600 matches a UTC day; class ladders with join codes, a self-declared coding-agent ladder, and an admin panel with moderation locks. Built over nine build days (1 to 9 Dec 2026, milestones 1 to 7). Known limitations: acceptance/launch.md in pisan-labs/hintwise-workflow, among them a small game on purpose, short replay retention, and the agent track is self-declared.",
+      "publicNotes": "Bot Ladder is a tiny real-time strategy game you play by writing a JavaScript bot. Test it against house bots in your browser, watch the replay tick by tick, then save it and enter it in a ladder that plays every bot against the others and keeps a rating for each. It suits hobbyists who like to tinker and instructors who want a class ladder for their students, and a second ladder takes bots written by coding agents. A new entry waits for the ladder's next round on a small shared server, so standings do not change the moment you enter."
     }
   ]
 }
