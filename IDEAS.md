@@ -750,3 +750,8 @@
 | 2026-12-08 | Captivate Classic Library Inventory: a rebuild quote across every published course | Micro-SaaS | Multi-week | 15 | provisional |  |
 | 2026-12-08 | Howler Hunt: Spot-the-Mistake Maths Decks for Tutors | EdTech: K-12 | Multi-week | 18 | provisional |  |
 | 2026-12-08 | Tag Order Desk for PDF Remediators | Accessibility & Compliance | Multi-week | 16 | provisional, wildcard |  |
+| 2026-12-09 | Class Roster and Reminders for Square Online Events | Small Business Ops | Multi-week | 20 | provisional |  |
+| 2026-12-09 | Grader-vs-Prompt Check | EdTech: Higher Ed | Multi-week | 20 | provisional |  |
+| 2026-12-09 | Move-Out Check for Lovable Apps | Small Business Ops | Multi-week | 17 | provisional |  |
+| 2026-12-09 | AI-Grading Check Planner for PrairieLearn | EdTech: Higher Ed | Multi-week | 17 | provisional |  |
+| 2026-12-09 | Fail-First Proof for Agent-Written Tests | Developer Tool | Multi-week | 17 | provisional, wildcard |  |

@@ -832,3 +832,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-07 [doc] ideas/sources.json: C3 set to blocked after probe_sources.py --ids C3 found its probe page without the marker, matching the run log
 
 2026-12-08 [doc] Created ideas/2026-12-08.json (schemaVersion 3, 5 ideas): Checker (18, prov.), Coach (17, prov.), Captivate (15, prov.), Howler (18, prov., fun), Tag Order (16, prov., wildcard)
+
+2026-12-09 [doc] Created ideas/2026-12-09.json (schemaVersion 3, 5 ideas): Roster (20, prov.), Grader (20, prov.), Move-Out (17, prov.), AI Grading (17, prov.), Fail-First (17, prov., wildcard)

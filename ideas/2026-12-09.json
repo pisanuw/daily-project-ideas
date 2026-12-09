@@ -1,0 +1,1643 @@
+{
+  "date": "2026-12-09",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Class Roster and Reminders for Square Online Events",
+      "slug": "class-roster-and-reminders-for-square-online-events",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": true,
+        "notes": {
+          "stateful": "The owner comes back to a saved roster per class date, with each seat's attendee details, reminder history and check-in marks.",
+          "connected": "Connects to the seller's Square account with their own sign-in (OAuth) and reads Event items from the Catalog and ticket orders from Orders as they arrive.",
+          "unattended": "A scheduled job sends each class's reminder 24 to 48 hours before it starts, and a nightly check re-reads orders to catch refunds and missed webhooks.",
+          "shared": "The owner sets up the class; each buyer receives the reminder and a link to fill in names for every seat they bought, which lands on the owner's roster."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect Square, see one roster",
+          "delivers": "Sign in, connect a Square account, pick an Event item and see the buyers for one class date with their emails and seat counts.",
+          "acceptance": "A Square sandbox seller with one Event item and three test orders shows three buyers and the right seat total; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Live order sync",
+          "delivers": "New ticket orders, refunds and cancellations update the roster on their own, one roster per date variation.",
+          "acceptance": "A sandbox order appears within a minute; a refund removes its seats; a nightly re-read finds an order whose webhook was dropped."
+        },
+        {
+          "n": 3,
+          "title": "Reminder emails",
+          "delivers": "Write one reminder template per class (address, parking, what to bring) and have it sent 24 or 48 hours before each date.",
+          "acceptance": "A seeded class date triggers exactly one reminder per buyer at the set lead time, with the seller as reply-to; a test-send works."
+        },
+        {
+          "n": 4,
+          "title": "Attendee details form",
+          "delivers": "Each buyer gets a short link to name every seat they bought (and answer up to three owner-set questions); answers fill the roster.",
+          "acceptance": "A buyer of three seats names all three on a phone; the roster shows three named rows and flags unnamed seats."
+        },
+        {
+          "n": 5,
+          "title": "Check-in and multi-day classes",
+          "delivers": "A phone check-in list and a printable roster per class date; a workshop can have several days, each with its own check-in.",
+          "acceptance": "Tapping a name marks it checked in and survives reload; a three-day workshop shows three day lists from one ticket order; print view fits one page for 20 names."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, phone layout, keyboard and screen-reader pass on the buyer form and check-in list, walkthrough test.",
+          "acceptance": "A walkthrough test runs connect to check-in; axe reports no serious issues on the buyer form and check-in page."
+        }
+      ],
+      "summary": "For owners who sell class and workshop seats as Square Online event tickets: a roster per class date, automatic reminder emails before each class, a form for each attendee's details and a phone check-in list.",
+      "public": {
+        "summary": "Turns the class tickets you sell on Square Online into a roster for each date, sends every attendee a reminder before class, and gives you a check-in list on your phone.",
+        "problem": "You sell seats for your classes as event tickets on Square Online, and your customers get an order confirmation but no reminder before the day. So you write a reminder for every class by hand, copy each buyer's email out of the orders, and keep a list on paper or in a spreadsheet you export. When one person buys seats for friends, or a workshop runs over several days, you chase everyone's names and details one by one.",
+        "forWhom": "Owners of baking and cookie-decorating classes, art and craft studios, and workshop businesses who sell seats through Square Online events.",
+        "benefits": [
+          "Every attendee gets a reminder with the address and what to bring, without you writing it each time",
+          "A list of who is coming to each class, kept up to date as tickets sell",
+          "Names and details for every seat, even when one person bought several",
+          "Quick check-in at the door from your phone, or a printed list",
+          "Keep selling through the Square store you already have"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Square Online's Event item sells class seats but sends buyers no reminder before the class, gives the owner no live per-class roster or check-in (only a manual Orders CSV export), and does not tie a ticket to a named attendee. Owners say they 'manually create a marketing email' and select attendees for each class, copy transaction details into Gmail templates, 'manually look up and add customers for each event', and ask buyers to register each person separately for multi-day workshops. A Square community helper said in 2025 that third-party integrations or manual emails are the only route, and Square staff confirmed on the developer forum in July 2026 that recipient phone and address for these orders are not available through the API.",
+      "description": "The owner connects their Square account. The app reads their Event items and date variations from the Catalog and builds a roster per class date from ticket orders as they arrive (webhooks plus a nightly re-read), with seat counts, buyer emails and refunds. For each class the owner writes one reminder template (address, parking, what to bring) and the app emails every buyer 24 or 48 hours before the start, with the seller as reply-to. Each buyer also gets a short link to name every seat they bought and answer a few owner-set questions, so the roster shows real attendees; a multi-day workshop gets one roster per day. At the door the owner checks people in on a phone, or prints the list.",
+      "targetCustomer": "Owner-operators of class and workshop businesses that sell seats through Square Online Event items: cookie-decorating and baking classes, art and craft studios, and small educational workshop providers running one- to five-day sessions.",
+      "buyer": "The owner, on a personal or business card, as a monthly add-on to their Square setup.",
+      "whyNow": "Sellers asked again in August and November 2026 in the same Square feature-request thread, and a workshop provider described the per-attendee workaround on 2026-11-10; Square staff confirmed in July 2026 that recipient details for these event orders are not exposed by the API, and a seller asked Square to build an events sign-up report. A search of Square's product-news board for 'attendees' returns no post, and new App Marketplace listings have been paused since September 2026, so no listed add-on has appeared to fill the gap.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Enable-Guest-Check-In-and-Automated-Reminders-for-Square-Online/idc-p/847794#M18956",
+          "source": "community.squareup.com",
+          "author": "poster A",
+          "date": "2026-08-11",
+          "kind": "complaint",
+          "summary": "Cookie-decorating class seller who sells seats as Square Online events builds and schedules a marketing email by hand for every class and asks for automatic reminders 24 to 48 hours before (6 kudos)."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Enable-Guest-Check-In-and-Automated-Reminders-for-Square-Online/idc-p/847812#M18963",
+          "source": "community.squareup.com",
+          "author": "poster B",
+          "date": "2026-08-12",
+          "kind": "complaint",
+          "summary": "Another cookie-class seller, posting about ten hours after poster A and thanking them, copies each transaction's details into Gmail templates to send reminders and follow-ups by hand, after trying third-party ticket sites and coming back (same thread as poster A: one item)."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Enable-Guest-Check-In-and-Automated-Reminders-for-Square-Online/idc-p/852840#M20150",
+          "source": "community.squareup.com",
+          "author": "poster C",
+          "date": "2026-11-16",
+          "kind": "complaint",
+          "summary": "Event seller selling tickets online and at the POS writes a marketing email per event and looks up and adds customers to each event by hand; says Appointments is no substitute (no inventory sync, no photos) (same thread: one item)."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/2026-and-still-no-multi-day-appointments/idc-p/852542#M20088",
+          "source": "community.squareup.com",
+          "author": "poster D",
+          "date": "2026-11-10",
+          "kind": "complaint",
+          "summary": "Provider of 3- to 5-day educational workshops sells them as events but cannot tie each ticket to a named attendee, so asks buyers in the description to register each person separately; events also show wrong daily times."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Online-Store/Event-item-not-showing-event-details-on-the-receipt-when/td-p/851749",
+          "source": "community.squareup.com",
+          "author": "poster E",
+          "date": "2026-10-27",
+          "kind": "complaint",
+          "summary": "A Square Online seller reports that event ticket buyers get a generic receipt with no event date, time or location; the only reply, from a community helper, says the confirmation email should carry those details and suggests checking the Event Details fields, so this may be a setup issue (about the receipt, not reminders or a roster)."
+        },
+        {
+          "url": "https://developer.squareup.com/forums/t/26827.json",
+          "source": "developer.squareup.com",
+          "author": "poster F",
+          "date": "2026-07-11",
+          "kind": "complaint",
+          "summary": "Event seller building an in-house attendee roster from Square Online ticket orders finds recipient phone and address missing from the API; Square staff confirm on 2026-07-17 they are not available, and the seller asks Square to build a real-time events sign-up report."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Square Online Event items (native)",
+          "url": "https://community.squareup.com/t5/Feature-Requests/Enable-Guest-Check-In-and-Automated-Reminders-for-Square-Online/idi-p/813173",
+          "price": "unknown",
+          "gap": "Sells event tickets, but a community helper (2025-09-29) says there is no check-in and no automatic reminder for ticket buyers; buyers get a generic receipt (2026-10-27); no change in Square's What's New posts for November and December 2026."
+        },
+        {
+          "name": "Square Dashboard Orders CSV export (native)",
+          "url": "https://developer.squareup.com/forums/t/26827.json",
+          "price": "Free with Square",
+          "gap": "Lists buyers with recipient name, phone and address, exported by hand per class; no reminders, no per-seat names and no check-in."
+        },
+        {
+          "name": "Square Appointments class booking",
+          "url": "https://community.squareup.com/t5/Product-Updates-Feedback-read/New-Class-booking-for-Appointments/m-p/661516",
+          "price": "Plus and Premium Appointments plans only; plan prices unknown (pricing page not read)",
+          "gap": "Has class capacity and recurring classes (2023), but sellers who sell through Square Online say it lacks inventory sync and photos and does not fit multi-day workshops; moving means rebuilding the store listing and checkout. Classes are not exposed through Square's API."
+        },
+        {
+          "name": "SimpleTix",
+          "url": "https://www.simpletix.com/how-to-connect-square-to-simpletix-and-start-selling-tickets/",
+          "price": "$0.79 + 2% per ticket (page dated 2026-04-16)",
+          "gap": "Does reminders and check-in, but as a separate ticketing site with Square only as payments and POS: the owner leaves Square Online's event listing and pays per ticket."
+        },
+        {
+          "name": "TicketsCandy",
+          "url": "https://squareup.com/us/en/app-marketplace/app/ticketscandy",
+          "price": "Free to organizers; merchant fees passed to ticket buyers at checkout (App Marketplace listing, updated 2025-04-28)",
+          "gap": "A separate ticketing and booking platform with a ticket scanning app; replaces rather than extends Square Online's event listing; whether it sends reminders is unverified."
+        },
+        {
+          "name": "Brushfire",
+          "url": "https://squareup.com/help/us/en/article/6279",
+          "price": "unknown",
+          "gap": "A separate ticketing platform with a QR check-in app, aimed at larger events; not an add-on to Square Online event items."
+        },
+        {
+          "name": "Event Tickets Plus (The Events Calendar)",
+          "url": "https://theeventscalendar.com/blog/announcing-our-new-event-tickets-square-integration/",
+          "price": "unknown",
+          "gap": "WordPress plugin that takes Square payments; useless to a seller whose site is Square Online."
+        },
+        {
+          "name": "Manual: Square Marketing emails or Gmail templates",
+          "url": "https://community.squareup.com/t5/Feature-Requests/Enable-Guest-Check-In-and-Automated-Reminders-for-Square-Online/idc-p/847812#M18963",
+          "price": "unknown",
+          "gap": "What owners do today: one hand-built email per class and buyers copied out of orders; no roster, no per-seat names, no check-in."
+        }
+      ],
+      "keyFeatures": [
+        "Connect Square once; Event items and their dates are read automatically",
+        "A live roster per class date with seats, buyers, refunds and unnamed seats flagged",
+        "Reminder emails 24 or 48 hours before each class from one template per class, transactional only and sent in the seller's name",
+        "A short form link for buyers to name every seat and answer owner-set questions",
+        "Phone check-in list and printable roster, one per day for multi-day workshops"
+      ],
+      "mvpScope": {
+        "features": [
+          "Square OAuth connection and Event item import (date variations mapped to class dates; the owner confirms any date the API does not give)",
+          "Roster per class date from orders (webhooks plus nightly re-read)",
+          "One reminder template per class, sent 24 or 48 hours before",
+          "Per-seat attendee name form",
+          "Phone check-in list and print view"
+        ],
+        "outOfScope": [
+          "Text-message reminders",
+          "Waitlists and capacity changes written back to Square",
+          "Changing Square's own receipts or the Square Online checkout",
+          "Square Appointments classes (not exposed by Square's API)",
+          "Waivers and payments for add-ons"
+        ],
+        "buildEstimate": "about 6 build days"
+      },
+      "techStack": "React + Vite + Tailwind front end; the shared Supabase project for sign-in and per-app data (rosters, attendees, templates); backend-hub on Render for Square OAuth token exchange, webhook receipt and Square API calls; the platform's transactional email; a scheduled job for reminders and nightly order reconciliation.",
+      "pricing": {
+        "model": "Per-seller monthly subscription with a free first month",
+        "pricePoint": "$12/month",
+        "rationale": "A flat fee below what a per-ticket platform costs a weekly class: SimpleTix charges $0.79 + 2% per ticket (https://www.simpletix.com/how-to-connect-square-to-simpletix-and-start-selling-tickets/), which on a 12-seat class at $65 a seat is about $25 for one class, and the owner keeps the Square Online store they already run."
+      },
+      "revenueSketch": "Estimate: if 60 Square Online class sellers pay $12/month after a year, that is $720 MRR; at 200 sellers, $2,400 MRR. Assumes a landing page and search ads are the only channel while App Marketplace listings stay paused; no figure for the number of Square Online sellers using Event items was found.",
+      "distribution": "First 10: (1) A landing page that answers the exact searches these owners make (reminders, check-in and attendee lists for Square Online events), plus a small search-ad test on those terms; the Square feature-request thread is the top result for such a search, so the searchers exist. (2) Square App Marketplace: new listings are paused (Square staff on the developer forum, September and October 2026), so list when onboarding reopens; the run assumes, without confirmation, that an unlisted OAuth app can still connect sellers. (3) Square Seller Community boards for Online Store and Feature Requests: rule unknown: check before posting; never post in the evidence threads, and the community moves to a new site on 2026-12-16. (4) Cookie-decorating, baking-class and craft-studio trade communities: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "Landing page with a $12/month price button and a waitlist, plus a $100 search-ad test over three weeks on queries such as 'square online event reminder email', 'square event ticket attendee list' and 'square online class check-in'. No outreach to anyone and no posts in any community.",
+        "successCriteria": "At least 300 visitors, 15 waitlist sign-ups and 5 price-button clicks in three weeks; fewer than 5 sign-ups means the self-serve channel cannot reach these owners and the idea stays a lead. The search volume for these queries is unknown, so 300 visitors on $100 is an assumption.",
+        "cost": "One day to build the page and ads, $100 in ads, three weeks of waiting."
+      },
+      "moat": "Thin. The value is in Square-specific plumbing (date variations to class dates, multi-seat orders to named attendees, refunds, dropped webhooks) and in each seller's saved rosters, templates and attendee history, which make switching a chore. Square shipping reminders for events would remove most of it.",
+      "compliance": [
+        "Square Developer Terms section 11 (updated 2026-10-27, https://squareup.com/us/en/legal/general/developers): only transactional or relationship email to addresses acquired through Square; no Square name, logo or mark in any buyer email, so a reminder cannot say 'your Square Online order'; the email provider must be contractually bound to the Email Laws; consents and compliance records kept for at least five years; the developer is solely liable. Square staff declined on 2026-11-25 to confirm that seller-approved automatic sends are allowed (https://developer.squareup.com/forums/t/developer-terms-10-11-can-seller-approved-messages-go-to-the-sellers-own-customers/28734), so confirm before launch.",
+        "Retention: the five-year record duty conflicts with deleting a seller's data on disconnect; keep a minimal send log (message type, time, hashed address) for five years and delete rosters and names on disconnect.",
+        "CAN-SPAM: class reminders are transactional messages about a purchase; keep marketing out of them, identify the seller, and give the seller as reply-to.",
+        "Privacy: a privacy policy and data-processing terms for sellers; GDPR, UK GDPR or PIPEDA apply if sellers outside the US connect.",
+        "Children: kids' classes may put a child's name on the roster; the form is filled by the adult buyer and not directed at children, so collect names only and no ages or health details by default.",
+        "Accessibility: the buyer form and check-in list should meet WCAG 2.1 AA."
+      ],
+      "risks": [
+        {
+          "risk": "Square ships reminders, check-in or a sign-up report for Online events.",
+          "mitigation": "Keep per-seat names, multi-day day lists and templates that Square is unlikely to match soon; watch the What's New posts each fortnight; keep the build small."
+        },
+        {
+          "risk": "The current Catalog API may not return an Event item's date and time fields (seen in a 2023 forum thread; the 2026 thread describes date variations).",
+          "mitigation": "Map each date variation to a class date and let the owner confirm or enter the start time once per class."
+        },
+        {
+          "risk": "Buyer email can be missing for some orders, and recipient phone and address for these orders are not exposed by the API (Square staff, 2026-07-17).",
+          "mitigation": "Read email through the order's payment and customer record; flag seats with no email so the owner can add one; do not promise phone or address."
+        },
+        {
+          "risk": "No App Marketplace listing while onboarding is paused, so the only channel is search.",
+          "mitigation": "Run the landing-page test first; apply for a listing when onboarding reopens."
+        },
+        {
+          "risk": "The Square Seller Community moves to a new site on 2026-12-16, so the evidence thread links may change or break.",
+          "mitigation": "Record thread titles and message ids with the evidence, and re-check the links after the move."
+        },
+        {
+          "risk": "Reminder emails sent on a seller's behalf land in spam.",
+          "mitigation": "Send from the platform's authenticated domain with the seller's name and reply-to, plain text, one message per buyer per class."
+        },
+        {
+          "risk": "Webhooks occasionally do not arrive for completed online orders (developer forum reports).",
+          "mitigation": "A nightly re-read of the day's orders reconciles each roster."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 3,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 20
+      },
+      "scoreRationale": {
+        "pain": "Four independent seller complaints within 180 days, three of them within 90 (2026-10-27 to 2026-11-16), all doing reminders or attendee lists by hand: https://community.squareup.com/t5/Feature-Requests/Enable-Guest-Check-In-and-Automated-Reminders-for-Square-Online/idc-p/852840#M20150 and https://community.squareup.com/t5/Feature-Requests/2026-and-still-no-multi-day-appointments/idc-p/852542#M20088; not 5 because kudos are low (6, 2, 0) and the two cookie-class posters are one-post accounts opened a day apart.",
+        "willingnessToPay": "One paid app for the job: SimpleTix charges $0.79 + 2% per ticket for ticketing with automated reminders and check-in (https://www.simpletix.com/how-to-connect-square-to-simpletix-and-start-selling-tickets/); the spend pass on freelancer.com found no paid job for the task.",
+        "reachability": "Self-serve only: a landing page and search ads on the searches whose top result is the feature-request thread (https://community.squareup.com/t5/Feature-Requests/Enable-Guest-Check-In-and-Automated-Reminders-for-Square-Online/idi-p/813173); the App Marketplace is closed to new listings (https://developer.squareup.com/forums/search.json?q=app%20marketplace%20paused).",
+        "competitiveGap": "No add-on that reads Square Online event orders was found (GitHub search returned 0), but owners can switch to Appointments classes (https://community.squareup.com/t5/Product-Updates-Feedback-read/New-Class-booking-for-Appointments/m-p/661516) or to separate ticketing platforms with reminders and check-in such as SimpleTix, TicketsCandy and Brushfire.",
+        "feasibility": "Event is a Catalog item type with location, address and times (https://developer.squareup.com/reference/square/enums/CatalogItemProductType), buyer email comes through payment and customer records per an accepted 2024 answer (https://developer.squareup.com/forums/t/13435.json), and the rest is the platform's sign-in, database, email and scheduled job; held at 4 because recipient phone and address are not in the API (https://developer.squareup.com/forums/t/26827.json) and current event time fields are undocumented.",
+        "complianceBurden": "Square's Developer Terms section 11 limit buyer email to transactional messages with no Square mark, require a provider bound to the Email Laws and five years of records (https://squareup.com/us/en/legal/general/developers), and staff would not confirm automatic sends; the roster holds buyers' and sometimes children's names, with no institutional contracts."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer cut complianceBurden from 4 to 3, total 21 to 20: Square's Developer Terms section 11, updated 2026-10-27 (https://squareup.com/us/en/legal/general/developers), allow only transactional or relationship email to addresses acquired through Square, forbid any such email that names or shows Square's mark, require the email provider to be contractually bound to the Email Laws, make the developer solely liable and require compliance records for at least five years, and on 2026-11-25 Square staff declined to confirm that seller-approved automatic sends are allowed (https://developer.squareup.com/forums/t/developer-terms-10-11-can-seller-approved-messages-go-to-the-sellers-own-customers/28734). Pain holds at 4: the two cookie-class posters are one item, and the receipt thread's only reply says the confirmation email should carry the event details, but four distinct sellers on three pages within 180 days remain. competitiveGap holds at 3: no add-on, repository or recipe reads Square Online event orders and no product-news post mentions attendees, while the Dashboard's Orders CSV and hand-built Marketing emails are the native manual paths. App Marketplace onboarding is still paused, so reachability stays 3 on search alone."
+      },
+      "inspiredBy": "https://community.squareup.com/t5/Feature-Requests/Enable-Guest-Check-In-and-Automated-Reminders-for-Square-Online/idc-p/847794#M18956",
+      "gateGap": {
+        "missing": [
+          "total 20 is 2 below 22"
+        ],
+        "closedBy": "The landing-page and search-ad test: 15 or more waitlist sign-ups and 5 or more price-button clicks from 300 visitors would show the self-serve channel reaches these owners and lift reachability to 4, a total of 21; the idea stays provisional unless a second signal appears, such as a dated paid job or a paying user of a separate ticketing platform who wants to keep the Square Online store."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Grader-vs-Prompt Check",
+      "slug": "grader-vs-prompt-check",
+      "category": "EdTech: Higher Ed",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Assessment & Grading",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Each course keeps its assignments, versions and the flags the instructor accepted or dismissed, so next term's re-check shows only new mismatches.",
+          "connected": "Imports the instructor's own Gradescope Python autograder zip, Otter-Assign master notebook, nbgrader source notebook or PrairieLearn tests folder.",
+          "unattended": "A GitHub Action template runs the static check on every push to the course repo and fails the pull request that adds an unstated literal.",
+          "engine": "Parses assertions from four harness formats, cross-references every expected literal, path form, name and exact-order comparison against the prompt, and runs correct-but-different variants against the real tests in an in-browser Python sandbox."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One prompt, one test file",
+          "delivers": "Sign in, paste an assignment prompt and upload one Python test file; see each assertion with the literal it demands and whether the prompt states it.",
+          "acceptance": "Two literal fixtures modelled on the path-versus-filename and colormap mismatches are both flagged with file and line, and a third fixture whose expected value is computed from the reference solution is reported as needing a variant run; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Harness importers",
+          "delivers": "Upload a Gradescope Python autograder zip, an Otter-Assign master notebook, an nbgrader source notebook or a PrairieLearn tests folder and get a full assertion inventory.",
+          "acceptance": "One sample package per format parses with every check listed; an unsupported format gets a clear message, not a crash."
+        },
+        {
+          "n": 3,
+          "title": "Suggested fixes",
+          "delivers": "For each flag, the LLM gateway proposes wording to add to the prompt and a relaxed assertion (tie-insensitive order, normalized path, tolerance); the instructor accepts or dismisses.",
+          "acceptance": "On a 20-assertion fixture every flag gets both suggestions within the usage cap, and each relaxed assertion still passes the reference and fails a seeded wrong answer."
+        },
+        {
+          "n": 4,
+          "title": "Correct-variant runs (secondary)",
+          "delivers": "Generate three to five correct-but-different versions of the reference solution (tie order, path form, output formatting) and run them against the tests in the browser; see which correct variants fail.",
+          "acceptance": "On the fixture, the tie-order variant fails the exact-list test and passes once the relaxed assertion is accepted; nothing runs on a server."
+        },
+        {
+          "n": 5,
+          "title": "Saved courses and CI",
+          "delivers": "Courses with assignments and versions; dismissed flags remembered; re-upload shows only changed checks; downloadable report; GitHub Action template for the static check.",
+          "acceptance": "Re-uploading an edited package lists only the changed assertions; the Action fails a sample pull request that adds an unstated literal."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Instructor README, keyboard and screen-reader pass, phone-friendly report view, walkthrough test.",
+          "acceptance": "axe reports no serious issues; a walkthrough test from sign-in to an accepted suggestion passes."
+        }
+      ],
+      "summary": "For CS and data-science instructors who autograde: lists every check in your tests that the assignment never states, runs correct-but-different solutions against them, and suggests the wording or relaxed test that fixes it before students hit it.",
+      "public": {
+        "summary": "Find the places where your autograder expects something your assignment never asks for, before your students do.",
+        "problem": "You write the assignment, then the tests, and somewhere a test starts checking a detail the instructions never mention: a full path instead of a file name, one colour scheme instead of the one you asked for, one order for items that tie. A student who followed the instructions gets zero, files a complaint, and you have to fix the test and decide how to rescore in the middle of the term.",
+        "forWhom": "Instructors and head TAs who publish autograded programming or data-science labs.",
+        "benefits": [
+          "Fewer regrade requests caused by your own tests",
+          "Correct work that follows the instructions gets full credit",
+          "Clear suggested wording or test changes you can accept in one click",
+          "Next term's edits are checked again automatically"
+        ]
+      },
+      "problemStatement": "Autograder tests fail correct answers when they check something the prompt never states. In open lab issues from October and December 2026, a test demands './DIRECTORY/filename.extension' where the prompt says 'filename', one order for files of equal size, and colormap PuBu_r where the lab says plasma_r. Correct work scores 0/10 and the student files an issue (four such issues from three students on one programme's board between October and December 2026); staff then have to fix the test and decide how to rescore, and on PrairieLearn a changed external grader test is not recomputed, so rescoring is by hand.",
+      "description": "The instructor uploads the assignment text and the autograder: a Gradescope Python zip, an Otter-Assign notebook, an nbgrader source notebook or a PrairieLearn tests folder. A deterministic pass parses every assertion and checks each expected literal, path form, name, column and exact-order comparison against the prompt, flagging what the prompt never states or contradicts. An LLM pass proposes wording to add to the prompt or a relaxed assertion; as a secondary feature it can generate a few correct-but-different versions of the reference solution and run them against the real tests in an in-browser Python sandbox. Courses are saved with accepted and dismissed flags, so next term's edit is re-checked and only new mismatches appear, and a GitHub Action runs the static check on every push.",
+      "targetCustomer": "CS and data-science instructors and head TAs who write Python autograders (Gradescope Python autograders, Otter-Grader, nbgrader, PrairieLearn's Python grader), especially for lab sets reused across terms.",
+      "buyer": "The instructor on a personal card or a small teaching budget; a department teaching-support plan later.",
+      "whyNow": "PrairieLearn's docs say it cannot recompute scores after external grader tests change, so a test fixed mid-term means full credit for all or hand rescoring (https://docs.prairielearn.com/assessment/regrading/). AI-benchmark builders now lint instructions against tests on every task pull request (Harbor's test-file-references lint), and one freelance job (2026-08-22) asks task authors for graders with 'no hidden requirements', a discipline course autograders have not adopted. LLM-written test suites have been shown to expose ambiguities in problem statements (https://arxiv.org/abs/2411.09261v2).",
+      "founderFit": "He teaches CS at a university, has connections in the SIGCSE community where these instructors are, reads CS education research, and ships a web app alone in days.",
+      "problemEvidence": [
+        {
+          "url": "https://github.com/Foundations-of-Applied-Mathematics/Lab-Issues/issues/846",
+          "source": "github.com",
+          "author": "poster A",
+          "date": "2026-12-08",
+          "kind": "complaint",
+          "summary": "A student scored 0/10 because the shell-lab autograder demands a full path where the prompt says 'filename', and rejects a valid order for files of equal size."
+        },
+        {
+          "url": "https://github.com/Foundations-of-Applied-Mathematics/Lab-Issues/issues/770",
+          "source": "github.com",
+          "author": "poster B",
+          "date": "2026-10-12",
+          "kind": "complaint",
+          "summary": "An account that writes as course staff ('we ask them to use plasma_r'), role not confirmed, reports the autograder checks for colormap PuBu_r while the lab tells students to use plasma_r; open with no comment, which is normal on this board."
+        },
+        {
+          "url": "https://github.com/Foundations-of-Applied-Mathematics/Lab-Issues/issues/757",
+          "source": "github.com",
+          "author": "poster C",
+          "date": "2026-10-08",
+          "kind": "complaint",
+          "summary": "A third account reports that comments in the Debuggers lab's spec file suggest returning the tuple (a, c, m, e) while the grader expects their sum; open, no comments."
+        },
+        {
+          "url": "https://github.com/Foundations-of-Applied-Mathematics/Lab-Issues/issues/773",
+          "source": "github.com",
+          "author": "poster A",
+          "date": "2026-10-15",
+          "kind": "complaint",
+          "summary": "The same student as #846 reports the grader expects StopIteration, which the Profiling lab never states, and that returning -1 'made me get the question wrong' (weaker: StopIteration is standard generator behaviour)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Gradescope Test Autograder",
+          "url": "https://gradescope-autograders.readthedocs.io/en/latest/best_practices/",
+          "price": "unknown",
+          "gap": "Runs the one passing and one failing sample the instructor writes; nothing checks tests against the instructions or tries alternative correct answers."
+        },
+        {
+          "name": "Otter-Grader otter assign solution check",
+          "url": "https://github.com/ucbds-infra/otter-grader/issues/1020",
+          "price": "Free (open source)",
+          "gap": "Grades only the reference solutions notebook; never reads the prompt."
+        },
+        {
+          "name": "nbgrader validate",
+          "url": "https://github.com/jupyter/nbgrader/issues/2021",
+          "price": "Free (open source)",
+          "gap": "Validates the source notebook against its own tests only."
+        },
+        {
+          "name": "PrairieLearn Python grader local tests",
+          "url": "https://docs.prairielearn.com/python-grader/",
+          "price": "unknown",
+          "gap": "Instructor hand-writes correct and wrong sample files; no prompt cross-check and no order-insensitive helper."
+        },
+        {
+          "name": "Harbor / Terminal-Bench task review automation",
+          "url": "https://github.com/harbor-framework/terminal-bench/blob/main/docs/TASK_REVIEW_AUTOMATION.md",
+          "price": "Lint free (Apache-2.0 repository); LLM review needs your own provider keys",
+          "gap": "Built for AI-benchmark task layouts, not course autograder formats; its free lint covers only file references the instructions omit."
+        },
+        {
+          "name": "GitHub Copilot Pro (free for verified teachers)",
+          "url": "https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-teachers-and-os-maintainers",
+          "price": "Free for verified teachers on GitHub Education (page undated)",
+          "gap": "Can list unstated checks and write correct variants when asked, but has no harness import, no flag memory and no CI check; the instructor must prompt it and run its variants with the local harness."
+        }
+      ],
+      "keyFeatures": [
+        "Assertion inventory from Gradescope Python, Otter-Assign, nbgrader and PrairieLearn test files",
+        "Deterministic flags for literals, paths, names and exact-order checks the prompt never states or contradicts",
+        "Suggested prompt wording or relaxed assertion per flag, accepted or dismissed in one click",
+        "Saved courses with flag history, so next term's edit shows only new mismatches",
+        "A GitHub Action that re-runs the static check on every push to the course repository",
+        "Secondary: a few correct-but-different solution variants run against the real tests in the browser"
+      ],
+      "mvpScope": {
+        "features": [
+          "Static prompt-versus-assertion check for Python tests in four harness formats",
+          "LLM suggestions for wording and relaxed assertions",
+          "In-browser runs of correct variants",
+          "Saved courses with dismissed-flag memory"
+        ],
+        "outOfScope": [
+          "C, C++ and Java autograders and Docker images",
+          "Running tests that need a shell or subprocess (static flags only)",
+          "Student submissions or past-term data",
+          "LMS and Gradescope API integration"
+        ],
+        "buildEstimate": "About 6 build days"
+      },
+      "techStack": "React + Vite + Tailwind static front end; Pyodide (Python in the browser) for parsing and running tests; Supabase for sign-in and saved courses; HintWise LLM gateway (capped owner key or the visitor's own key); a Python GitHub Action template.",
+      "pricing": {
+        "model": "Free static check with no sign-in; per-instructor subscription for saved courses, variant runs and suggestions",
+        "pricePoint": "$9/month or $60/year per instructor; department plan $300/year for up to 10 staff",
+        "rationale": "Every free path covers part of the job, and a coding assistant free to teachers can write variants on request, so the price sits at a personal-card level and the paid tier sells saved courses, flag history and the CI re-check each term."
+      },
+      "revenueSketch": "Estimate: 80 instructors x $60/year = $4,800/year, plus 5 department plans x $300 = $1,500/year; assumes conversion from a free static check seen mainly through SIGCSE channels.",
+      "distribution": "Self-serve landing page whose free static check works without sign-in; a SIGCSE Technical Symposium demo or birds-of-a-feather session and the SIGCSE members' mailing list (rule unknown: check before posting); a post on the Jupyter Discourse for Otter and nbgrader users (rule unknown: check before posting); PrairieLearn GitHub Discussions (rule unknown: check before posting); the GitHub Action listed in the GitHub Marketplace (rule unknown: check before listing).",
+      "validationTest": {
+        "method": "First a desk count with no outreach: run the static check on 20 public course lab repositories that publish prompts and tests side by side, filing no issues and contacting no one, and record how many assignments carry at least one unstated literal or exact-order check. Then a landing page with the free static check and a $9/month price button for saved courses and variant runs, promoted only through the owner's own channels and a SIGCSE demo proposal; nothing is posted on the evidence board or in any evidence thread.",
+        "successCriteria": "At least 5 of 20 repositories show an unstated check a correct solution could fail; 30 instructor sign-ups and 8 price-button clicks (or 3 paid pre-orders) from 400 visitors in three weeks.",
+        "cost": "About 1.5 days to build the static page, 1 day for the desk count, $0 to $100 for hosting and optional search ads."
+      },
+      "moat": "Modest: parsers for four harness formats, a growing library of relaxations for common mismatches (tie order, path forms, float formatting, names and colormaps, column order), and per-course flag history that makes each term's re-check quiet. A coding assistant can write variants the instructor runs locally and give a rough list of mismatches, but it does not parse the harness, remember dismissals or re-check in CI; a platform vendor could copy it.",
+      "compliance": [
+        "FERPA: the MVP holds no student records, only the instructor's prompts and tests; uploading past submissions is out of scope because they are education records needing an institutional agreement.",
+        "Hidden-test confidentiality: prompts and hidden tests pass through the LLM gateway; offer a static-only mode with no LLM call, the visitor's own key, and no retention beyond the saved course.",
+        "Accessibility: build to WCAG 2.1 AA; public universities apply the ADA Title II web rule to tools they adopt.",
+        "GDPR: instructor emails only; privacy notice and deletion on request for EU users.",
+        "Copyright: instructors upload their own materials; open lab sets carry their own licenses."
+      ],
+      "risks": [
+        {
+          "risk": "A reviewer judges it the same problem as Autograder Workbench ('catch broken tests before students do') or Spec Ambiguity Scanner.",
+          "mitigation": "Scope it strictly to the cross-check of prompt and tests and to correct-variant runs, which neither does; it could also ship as a Workbench module."
+        },
+        {
+          "risk": "Buyer pain is unproven: all four items come from students on one programme's board, where open issues with no staff comment are normal, and no instructor or TA has complained.",
+          "mitigation": "Run the desk count and price-button test before building."
+        },
+        {
+          "risk": "A free chat model or Harbor's lint is good enough.",
+          "mitigation": "Sell the harness parsing, the in-browser runs and the saved re-checks, and keep the static check free."
+        },
+        {
+          "risk": "LLM-generated 'correct' variants are wrong, causing false alarms.",
+          "mitigation": "Each variant must match the reference on the prompt's stated examples; show the diff and let the instructor confirm."
+        },
+        {
+          "risk": "Pyodide cannot run shell, subprocess, C or Java tests (the shell lab in the evidence is one).",
+          "mitigation": "Static flags only for those in the MVP; a server sandbox later if demand shows."
+        },
+        {
+          "risk": "When an expected value is computed from the reference solution rather than written as a literal (it is unclear which in #846), the static check finds nothing, and the MVP cannot run variants for shell labs.",
+          "mitigation": "Milestone 1's fixtures include one computed expectation; flag computed comparisons for a variant run or a manual look, and say so in the report."
+        },
+        {
+          "risk": "Correct-variant runs mirror Autograder Workbench's seeded buggy variants (the feature that ended False-Pass Canary on 2026-12-02).",
+          "mitigation": "Keep variant runs secondary; the prompt-versus-test cross-check is the product."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 5,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 20
+      },
+      "scoreRationale": {
+        "pain": "Four complaints from three student accounts on one programme's lab-issues board within 90 days (https://github.com/Foundations-of-Applied-Mathematics/Lab-Issues/issues/846, https://github.com/Foundations-of-Applied-Mathematics/Lab-Issues/issues/757); no instructor or TA post found.",
+        "willingnessToPay": "Spend pass found only an AI-training task job requiring graders with 'no hidden requirements' (https://www.freelancer.com/projects/software-engineering/Frontier-Style-Task-Creator, 2026-08-22, $2 to $8 an hour), an adjacent customer outside 90 days; 'gradescope' returned 0; no paid app: capped at 2.",
+        "reachability": "Buyers are CS instructors who author and test their own autograders (https://gradescope-autograders.readthedocs.io/en/latest/best_practices/), inside the owner's stated SIGCSE network, plus a self-serve free check.",
+        "competitiveGap": "Gradescope, Otter, nbgrader and PrairieLearn run only instructor-written samples and never read the prompt (https://docs.prairielearn.com/python-grader/), Harbor's free lint covers file references in benchmark tasks only, and a coding assistant free to verified teachers can list unstated checks and write variants by hand (https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-teachers-and-os-maintainers).",
+        "feasibility": "A Python-only scope in the browser with the LLM gateway and Supabase is about 6 build days; the ambiguity signal from LLM test suites is shown in https://arxiv.org/abs/2411.09261v2; C, Java and shell tests are deferred.",
+        "complianceBurden": "Inputs are the instructor's own prompts and tests, with no student records (https://gradescope-autograders.readthedocs.io/en/latest/best_practices/); the only care points are hidden-test confidentiality via the gateway and WCAG for the app."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer re-fetched the Lab-Issues board, confirmed #846 (2026-12-08) and #770 (2026-10-12), and found two more grader-versus-lab mismatches, #757 (2026-10-08, a third account) and #773 (2026-10-15, the same account as #846); all four come from students on one programme's board, and no instructor or TA post within 90 days was found on discourse.jupyter.org, in GitHub issue search or on the web, so pain stays 3 (https://api.github.com/search/issues?q=repo:Foundations-of-Applied-Mathematics/Lab-Issues+grader+created:>2026-03-01&sort=created&order=desc&per_page=30). competitiveGap drops from 3 to 2: no course platform cross-checks prompt and tests, and Harbor's free lint covers only file references in benchmark tasks, but a coding assistant that is free to verified teachers (https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-teachers-and-os-maintainers) can list unstated checks and write correct-but-different solutions for the instructor to run with the harness they already have. The idea is not a duplicate of Autograder Workbench (2026-10-28), which runs submissions and diffs scores but never reads the prompt, but its correct-variant runs mirror Workbench's seeded buggy variants, so the prompt-versus-test cross-check, the flag history and the CI re-check are now the core and the paid tier. willingnessToPay stays 2 because no payment by instructors was found; total 21 to 20."
+      },
+      "inspiredBy": "https://github.com/Foundations-of-Applied-Mathematics/Lab-Issues/issues/846",
+      "gateGap": {
+        "missing": [
+          "total 20 is below 22",
+          "pain 3 is below 4 (four items from three accounts, all students on one programme's board; no instructor or TA post)",
+          "willingnessToPay 2 is below 3 (no payment by instructors found)"
+        ],
+        "closedBy": "The landing page's price button closes the willingnessToPay gap: 3 paid pre-orders or 8 price-button clicks from instructors would justify 3. The desk count shows how common the mismatch is but cannot raise pain; pain reaches 4 only with a dated instructor or TA post found by a later run."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Move-Out Check for Lovable Apps",
+      "slug": "move-out-check-for-lovable-apps",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Developer Tooling",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each move is a saved project: its checklist, who did each step, and every check run, which the owner comes back to before, during and after the cutover.",
+          "connected": "Reads the GitHub repository the builder synced (with the owner's GitHub sign-in, or an uploaded zip) and runs checks against the owner's new site and new Supabase project with the owner's own publishable key, test account and check table.",
+          "unattended": "A scheduled job re-runs the live check daily for 14 days after cutover and emails the owner and the freelancer on the first failure.",
+          "engine": "A repository parser that maps builder-only dependencies (Sign in with Lovable, Lovable-run connectors and AI features, edge functions without a verify_jwt entry, hard-coded lovable.app addresses, cron jobs, storage buckets, auth providers the login page calls) to move steps, and a check runner that proves project control with a one-time token in a dedicated check table, then runs a sign-in round trip, a check-table write, read and delete, a storage upload and fetch, a bundle scan for the old project address and a deep-link refresh.",
+          "shared": "The owner assigns checklist steps to the freelancer and hands over a read-only pass or fail report link; both roles tick steps and see the same check history."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One live sign-in check",
+          "delivers": "Sign in, enter the new site address, the new Supabase address, the publishable key and a test account, run the provided SQL snippet that creates the check table, and see pass or fail for project control, a sign-in round trip and whether the site's code points at the new project.",
+          "acceptance": "Against a seeded test app, a correct setup passes all three checks, a bundle still pointing at the old project address fails the third, and a project without the check table's token is refused; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Repository inventory and move checklist",
+          "delivers": "Connect the synced GitHub repository or upload a zip and get a move checklist of every builder-only dependency, each step marked owner or freelancer.",
+          "acceptance": "A fixture repository with Sign in with Lovable, two edge functions (one without a verify_jwt entry), a storage bucket, a cron job and a hard-coded lovable.app address yields exactly those six checklist items."
+        },
+        {
+          "n": 3,
+          "title": "Storage, function and check-table round trip",
+          "delivers": "Before cutover, on the temporary deployment, the check writes, reads and deletes a row in the dedicated check table as the test user, uploads and fetches a small file, calls each edge function and refreshes a deep link; after cutover only read-only checks run.",
+          "acceptance": "On the seeded app, a missing storage policy, an edge function returning 401 and a missing single-page fallback each produce one named failure; no row outside the check table is ever written, and no test file is left behind."
+        },
+        {
+          "n": 4,
+          "title": "Shared report",
+          "delivers": "A read-only report link the owner hands to the freelancer, with the checklist, who did each step and the latest check results; both roles can tick steps.",
+          "acceptance": "A second account invited as freelancer can tick a step and see results but cannot change the target addresses; the report link opens signed out and shows no keys."
+        },
+        {
+          "n": 5,
+          "title": "Fourteen-day watch",
+          "delivers": "After cutover a scheduled job re-runs the read-only checks daily for 14 days and emails both roles on the first failure.",
+          "acceptance": "Breaking the seeded app's test account produces exactly one email to each role within one scheduled run, and a passing run sends none."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Owner README in plain words, phone layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs sign-in to shared report on the seeded app; axe reports no serious issues."
+        }
+      ],
+      "summary": "For small-business owners moving an app built with Lovable to their own hosting or their own Supabase project: a signed-in live check, run by the owner, that sign-in, saved data and files work at the new address, with a pass or fail report to hand to the freelancer; the move checklist built from the app's code is free.",
+      "public": {
+        "summary": "Checks your app after it leaves the AI builder it was made with, signed in as a test customer, and gives you a pass or fail report to hand to whoever moved it.",
+        "problem": "You pay someone to move your app to your own hosting and then hope your customers can still sign in and find their saved data. Guides list the steps, but nobody builds the list from your own app's code or checks the moved app for you before you switch over. Customers who signed in with the builder's own sign-in button must use another sign-in method after the move.",
+        "forWhom": "Small-business owners whose app or site was built with an AI app builder and has customer sign-in and saved data, and the freelancers they hire to move it.",
+        "benefits": [
+          "A free list of what must move, built from your app's own code",
+          "See for yourself that sign-in, saved data and files work at the new address",
+          "A pass or fail report to hand to your freelancer",
+          "Hear about a problem in the first two weeks before your customers do"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "An owner who built a site with sign-in and saved data in Lovable wants it on their own hosting or their own Supabase project, pays a freelancer to move it 'with everything working', and has no list of what must move and no way to check the live site afterwards. One owner leaving Lovable Cloud asked how to start 'without breaking the existing users of the platform'.",
+      "description": "The owner connects the GitHub repository Lovable synced, or uploads it, and gets a free move checklist built from the code: the managed database and storage buckets, auth providers including Sign in with Lovable (available only on Lovable's built-in backend), edge functions and their secrets, cron jobs, hard-coded lovable.app addresses and the domain, each marked for the owner or the freelancer. The paid part is the live check. The owner proves control of the new Supabase project by running a provided SQL snippet that creates a dedicated check table holding a one-time token, and the tool confirms that the site on the new domain points at that project. Before cutover, on the temporary deployment, the check signs in as a test account the owner created, writes, reads and deletes a row in the check table, uploads and fetches a file, calls each edge function and refreshes a deep link; after cutover it runs read-only checks daily for 14 days. It gives a pass or fail report the owner hands to the freelancer. It never writes into the app's own tables and does not copy data or users: free exporters already do that.",
+      "targetCustomer": "Non-technical small-business owners whose site or app was built with Lovable, has customer sign-in and saved data, and is moving to their own hosting (Hostinger, a VPS, their own server) or their own Supabase project; and the freelancers who do these moves for them.",
+      "buyer": "The owner, once per move, on a personal or business card; or a freelancer who moves several client apps, on a small monthly plan from their own business budget.",
+      "whyNow": "Sign in with Lovable is 'available only for apps using the built-in backend', so an app that leaves keeps its users only through the other sign-in methods Lovable sets up beside it (https://docs.lovable.dev/features/lovable-auth.md). Lovable's own hosting guide says it cannot test the result outside its own preview (https://docs.lovable.dev/tips-tricks/external-deployment-hosting), and Supabase says there is no automated way to transfer a Lovable Cloud project to the owner's account (page last updated 2026-11-03). Owners keep paying for moves (freelancer.com, 2026-10-16, 2026-10-22, 2026-12-08).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.freelancer.com/projects/database-management/Migrate-Lovable-Website-Hostinger",
+          "source": "freelancer.com",
+          "author": "poster A",
+          "date": "2026-12-08",
+          "kind": "spend",
+          "summary": "A site owner pays $10 to $30 to move a Lovable site with user accounts, logins and saved data in Lovable's database or Supabase to Hostinger, and success means users can still log in and reach their saved data; 211 bids."
+        },
+        {
+          "url": "https://www.freelancer.com/projects/docker/POS-System-Migration-Local-Server",
+          "source": "freelancer.com",
+          "author": "poster B",
+          "date": "2026-10-16",
+          "kind": "spend",
+          "summary": "A shop owner pays $250 to $750 to move a point-of-sale app off Lovable Cloud to self-hosted Supabase on their own server, with auth, storage and stock, sales and invoice data preserved, and asks for an audit and backups first."
+        },
+        {
+          "url": "https://www.freelancer.com/projects/frontend-development/Lovable-Front-End-Hostinger-Integration",
+          "source": "freelancer.com",
+          "author": "poster C",
+          "date": "2026-10-22",
+          "kind": "spend",
+          "summary": "A SaaS owner pays $10 to $30 to move the back end, database and cron jobs off Lovable to a Hostinger VPS while the front end stays built in Lovable and publishes through GitHub, with acceptance tests of no broken routes, no 500 errors and no hard-coded Lovable addresses; awarded; it does not name existing logins."
+        },
+        {
+          "url": "https://www.freelancer.com/projects/react-native/Reseller-SaaS-Mobile-App-Development",
+          "source": "freelancer.com",
+          "author": "poster D",
+          "date": "2026-07-02",
+          "kind": "spend",
+          "summary": "A SaaS founder's 40-hour-a-week hourly contract ($8 to $15) in three phases, one of which moves the Supabase back end (auth, storage, policies, functions) off Lovable Cloud with zero data loss and verifies OAuth callbacks afterwards; the job was later cancelled."
+        },
+        {
+          "url": "https://www.digitalocean.com/community/questions/how-to-migrate-a-full-saas-app-from-lovable-cloud-both-fron-end-and-backend-to-digital-ocean",
+          "source": "digitalocean.com",
+          "author": "poster E",
+          "date": "2026-08-09",
+          "kind": "complaint",
+          "summary": "A person building a SaaS app, who connected it to GitHub and now develops it locally, asks how to move the whole app off Lovable Cloud 'without breaking the existing users of the platform', calling it urgent; the page's three answers are not served to a fetch, so whether one solved it is unknown."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Lovable docs: external deployment and hosting",
+          "url": "https://docs.lovable.dev/tips-tricks/external-deployment-hosting",
+          "price": "Free (documentation)",
+          "gap": "Lists what to reconfigure and suggests signing in and out, reads, writes and uploads on a temporary address, but in prose for someone who can run the Supabase CLI; the owner gets no automated check and no report, and Lovable says it cannot test the result outside its own preview."
+        },
+        {
+          "name": "Dreamlit Lovable Cloud to Supabase Exporter",
+          "url": "https://dreamlit.ai/tools/lovable-cloud-to-supabase-exporter",
+          "price": "Free and MIT-licensed; optional 90-minute expert migration review $299; done-for-you migration at a custom quote",
+          "gap": "Moves tables, auth users with password hashes and storage files, and its page lists the remaining manual steps (secrets and edge functions, auth providers, the AI key, SMTP, cron jobs) with a free 'Help me check' prompt; it runs no live check of the moved app and gives the owner no report."
+        },
+        {
+          "name": "lovable-cloud-to-supabase-migration (a free coding-agent skill on GitHub, on a personal account)",
+          "url": "https://api.github.com/search/repositories?q=lovable+supabase+migration&sort=updated&per_page=10",
+          "price": "Free (MIT)",
+          "gap": "A developer workflow with a verification gate that includes a sign-in test, but it needs a coding agent, pg_restore and the Supabase CLI, does not cover hosting or the domain, and gives an owner nothing to run or hand over."
+        },
+        {
+          "name": "Supabase Launch Check: Lovable Cloud to Supabase migration checklist",
+          "url": "https://ai-launch-risk-check-public.vercel.app/lovable-cloud-to-supabase-migration-checklist.html",
+          "price": "Free preflight and checklist; a paid fixed-scope report's price is not shown",
+          "gap": "A checklist and a human-written report covering sign-in, roles, storage and smoke tests; its public pages do not connect to Supabase, so it gives no live check."
+        },
+        {
+          "name": "lovable-cloud-to-supabase toolkit (free, on a personal GitHub account)",
+          "url": "https://api.github.com/search/repositories?q=lovable+supabase+migration&sort=updated&per_page=10",
+          "price": "Free (MIT)",
+          "gap": "Moves schema, data, users with passwords and storage, and its description now includes a before-and-after check (pushed 2026-11-24); it is a developer tool with no signed-in live check of the moved site and nothing an owner can run or hand over."
+        },
+        {
+          "name": "Railway guide: Migrate from Lovable",
+          "url": "https://docs.railway.com/platform/migrate-from-lovable",
+          "price": "Free (documentation)",
+          "gap": "Manual steps and a checklist for hosting the front end and the database on Railway; it does not cover Lovable Cloud auth users, storage or redirect URLs."
+        },
+        {
+          "name": "Freelance move jobs on freelancer.com",
+          "url": "https://www.freelancer.com/projects/docker/POS-System-Migration-Local-Server",
+          "price": "$10 to $30 up to $250 to $750 per move, as posted",
+          "gap": "A service, not a product: the owner still has no independent way to confirm the job is done."
+        }
+      ],
+      "keyFeatures": [
+        "Free move checklist built from the app's own code: every builder-only dependency, each marked owner or freelancer",
+        "Warns when the app's login page uses a sign-in method that works only inside the builder",
+        "Proof of control inside the new Supabase project with a dedicated check table, never the app's own tables",
+        "Signed-in live check before cutover: sign-in round trip, check-table write and read, storage upload and fetch, edge-function calls, deep-link refresh",
+        "Scan of the published site's code for the old project address and old builder addresses",
+        "Read-only pass or fail report link for the freelancer, and a read-only daily re-check for 14 days after cutover"
+      ],
+      "mvpScope": {
+        "features": [
+          "Free: GitHub repository read or zip upload, parsed into a move checklist",
+          "Project-control proof: a provided SQL snippet creates a dedicated check table with a one-time token, and the tool confirms the new domain's site points at that project",
+          "Paid live check before cutover on the temporary deployment: sign-in round trip with the owner's test account, write, read and delete in the check table only, storage upload and fetch, edge-function reachability, deep-link refresh",
+          "Read-only daily checks for 14 days after cutover, and a shareable read-only report"
+        ],
+        "outOfScope": [
+          "Doing the move or copying data and users (free exporters do this)",
+          "Apps from Bolt, Replit, Base44 and other builders",
+          "Completing Google or Apple sign-in flows automatically",
+          "Monitoring beyond 14 days after cutover",
+          "Any check against the old Lovable Cloud project, whose keys the owner cannot get"
+        ],
+        "buildEstimate": "2 weeks (about 6 build days)"
+      },
+      "techStack": "React + Vite + Tailwind static front end; the shared Supabase project for sign-in, move projects, checklists and check history; backend-hub on Render runs the repository parser (GitHub API read) and the live checks (supabase-js against the owner's new project with the owner's publishable key); a scheduled job for the 14-day watch; transactional email for failure alerts and report links. No LLM.",
+      "pricing": {
+        "model": "One-off per move for owners; monthly plan for freelancers who move client apps",
+        "pricePoint": "$29 per move (checklist, live checks and 14-day watch); $19/month for a freelancer with up to 5 active moves",
+        "rationale": "Below Dreamlit's $299 expert migration review and small next to the $250 to $750 owners pay for a full move; at the $10 to $30 end of the market the check costs as much as the move, so the owner price is aimed at the larger moves, and the freelancer plan is a test, not a forecast."
+      },
+      "revenueSketch": "Estimate: 40 owner moves a month at $29 = $1,160, plus 15 freelancers at $19 = $285, about $1,445 a month. Assumes the search channel reaches a few hundred owners a month and about one in ten buys; none of these numbers was observed.",
+      "distribution": "Self-serve search first: owners leaving Lovable search for how to move off Lovable Cloud, where free guides and the Dreamlit exporter compete, so a free repository checklist page that upsells the live check is the first channel. Second, publish the repository parser as a free MIT command-line tool on GitHub beside the existing Lovable migration repositories, linking to the hosted check. Third, answer move questions in host communities such as DigitalOcean Community Q&A (rule unknown: check before posting). Lovable's own community channels: rule unknown: check before posting. freelancer.com is not a promotion channel.",
+      "validationTest": {
+        "method": "A landing page with the free repository checklist (paste a public repository address or upload a zip) and a price button for the $29 signed-in live check, saying the checklist is free, plus a small search-ad test on move-off-Lovable searches; the page asks visitors one optional question, what went wrong or what they fear about their move. Separately, count new freelancer.com jobs that move an app off Lovable and name logins or saved data over 30 days, by API search only. No outreach to anyone, and nothing posted in any evidence thread.",
+        "successCriteria": "From 400 visitors in three weeks: 12 price-button clicks and 5 written answers describing a broken or feared sign-in or data loss after a move; and at least 3 new on-task paid jobs in 30 days.",
+        "cost": "One day to build the page and checklist parser stub; about $150 of search ads; 30 minutes for the job count."
+      },
+      "moat": "Thin. The value is a current map of builder-only dependencies, which the vendor changes often, plus each owner's saved check history and a check-table method that proves project control without touching production data. A developer can write the same checks; the owner cannot.",
+      "compliance": [
+        "Authorization: checks run only against a Supabase project the owner proves they control (a provided SQL snippet creates a dedicated check table with a one-time token) and whose project address the site on the new domain uses; writes go only to that check table and only before cutover on the temporary deployment, as Lovable's guide advises; after cutover checks are read-only and rate-limited.",
+        "GDPR and privacy: no end-user personal data is read; the tool holds the owner's and freelancer's accounts, the test account's credentials (encrypted) and check results; EU owners need a processor notice.",
+        "Secrets: repositories may contain committed keys; parse in memory, store only the inventory, and flag any committed secret to the owner.",
+        "Accessibility: WCAG 2.2 AA for the tool's own pages and report.",
+        "FERPA, COPPA and institutional agreements: not applicable."
+      ],
+      "risks": [
+        {
+          "risk": "Lovable ships its own move-out flow with a post-move check.",
+          "mitigation": "Keep to the part Lovable says it cannot do (testing outside its own preview) and to apps that have already left; keep the build small."
+        },
+        {
+          "risk": "A one-time need per app, the pattern that ended earlier migration helpers.",
+          "mitigation": "Price it as a one-off check with a 14-day watch, aimed at owners of apps with paying customers and the larger moves; if the validation test shows no repeat use, keep it as a small self-serve tool."
+        },
+        {
+          "risk": "Probing a production app could be misused against someone else's app.",
+          "mitigation": "Proof of control inside the Supabase project (the check table and token), not just the domain; writes only to the check table and only before cutover; read-only checks after; rate limits."
+        },
+        {
+          "risk": "Email confirmation or CAPTCHA on sign-up blocks an automated sign-up round trip.",
+          "mitigation": "Use a test account the owner creates once; make the sign-up check a guided manual step."
+        },
+        {
+          "risk": "Owners at the $10 to $30 end will not pay $29 for a check.",
+          "mitigation": "Target owners of apps with paying customers and the $250 to $750 moves; test the price on the landing page before building."
+        },
+        {
+          "risk": "Lovable now creates Supabase projects in the owner's own organization for new apps, which may shrink the number of apps that must leave Lovable Cloud.",
+          "mitigation": "Target apps already on Lovable Cloud and hosting moves, and re-check the demand count after 30 days."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "One how-to question dated 2026-08-09 from someone now developing the app locally (https://www.digitalocean.com/community/questions/how-to-migrate-a-full-saas-app-from-lovable-cloud-both-fron-end-and-backend-to-digital-ocean), and no owner reports a move that broke sign-in or data; Lovable keeps other sign-in methods beside its own (https://docs.lovable.dev/features/lovable-auth.md).",
+        "willingnessToPay": "Owners pay for moves with tests bundled in (2026-12-08 at $10 to $30, https://www.freelancer.com/projects/database-management/Migrate-Lovable-Website-Hostinger; 2026-10-16 at $250 to $750, https://www.freelancer.com/projects/docker/POS-System-Migration-Local-Server), and Dreamlit sells a $299 expert migration review, but no job buys a check on its own.",
+        "reachability": "Buyers are outside the owner's stated network; self-serve search and a free GitHub tool beside the many Lovable migration repositories (https://api.github.com/search/repositories?q=lovable+migrate&sort=updated&per_page=15) are the channel.",
+        "competitiveGap": "What must move and the post-move tests are free in Lovable's guide (https://docs.lovable.dev/tips-tricks/external-deployment-hosting), Dreamlit's checklist and Supabase Launch Check's preflight (https://ai-launch-risk-check-public.vercel.app/lovable-cloud-to-supabase-migration-checklist.html); nothing runs a signed-in check for the owner and hands over a report.",
+        "feasibility": "Checks use the new project's public auth, data and storage endpoints with the owner's key, plus a GitHub read, on backend-hub with a scheduled re-run; builder-only features such as Sign in with Lovable (https://docs.lovable.dev/features/lovable-auth.md) change often and need upkeep.",
+        "complianceBurden": "No end-user data is read and only a synthetic test account and a dedicated check table are used, but the check probes a live app, so proof of control inside the Supabase project is required (https://docs.lovable.dev/tips-tricks/external-deployment-hosting advises testing writes on a temporary deployment)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer re-read the freelancer.com jobs through the API (https://www.freelancer.com/api/projects/0.1/projects/all/?query=lovable%20migration&full_description=true&limit=30) and found three on-task moves in the last 90 days, each paid for the move itself with any test bundled in, and no job whose main task is a check, so willingnessToPay holds at 3 only on Dreamlit's $299 expert migration review (https://dreamlit.ai/tools/lovable-cloud-to-supabase-exporter) and a paid audit before one move; one job was misread (a 40-hour-a-week contract, since cancelled). Pain drops from 3 to 2: the one complaint is a how-to question from someone who now develops the app locally, and Lovable says users who signed up with Sign in with Lovable keep their accounts, with email and password and Google sign-in set up beside it by default (https://docs.lovable.dev/features/lovable-auth.md). competitiveGap drops from 3 to 2: the list of what must move and the post-move tests are free in Lovable's own guide (https://docs.lovable.dev/tips-tricks/external-deployment-hosting), Dreamlit's checklist and Supabase Launch Check's free preflight, so the gap is an owner-run signed-in check with a hand-over report. complianceBurden drops from 4 to 3: a file on the new domain does not prove control of the Supabase project, and test writes into production tables can fire triggers or emails to real customers, so the check needs proof inside the project, a dedicated check table and writes only before cutover; total 20 to 17."
+      },
+      "inspiredBy": "https://www.freelancer.com/projects/database-management/Migrate-Lovable-Website-Hostinger",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4: the only complaint is a 2026-08-09 how-to question, and no owner reports a move that broke sign-in or data"
+        ],
+        "closedBy": "The landing page's optional question and the search-ad test close the pain gap: five written answers describing a broken or feared sign-in or data loss after a move, plus a newer dated owner complaint found in a later run, would lift pain toward 4; three or more paid jobs whose main task is checking a moved app would lift willingnessToPay to 4."
+      }
+    },
+    {
+      "n": 4,
+      "title": "AI-Grading Check Planner for PrairieLearn",
+      "slug": "ai-grading-check-planner-for-prairielearn",
+      "category": "EdTech: Higher Ed",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Assessment & Grading",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each course keeps its saved check plans (sample size, seed, flags used) and the signed-off oversight record for every assignment, which staff come back to each assignment and at term's end.",
+          "connected": "Reads the instructor's own PrairieLearn manual-grading JSON or CSV download, which since 2026-10-15 carries AI points, the AI-minus-human difference, the AI explanation and rubric differences, and produces per-TA lists of links back to each submission in PrairieLearn.",
+          "engine": "A seeded stratified random sample, candidate flags checked against the sample's TA decisions rather than assumed to predict errors, and per-rubric-item AI/TA agreement with Cohen's kappa computed in the browser.",
+          "shared": "A coordinator builds the plan and hands each TA a list of submissions to regrade in PrairieLearn; the coordinator receives the agreement figures and signs the oversight record."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Import and sample in the browser",
+          "delivers": "Sign in, open a PrairieLearn manual-grading JSON download in the browser, and get a seeded random sample of AI-graded submissions to check; no per-student row leaves the browser.",
+          "acceptance": "A synthetic 300-submission export loads; the same seed gives the same sample; a network log shows no submission data sent; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Per-TA hand-off lists",
+          "delivers": "Split the sample across named TAs and download or copy each TA's list of links to the submissions in PrairieLearn, where the TA regrades as usual.",
+          "acceptance": "Each list opens the right submissions on a test course; no list contains a student name, UID or email."
+        },
+        {
+          "n": 3,
+          "title": "Candidate flags as hypotheses",
+          "delivers": "Optional extra picks (large AI-minus-human difference after a partial human pass, rubric items the AI rarely selects, items carrying a staff-listed warning), each reported with how often it matched a TA change in the random sample.",
+          "acceptance": "On a labelled fixture each flag's hit rate in the sample is computed and shown; turning all flags off leaves a plain random sample."
+        },
+        {
+          "n": 4,
+          "title": "Agreement after review",
+          "delivers": "Re-open the export after TAs have regraded and see per-rubric-item AI/TA agreement, kappa and the share of AI marks changed, on the sampled submissions only.",
+          "acceptance": "Agreement and kappa match a hand-computed fixture to two decimals; unsampled submissions are excluded."
+        },
+        {
+          "n": 5,
+          "title": "Oversight record",
+          "delivers": "Save the plan, seed, sample size, who checked how many, the aggregate agreement and the change rate, and print a one- to two-page oversight record per assignment.",
+          "acceptance": "The saved record holds only aggregates and the plan; the print view fits two pages; deleting a course removes all its records."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Coordinator README with the data-handling statement, phone layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs import to printed record on synthetic data; axe reports no serious issues."
+        }
+      ],
+      "summary": "For course staff who bulk AI-grade in PrairieLearn: plans which AI-suggested marks TAs check (a seeded random sample plus tested flags), hands each TA a list of links, then measures AI/TA agreement and prints a record that the check was done, with no student data leaving the browser.",
+      "public": {
+        "summary": "Plans which AI-suggested marks your graders check, then shows how often they agreed and keeps a record that the check was done.",
+        "problem": "You let an AI grader mark a few hundred answers, and now you have to decide which of its marks to check before they count toward a grade. Checking all of them takes as long as grading by hand, and checking a handful you happen to open tells you little about the rest. When someone later asks how the AI's marks were checked, you have nothing written down.",
+        "forWhom": "Instructors, course coordinators and head TAs who use AI to suggest marks on written or code answers in large courses.",
+        "audience": "education",
+        "benefits": [
+          "A fair, repeatable sample of AI marks for your graders to check",
+          "Each grader gets a short list of links instead of the whole batch",
+          "See how often your graders changed the AI's marks, rubric item by rubric item",
+          "A written record of the check, ready when a student or your department asks",
+          "Student work stays in your browser and in the grading platform"
+        ]
+      },
+      "problemStatement": "Course staff bulk AI-grade free-response and code questions in PrairieLearn, which shows per-item AI agreement and can tag submissions back into a grader's queue, but nothing helps them decide how many and which AI marks to check, measure agreement across the batch, or record that the check happened. One course team says there is no safe way to bulk AI-grade when a warning only a human grader sees applies (PrairieLearn issue 16089), and research on 3,041 CS answers finds LLM graders rarely name misconceptions and keep a positive tone on weak answers, so a check of the AI's marks is needed rather than optional.",
+      "description": "The coordinator opens PrairieLearn's manual-grading download (JSON or CSV, which carries AI points, the AI-minus-human difference, the AI explanation and rubric differences) in the browser; nothing per student is uploaded. The app draws a seeded random sample and, optionally, adds candidate flags whose usefulness is measured on that sample rather than assumed. It splits the sample into per-TA lists of links to each submission in PrairieLearn, where TAs regrade with PrairieLearn's own Tag for grading and grader assignment. After review the coordinator re-opens the download and sees per-rubric-item AI/TA agreement, kappa and the change rate on the sampled submissions, and saves a printable oversight record that holds only the plan, the seed and aggregate figures.",
+      "targetCustomer": "Course staff (instructors, coordinators, head TAs) in large university courses who bulk AI-grade free-response or code questions with PrairieLearn's rubric AI grading.",
+      "buyer": "The instructor or course coordinator, from a course or department teaching budget; a small department licence later.",
+      "whyNow": "PrairieLearn's rubric AI grading now runs in bulk (it 'keeps up to 20 submissions in progress at any time') and its docs say 'Instructors should review AI output before relying on it for grades' (https://docs.prairielearn.com/aiGrading/); since 2026-10-15 its manual-grading downloads carry the AI fields a check needs (https://github.com/PrairieLearn/PrairieLearn/pull/15982), and since 2026-11-19 Tag for grading works in AI grading mode, but nothing chooses which marks to check or records the check. A study of 3,041 CS answers (https://arxiv.org/abs/2610.09460, 2026-10-07) names the failure patterns, and in the EU AI grading counted toward final grades is high-risk from 2027-12-02.",
+      "founderFit": "He teaches CS at a university and reads CS education research, and he has connections in the SIGCSE community of CS educators, some of whom use AI grading; he ships a web app alone in days.",
+      "problemEvidence": [
+        {
+          "url": "https://github.com/PrairieLearn/PrairieLearn/issues/16089",
+          "source": "github.com",
+          "author": "poster A",
+          "date": "2026-10-20",
+          "kind": "complaint",
+          "summary": "Course staff (repository contributor, not a PrairieLearn org member): the credit-below-100% warning shows only to a human grader, so on assessments mixing AI-graded and manual parts there is no safe way to bulk AI-grade; asks for a credit column to filter. Open, no replies; a drive-by PR adding the column was closed unmerged on 2026-10-29."
+        },
+        {
+          "url": "https://github.com/PrairieLearn/PrairieLearn/issues/16372",
+          "source": "github.com",
+          "author": "poster B",
+          "date": "2026-11-12",
+          "kind": "complaint",
+          "summary": "A grader (outside user) asks for collapse controls on the question and correct-answer panels in manual grading because long questions force a lot of scrolling; the AI explanation is one of the cards they scroll past. A general layout request, minor. Open, no replies."
+        },
+        {
+          "url": "https://arxiv.org/abs/2610.09460",
+          "source": "arxiv.org",
+          "author": "unknown",
+          "date": "2026-10-07",
+          "kind": "mandate",
+          "summary": "Research finding, not a legal duty: on 3,041 answers to 50 CS questions, LLM feedback names misconceptions 5 to 7% of the time against teachers' 15 to 31%, keeps a positive tone regardless of quality, and gives highly correlated sub-scores; some aspects still need human oversight."
+        },
+        {
+          "url": "https://fpf.org/blog/the-ai-act-implementation-timeline-what-changes-under-the-ai-omnibus",
+          "source": "fpf.org",
+          "author": "unknown",
+          "date": "2026-07-28",
+          "kind": "mandate",
+          "summary": "Policy staff at a privacy think tank (updated 2026-08-05): the AI Omnibus, in the Official Journal on 24 July 2026, moves Annex III high-risk obligations, education included, to 2 December 2027."
+        },
+        {
+          "url": "https://ec.europa.eu/newsroom/dae/redirection/document/128561",
+          "source": "ec.europa.eu",
+          "author": "unknown",
+          "date": "2026-05-19",
+          "kind": "mandate",
+          "summary": "The Commission's draft Annex III guidelines (non-binding): AI grading that determines final grades or intermediate grades counted in the final evaluation is high-risk under point 3(b) (para. 223); an assessment review tool that only flags anomalies for a human assessor and never changes grades is exempt under Article 6(3)(c)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "PrairieLearn AI grading (built in)",
+          "url": "https://docs.prairielearn.com/aiGrading/",
+          "price": "AI grading credits: $0.0020 to $0.0488 per submission in the docs' benchmarks; managed credits carry a 20% fee, no fee on the course's own key; platform price unknown",
+          "gap": "Shows per-item AI/human agreement once a human also grades a submission, and lets staff tag AI-graded submissions back into the 'requires grading' queue; the docs describe no sampling plan, no risk flags, no confidence, no batch agreement report and no oversight record."
+        },
+        {
+          "name": "PrairieLearn manual grading: Tag for grading and grader assignment",
+          "url": "https://docs.prairielearn.com/manualGrading/",
+          "price": "free with the platform",
+          "gap": "Routes selected submissions to a named grader (in AI grading mode since 2026-11-19) and lists submissions in a stable pseudo-random order, so tagging the first rows is a rough sample; it does not choose how many or which marks to check, and keeps no aggregate figure or record."
+        },
+        {
+          "name": "PrairieLearn manual-grading downloads with AI fields",
+          "url": "https://github.com/PrairieLearn/PrairieLearn/pull/15982",
+          "price": "free with the platform",
+          "gap": "Per-submission AI points, differences and explanations since 2026-10-15; no sample plan, aggregate agreement or oversight record."
+        },
+        {
+          "name": "PrairieLearn course agent roadmap (issue 15691)",
+          "url": "https://github.com/PrairieLearn/PrairieLearn/issues/15691",
+          "price": "free (open-source platform feature, not shipped)",
+          "gap": "The issue lists 'flag low-confidence responses and cluster outliers for human review' and 'report AI/human agreement per rubric item' as course-agent use cases; it has no comments, but the course agent is under heavy development (more than 100 pull requests since 2026-11-01), and a 2026-12-03 dataset pull request left the AI grading and rubric datasets 'for later' (https://github.com/PrairieLearn/PrairieLearn/pull/16566). If shipped it covers most of this idea."
+        },
+        {
+          "name": "Canvas IgniteAI Grading Assistance",
+          "url": "https://community.instructure.com/en/kb/articles/664423-how-do-i-use-the-igniteai-grading-assistance-for-speedgrader",
+          "price": "included with Canvas Plus and Canvas Next; price unknown",
+          "gap": "Runs per submission from SpeedGrader ('Auto-Evaluate') and 'You must review and approve all AI-generated scores'; every mark is reviewed by design, so there is no bulk batch to sample, and no batch agreement report is described."
+        },
+        {
+          "name": "Gradescope AI-assisted grading",
+          "url": "https://turnitin.com/blog/design-principles-of-ai-assisted-grading",
+          "price": "unknown",
+          "gap": "Per this run's search results only (page not fetched): groups similar answers for the instructor to grade together and does not suggest marks, so there are no AI marks to sample."
+        }
+      ],
+      "keyFeatures": [
+        "Opens PrairieLearn's manual-grading download in the browser; no per-student row is uploaded",
+        "Seeded random sample of AI marks, repeatable and recorded",
+        "Optional candidate flags, each with its measured hit rate on the sample",
+        "Per-TA lists of links back to each submission in PrairieLearn",
+        "Per-rubric-item AI/TA agreement, kappa and change rate after review",
+        "A printable oversight record per assignment holding only the plan and aggregates"
+      ],
+      "mvpScope": {
+        "features": [
+          "In-browser import of the manual-grading JSON or CSV download",
+          "Seeded sample and per-TA link lists",
+          "Agreement, kappa and change rate on the sample after review",
+          "Saved plan and printable oversight record (aggregates only)"
+        ],
+        "outOfScope": [
+          "Its own TA queue (PrairieLearn already tags and assigns)",
+          "Writing grades or tags back to PrairieLearn",
+          "Any automatic grade change",
+          "Uploading or storing per-student rows, submission text or AI comments",
+          "LLM checks of AI comments",
+          "Graders other than PrairieLearn"
+        ],
+        "buildEstimate": "about 6 build days (Multi-week on the weekly build)"
+      },
+      "techStack": "React + Vite + Tailwind front end; Papa Parse and in-browser JSON parsing, sampling and kappa; Supabase for sign-in and the saved plans and aggregate records only; no LLM call.",
+      "pricing": {
+        "model": "per course per term, with a department licence later",
+        "pricePoint": "$39 per course per term (guess, to be tested by the price button)",
+        "rationale": "Priced near the AI grading it checks: at the PrairieLearn docs' benchmarks of $0.0020 to $0.0488 per submission, 3,000 AI-graded submissions cost about $6 to $146 in credits; no paid tool for this exact task was found to compare against."
+      },
+      "revenueSketch": "Estimate only: 30 courses x $39 x 2 terms = $2,340 a year, plus 5 department licences x $249 = $1,245, about $3,600 a year. Assumes 30 paying courses among CS instructors who bulk AI-grade, which this run could not size.",
+      "distribution": "First 10 through the owner's stated network: a demo, poster or birds-of-a-feather session at SIGCSE TS 2027 (follow the conference's demo and exhibitor rules), one announcement on the SIGCSE members mailing list (rule unknown: check before posting), and department demos to CS faculty and head TAs (never to his own students). PrairieLearn's community channels: rule unknown: check before posting. Never post in the GitHub issues that are this idea's evidence.",
+      "validationTest": {
+        "method": "A landing page with a two-minute demo on a synthetic PrairieLearn export (made-up students), a waitlist that asks role, grading platform and course size, and a 'Reserve a spring 2027 pilot: $39 per course' button that records intent and charges nothing. Announce it once on the SIGCSE members mailing list (rule unknown: check before posting) and run a two-week search-ad test capped at $100 on phrases such as 'check AI grades' and 'AI grading review'. At the end, rerun the spend count (freelancer.com jobs and Workspace Marketplace apps for checking AI-suggested grades). It contacts nobody in the evidence and posts in no evidence thread.",
+        "successCriteria": "Within three weeks: 15 waitlist sign-ups from course staff with institutional email domains, at least 5 naming a bulk AI grader, and 5 price-button clicks. Fewer than 5 sign-ups: drop it.",
+        "cost": "About one day to build the page and the synthetic demo, up to $100 in ads, nothing charged to anyone."
+      },
+      "moat": "Weak. The sampling and the record are easy to copy, PrairieLearn's roadmap lists flags and per-rubric agreement, and the agreement figures overlap Grader Drift Report's job; what is harder to copy is a record format departments accept and flags tuned on each course's saved sample results over terms.",
+      "compliance": [
+        "FERPA: AI-graded submissions, marks and comments tied to students are education records, and an outside service that stores them needs a school-official arrangement; this design keeps every per-student row in the browser and stores only the plan, the seed and aggregate figures, as PrairieLearn keeps names, UIDs and emails out of its own agent's datasets (https://github.com/PrairieLearn/PrairieLearn/pull/16566). If a later version stores per-item rows, a data agreement comes first.",
+        "EU AI Act: per the Commission's draft guidelines (19 May 2026, non-binding), AI grading that counts toward a final evaluation is high-risk under Annex III 3(b) from 2 December 2027; this planner uses no AI and changes no grade, so it is not an AI system; it helps a deployer show human oversight but does not make anyone's AI grader compliant.",
+        "GDPR: only staff account data and aggregates are stored; privacy notice and deletion on request for EU users.",
+        "Accessibility: WCAG 2.1 AA for the planner and the printed record, which public universities expect of tools their staff use."
+      ],
+      "risks": [
+        {
+          "risk": "PrairieLearn ships flags and per-rubric agreement itself (issue 15691), removing the main customer.",
+          "mitigation": "Stay grader-neutral (any CSV export) and lead with the oversight record; build only after the validation test passes."
+        },
+        {
+          "risk": "The export lacks the credit field a warning flag needs (issue 16089 is open and the pull request adding it was closed unmerged on 2026-10-29), though it carries AI points, explanations and rubric differences since 2026-10-15.",
+          "mitigation": "Use a staff-uploaded warning list for that case and keep the plain random sample as the default."
+        },
+        {
+          "risk": "Institutional privacy rules forbid uploading student grades to an unapproved service, so a first sale needs a review.",
+          "mitigation": "Keep every per-student row in the browser; the server stores only the plan, the seed and aggregate figures, so there is no education record to hand over."
+        },
+        {
+          "risk": "TAs rubber-stamp the AI marks, so the record shows oversight that did not happen.",
+          "mitigation": "Report agreement by flag and on the random sample separately, and record time on each item."
+        },
+        {
+          "risk": "Reviewers judge it the same problem as Rubric Calibration Bench (2026-06-03) or Grader Drift Report (2026-10-22).",
+          "mitigation": "Lead with choosing the marks to check and the oversight record; Grader Drift Report compares human TAs with each other and Rubric Calibration Bench tunes a rubric before grading."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 4,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "One narrow course-staff complaint within 90 days about bulk AI grading (https://github.com/PrairieLearn/PrairieLearn/issues/16089) and one general layout request (https://github.com/PrairieLearn/PrairieLearn/issues/16372); neither asks which AI marks to check or for a record, and the research finding (https://arxiv.org/abs/2610.09460) is not a complaint.",
+        "willingnessToPay": "Spend pass found no paid job or paid app for checking AI-suggested grades (https://www.freelancer.com/api/projects/0.1/projects/all/?query=rubric%20grading&limit=15&full_description=true&from_time=1781222400), capped at 2.",
+        "reachability": "Buyers are CS instructors who bulk AI-grade, inside his stated SIGCSE network, but only the subset using PrairieLearn's AI grading qualifies (https://docs.prairielearn.com/aiGrading/).",
+        "competitiveGap": "PrairieLearn already tags and assigns submissions to graders in AI grading mode, shows per-item agreement and exports the AI fields (https://docs.prairielearn.com/manualGrading/), and its roadmap lists flags and per-rubric agreement (https://github.com/PrairieLearn/PrairieLearn/issues/15691); the gap is choosing the marks, the batch figure and the record.",
+        "feasibility": "The AI fields exist in the manual-grading downloads since 2026-10-15 (https://github.com/PrairieLearn/PrairieLearn/pull/15982), and sampling, link lists, kappa and a saved record fit about 6 build days in the browser with Supabase.",
+        "complianceBurden": "Per-student rows never leave the browser, so the store holds no education records; staff still handle FERPA data locally and the institution may ask what the tool does (https://docs.prairielearn.com/aiGrading/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer found that PrairieLearn already does the routing half for free: Tag for grading assigns selected submissions to a named grader in AI grading mode since 2026-11-19, per-item AI agreement is shown, and since 2026-10-15 the manual-grading downloads carry AI points, differences, explanations and rubric differences (https://docs.prairielearn.com/manualGrading/, https://github.com/PrairieLearn/PrairieLearn/pull/15982), while the course agent's 2026-12-03 dataset work leaves AI grading 'for later'. Pain drops from 3 to 2 because issue 16089 asks for a credit column and 16372 is a layout request, neither about which marks to trust, and the study's patterns would fire on most items rather than rank them. The idea was re-scoped to a browser-only planner over the export (sample, per-TA link lists, agreement after review, a record holding only aggregates), which raises feasibility from 3 to 4 and complianceBurden from 2 to 3 because no per-student row is stored; a server-side TA queue would have needed a campus privacy arrangement before the first sale. competitiveGap stays 2 for the narrower gap, and the agreement report overlaps Grader Drift Report, so the idea leads with selection and the record; total 16 to 17."
+      },
+      "inspiredBy": "https://github.com/PrairieLearn/PrairieLearn/issues/16089",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4",
+          "willingnessToPay 2 is below 3: the spend pass found no paid job or paid app for checking AI-suggested grades"
+        ],
+        "closedBy": "The landing page's price button and waitlist close the willingnessToPay gap: 5 price-button clicks and 15 course-staff sign-ups in three weeks would justify willingnessToPay 3; pain needs dated course-staff complaints about checking bulk AI marks, which a later run must find."
+      }
+    },
+    {
+      "n": 5,
+      "title": "Fail-First Proof for Agent-Written Tests",
+      "slug": "fail-first-proof-for-agent-written-tests",
+      "category": "Developer Tool",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "wildcard": true,
+      "wildcardReason": "It is a developer tool for working with coding agents, one of the owner's two favourite areas, and it gives CS instructors who teach with agentic coding tools a way to check whether students' agent-written tests prove anything; free betas already do the core check, so its interest is the honest-verdict rules and the proof-rate history.",
+      "topic": "Developer Tooling",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each repository keeps a saved history of verdicts per pull request, so a lead comes back to see how often agent-written pull requests carry tests that prove nothing.",
+          "connected": "Installs as a GitHub Action in the customer's own repository and CI, reads the pull request's diff and the base branch, and posts one pull-request comment with the repository's own token.",
+          "unattended": "Runs on every pull request without anyone starting it, and a weekly scheduled digest emails the lead the repository's proof rate.",
+          "engine": "Partitions the diff into test and source changes, swaps in the base branch's source files, reruns the new tests, and classifies each as proves the change, passes either way, fails only on import or collection, or flaky, then maps changed lines no test executes.",
+          "shared": "The pull request's author (often an agent) produces the change and the reviewer, lead or instructor receives the verdict report."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "backend",
+        "scheduled",
+        "email"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One pytest verdict, end to end",
+          "delivers": "Add the Action to a Python repository; on a pull request it runs the new tests on the head and on the base branch's source, writes the verdict to the job summary, and the signed-in lead sees the same report on the site.",
+          "acceptance": "On a seeded demo repository, three pull requests (a real fix with a proving test, a tautological test, a test that fails only on import) give the verdicts proves, passes either way and fails on import; the report is visible on the deployed site."
+        },
+        {
+          "n": 2,
+          "title": "JavaScript and TypeScript runners",
+          "delivers": "The same check for jest, vitest and node:test through JUnit XML, plus a custom-command mode for any runner that writes JUnit XML.",
+          "acceptance": "The three seeded cases ported to a TypeScript repository give the same three verdicts under jest and vitest."
+        },
+        {
+          "n": 3,
+          "title": "Pull-request comment and flaky handling",
+          "delivers": "One pull-request comment that updates in place; each base run repeats once so a flaky test is labelled flaky, not proof; a stated skip reason in a commit trailer or label is honoured.",
+          "acceptance": "Re-running a pull request edits the one comment rather than adding a second; a seeded flaky test is labelled flaky in 10 of 10 runs."
+        },
+        {
+          "n": 4,
+          "title": "Changed lines no test touches",
+          "delivers": "Coverage on the head for the changed source lines, listing the lines that no new or existing test executes.",
+          "acceptance": "A seeded pull request with two uncovered changed lines lists exactly those two lines and no others."
+        },
+        {
+          "n": 5,
+          "title": "History and weekly digest",
+          "delivers": "A per-repository history page with the share of pull requests whose new tests prove the change, split by agent-labelled and other pull requests, and a weekly email digest.",
+          "acceptance": "Twenty seeded reports produce the correct rates; the scheduled job sends exactly one digest email per subscribed lead."
+        },
+        {
+          "n": 6,
+          "title": "Plans, instructor mode and polish",
+          "delivers": "Free public-repository use, a paid flag for private repositories, an instructor mode that stores no student names, a README for team leads and instructors, phone layout and an accessibility pass.",
+          "acceptance": "A walkthrough test runs install, pull request, report and digest; axe reports no serious issues; an instructor-mode report contains no commit author names or emails."
+        }
+      ],
+      "summary": "For small teams, agencies and instructors who review agent-written pull requests: reruns each new test against the code before the change, gives an honest verdict (proves the change, passes either way, cannot judge), and keeps a per-repository history of how often agent pull requests carry tests that prove nothing.",
+      "public": {
+        "summary": "Shows how often the tests in your team's assisted pull requests actually prove the change, with a short verdict on each pull request and a weekly summary.",
+        "problem": "A coding assistant sends you a pull request with a fix to existing code and a dozen new tests, all green. You cannot tell whether any of those tests would have failed before the fix, so the green check proves very little. Checking by hand means undoing the fix and rerunning the tests yourself, and you never learn whether this happens once a month or every day.",
+        "forWhom": "Team leads, agency owners and project maintainers who review pull requests written with coding assistants, and instructors who review students' assisted work.",
+        "benefits": [
+          "Know which new tests actually prove a fix to existing code",
+          "Spot tests that pass no matter what, for changes to existing code",
+          "An honest 'cannot judge' when a test only fails because the new code is missing",
+          "A weekly summary of how often assisted pull requests arrive with tests that prove nothing",
+          "Review faster without undoing changes by hand"
+        ],
+        "audience": "teams"
+      },
+      "problemStatement": "Agents write both the fix and its tests. A reviewer on a team says of a merge request where 'the LLM mostly did both' that the tests are 'highly tautological'; a project owner reviewing a vibe-coded pull request that 'comprised a single commit with a small fix and lots of additional tests' says 'there's no (easy) way to really make sure all those new tests would fail without the fix.' Developers also report AI-generated commits with many 'silly and tautological' unit tests, and one bought a paid mutation tool to call out 'agent's nonsense or tests overfitted to implementation'.",
+      "description": "A GitHub Action the team adds after its existing install step runs on every pull request. It separates new or changed tests from the source change, runs those tests on the head and then with the base branch's source files swapped back in, and classifies each test: proves the change (passes on head, fails on base with an assertion about existing behaviour), passes either way (proves nothing), cannot judge (fails on base only on import, collection or a missing name or attribute, as tests of brand-new functions do), or flaky. It lists changed source lines that no test executes and posts one pull-request comment. Only verdicts, test ids, file paths and line numbers go to the web app, which keeps a per-repository history and emails a weekly digest; a report-only mode sends nothing outside CI. Verdicts are meaningful mainly for changes to existing behaviour; pull requests that add new features will mostly get 'cannot judge'. The per-pull-request check is free; the paid part is the history, the digest and maintained runners.",
+      "targetCustomer": "Team leads, reviewers and maintainers on teams of 2 to 10 developers and small software agencies who receive pull requests written with coding agents, on GitHub with Python or JavaScript and TypeScript test suites; second, CS instructors who review students' agent-written pull requests in a course organisation.",
+      "buyer": "The team lead or agency owner, from the team's tooling budget or a company card; the instructor from a personal card or a small department budget, with no institutional procurement for the first sale.",
+      "whyNow": "Agent-written pull requests are now routine: in a GitHub issue search on 2026-12-09, 8 of the first 17 results, created within about 18 minutes, were pull requests marked as written or assisted by a coding agent, and one agent-harness pull request's own description admits its unit test passes even without the fix (https://api.github.com/search/issues?q=%22passes+without+the+fix%22+created:%3E2026-09-10&sort=created&order=desc&per_page=30). Reviewers on Lobsters in October to December 2026 describe tautological agent tests and pay for mutation tools to catch them (https://lobste.rs/s/t9cnft.json), and the .NET MAUI team built an agent skill only for verifying that tests fail without the fix, which works only in its own repository (https://www.skills.sh/dotnet/maui/verify-tests-fail-without-fix).",
+      "founderFit": "He teaches courses that use agentic coding tools and has connections in the SIGCSE community, which fit the second customer (instructors reviewing students' agent-written work), and he ships a web app alone in days; for the primary buyer, team leads and agencies, nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://lobste.rs/s/miwcai/do_you_let_llms_write_both_your_tests_your",
+          "source": "lobste.rs",
+          "author": "poster A and poster B",
+          "date": "2026-10-16",
+          "kind": "complaint",
+          "summary": "Poster A, reviewing a merge request at work, says the LLM wrote both code and tests and the tests are 'highly tautological' (2026-10-16); poster B, owner of an open-source project, says a vibe-coded single-commit pull request with a small fix and many tests left no easy way to make sure the new tests fail without the fix (2026-10-17). The replies give free process fixes: asking the agent for red-green runs, reverting non-test commits by hand, committing failing tests first. One item."
+        },
+        {
+          "url": "https://lobste.rs/s/t9cnft.json",
+          "source": "lobste.rs",
+          "author": "poster C",
+          "date": "2026-12-03",
+          "kind": "complaint",
+          "summary": "A developer says that as they started working with Rails again their first purchase was a licence for a paid Ruby mutation tool, now 'a deterministic mechanism of calling out agent's nonsense or tests overfitted to implementation' (who paid is not stated); another developer (poster D) used mutation testing a few months earlier to see whether an agent had generated bogus tests and notes that agents now create mutations on their own to check themselves."
+        },
+        {
+          "url": "https://hn.algolia.com/api/v1/items/49729750",
+          "source": "news.ycombinator.com",
+          "author": "poster E",
+          "date": "2026-09-16",
+          "kind": "complaint",
+          "summary": "A developer (role not stated) says AI-generated commits now carry about ten times as many unit tests, 'many of them kind of silly and tautological', and wonders whether coverage will become too noisy to use; a reply (poster F) says unit tests in general were not particularly useful before LLMs and are now a net negative."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Free fail-to-pass GitHub Actions and gates",
+          "url": "https://api.github.com/search/repositories?q=fail-to-pass+tests+pull+request+in:name,description&sort=updated&per_page=15",
+          "price": "Free (MIT); no paid tier",
+          "gap": "An active beta Action listed in GitHub Marketplace (one star, no confirmed outside users) runs changed tests on a base worktree for pytest, unittest and Vitest (Jest experimental), posts one updating comment, sets a label and marks unexercised hunks; an archived one lacks a comment; two more gates (Python, report-only; Go) appeared on 2026-11-18 and 2026-12-07. None keeps a history or digest or states flaky handling, and all sit on personal accounts."
+        },
+        {
+          "name": ".NET MAUI verify-tests-fail-without-fix agent skill",
+          "url": "https://www.skills.sh/dotnet/maui/verify-tests-fail-without-fix",
+          "price": "unknown (installed from the public dotnet/maui repository; no price shown)",
+          "gap": "Tied to the MAUI repository's folders and PowerShell runners and run by the author's agent; a reviewer receiving someone else's pull request gets no independent check."
+        },
+        {
+          "name": "Diff-scoped mutation gates (free, zero-star GitHub repositories)",
+          "url": "https://api.github.com/search/repositories?q=mutation+testing+pull+request+diff&sort=updated&per_page=10",
+          "price": "unknown",
+          "gap": "Three created between 2026-11-02 and 2026-12-06 mutate a pull request's changed lines (one Stryker-only); none separates new tests or runs them on the base, none states a pull-request comment, all have zero stars."
+        },
+        {
+          "name": "cargo-mutants --in-diff",
+          "url": "https://mutants.rs/pr-diff.html",
+          "price": "unknown (the page states no price)",
+          "gap": "Rust only; mutates changed code and uploads an artifact; does not check that new tests fail without the fix and posts no comment."
+        },
+        {
+          "name": "Arcmutate (PIT Pro)",
+          "url": "https://www.arcmutate.com",
+          "price": "Base $8 per user/month; Pro $12 per user/month (Git integration, incremental analysis); free licences for open source",
+          "gap": "JVM only (Java, Kotlin, Android); reports surviving mutants on changed code, not a per-test verdict on whether new tests fail on the base."
+        },
+        {
+          "name": "mutant (Ruby mutation testing)",
+          "url": "https://rubygems.org/gems/mutant",
+          "price": "$30 per developer/month or $250 per developer/year; free for open source (read on its commercial-licensing page)",
+          "gap": "Ruby only, priced per developer, mutation rather than a base-branch run of the new tests."
+        },
+        {
+          "name": "Mihack",
+          "url": "https://forum.cursor.com/t/mihack-catch-cursors-agent-weakening-tests-to-make-them-pass-code-stays-local/178951",
+          "price": "Free for 5 reviews a day; paid tier unknown",
+          "gap": "Catches agent edits that weaken existing tests and leaves new tests alone; a browser app on the author's side, not a pull-request check."
+        },
+        {
+          "name": "CodeRabbit",
+          "url": "https://www.coderabbit.ai/pricing",
+          "price": "Essentials $1 per review (legacy seats $30 per developer/month, $24 billed annually); Advanced $3 per review (legacy $90, $72 annually); free for public repositories",
+          "gap": "Generates unit tests and runs agentic QA on pull requests; the pricing page lists no check that new tests fail without the fix."
+        },
+        {
+          "name": "Qodo",
+          "url": "https://www.qodo.ai/pricing/",
+          "price": "Pro Team $30/month for pooled credits (about 19 pull-request reviews, 2,000 credits); Enterprise custom; free for qualified open source",
+          "gap": "Agentic pull-request review; the pricing page lists no test-verification feature."
+        },
+        {
+          "name": "Mutation Spot Check (JetBrains plugin)",
+          "url": "https://plugins.jetbrains.com/plugin/34796-mutation-spot-check",
+          "price": "Paid; price unknown",
+          "gap": "Breaks one selected line in the IDE and reruns tests; no pull request, no base run; 108 downloads since 2026-11-15."
+        },
+        {
+          "name": "Asking the agent to prove its own tests (red-green prompts, skills)",
+          "url": "https://lobste.rs/s/t9cnft.json",
+          "price": "Free within an existing agent subscription",
+          "gap": "The agent vouches for itself on the author's side; a reviewer receiving a single-commit pull request still has nothing independent."
+        },
+        {
+          "name": "CodeRabbit Verify",
+          "url": "https://www.coderabbit.ai/verify",
+          "price": "Test runs free during public beta",
+          "gap": "Generates scenarios from the diff and runs them against the pull request in a sandbox; never compares against the base and never judges the pull request's own tests."
+        },
+        {
+          "name": "Aviator Verify",
+          "url": "https://www.aviator.co/verify//",
+          "price": "unknown (no price shown on the page)",
+          "gap": "Checks agent pull requests against acceptance criteria with scenarios, test runs and code scans and marks untested criteria as uncovered; no base-branch run and no per-test verdict."
+        },
+        {
+          "name": "GitHub code coverage ruleset",
+          "url": "https://blog.github.com/changelog/2026-09-18-manage-the-code-coverage-ruleset-condition-with-the-rest-api/",
+          "price": "Included in GitHub Team and Enterprise Cloud (needs Code Quality and coverage uploads)",
+          "gap": "Enforces a coverage floor and a maximum coverage drop per pull request, which weakens the 'changed lines no test touches' feature, but says nothing about whether new tests prove the change."
+        },
+        {
+          "name": "StrykerJS incremental mode",
+          "url": "https://stryker-mutator.io/docs/stryker-js/incremental/",
+          "price": "Free (Apache 2.0)",
+          "gap": "Mutation testing limited to changed code for JavaScript and TypeScript; reports surviving mutants, not a per-test fail-first verdict, and keeps no history of agent pull requests."
+        }
+      ],
+      "keyFeatures": [
+        "Per-test verdicts on every pull request: proves the change, passes either way, cannot judge (import, collection or missing-name failures), flaky",
+        "Base-branch source swap that keeps the pull request's tests, configs and data",
+        "One flaky rerun on the base before a test counts as proof",
+        "Per-repository history of proof rates, split by agent-labelled pull requests, with a weekly digest for the lead",
+        "One updating pull-request comment and a job-summary-only mode that sends nothing outside CI",
+        "Instructor mode for course organisations that stores numeric repository ids, no student names or usernames"
+      ],
+      "mvpScope": {
+        "features": [
+          "GitHub Action for pytest, jest, vitest, node:test and any JUnit XML runner",
+          "Base-branch swap and the four verdicts with one flaky rerun",
+          "Pull-request comment and job summary",
+          "Signed-in report page and per-repository history"
+        ],
+        "outOfScope": [
+          "Mutating changed lines (later: import cargo-mutants, Stryker or PIT reports)",
+          "GitLab, Bitbucket and Azure DevOps",
+          "Java, .NET and Ruby runners",
+          "Running customer code on HintWise servers (never: it runs in the customer's CI)",
+          "LLM explanations of verdicts"
+        ],
+        "buildEstimate": "about 6 build days (Multi-week)"
+      },
+      "techStack": "GitHub composite Action with a small Python CLI (git diff partition, base-source swap, JUnit XML parsing, coverage.py and Istanbul for changed-line coverage); React + Vite + Tailwind report site; Supabase for GitHub sign-in and per-repository reports and history; backend-hub on Render for the report ingest endpoint with per-repository tokens; a scheduled job and transactional email for the weekly digest. No LLM calls.",
+      "pricing": {
+        "model": "Free for public repositories; flat per-organisation subscription for private repositories and history; education plan per course organisation",
+        "pricePoint": "$19/month per GitHub organisation (up to 10 developers); $9/month per course organisation",
+        "rationale": "A free, active, Marketplace-listed Action already does the core check and the comment, so the per-pull-request check stays free; the paid part is the proof-rate history, the weekly digest and maintained runners, priced below CodeRabbit's per-review fees and near Arcmutate Pro's $12 per user."
+      },
+      "revenueSketch": "Estimate only: 50 private-repository teams x $19 = $950 MRR plus 20 course organisations x $9 = $180 MRR, about $1,130 MRR after a year, assuming 1 to 2% of roughly 3,000 free installs from a marketplace listing and launch posts convert; none of these numbers is validated.",
+      "distribution": "Self-serve: a free GitHub Action listing in GitHub Marketplace (rule unknown: check before listing); a Show HN post (rule unknown: check before posting); a Lobsters story under the testing and vibecoding tags, never in the evidence threads (rule unknown: check before posting); the showcase posts on forum.cursor.com where builders announce test tools (rule unknown: check before posting). Instructors through the SIGCSE community, the owner's stated network (mailing-list rule unknown: check before posting).",
+      "validationTest": {
+        "method": "No outreach: a landing page that leads with a sample proof-rate history and weekly digest, says the per-pull-request check is free, and shows the verdicts in a sample report, a free public-repository waitlist, and a Team plan button at $19/month that takes a refundable pre-order; a $100 search-ad test on queries such as 'tautological tests', 'verify tests fail without fix', 'AI generated unit tests' and 'mutation testing pull request'. Nobody from the evidence threads is contacted and nothing is posted in them.",
+        "successCriteria": "In three weeks, from about 400 visitors: 25 waitlist sign-ups and at least 5 Team-plan pre-orders from private organisations or work email domains.",
+        "cost": "About one day to build the page and sample report, plus $100 in ads."
+      },
+      "moat": "None for the check itself, which free betas already implement and agents can be told to run; what is harder to copy is a maintained set of runners with honest verdict rules (missing-name and import failures as cannot-judge, flaky reruns, data and config files) and each repository's saved history of proof rates.",
+      "compliance": [
+        "Source code: the Action runs in the customer's own CI; only verdicts, test ids, file paths and changed-line numbers leave it, and a job-summary-only mode sends nothing, for agencies under client NDAs.",
+        "Fork pull requests: run on pull_request, not pull_request_target, so fork code never sees secrets or the ingest token; fork pull requests get job-summary mode.",
+        "FERPA (instructor plan): reports tied to students' pull requests are education records, and course-organisation repository names may carry students' GitHub usernames, so store numeric repository ids rather than names, no student names or emails, keep the reports in the instructor's account and let the instructor delete a course's data.",
+        "GDPR: store no commit author names or emails; per-repository deletion on request.",
+        "Accessibility: the report site and pull-request comment meet WCAG 2.2 AA, with text verdicts rather than colour alone."
+      ],
+      "risks": [
+        {
+          "risk": "Coding agents and review vendors add the check themselves; agents already create mutations to double-check their own work.",
+          "mitigation": "Stay agent-independent and deterministic on the reviewer's side, keep the price low, and make the history the reason to stay."
+        },
+        {
+          "risk": "Free tools already do the core check: an active beta Action in GitHub Marketplace and two newer gates appeared in November and December 2026.",
+          "mitigation": "Keep the check free and sell only the history, the digest and the maintained verdict rules; drop the idea if the pre-order test shows no one pays for the history."
+        },
+        {
+          "risk": "False verdicts: a test of a brand-new function fails on the base with a missing name, which would look like proof; flaky tests; swapped source that no longer builds.",
+          "mitigation": "Classify missing-name, missing-attribute, import and collection failures as cannot-judge, rerun on the base once, and say in the report that verdicts are meaningful mainly for changes to existing behaviour."
+        },
+        {
+          "risk": "The paying buyer is unproven: the complainants are a team reviewer, an open-source owner and individual developers, and a 2026-11-25 candidate for AI-made pull requests was ended because no paying agency showed the pain.",
+          "mitigation": "The validation test's pre-order targets private-repository teams; do not build past milestone 1 without five pre-orders."
+        },
+        {
+          "risk": "Running pull-request code in CI can expose secrets.",
+          "mitigation": "Document pull_request triggers only, no secrets in the job, and a read-only token plus a pull-request comment permission."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 1,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "Three dated complaints within 90 days, but only one names the fail-first check (https://lobste.rs/s/miwcai.json) and its replies fix it for free; the others are about tautological tests (https://lobste.rs/s/t9cnft.json, https://hn.algolia.com/api/v1/items/49729750).",
+        "willingnessToPay": "The only payment is one developer's licence for Ruby's mutant, for mutation testing (https://lobste.rs/s/t9cnft.json), while incremental mutation testing is free for JavaScript in StrykerJS (https://stryker-mutator.io/docs/stryker-js/incremental/); no paid job or plan for this check was found.",
+        "reachability": "Buyers are dev teams outside the owner's stated network, so scored on the self-serve channel, a free GitHub Action install where agent-written pull requests now arrive (https://api.github.com/search/issues?q=%22passes+without+the+fix%22+created:%3E2026-09-10&sort=created&order=desc&per_page=30); instructors via SIGCSE are second.",
+        "competitiveGap": "A free, active, Marketplace-listed beta Action and two newer free gates already do the fail-first check and the comment (https://api.github.com/search/repositories?q=fail-to-pass+tests+pull+request+in:name,description&sort=updated&per_page=15), and CodeRabbit Verify runs free in beta (https://www.coderabbit.ai/verify); only honest verdicts, flaky handling and the proof-rate history are left.",
+        "feasibility": "The check runs in the customer's CI as a short workflow, as cargo-mutants' PR recipe shows (https://mutants.rs/pr-diff.html); the platform only stores reports, so one person can build it in about 6 days, though support across runners keeps it from a 5.",
+        "complianceBurden": "No source code leaves the customer's CI, which only uploads results (https://mutants.rs/pr-diff.html); the instructor plan touches FERPA through students' pull requests, so 4 not 5."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review, rescored from 20 to 17 and not killed, because no free tool does the whole job as well: a free, MIT-licensed beta GitHub Action listed in GitHub Marketplace (one star, last pushed 2026-11-10, no confirmed outside users) already copies a pull request's changed tests onto the base commit, labels the ones that fail there and pass on the head, posts one updating pull-request comment and marks unexercised hunks, next to two more free fail-to-pass gates created 2026-11-18 and 2026-12-07 (https://api.github.com/search/repositories?q=fail-to-pass+tests+pull+request+in:name,description&sort=updated&per_page=15), and CodeRabbit Verify runs its own scenarios free during its beta (https://www.coderabbit.ai/verify), so competitiveGap falls from 2 to 1 and the idea is re-scoped to honest verdicts (missing-name failures and flaky tests as cannot-judge) plus a per-repository proof-rate history and weekly digest. Pain falls from 4 to 3: only the 2026-10-16 Lobsters thread names the fail-first check, its replies fix it for free with red-green prompts or by reverting non-test commits (https://lobste.rs/s/miwcai.json), and the other two items are about tautological tests, which a base run cannot catch on new code. willingnessToPay falls from 3 to 2: the only payment is one developer's licence for Ruby's mutant, for mutation testing, while Python and JavaScript teams get incremental mutation testing free in StrykerJS (https://stryker-mutator.io/docs/stryker-js/incremental/)."
+      },
+      "inspiredBy": "https://lobste.rs/s/miwcai/do_you_let_llms_write_both_your_tests_your",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The landing page's Team-plan pre-order, which must show payment for the history and digest because the check itself is free: five or more refundable pre-orders from private organisations would justify willingnessToPay 3; pain needs more dated reviewers naming the fail-first check, which a later run must find."
+      }
+    }
+  ],
+  "runNotes": {
+    "weekday": "Wednesday",
+    "domainLens": "Computer-science teaching and developer tools a CS instructor would use themselves: grading and feedback on code, course infrastructure, accessibility of course materials, tools for working with coding agents",
+    "focusSources": [
+      "A3 Open-source teaching tools",
+      "B13 Work-app and IDE marketplaces",
+      "C2 Education and computing research"
+    ],
+    "searches": [
+      "A3 GitHub issue search: repo:jupyter/nbgrader since 2026-06-12",
+      "A3 GitHub issue search: autograder since 2026-09-10",
+      "A3 GitHub issue search: \"github classroom\" since 2026-09-10",
+      "A3 GitHub issue search: regrade since 2026-06-12",
+      "A3 GitHub issue search: repo:jupyterhub/jupyterhub since 2026-06-12",
+      "A3 GitHub issue search: repo:foundation50/classroom50 since 2026-09-10, and open issues by reactions",
+      "A3 GitHub issue search: PrairieLearn \"AI grading\" since 2026-09-10",
+      "A3 GitHub issue search: repo:ucbds-infra/otter-grader since 2026-06-12",
+      "A3 GitHub issue search: \"AGENTS.md\" students assignment since 2026-09-10",
+      "A3 GitHub issue search: repo:Foundations-of-Applied-Mathematics/Lab-Issues autograder and grader",
+      "A3 discourse.jupyter.org search: nbgrader; students course; class jupyterhub; accessibility",
+      "A19 GitHub Discussions: PrairieLearn, jupyter-book/mystmd, quarto-cli, community/community classroom, foundation50/classroom50",
+      "B13 JetBrains paid plugins: code review, accessibility, test generation, grading, student, claude, mcp, agents.md, documentation, mutation",
+      "B13 Google Workspace Marketplace: autograder, alt text, code feedback, grading, email grades to students, AI grading",
+      "B11 freelancer.com: autograder, accessible pdf, claude code, WCAG, MCP server, jupyter, lovable, moodle, gradescope, alt text, QTI",
+      "B11 spend pass: freelancer.com lovable migrate, lovable cloud, supabase migration, lovable migration (Move-Out Check)",
+      "B11 spend pass: freelancer.com autograder and gradescope (Grader-vs-Prompt Check)",
+      "B11 spend pass: freelancer.com square event tickets, square class reminder (Class Roster and Reminders)",
+      "B11 spend pass: freelancer.com AI grading, Gradescope, rubric grading (AI-Grading Check Planner)",
+      "B11 spend pass: freelancer.com autograder, github classroom (Result Notices for Classroom50)",
+      "B11 spend pass: freelancer.com square delivery (Driver Slips)",
+      "B11 spend pass: freelancer.com vibe coded review (Fail-First Proof)",
+      "B12 Atlassian Marketplace: accessibility, release notes",
+      "C2 OpenAlex: programming feedback instructors LLM (HTTP 429)",
+      "C2 arXiv search: autograder programming course LLM feedback; computing education instructors; accessibility course materials instructors; coding agents programming course students; LLM feedback programming assignments teaching assistants; automated assessment programming education",
+      "C5 Federal Register: web content accessibility; accessibility of web information and services; DOJ accessibility disability since 2026-06-01; Education Department artificial intelligence; revoke consent telephone consumer protection; control the robocalls",
+      "C5 WebSearch: EU AI Act omnibus high-risk education Annex III; state law 2026 AI in higher education; AB 2392; FCC TCPA revocation order",
+      "C10 WebSearch: GitHub Classroom deprecated 2026; Copilot Student plan change; coding agent pricing change small teams; Piazza, Ed Discussion, Gradescope, zyBooks or CodeGrade free plan ending; hosting free tier removed",
+      "A13 Discourse: forum.manager.io reminder and expiry; talk.folksy.com orders; forum.invoiceninja.com reminder; community.glowforge.com orders spreadsheet; forum.cursor.com team usage limit; forum.ghost.org client; forum.bubble.io client handover; community.fly.io client; community.letsencrypt.org expiry; community.vercel.com client",
+      "A13 Discourse (fun and interests): intfiction.org screen reader and classroom students; forum.snap.berkeley.edu teacher game and accessibility; forum.makecode.com teacher; forum.code.org game",
+      "A16 Square Seller Community LiQL: reminder, reminders, quote, tickets, driver, delivery address, receipt, event reminder",
+      "A16 productideas.xero.com: reminder (HTTP 502)",
+      "A12 HN Algolia: client handoff website, invoice reminders, small business (Ask HN), my clients agency, uptime clients, accessibility client site, review AI code (Ask HN), dependabot, Dependabot fatigue",
+      "A12 HN Algolia (interests and fun): screen reader testing, game to learn, autograder, braille math, voice control accessibility, my students game",
+      "A12 HN Algolia (research): tautological tests, tests fail without the fix, agent wrote tests, AI grading, lovable cloud",
+      "A18 Stack Exchange: freelancing client, webmasters client",
+      "A5 Stack Exchange: cseducators latest questions; cseducators autograder; cseducators AI grading",
+      "A11 TeX Stack Exchange: tagging, accessibility, ltx-talk tag; GitHub issues on latex3/tagging-project, MathJax, axe-core label-content-name-mismatch, voice control and voice access",
+      "A17 Lobsters tags: a11y, education, games, vibecoding, testing; story JSON for r3gton, 9i36rv, zvdlk0, miwcai, 2zhfms, t9cnft",
+      "Competitor searches: Square Online event ticket check-in and reminder apps; Square Appointments classes; site:squareup.com app marketplace event tickets; Square developer terms; Square Online delivery receipt printing and Shipday",
+      "Competitor searches: Lovable Cloud migration tools and checklists; Dreamlit exporter; Supabase Launch Check; GitHub lovable supabase migration, lovable cloud export, lovable migrate",
+      "Competitor searches: Gradescope test autograder; PrairieLearn question testing and regrading; Harbor and Terminal-Bench task review; Codio and CodeGrade AI authoring; GitHub Copilot Pro for teachers",
+      "Competitor searches: PrairieLearn AI grading docs and roadmap; Canvas IgniteAI grading assistance; Gradescope AI-assisted grading; Commission draft Annex III guidelines",
+      "Competitor searches: Classroom50 releases and Known-Limitations; GitHub Actions notifications; GitHub budgets and alerts; Codio; organisation webhooks",
+      "Competitor searches: fail-to-pass GitHub Actions; .NET MAUI verify-tests-fail-without-fix skill; CodeRabbit, Qodo, Aviator Verify, Arcmutate, mutant, cargo-mutants, StrykerJS incremental; GitHub code coverage ruleset"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://docs.lovable.dev/changelog.md",
+        "reason": "contains instructions (its opening line is addressed to AI agents); not used as evidence"
+      },
+      {
+        "url": "https://supabase.com/docs/guides/integrations/build-a-supabase-oauth-integration/oauth-scopes",
+        "reason": "contains instructions (a note addressed to AI agents)"
+      },
+      {
+        "url": "https://docs.coderabbit.ai/verify/pull-requests",
+        "reason": "contains instructions (an agent-instructions section)"
+      },
+      {
+        "url": "https://api.openalex.org/works?search=programming%20feedback%20instructors%20LLM&per-page=10&sort=publication_date%3Adesc",
+        "reason": "HTTP 429 with Retry-After of about 14 hours"
+      },
+      {
+        "url": "https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web",
+        "reason": "HTML page redirected to a challenge page; read through the API and raw_text_url instead"
+      },
+      {
+        "url": "https://legiscan.com/CA/bill/AB2392/2172",
+        "reason": "HTTP 403 from the site; AB 2392's obligations unverified"
+      },
+      {
+        "url": "https://calmatters.digitaldemocracy.org/bills/ca_202520260ab2392",
+        "reason": "HTTP 403 from the site"
+      },
+      {
+        "url": "https://www.federalregister.gov/documents/2026/11/05/2026-22615/proposed-priorities-and-definitions-secretarys-supplemental-priorities-and-definitions",
+        "reason": "API summary wording looked odd ('Super Intelligence'); document not read, not used"
+      },
+      {
+        "url": "https://squareup.com/us/en/app-marketplace/app/ontime-delivery",
+        "reason": "HTTP 429; price unknown"
+      },
+      {
+        "url": "https://squareup.com/us/en/point-of-sale/restaurants/pricing",
+        "reason": "HTTP 429; Square KDS price not confirmed on Square's page"
+      },
+      {
+        "url": "https://squareup.com/help/us/en/article/7501-event-app-and-square",
+        "reason": "redirects to an App Marketplace page that rendered no app content; Event App unverified"
+      },
+      {
+        "url": "https://squareup.com/ca/en/feature-log",
+        "reason": "HTTP 429"
+      },
+      {
+        "url": "https://help.gradescope.com/article/vbm9l2nucm",
+        "reason": "redirects to a Zendesk help centre, which this routine does not fetch"
+      },
+      {
+        "url": "https://dzone.com/articles/coding-agent-test-fixes",
+        "reason": "HTTP 403 from the site"
+      },
+      {
+        "url": "https://www.digitalocean.com/community/questions/how-to-migrate-a-full-saas-app-from-lovable-cloud-both-fron-end-and-backend-to-digital-ocean",
+        "reason": "the page's three answers are not served to WebFetch or the helper, so whether the question was solved is unknown (the question itself is used)"
+      },
+      {
+        "url": "https://zapier.com/templates/details/send-event-ticket-reminders-with-qr-links-to-attendees",
+        "reason": "HTTP 404"
+      },
+      {
+        "url": "https://pypi.org/search/?q=tests+fail+without+fix",
+        "reason": "challenge page, empty"
+      },
+      {
+        "url": "https://github.blog/changelog/2026-08-27-github-classroom-deprecated",
+        "reason": "redirects to blog.github.com (same site, followed); used only as context"
+      },
+      {
+        "url": "https://www.issoh.co.jp/md/tech/6530",
+        "reason": "search snippet only (lost autograding tests after GitHub Classroom's retirement); not fetched"
+      },
+      {
+        "url": "https://www.crissyfield.de/research/lovable-en/",
+        "reason": "linked from an HN thread on Lovable apps exposing data; not read"
+      },
+      {
+        "url": "https://www.chronicle.com/article/should-professors-use-ai-to-grade",
+        "reason": "search result only, likely paywalled; not fetched"
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Result Notices for Classroom50 (researched as Course Ops Watch for Classroom50)",
+        "total": 15,
+        "reason": "Survived review (rescored 16 to 15) but not shipped: it would be the day's third EdTech: Higher Ed idea, over the category limit of 2, and the first run's provisional cap of 4 was already filled. Research found Classroom50 already fixed reopened repositories (web-v1.59.1) and stuck runs (web-v1.60.0) and GitHub's alerts cover Actions minutes; the remaining gap is score-bearing student notices, which GitHub's opt-in Actions notifications partly cover (https://github.com/foundation50/classroom50/discussions/1173, 2026-12-01), and the Education Department's FERPA FAQ asks teachers to consult IT before such a tool."
+      },
+      {
+        "title": "Driver Slips for Square Online Delivery Orders",
+        "total": 16,
+        "reason": "Research ended it: Square's Orders API withholds the delivery details of DELIVERY fulfillments from any app that is not a certified partner in the closed DELIVERY beta (https://developer.squareup.com/docs/orders-api/fulfillments), so an unlisted app cannot print the fields the slip exists for, and Shipday, a Square partner with a free Basic plan, already pulls Square Online delivery orders into dispatch with a driver app (https://www.shipday.com/pricing)."
+      },
+      {
+        "title": "Agent-Use Disclosure Check for CS assignments",
+        "total": 17,
+        "reason": "Not researched at 17: the evidence is two papers on institutional guidance (https://arxiv.org/abs/2611.34094, https://arxiv.org/abs/2611.35774) and no instructor complaint, and AI Rules Board (2026-10-24) already serves the same instructors' agent policies; the repository check is the only new part."
+      },
+      {
+        "title": "Layered Walkthrough for AI-Written Pull Requests",
+        "total": 17,
+        "reason": "Not researched at 17 (competitiveGap 1): four dated HN complaints (https://hn.algolia.com/api/v1/items/50780860, 2026-12-06) but CodeRabbit's change stack, Aviator Verify and built-in pull-request summaries already present AI diffs in layers, and Diff-to-Concept-Map covers the teaching side."
+      },
+      {
+        "title": "Dependabot Triage Board for Small Teams and Agencies",
+        "total": 18,
+        "reason": "Not researched at 18: six dated HN complaints about Dependabot fatigue (https://hn.algolia.com/api/v1/items/50377668, 2026-11-05), but Renovate's free grouping and auto-merge and Dependabot's own grouped updates and alert rules serve the same users, as the rejected Dependabot PR Batching (2026-11-18) found."
+      },
+      {
+        "title": "Plain-English Security Report for Legacy Small-Business Sites",
+        "total": 16,
+        "reason": "Not researched at 16: one paid audit job (https://www.freelancer.com/projects/vb-net/Comprehensive-NET-Website-Security-Audit, 2026-12-09) buys a person's audit and fixes, OWASP ZAP and other scanners are free, and active scanning of a site the buyer may not control is a legal risk."
+      },
+      {
+        "title": "Text Opt-Out Check for small businesses under the FCC revocation order",
+        "total": 15,
+        "reason": "Mandate only (https://www.federalregister.gov/documents/2026/10/26/2026-21821/enhancing-the-ability-of-consumers-to-control-the-robocalls, effective 2026-11-25) with no owner complaint; the order mostly eases rules, texting platforms already honour STOP keywords, and testing every keyword means paid SMS sends."
+      },
+      {
+        "title": "Expiry Board for Manager.io",
+        "total": 16,
+        "reason": "One request thread (https://forum.manager.io/t/document-expiry-reminder-dashboard-feature/69771.json, 2026-09-27); document-expiry trackers are crowded and cheap, as the rejected OSHA card, food-handler card and Ticket Register candidates (November 2026) found, and much of the data is staff passports and visas."
+      },
+      {
+        "title": "Agent Spend Guard for Small Cursor Teams",
+        "total": 16,
+        "reason": "Two dated team complaints (https://forum.cursor.com/t/require-a-spend-limit-when-creating-a-team-and-carry-over-the-individual-on-demand-cap/178353.json, 2026-11-14) but Cursor already offers team and per-member spend limits and alerts, its Admin API is Enterprise-only (2026-11-25 run), and the Bugbot credit error is a vendor message to fix."
+      },
+      {
+        "title": "Agent Config Pre-Flight Scan and Rules Sync for coding-agent repositories",
+        "total": 15,
+        "reason": "Crowded: new paid JetBrains plugins (Agent Guard, with a free Lite scan; MCP Agent Security Auditor; Konfigomatik, https://plugins.jetbrains.com/api/plugins/30130) plus many free command-line rule-sync tools; close to MCP Tool Inspector (2026-07-04), AI Rules Board (2026-10-24) and Rule to Gate (2026-12-05)."
+      },
+      {
+        "title": "Structure Check for Course Docs and Slides",
+        "total": 15,
+        "reason": "Re-proposes Fast Slides accessibility check (2026-12-02, not researched): Grackle Docs (https://workspace.google.com/marketplace/app/grackle_docs/1085622905455) and several new checkers with 3 to 8 users crowd the Workspace Marketplace; one dated 3-star complaint."
+      },
+      {
+        "title": "Code-Aware Question Bank Porter (Moodle XML and GIFT, Canvas QTI)",
+        "total": 15,
+        "reason": "Duplicate rule: re-proposes the Moodle question-bank loader that the 2026-12-08 run ended on free converters; the one paid job (https://www.freelancer.com/projects/xml/Moodle-Question-Bank-Data-Entry, 2026-12-03) buys data entry by the hour."
+      },
+      {
+        "title": "LaTeX course materials to accessible formats (Beamer to ltx-talk port; notes to a MathML course site)",
+        "total": 19,
+        "reason": "Duplicate rule: the same customer and problem as Tagging Doctor for LaTeX Courses (2026-10-29), as the rejected Standalone Beamer converter (2026-10-29) and Beamer to ltx-talk helper (2026-12-01) found; today's four unanswered ltx-talk questions on tex.stackexchange.com (https://tex.stackexchange.com/questions/770198/how-to-compile-ltx-talk-document, 2026-11-25) are evidence for that idea."
+      },
+      {
+        "title": "Thesis Alt-Text Appendix Builder",
+        "total": 13,
+        "reason": "Solved for free (five working answers at https://tex.stackexchange.com/questions/767756/can-i-automatically-record-the-alt-text-of-images, 2026-11-05) and close to Thesis Accessibility Pass (2026-12-01)."
+      },
+      {
+        "title": "Voice Journeys: scripted voice-command tests for web apps",
+        "total": 18,
+        "reason": "Re-proposes Voice Control Journeys (2026-12-04), which research ended because the failures sit in Voice Control and Voice Access themselves and free axe-core covers what can be tested; today's new items are Voice Access defects filed by vendor testers (https://github.com/microsoft/BotFramework-WebChat/issues/6058, 2026-11-19) and do not change that."
+      },
+      {
+        "title": "Story Lesson Runner: choice-based lesson activities with stuck-point views for teachers (fun)",
+        "total": 15,
+        "reason": "Re-proposes Chapter Quest (2026-12-02, rescored to 14 and not shipped) from the same intfiction.org teacher thread (https://intfiction.org/t/82742.json, 2026-11-06); minors' data on a class tool."
+      },
+      {
+        "title": "Defend Your Code: practice rounds for AI oral exams (fun)",
+        "total": 14,
+        "reason": "The same mechanic as Code Viva (2026-10-21, built) aimed at students, whom ideas must not depend on; the one signal is a study (https://arxiv.org/abs/2611.26836, 2026-11-19), not a request."
+      },
+      {
+        "title": "AI-Output Marking Check for small EU app builders (AI Act Article 50)",
+        "total": 14,
+        "reason": "Duplicate rule: re-proposes AI Act Article 50 Transparency Kit for Small AI Apps (2026-11-25, ended: Disclo, AI Disclosure Kit and Markproof sell each part cheaply); the one source is a policy summary (https://fpf.org/blog/the-ai-act-implementation-timeline-what-changes-under-the-ai-omnibus)."
+      },
+      {
+        "title": "Peer-Review Rounds on Course Repositories",
+        "total": 13,
+        "reason": "Close to Pair Review Roulette (2026-08-26); one feature request with no reply (https://github.com/foundation50/classroom50/issues/937, 2026-09-09)."
+      }
+    ],
+    "watchlist": [],
+    "caveats": "All four regular ideas and the wildcard are provisional and none reached the gate of 22 (best 20): every reviewed idea was cut 1 to 3 points, mostly on free or native paths the research missed (GitHub Copilot Pro free for teachers, PrairieLearn's own Tag for grading and AI fields in its downloads, Lovable's and Dreamlit's free move checklists, Square's developer terms on buyer email, a free Marketplace-listed fail-to-pass Action). Seven candidates were researched (one ended: Driver Slips, on Square's partner-only delivery data) and six reviewed (five regular, one wildcard), all six rescored and none killed. The selection rule of at least one Weekend MVP is not met: every researched survivor came back Multi-week. Result Notices for Classroom50 (15) survived review but was not shipped: it would have been a third EdTech: Higher Ed idea, and the first run's provisional cap of 4 was full. No fun idea shipped: the two fun leads re-proposed a 2026-12-02 candidate from the same teacher thread or a built idea's mechanic for students. The Square Seller Community moves to a new site on 2026-12-16, so idea 1's evidence links may change; its posts are identified by message id in the summaries. Several leads re-proposed recently rejected candidates (a Beamer-to-ltx-talk port, voice-control journeys, a Moodle question-bank loader, an Article 50 kit) and were rejected without research."
+  }
+}
