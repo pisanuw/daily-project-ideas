@@ -52,7 +52,7 @@ TAXONOMY_FILE = "ideas/topics-taxonomy.json"
 
 # One topic per idea, chosen on 2026-11-01 to split the 601 ideas then archived
 # into browsable piles (Small Business Operations and Nonprofit Operations were
-# added on 2026-11-26). Derived from a keyword survey of the actual titles and summaries, then
+# added on 2026-11-26, Tax & Compliance on 2026-12-10). Derived from a keyword survey of the actual titles and summaries, then
 # pruned: a plain keyword tagger averaged 3.4 matches per idea, so these are
 # meant as "the single best fit", not as labels that happen to apply. The list
 # is shared with build.js and scripts/validate_ideas.py through one file.
@@ -68,7 +68,8 @@ Rules:
 - Nearly every idea here involves AI somewhere, because of when they were written. Use "AI Literacy & Ethics" only when the SUBJECT is AI itself: teaching how models behave, prompting, bias, agent oversight, AI policy. A grading tool that calls an LLM is "Assessment & Grading".
 - Likewise ignore the stack: a React app about sorting is "Algorithms & Data Structures", not "Developer Tooling". Use "Developer Tooling" for ideas about the practice of programming itself: version control, debugging, testing, code review, IDEs, deployment.
 - "Teaching Operations" is for the administrative work around a course: scheduling, rosters, syllabi, advising, accreditation, office hours.
-- "Small Business Operations" is for the back office and customer-facing work of a small business: compliance and HR records, tax, shop and order operations, bookings, invoicing. A café's booking tool is "Small Business Operations"; a grading tool sold to schools stays "Assessment & Grading".
+- "Small Business Operations" is for the back office and customer-facing work of a small business: HR records, payroll, shop and order operations, bookings, invoicing. A café's booking tool is "Small Business Operations"; a grading tool sold to schools stays "Assessment & Grading".
+- "Tax & Compliance" is for ideas whose main job is a tax, or the records a regulator requires: working out, recording and filing tax, duty and levies (sales and use tax, VAT and GST, 1099s and W-2 boxes, customs), and the registers, logs, returns and evidence a licensing body, inspector or regulator asks a business to keep or file. A shop's sales-tax return is "Tax & Compliance"; its invoices and pay runs stay "Small Business Operations". A tool that only mentions a rule stays where its main job is; accessibility compliance stays "Accessibility", and a charity's receipts and filings stay "Nonprofit Operations".
 - "Nonprofit Operations" is for the work of running a nonprofit: donations and receipts, events and waivers, volunteers, grants, membership. A charity's donor receipts are "Nonprofit Operations".
 - "Data & Visualization" is for ideas whose point is exploring or presenting a dataset, when no other topic fits better.
 - There is no "other". Pick the closest topic even when the fit is loose.
