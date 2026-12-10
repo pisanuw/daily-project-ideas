@@ -12,7 +12,8 @@ Writes ideas/topics.json: {"<idea id>": "<topic>"}, where the id is
 
 ideas/topics.json holds a topic for every idea up to 2026-11-25: the archive,
 which predates the `topic` field, and the November ideas, where it overrides
-the topic the Finder wrote. build.js shows the topics.json entry when there is
+the topic the Finder wrote. It also holds overrides written by hand for later
+ideas (the Tax & Compliance moves of 2026-12-10). build.js shows the topics.json entry when there is
 one, and otherwise the idea's own `topic` field. The topic lives here rather
 than in the daily idea files because those files are an append-only record
 that should not be rewritten, and a taxonomy that turns out wrong should be
@@ -28,7 +29,9 @@ When the list grows, do not run a full --retag: on 26 Nov 2026 it moved 91 of
 the 601 archived ideas between old topics, because the tagger answers
 differently on a second run. Instead tag only the ideas without a topic (a
 plain run), preview the rest with --retag --sample 1000, and copy into
-topics.json only the ideas the preview moves into a new topic.
+topics.json only the ideas the preview moves into a new topic. Ideas that
+carry their own topic (every idea from 2026-11-01) are never previewed: read
+them and write the moves into topics.json by hand.
 
 Uses the local `claude` CLI, which is covered by the subscription. It does not
 use an API key.
@@ -69,7 +72,7 @@ Rules:
 - Likewise ignore the stack: a React app about sorting is "Algorithms & Data Structures", not "Developer Tooling". Use "Developer Tooling" for ideas about the practice of programming itself: version control, debugging, testing, code review, IDEs, deployment.
 - "Teaching Operations" is for the administrative work around a course: scheduling, rosters, syllabi, advising, accreditation, office hours.
 - "Small Business Operations" is for the back office and customer-facing work of a small business: HR records, payroll, shop and order operations, bookings, invoicing. A café's booking tool is "Small Business Operations"; a grading tool sold to schools stays "Assessment & Grading".
-- "Tax & Compliance" is for ideas whose main job is a tax, or the records a regulator requires: working out, recording and filing tax, duty and levies (sales and use tax, VAT and GST, 1099s and W-2 boxes, customs), and the registers, logs, returns and evidence a licensing body, inspector or regulator asks a business to keep or file. A shop's sales-tax return is "Tax & Compliance"; its invoices and pay runs stay "Small Business Operations". A tool that only mentions a rule stays where its main job is; accessibility compliance stays "Accessibility", and a charity's receipts and filings stay "Nonprofit Operations".
+- "Tax & Compliance" is for ideas whose main job is a tax, or the records a regulator requires: working out, recording and filing tax, duty and levies (sales and use tax, VAT and GST, 1099s and W-2 boxes, customs), and the registers, logs, returns and evidence a licensing body, inspector or regulator asks a business to keep or file. A shop's sales-tax return is "Tax & Compliance"; its invoices and pay runs stay "Small Business Operations". A tool that only mentions a rule stays where its main job is. Where a record is required by law but another topic is more specific, that topic wins: HR, payroll and staff files (right-to-work, I-9) stay "Small Business Operations", while year-end tax forms (W-2 boxes, 1099s) are "Tax & Compliance"; accreditation and CPE records stay "Teaching Operations"; a software release's records stay "Developer Tooling"; accessibility statements, audits and evidence stay "Accessibility"; and a charity's receipts and filings stay "Nonprofit Operations".
 - "Nonprofit Operations" is for the work of running a nonprofit: donations and receipts, events and waivers, volunteers, grants, membership. A charity's donor receipts are "Nonprofit Operations".
 - "Data & Visualization" is for ideas whose point is exploring or presenting a dataset, when no other topic fits better.
 - There is no "other". Pick the closest topic even when the fit is loose.
