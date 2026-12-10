@@ -1,0 +1,1709 @@
+{
+  "date": "2026-12-10",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Quote Chaser for Xero",
+      "slug": "quote-chaser-for-xero",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": true,
+        "notes": {
+          "stateful": "The owner keeps a saved follow-up cadence, per-quote and per-contact opt-outs, a send log and a win-rate history, and comes back to them.",
+          "connected": "Connects to the owner's Xero organisation with their own sign-in, reads sent quotes and their status and expiry, downloads each quote's PDF and writes a note to the quote's history in Xero.",
+          "unattended": "A daily job re-reads every open quote, sends the follow-ups that are due, stops on accepted, declined, invoiced, deleted or expired, and emails the owner a list of quotes about to expire.",
+          "shared": "The owner sets the cadence; the prospect receives the follow-up email with the quote attached; an outside bookkeeper can run it for several client organisations."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect Xero and see open quotes",
+          "delivers": "Sign in, connect a Xero organisation and see every sent quote with its customer, total, date sent and expiry date.",
+          "acceptance": "Against the Xero demo company, every quote with status SENT appears with the same expiry date Xero shows; the app is deployed and the Xero connection survives a token refresh."
+        },
+        {
+          "n": 2,
+          "title": "One follow-up, sent by hand",
+          "delivers": "Preview and send one follow-up email with the quote PDF attached, from the business name with replies going to the owner, and see it in a send log and in the quote's history in Xero.",
+          "acceptance": "A test send arrives with the PDF from the quote PDF endpoint attached, the reply-to is the owner's address, a send-log row is saved and a history note appears on the quote in Xero."
+        },
+        {
+          "n": 3,
+          "title": "Cadence and the daily job",
+          "delivers": "Set a cadence (for example 3 days, then weekly, at most 4 follow-ups) and let a daily job send what is due and stop when a quote is accepted, declined, invoiced, deleted or past its expiry.",
+          "acceptance": "On seeded quotes in each status over a simulated 30 days the job sends exactly the expected emails, and a quote marked accepted in Xero before a run gets no further email."
+        },
+        {
+          "n": 4,
+          "title": "Opt-outs and expiry warnings",
+          "delivers": "Turn follow-ups off for one quote or one customer, give every email a working unsubscribe link, and get a daily digest of quotes expiring within a chosen number of days.",
+          "acceptance": "Clicking the unsubscribe link stops all later sends to that contact; the digest lists exactly the seeded quotes inside the window and none outside it."
+        },
+        {
+          "n": 5,
+          "title": "Win rate and bookkeeper view",
+          "delivers": "See the quote win rate by month, average days to accept and follow-ups per accepted quote, and switch between several connected organisations.",
+          "acceptance": "Report figures match a hand-worked fixture of 30 quotes; a user with two connected organisations switches between them and sees only that organisation's quotes."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, phone layout, keyboard and screen-reader pass, a preview mode that lists what would be sent before the first live run, walkthrough test.",
+          "acceptance": "A walkthrough test runs from sign-in to the first scheduled send in preview mode; axe reports no serious issues."
+        }
+      ],
+      "summary": "For small trade and service businesses that quote in Xero: polite automatic follow-ups on sent quotes until the customer accepts, declines or the quote expires, so jobs are not lost to nobody calling back.",
+      "public": {
+        "summary": "Sends polite follow-ups on the quotes you have sent from Xero until your customer says yes or no, so jobs do not slip away while you are busy.",
+        "problem": "You send a quote from Xero and then get busy on the job in front of you. Xero reminds customers about unpaid invoices but never about quotes, so the quote quietly passes its expiry date and the work goes to whoever called back first. Chasing each one by hand means remembering who you quoted and when.",
+        "forWhom": "Owners of small trade and service businesses who send their quotes from Xero, and the bookkeepers who look after their books.",
+        "benefits": [
+          "More of your quotes turn into booked jobs",
+          "No list of who to chase to keep in your head",
+          "Follow-ups stop as soon as a quote is accepted, declined or invoiced",
+          "A heads-up before a quote expires",
+          "See how many of your quotes you actually win"
+        ]
+      },
+      "problemStatement": "Xero chases unpaid invoices automatically but does nothing with a sent quote: it passes its expiry date with no follow-up, and owners who juggle every role either chase prospects by hand or lose the job. Users have asked Xero for quote reminders since 2022 (545 votes, status Accepted), and they were still asking in November 2026.",
+      "description": "The owner connects a Xero organisation and picks a follow-up cadence, for example 3 days after sending, then weekly, at most four times. A daily job reads every quote with status SENT, re-checks its status and expiry before each send, and emails the prospect a short, editable follow-up with the quote PDF attached and replies going to the owner. Follow-ups stop as soon as Xero shows the quote accepted, declined, invoiced or deleted, or when it expires; each send is logged and noted in the quote's history in Xero. The owner gets a digest of quotes about to expire, can switch follow-ups off for one quote or one customer, and sees the quote win rate over time.",
+      "targetCustomer": "Owner-operators and office staff of small trade and service businesses (window cleaning, pool service, one-person firms) in Australia, New Zealand and the UK who quote in Xero Quotes and want to keep quoting there rather than move to a job-management suite, and the outside bookkeepers who manage their Xero.",
+      "buyer": "The business owner, on the business card, as a small monthly subscription; a bookkeeper may pay per client organisation and pass the cost on.",
+      "whyNow": "Xero marked the request Accepted and staff wrote on 2026-01-05 that the team intended to start discovery work on it that year, but users were still asking on 2026-11-13 and 2026-11-14 and a one-star app review on 2026-09-29 names the gap. Xero's 2026 announcements put its new JAX Payment Follow Ups (Coming soon) on invoices only and say nothing about quotes (https://blog.xero.com/product-updates/xerocon-london-2026-agentic-era-small-business-finance/, 2026-07-08; https://www.xero.com/us/media-releases/new-ai-innovations-xerocon-denver/, 2026-08-19). Xero's quotes page, checked 2026-12-10, offers only a notification when a customer accepts or declines online (https://www.xero.com/features-and-tools/accounting-software/quotes/).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/45019228-quote-ability-to-have-quote-reminder",
+          "source": "productideas.xero.com",
+          "author": "posters A to L",
+          "date": "2026-11-14",
+          "kind": "complaint",
+          "summary": "Xero's own ideas forum, 545 votes, status Accepted: vendor staff wrote on 2026-01-05 that discovery would start that year and offered only a manual resend; 12 distinct posters, mostly small businesses and most stating no business type, asked again in 2026, the latest on 2026-11-13 and 2026-11-14 (asking for a reminder at 3 days, then weekly, then stop); no reply solves it."
+        },
+        {
+          "url": "https://itunes.apple.com/au/rss/customerreviews/page=1/id=441880705/sortby=mostrecent/json",
+          "source": "itunes.apple.com",
+          "author": "poster M",
+          "date": "2026-09-29",
+          "kind": "complaint",
+          "summary": "One-star review of the Xero Accounting app on the Australian store, titled 'No Quote Reminders': a business user asks for quote follow-up reminders like the invoice payment reminders and says they would increase sales revenue."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Paidnice",
+          "url": "https://www.paidnice.com/pricing",
+          "price": "USD 69 a month (Essentials: 150 invoices, 600 emails), USD 99 for Pro 300; quote reminder emails count toward the email allowance",
+          "gap": "Does the job ('Quote reminders. Xero quotes followed up until accepted.', https://apps.xero.com/us/app/paidnice, 5.0 from 88 reviews) but inside a full credit-control suite priced by invoice volume: a one-person firm that only wants quote follow-ups pays at least USD 69 a month."
+        },
+        {
+          "name": "Nagging Panda",
+          "url": "https://www.naggingpanda.com/pricing",
+          "price": "From USD 200 a month (Small, turnover under USD 5 million); GBP 150, EUR 180; priced on annual turnover, all features, no free or quote-only plan",
+          "gap": "Quote follow-ups inside an accounts-receivable suite from USD 200 a month."
+        },
+        {
+          "name": "ServiceM8",
+          "url": "https://www.servicem8.com/xero-integration",
+          "price": "Free (1 user, 30 jobs a month, SMS 10c each); Starter $29 a month; Growing $79 (currency not stated)",
+          "gap": "Job-management software for trades whose CRM automation, Free plan included, follows up quotes automatically; quotes are made in ServiceM8, not Xero, so it serves a trade that moves its quoting out of Xero, not one that keeps quoting in Xero."
+        },
+        {
+          "name": "Tradify",
+          "url": "https://apps.xero.com/uk/collection/workflow-management-software/app/tradify",
+          "price": "Lite GBP 34 a month (quote reminders only as an optional add-on, add-on price unknown); Pro GBP 37 a month includes 'Quote & Invoice Reminders'",
+          "gap": "A job-management suite: the business must move its quoting out of Xero into Tradify, which the evidence posters have not done."
+        },
+        {
+          "name": "Zapier template: follow up on new Xero quotes",
+          "url": "https://zapier.com/templates/details/89c686e3a9608e907b5ee77f274fa7dc591f3015dc711133b6de47ec2ef1b569",
+          "price": "Needs a multi-step Zap with a Filter: Zapier Professional from USD 19.99 a month billed annually (USD 29.99 monthly); the Free plan allows only two-step Zaps and has no Filters (https://zapier.com/pricing)",
+          "gap": "A do-it-yourself Zap: new Xero quote, delay, filter, email. The page does not show any step that re-reads the quote's status after the delay, so it can chase a quote already accepted; no cadence, expiry warning, opt-out or win rate."
+        },
+        {
+          "name": "Xero (built in)",
+          "url": "https://www.xero.com/features-and-tools/accounting-software/quotes/",
+          "price": "included in Xero",
+          "gap": "No quote reminders: Xero's quotes page (checked 2026-12-10) offers only a notification when a customer accepts or declines online; the 545-vote request is Accepted with discovery planned for 2026, and JAX Payment Follow Ups covers invoices only."
+        },
+        {
+          "name": "QuickBooks Online Advanced workflows",
+          "url": "https://quickbooks.intuit.com/learn-support/en-global/help-article/feature-preferences/use-workflows-quickbooks-online-advanced-send/L6uaB8H5G_ROW_en",
+          "price": "unknown (not on the page)",
+          "gap": "Another platform: workflows exist only on QuickBooks Online Advanced, and the article does not confirm an estimate-reminder template; relevant to a later QuickBooks version, not to Xero users."
+        }
+      ],
+      "keyFeatures": [
+        "Connect a Xero organisation and see every sent quote with its age and expiry",
+        "Follow-up cadence the owner sets, with editable wording and the quote PDF attached",
+        "Daily status re-check: stops on accepted, declined, invoiced, deleted or expired",
+        "Per-quote and per-customer opt-out, and an unsubscribe link in every email",
+        "Digest of quotes about to expire, and a send log noted in the quote's history in Xero",
+        "Quote win rate, days to accept and follow-ups per won quote"
+      ],
+      "mvpScope": {
+        "features": [
+          "Xero connection and a list of sent quotes",
+          "One cadence per organisation with editable wording",
+          "Daily job with status re-check and stop rules",
+          "Follow-up email with the quote PDF, reply-to the owner, unsubscribe link",
+          "Per-quote opt-out, send log and history note in Xero",
+          "Expiry digest to the owner"
+        ],
+        "outOfScope": [
+          "SMS follow-ups",
+          "A hosted accept or decline page that updates the quote in Xero",
+          "Different cadences by quote value or customer type",
+          "QuickBooks Online estimates",
+          "Xero App Store listing and certification"
+        ],
+        "buildEstimate": "About 6 build days"
+      },
+      "techStack": "React + Vite + Tailwind static front end; the shared Supabase project for sign-in and tables (organisations, cadence settings, quote cache, send log, opt-outs); backend-hub on Render for the Xero OAuth token exchange and refresh and the Accounting API calls (Quotes list filtered by Status and ExpiryDate, Quotes/{QuoteID}/pdf, Quotes/{QuoteID}/History); the platform's scheduled job (daily) and transactional email with attachment and reply-to.",
+      "pricing": {
+        "model": "Monthly subscription per connected Xero organisation",
+        "pricePoint": "USD 9 a month, or USD 90 a year",
+        "rationale": "About an eighth of Paidnice's cheapest plan (USD 69 a month) and well under Tradify (GBP 34 to 37 a month), for owners who want only quote follow-ups; one recovered job pays for years of it."
+      },
+      "revenueSketch": "Estimate, not a forecast: 120 organisations x USD 9 a month = USD 1,080 MRR. Costs: Xero API Core tier A$35 a month up to 50 connections, then Plus at A$245 a month (needed past 50 and for an App Store listing, with certification), plus email sending. Assumption: the Plus tier is covered at roughly 25 to 30 paying organisations.",
+      "distribution": "Self-serve. (1) A landing page with a price button, found through search ads and search on Xero quote-reminder terms in Australia, New Zealand and the UK; the app runs off the App Store on Xero's Core tier (up to 50 connections). (2) The Xero App Store once past about 30 paying organisations: listing needs the Plus tier and certification (https://developer.xero.com/pricing); App Store rules on listing content: rule unknown: check before listing. (3) Xero Central community discussions: rule unknown: check before posting. (4) Bookkeepers who run Xero for trade clients, through the multi-organisation view; bookkeeper groups' rules: rule unknown: check before posting. (5) Trade association newsletters for window cleaning and pool service: rule unknown: check before posting. Never post in or reply to the Xero product-ideas thread that is this idea's evidence.",
+      "validationTest": {
+        "method": "Publish a one-page site, 'Automatic follow-ups for your Xero quotes, USD 9 a month', with a price button that leads to a waitlist, and run a small search-ad test on Xero quote-reminder and quote follow-up terms in Australia, New Zealand and the UK for two weeks. No outreach to anyone, and nothing posted in any evidence thread.",
+        "successCriteria": "At least 15 waitlist sign-ups through the price button from at least 300 ad visitors in two weeks (5 percent), with at least 5 naming a business that quotes in Xero.",
+        "cost": "About 1 day to build the page and ads, and USD 150 to 200 of ad spend."
+      },
+      "moat": "Weak. The build is small and Paidnice or Nagging Panda could add a cheap quote-only plan, and Xero has the request Accepted. What protects it a little: focus and price, each business's saved cadence, opt-outs and send history, and a win-rate record that grows with use.",
+      "compliance": [
+        "Anti-spam: each follow-up is a commercial email to the business's prospect, so it must identify the business and carry a working unsubscribe (Spam Act 2003 in Australia, PECR in the UK, CAN-SPAM in the US); consent rests on the prospect having asked for the quote. To confirm per country before launch.",
+        "Privacy: the app stores prospects' names and email addresses read from Xero, so it acts as a processor under UK GDPR and the Australian Privacy Act: minimal fields, encrypted Xero tokens, deletion on disconnect, a short privacy notice.",
+        "Xero platform: off the App Store on Starter or Core no certification is needed; an App Store listing needs the Plus tier and app certification (https://developer.xero.com/pricing).",
+        "Email deliverability: send from a platform domain with SPF and DKIM, the business name as sender name and replies to the owner.",
+        "Accessibility: WCAG 2.2 AA for the settings and report screens; plain-text part in every email."
+      ],
+      "risks": [
+        {
+          "risk": "Xero ships native quote reminders (Accepted, discovery planned for 2026) or extends JAX Payment Follow Ups to quotes.",
+          "mitigation": "Validate before building, keep the build to about a week, bill monthly, and lean on what a native reminder is unlikely to add: expiry digest, win rate, bookkeeper multi-organisation view; a QuickBooks Online estimates version is the next platform."
+        },
+        {
+          "risk": "Paidnice or Nagging Panda adds a cheap quote-only plan, or Nagging Panda's unknown price is already low.",
+          "mitigation": "Nagging Panda starts at USD 200 and Paidnice at USD 69 a month; watch both for a quote-only plan."
+        },
+        {
+          "risk": "The API has no quote email or online-quote endpoint, so the follow-up cannot carry Xero's online accept link.",
+          "mitigation": "Attach the quote PDF from the PDF endpoint and ask the prospect to reply; later, a hosted accept page that updates the quote through the update-quote endpoint, once Xero's docs confirm a SENT to ACCEPTED change is allowed through the API."
+        },
+        {
+          "risk": "A follow-up goes to a prospect the owner already settled by phone.",
+          "mitigation": "Re-read status before every send, a preview mode before the first live run, per-quote and per-customer opt-out, and a pause-all switch."
+        },
+        {
+          "risk": "Emails from a platform domain look unfamiliar or land in spam.",
+          "mitigation": "Business name as sender name, replies to the owner, SPF and DKIM on the platform domain; custom sending domain later."
+        },
+        {
+          "risk": "Xero connection limits and cost: Starter allows 5 connections, Core 50 at A$35 a month, Plus A$245 a month.",
+          "mitigation": "Run validation and the first customers on Core; move to Plus only when paying organisations cover it. An earlier run noted Xero's 2026 move to granular scopes for new apps: confirm the quote scope name at build."
+        },
+        {
+          "risk": "Xero is actively reworking quotes: a beta for 20 organisations automatically turns accepted quotes into invoices (https://www.xero.com/us/legal/terms/xero-auto-invoicing-beta-testing/), and reminders could come alongside.",
+          "mitigation": "Validate before building, keep the build small and monthly-billed, and lean on the expiry digest, win rate and bookkeeper view."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 3,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 21
+      },
+      "scoreRationale": {
+        "pain": "Twelve distinct posters asked again in 2026 on a 545-vote Accepted idea, two of them in November (https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/45019228-quote-ability-to-have-quote-reminder), and a one-star app review on 2026-09-29 names the gap (https://itunes.apple.com/au/rss/customerreviews/page=1/id=441880705/sortby=mostrecent/json); 4 not 5 because the stated cost is chasing time and lost sales, not a penalty or lost data.",
+        "willingnessToPay": "Paid apps sell this exact job: Paidnice lists quote reminders from USD 69 a month (https://www.paidnice.com/pricing) and Tradify sells quote reminders in its plans (https://apps.xero.com/uk/collection/workflow-management-software/app/tradify); the spend pass found no freelancer job for it, and the only low-star review of the gap is one review of Xero itself, not of a paid app that half-solves it, so not 4.",
+        "reachability": "Self-serve only, no owner network fits: a landing page and search ads first, the Xero App Store later, which needs the Plus API tier at A$245 a month with certification (https://developer.xero.com/pricing).",
+        "competitiveGap": "Paidnice (USD 69 a month, https://www.paidnice.com/pricing) and Nagging Panda (from USD 200 a month, https://www.naggingpanda.com/pricing) follow up Xero quotes inside credit-control suites, and ServiceM8's free plan does it for trades that quote in ServiceM8 (https://www.servicem8.com/xero-integration); the gap is a cheap quote-only add-on for businesses that keep quoting in Xero, under platform risk from Xero's Accepted status.",
+        "feasibility": "The Accounting API lists quotes filtered by Status and ExpiryDate, returns each quote's PDF and takes history notes, but has no quote email or online-quote endpoint, so the app sends its own email (https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero_accounting.yaml); about 6 build days on the platform.",
+        "complianceBurden": "No regulated or student data, but every follow-up is a commercial email to the business's prospects (sender identity, working opt-out) and the app stores their contact details; an App Store listing adds Xero certification (https://developer.xero.com/pricing)."
+      },
+      "review": {
+        "verdict": "pass",
+        "findings": "The reviewer kept every score (total 21). Nagging Panda starts at USD 200 a month with no quote-only plan (https://www.naggingpanda.com/pricing), Paidnice at USD 69 (https://www.paidnice.com/pricing), Trove chases invoices only, and the Zapier path needs a multi-step Zap on Zapier Professional from USD 19.99 a month (https://zapier.com/pricing); Xero's quotes page lists no reminders and GitHub has no free tool. ServiceM8's free plan follows up quotes automatically (https://www.servicem8.com/xero-integration), but only for trades that quote in ServiceM8, so it narrows the trade end of the customer rather than killing the idea. The 545-vote thread shows 12 distinct business posters in 2026, none a vendor, and the 2026-09-29 one-star review holds; Xero's auto-invoicing beta for accepted quotes raises platform risk."
+      },
+      "inspiredBy": "https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/45019228-quote-ability-to-have-quote-reminder",
+      "gateGap": {
+        "missing": [
+          "total 21 is below 22"
+        ],
+        "closedBy": "The landing-page and search-ad test: 15 or more price-button sign-ups at USD 9 a month from 300 or more visitors shows that owners who keep quoting in Xero want a cheap quote-only follow-up that the USD 69 and USD 200 suites do not serve; that would raise competitiveGap or reachability to 4 (total 22) and promote the idea to validated."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Provider Credit Sheet for Square Appointments",
+      "slug": "provider-credit-sheet-for-square-appointments",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "The owner keeps saved commission rules, match overrides and locked pay periods, and comes back every pay period.",
+          "connected": "Reads bookings, payments, invoices, orders and team members from the owner's own Square account through OAuth, and exports a payroll CSV.",
+          "unattended": "A nightly job syncs new payments and bookings, refreshes the Square token and emails the owner a weekly list of payments it could not match.",
+          "engine": "A matcher pairs each payment (deposit invoice, prepayment, rescheduled prepayment, checkout) with a booking and its provider without a shared key, moves prepaid tips to the service date, splits multi-provider bookings by segment, and applies per-category commission rules and exclusions.",
+          "shared": "The owner closes the period; each provider signs in and sees only their own statement lines."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect Square, see who got credit",
+          "delivers": "The owner signs in, connects a Square account and sees last week's payments side by side: the team member Square credited and the provider on the matching booking.",
+          "acceptance": "On a Square sandbox seller with seeded bookings and payments, the table lists every payment with both names and the mismatches flagged; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Matcher and overrides",
+          "delivers": "Deposit invoices, prepayments and checkout payments are matched to bookings by customer, date window and amount; unmatched payments wait in a queue; the owner can reassign any line and the choice is kept.",
+          "acceptance": "A 30-payment fixture with 5 deposit invoices and 3 rescheduled prepayments matches or queues exactly as the expected file says; overrides survive a re-sync."
+        },
+        {
+          "n": 3,
+          "title": "Tips and shared services",
+          "delivers": "Tips paid ahead move to the service date and its provider; a booking with two providers splits by segment price or an owner rule.",
+          "acceptance": "Fixture tips on prepayments land on the service date; a two-provider booking splits as the hand-worked example says, to the cent."
+        },
+        {
+          "n": 4,
+          "title": "Commission rules and pay-period sheet",
+          "delivers": "The owner sets rates per provider by category or item, exclusions and tiers, locks a pay period and downloads a commission and tip sheet for payroll.",
+          "acceptance": "A three-provider hand-worked month matches to the cent; a locked period does not change when new data syncs."
+        },
+        {
+          "n": 5,
+          "title": "Provider statements and nightly sync",
+          "delivers": "The owner invites providers by email; each sees only their own lines; a nightly job syncs and refreshes the token; a weekly email lists unmatched payments.",
+          "acceptance": "A row-level-security test shows provider B cannot read provider A's rows; a seeded unmatched payment produces exactly one email; the refresh job renews a sandbox token."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, phone layout, keyboard and screen-reader pass, disconnect that deletes the seller's data, walkthrough test.",
+          "acceptance": "A walkthrough test runs connect to provider statement; axe reports no serious issues; disconnecting removes the seller's rows."
+        }
+      ],
+      "summary": "For tattoo and piercing studios, nail and grooming salons and wellness clinics on Square Appointments: credits deposit invoices, prepayments and prepaid tips on staff-booked appointments to the provider who did the work, and turns that into commission and tip statements, so the owner stops fixing pay by hand each month.",
+      "public": {
+        "summary": "Credits deposits, prepayments and tips taken on another day to the person who actually did the work, and gives each of your providers a statement they can check.",
+        "problem": "When your front desk books a client and takes a deposit or prepayment, or sends a deposit invoice, the sale is credited to the front desk instead of the artist or stylist who does the service. Tips paid ahead land on the day the money came in, not the day of the appointment. At month end you rebuild commission and tips by hand, and someone is always short.",
+        "forWhom": "Owners and managers of studios, salons and clinics on Square Appointments with several providers paid by commission or tips.",
+        "benefits": [
+          "Each provider is credited for the work they did, deposits and prepayments taken on another day included",
+          "Tips paid in advance count on the day of the service",
+          "Commission and tip totals ready for payroll without a spreadsheet",
+          "Providers see their own statement and stop asking where their money went",
+          "Your corrections are kept, so next month starts where this one ended"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Square credits a sale and its tip to whoever is attributed at the time of payment, and since April 2026 that credit can be changed only on the same day, in the POS app. Studios that agree deposits after a consultation send them as invoices from reception, because Square takes no deposit when staff book for a client, so 'every artist is short by exactly the deposits taken for them'. Tips on prepayments attach to the payment date, shared services cannot be split, and Square's commission is one rate per person or tiers. Owners say they 'waste hours in Excel manually adjusting payroll and commissions' and 'manually check every transaction by hand'.",
+      "description": "The owner connects Square once. Each night the app reads bookings (with the provider on each segment), payments with their tips, deposit invoices, orders and team members, and matches every payment to the booking it pays for by customer, date window and amount, because Square gives no booking-to-payment key. For deposits, prepayments and invoices taken on a different day from the service, on appointments the front desk booked, it credits the sale to the booking's provider, moves prepaid tips to the service date, splits shared bookings, and queues anything it cannot match for a one-click owner decision that is remembered. The owner sets commission rules Square cannot express (by category or item, exclusions, tiers), locks a pay period and downloads a commission and tip sheet for payroll; each provider signs in to see only their own lines.",
+      "targetCustomer": "Owners and managers of multi-provider appointment businesses on Square Appointments that pay commission or share tips: tattoo and piercing studios (lead segment), nail salons, pet groomers, wellness clinics; roughly 5 to 25 providers.",
+      "buyer": "The owner, from the business's operating budget on the business card, as a monthly subscription.",
+      "whyNow": "Square's tip changes of October and November 2026 (per-transaction tip pools, tip pools split by points) still divide a tip among whoever was on the clock when the payment happened, so prepaid and invoice tips keep landing on the payment day; Square's April 2026 change lets staff reassign a closed order only on the day of the sale (https://community.squareup.com/t5/Product-Updates/What-s-New-From-Square-April-Features-Coming-Soon-Volume-1/ba-p/840591), so deposits and prepayments taken on another day stay with whoever took them; Square staff confirmed on 2026-10-07 that bookings still have no link to their orders or payments; and owners asked again between August and October 2026.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Attribute-deposit-payments-to-the-staff-member-who-does-the/idi-p/850602",
+          "source": "community.squareup.com",
+          "author": "poster A",
+          "date": "2026-10-07",
+          "kind": "complaint",
+          "summary": "Tattoo and piercing studio with about 20 artists on Square Appointments (owner or manager): reception sends consultation deposits as invoices, so the sale is credited to reception and 'every artist is short by exactly the deposits taken for them' at month end; the same poster raised it on 2026-09-09 in the long-running 'Change employee sale attributed to' request."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Appointments-Bookings/Reports-not-calculating-properly/m-p/851032#M6950",
+          "source": "community.squareup.com",
+          "author": "poster D",
+          "date": "2026-10-14",
+          "kind": "complaint",
+          "summary": "Owner of a grooming business with sales shared among several staff (thread opened 2026-10-05, https://community.squareup.com/t5/Appointments-Bookings/Reports-not-calculating-properly/td-p/850512): Square's payroll reports do not work for shared sales, payroll has not moved to Square, and 'we manually check every transaction by hand'."
+        },
+        {
+          "url": "https://developer.squareup.com/forums/t/reporting-api-service-provider-needed/26174.json",
+          "source": "developer.squareup.com",
+          "author": "poster C",
+          "date": "2026-09-21",
+          "kind": "complaint",
+          "summary": "'We run a wellness business' with about 16 providers and weekly commissions (thread opened 2026-05-22): the Reporting API credits the booker or ticket owner, so one provider's 13 appointments ($1,567.50) showed as 8 orders ($600); customer_id is the only key joining appointments to sales, with duplicate customers, blank customer ids and rescheduled prepayments breaking the join."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Allow-Prepayment-Invoice-Tips-to-Apply-to-Future-Service-Dates/idi-p/848972",
+          "source": "community.squareup.com",
+          "author": "poster B",
+          "date": "2026-09-04",
+          "kind": "complaint",
+          "summary": "Event and appointment business on Square Shifts tip pooling: tips on prepayments, deposits and invoices attach to the payment date, so staff who do the work miss them; payroll is fixed by hand by moving tips between days."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Change-employee-sale-attributed-to/idc-p/848215#M19098",
+          "source": "community.squareup.com",
+          "author": "poster E",
+          "date": "2026-08-18",
+          "kind": "complaint",
+          "summary": "Service-business operator: because staff on a transaction cannot be edited, 'I cannot utilize automated payroll' and 'waste hours in Excel manually adjusting payroll and commissions'; in the same thread on 2026-08-16 a salon (poster F) does commissions and tips by hand and stays off Square Payroll for that reason."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Commission-rates-by-category-or-item/idi-p/850349",
+          "source": "community.squareup.com",
+          "author": "poster G",
+          "date": "2026-09-30",
+          "kind": "complaint",
+          "summary": "Owner of a piercing studio and jewellery boutique wants commission rates by category or item, which Square's one-rate-or-tiers setup cannot do; a separate request of 2026-08-24 (https://community.squareup.com/t5/Feature-Requests/Commission-Inclusion-Exclusion-Controls/idi-p/848534) from a salon or spa says commission applies to everything and is reconciled manually outside Square."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Square commission tracking and Team Sales report (Square Plus and Premium, Appointments Premium)",
+          "url": "https://squareup.com/help/us/en/article/7145-set-up-commission-tracking",
+          "price": "unknown",
+          "gap": "Credits whoever is attributed at the time of sale; since 2026-04-09 staff can reassign a closed order only on the same day in the POS app; one flat rate per team member or tiers, no rates by category or item; no handling of deposit invoices taken on another day."
+        },
+        {
+          "name": "Square: edit team member on closed orders, and deferred sales tracking (beta)",
+          "url": "https://community.squareup.com/t5/Product-Updates/What-s-New-From-Square-April-Features-Coming-Soon-Volume-1/ba-p/840591",
+          "price": "unknown",
+          "gap": "Same day only and in the POS app only, so a deposit invoice or prepayment paid on another day stays with whoever took it; the deferred sales report shows deposits and partial payments but does not re-credit them."
+        },
+        {
+          "name": "Square Appointments deposits",
+          "url": "https://squareup.com/help/us/en/article/8096-deposits-on-square-appointments",
+          "price": "unknown (available on Free, Plus and Premium per the page)",
+          "gap": "Deposits are collected only when the client books online; Square takes no deposit when staff book for a client, and deposit appointments cannot be checked out with Invoices, so consultation-led studios fall back to invoices credited to reception."
+        },
+        {
+          "name": "Square tip pooling (per-transaction and points, What's New Volumes 14 and 16)",
+          "url": "https://community.squareup.com/api/2.0/search?q=SELECT%20id%2C%20subject%2C%20body%2C%20post_time%20FROM%20messages%20WHERE%20board.id%20%3D%20%27product-news%27%20AND%20depth%20%3D%200%20ORDER%20BY%20post_time%20DESC%20LIMIT%2015",
+          "price": "unknown",
+          "gap": "Divides each tip among team members on the clock when the payment happened, so a tip paid with a prepayment or invoice still lands on the payment day, not the service day."
+        },
+        {
+          "name": "Tangled Analytics",
+          "url": "https://tangleddata.com",
+          "price": "$59/month Growth plan, plus $15/month per additional location; Tangled Solo $29/month",
+          "gap": "Profit-per-stylist analytics from uploaded Square Item Sales Detail CSVs ('no live connection today'); it takes each stylist's commission tiers only as a labour cost, and produces no pay sheet, no re-crediting of deposits or prepaid tips and no provider statements."
+        },
+        {
+          "name": "Manual workaround: a 'Deposit' catalog item with one variation per artist",
+          "url": "https://community.squareup.com/t5/Feature-Requests/Attribute-deposit-payments-to-the-staff-member-who-does-the/idc-p/850873#M19717",
+          "price": "free",
+          "gap": "Month-end arithmetic by hand (Item Sales by variation, add to each artist, subtract from reception, check against Sales Summary); does nothing for tips, shared services or past misattributed sales."
+        },
+        {
+          "name": "WebRun 'Automated Tattoo Commission Report' workflow template",
+          "url": "https://webrun.ai/automate/tattoo-commission-report",
+          "price": "unknown (page undated)",
+          "gap": "Weekly per-artist commission from completed Square appointments into Google Sheets; says nothing of deposits, prepayments, invoices or split services, and has no provider statements."
+        },
+        {
+          "name": "Vagaro (another platform)",
+          "url": "https://www.vagaro.com/learn/best-tattoo-studio-software",
+          "price": "Starts at $23.99 a month for one user (the same page's FAQ says $30 a month)",
+          "gap": "Artist payout reports with commission split by service, product or tip, but the studio has to leave Square."
+        }
+      ],
+      "keyFeatures": [
+        "Connect Square once; nightly sync of bookings, payments, deposit invoices, orders and team members",
+        "Matcher that credits each payment to the booking's provider, with an unmatched queue and remembered owner overrides",
+        "Prepaid and invoice tips moved to the service date and provider",
+        "Shared bookings split by segment or owner rule",
+        "Commission rules by provider, category or item, with exclusions and tiers",
+        "Locked pay periods, a commission and tip CSV for payroll, and provider logins that show only their own statement"
+      ],
+      "mvpScope": {
+        "features": [
+          "Square OAuth connection and nightly sync",
+          "Payment-to-booking matcher with an unmatched queue and overrides",
+          "Prepaid tips moved to the service date",
+          "Per-provider commission rates by category with exclusions",
+          "Pay-period lock and payroll CSV",
+          "Provider statements behind their own sign-in"
+        ],
+        "outOfScope": [
+          "Writing anything back to Square or into Square Payroll",
+          "Tip pools by hours or points (Square's own tip pooling covers them)",
+          "HIPAA-covered sellers and storing client names or notes",
+          "Booth-rent tracking and consignment",
+          "Multi-location roll-ups"
+        ],
+        "buildEstimate": "About 2 weeks (6 build days of milestones plus sandbox testing)"
+      },
+      "techStack": "React + Vite + Tailwind static front end; Supabase (sign-in, Postgres with row-level security so providers see only their rows); backend-hub on Render for the Square OAuth code exchange, token refresh and sync; a scheduled nightly job; transactional email; Square Bookings, Payments, Orders, Invoices, Team and Customers APIs (read scopes only).",
+      "pricing": {
+        "model": "Per-location monthly subscription, providers included",
+        "pricePoint": "$39/month per location (up to 25 providers), 14-day free trial",
+        "rationale": "Below Tangled Analytics' $59/month, which only charts Square's own attribution; the buyer currently spends hours each pay period in a spreadsheet, and a single misattributed deposit per artist per month exceeds the price."
+      },
+      "revenueSketch": "Estimate: 50 studios and salons x $39/month = $1,950 MRR after 12 months, assuming a 3 to 5 percent landing-page conversion from search ads and community answers and no App Marketplace listing; all assumptions, no measured figures.",
+      "distribution": "Self-serve first: a landing page with a sample provider statement and a small search-ad test on Square commission, deposit and tip-report queries; answers in the Square Seller Community's report and appointments boards (rule unknown: check before posting; a vendor's tool replies stand in report threads, which is not a rule); tattoo and nail trade communities (rule unknown: check before posting). The Square App Marketplace is not a channel for now: the brief reports new listings are paused (not re-read this run), so the app runs as an unlisted OAuth app.",
+      "validationTest": {
+        "method": "A one-page site showing a sample month (an artist's statement before and after deposits and prepaid tips are re-credited) with a $39/month 'Start trial' button that leads to a waitlist, plus a $150 Google search-ad test over three weeks on queries such as 'square commission report', 'square deposit credited to wrong employee' and 'square appointments tips payroll'. No outreach, no replies in any evidence thread, no contact with any poster.",
+        "successCriteria": "15 or more trial clicks with email from 300 or more visitors (5 percent) in three weeks; under 5 means stop.",
+        "cost": "One day to build the page and ads, about $150 in ad spend."
+      },
+      "moat": "The matcher's rules for Square's edge cases (deposit invoices, rescheduled prepayments, duplicate and blank customers, shared segments) and each shop's saved overrides and commission rules; a shop that has locked months of statements in it has little reason to rebuild them elsewhere.",
+      "compliance": [
+        "Wage records: the sheet feeds commission and tip pay; the owner stays responsible for pay, and the app moves tips only between providers who did the work, never to owners or managers (US tip rules not read this run).",
+        "Square Developer Terms (updated 2026-10-27, https://squareup.com/us/en/legal/general/developers): section 2(b) bars a service that 'functions substantially the same as ... any Square service', and Square sells commission tracking itself, so commission rules stay secondary to re-crediting; section 3 requires deleting a seller's content when the seller revokes access; request only read scopes and never use seller data to train AI (Square staff, developer forum topic 28057).",
+        "HIPAA: medspas and clinics that are covered entities are out of scope for the first version; Square points such sellers to its HIPAA BAA and counsel; the app stores booking ids, service names, amounts and providers, not client names or notes.",
+        "Privacy: providers see only their own lines (row-level security); client personal data minimized.",
+        "Accessibility: WCAG 2.1 AA for owner and provider screens."
+      ],
+      "risks": [
+        {
+          "risk": "Square ships partial payments against an appointment or editable attribution, removing the core gap.",
+          "mitigation": "Commission rules by category, shared-service splits and provider statements still stand; the request is four years old with no Square reply, so watch What's New posts monthly."
+        },
+        {
+          "risk": "Mis-matches with no booking-to-payment key (confirmed by Square staff on 2026-10-07): duplicate customers, blank customer ids, packages, walk-ins, multi-service orders and rescheduled prepayments.",
+          "mitigation": "Never auto-credit below a confidence threshold; queue it for a one-click owner decision that is remembered; show the evidence (customer, date, amount) for each match."
+        },
+        {
+          "risk": "The Invoices API may not show which booking a deposit invoice is for, and the payment's team member on an invoice was not read in the reference this run.",
+          "mitigation": "Match deposit invoices by customer and amount to the next booking, and let the owner pick the booking from a short list."
+        },
+        {
+          "risk": "No App Marketplace listing (paused per the brief) and an unread marketplace that may already hold a commission app.",
+          "mitigation": "Check the marketplace in a browser before building; rely on search ads and a landing page; the validation test measures the channel first."
+        },
+        {
+          "risk": "Square OAuth tokens expire (30 days per the brief) and a lapsed token silently stops sync.",
+          "mitigation": "A scheduled refresh on backend-hub well before expiry, and an email to the owner if refresh fails."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 3,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 20
+      },
+      "scoreRationale": {
+        "pain": "Independent buyers say they fix provider credit by hand: a tattoo studio (2026-10-07, https://community.squareup.com/t5/Feature-Requests/Attribute-deposit-payments-to-the-staff-member-who-does-the/idi-p/850602), a grooming business (2026-10-14, https://community.squareup.com/t5/Appointments-Bookings/Reports-not-calculating-properly/m-p/851032#M6950) and a wellness business (2026-09-21, https://developer.squareup.com/forums/t/reporting-api-service-provider-needed/26174.json), plus four more posters since August.",
+        "willingnessToPay": "Square sells commission tracking inside its paid plans (Square Plus and Premium, Appointments Premium, Shifts Plus; https://squareup.com/help/us/en/article/7145-set-up-commission-tracking), so these owners already pay for a partial answer; Tangled Analytics (https://tangleddata.com) is a different job, and the freelancer.com spend pass found no paid job for the task.",
+        "reachability": "Self-serve only (landing page and search ads, Square Seller Community answers with the rule unknown), where a vendor already replies in these report threads (https://community.squareup.com/t5/Appointments-Bookings/Reports-not-calculating-properly/td-p/850512); no App Marketplace listing.",
+        "competitiveGap": "Square lets staff reassign a closed order only on the same day (https://community.squareup.com/t5/Product-Updates/What-s-New-From-Square-April-Features-Coming-Soon-Volume-1/ba-p/840591), online bookings already credit the provider, and a WebRun template and Vagaro produce commission reports (https://webrun.ai/automate/tattoo-commission-report), but nothing re-credits deposits, prepayments and prepaid tips taken on another day on staff-booked appointments.",
+        "feasibility": "Payments carry team_member_id and tip_money (https://developer.squareup.com/docs/commerce/scenarios/tip-reporting) and booking segments name a team member, but Square staff confirmed on 2026-10-07 there is no link from a booking to its order or payment (https://developer.squareup.com/forums/t/feature-request-link-appointments-to-orders-or-payments/28090.json), and a seller who built such a matcher reports mismatches on duplicate customers, packages, walk-ins and multi-service orders (https://developer.squareup.com/forums/t/appointment-to-payment-matching-challenges/25573.json), so the owner-review queue is the centre of a two-week build.",
+        "complianceBurden": "Read-only scopes, data deletion on disconnect and no AI training per Square staff, with HIPAA-covered sellers left out, https://developer.squareup.com/forums/t/read-only-ai-assistant-connector-does-it-fit-the-developer-terms-and-does-it-work-for-hipaa-sellers-and-free-plan-bookings-reads/28057.json."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer cut the total from 21 to 20 (competitiveGap 4 to 3). Square has let staff reassign a closed order to another team member on the day of the sale since 2026-04-09 (https://community.squareup.com/t5/Product-Updates/What-s-New-From-Square-April-Features-Coming-Soon-Volume-1/ba-p/840591), appointments booked online already credit the provider, a WebRun template totals per-artist commission into Google Sheets (https://webrun.ai/automate/tattoo-commission-report) and Vagaro sells artist payout reports on its own platform; the idea is re-scoped to money taken on a different day from the service on staff-booked appointments (deposit invoices, prepayments, prepaid tips, shared bookings). willingnessToPay stays 3 on Square's own paid plans with commission tracking rather than Tangled Analytics, which does a different job. Square staff confirmed there is no booking-to-payment link (https://developer.squareup.com/forums/t/feature-request-link-appointments-to-orders-or-payments/28090.json), so the matcher's review queue is the risk; posters A to H are distinct buyers and no thread was solved."
+      },
+      "inspiredBy": "https://community.squareup.com/t5/Feature-Requests/Attribute-deposit-payments-to-the-staff-member-who-does-the/idi-p/850602",
+      "gateGap": {
+        "missing": [
+          "total 20 is below 22"
+        ],
+        "closedBy": "The search-ad and landing-page test measures the self-serve channel: 15 or more trial clicks with email from 300 visitors in three weeks would raise reachability to 4 (total 21); reaching 22 also needs one more point, for example a dated paid job or a second paid tool for re-crediting deposits."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Contractor Super Desk for Xero",
+      "slug": "contractor-super-desk-for-xero",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "A saved contractor register (eligible flag, labour rule, fund USI and member number) and a history of every calculated, approved and submitted contribution.",
+          "connected": "Reads paid bills, payments, contacts and contact groups from the customer's own Xero organisation through the Xero Accounting API; exports a SAFF or clearing-house CSV file.",
+          "unattended": "A daily job reads newly paid contractor bills, drafts the contributions and emails due-date reminders and overdue warnings.",
+          "engine": "Super guarantee at 12% on the labour portion only (materials, reimbursements and GST excluded, by account code, line item or a set share), and a due-date clock of 7 business days from the day the bill is paid, skipping weekends and national and state public holidays, with the 20-day first-contribution case.",
+          "shared": "The bookkeeper prepares each contribution batch and the owner approves it before the file goes to the clearing house."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect Xero, see super on paid bills",
+          "delivers": "Sign in, connect one Xero organisation, pick a contact group of contractors and see each bill paid in the last 30 days with super at 12% of a set labour share.",
+          "acceptance": "On a demo Xero organisation with three paid contractor bills, the amounts match a hand-worked example to the cent; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Contractor register and labour rules",
+          "delivers": "Mark contractors eligible, set a labour rule per contractor (account codes, line items or a fixed share), exclude materials, reimbursements and GST, and save fund USI and member number.",
+          "acceptance": "A mixed bill of labour, materials and GST computes super on labour only, matching a hand-worked example; register rows survive sign-out and sign-in."
+        },
+        {
+          "n": 3,
+          "title": "Due-date clock",
+          "delivers": "Each contribution shows its due date: 7 business days after the bill's payment date, skipping weekends and the state's public holidays, or 20 business days for a first contribution.",
+          "acceptance": "A table of 12 seeded payment dates, including Christmas, Easter and a state-only holiday, yields the expected due dates."
+        },
+        {
+          "n": 4,
+          "title": "Batch and clearing-house file",
+          "delivers": "Group due contributions into a batch, download a SAFF-format file or a clearing-house CSV, and mark the batch submitted with its date.",
+          "acceptance": "The exported file has every column of the published SAFF template in order with no TFN stored; exporting the same batch twice gives the same file."
+        },
+        {
+          "n": 5,
+          "title": "Daily watch, prepare and approve",
+          "delivers": "A scheduled job reads newly paid bills each morning, drafts the batch, emails the bookkeeper to prepare and the owner to approve, and warns two business days before a due date.",
+          "acceptance": "A seeded payment produces exactly one draft and one email; an approval is recorded with user and time; an unapproved batch triggers one warning."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, phone layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs sign-in to file download; axe reports no serious issues."
+        }
+      ],
+      "summary": "For Australian small businesses on Xero that pay more labour contractors by bill than their plan has payroll seats: works out the super each paid bill creates, tracks the payday super due date, and prepares the clearing-house file, without adding contractors to payroll.",
+      "public": {
+        "summary": "Works out the super you owe on contractor bills you pay, tells you when each payment is due, and prepares the file for your clearing house.",
+        "problem": "You pay some contractors by bill, and under the new payday super rules their super has to reach their fund within days of each payment. Your accounting software only pays super through payroll, so you either set contractors up as employees or work the amounts out by hand from their invoices. Miss a due date and you face the super guarantee charge.",
+        "forWhom": "Australian small businesses that pay labour contractors by bill, such as builders, cleaners, landscapers and clinics, and the bookkeepers who look after them.",
+        "benefits": [
+          "Know exactly how much super each paid contractor bill creates",
+          "See every due date before it passes",
+          "Stop adding contractors to payroll just to pay their super",
+          "Give your bookkeeper and your owner one list to check and approve",
+          "Keep a clear record of what was paid and when"
+        ]
+      },
+      "problemStatement": "Since 1 July 2026 super for contractors paid mainly for their labour must reach their fund within 7 business days of the day their invoice is paid, and the ATO's free Small Business Superannuation Clearing House has closed. Xero pays super only through payroll, so owners and bookkeepers either set contractors up as employees (TFN prompts, payroll licences 'consumed' by 100 contractors a year, super-only pay runs) or, in one owner's words, have 'to manually calculate super from invoices, and making sure you remember to add them into payroll'.",
+      "description": "The app connects to the business's Xero organisation and keeps a register of contractors who count as employees for super, each with a labour rule (by account code, line item or a set share) and fund details. Every morning a scheduled job reads newly paid bills for those contractors, works out super at 12% on the labour portion only, and sets a due date 7 business days after the payment, skipping weekends and public holidays. The bookkeeper prepares a batch and the owner approves it; the app then produces a SAFF or clearing-house CSV file to upload to a clearing house such as Wrkr or Cbus QuickSuper, and records the submission. It never moves money and never stores tax file numbers.",
+      "targetCustomer": "Owners, office managers and outside bookkeepers or BAS agents of Australian small businesses on Xero that pay more labour contractors by bill than their Xero plan has spare payroll seats (typically 5 to 50 contractors a month): builders with carpenters, cleaning and landscaping firms, trades, clinics with contractor practitioners.",
+      "buyer": "The business owner from the accounting or software budget on a business card, or the bookkeeping practice as part of its client service fee.",
+      "whyNow": "Payday Super began on 1 July 2026: super for eligible contractors is due within 7 business days of each invoice payment instead of quarterly, the ATO's free SBSCH closed the same day, and Xero's request to calculate contractor super on bills is still 'Gaining Support' with buyers posting through 2026-10-22.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/48739199-au-payroll-pay-contractors-in-payroll-include-g",
+          "source": "productideas.xero.com",
+          "author": "posters A to D",
+          "date": "2026-10-22",
+          "kind": "complaint",
+          "summary": "86 votes, Gaining Support: four distinct Xero users who pay contractors by bill posted within 90 days (latest 2026-10-22; roles mostly unstated, one implies in-house accounts staff, one pays about 100 contractors a year) and ten more since 2026-05-27; they calculate contractor super by hand from invoices, run whole pay runs to pay super on one bill and use payroll licences on contractors; one paying 45 to 50 subcontractors a month said (2026-06-17) they would have to use an external super provider; a 2026-01-23 commenter's free Excel workaround (export a report, apply 12%) 'works for me'."
+        },
+        {
+          "url": "https://www.xero.com/au/guides/sbsch-closure/",
+          "source": "xero.com",
+          "author": "Xero guide writer (CPA)",
+          "date": "2026-11-10",
+          "kind": "mandate",
+          "summary": "The ATO's SBSCH closed permanently on 1 July 2026; contributions must reach the fund within 7 business days of payday, 20 for a first contribution; no mention of contractors."
+        },
+        {
+          "url": "https://www.grantthornton.com.au/insights/client-alerts/payday-super-and-contractors-key-issues-for-employers/",
+          "source": "grantthornton.com.au",
+          "author": "accounting firm employment-tax advisers",
+          "date": "2026-03-18",
+          "kind": "mandate",
+          "summary": "A contractor's QE day is the day the invoice is paid, starting a 7-business-day window; contractors paid through accounts payable are the higher compliance risk, with exposure to the SG charge."
+        },
+        {
+          "url": "https://employmenthero.com/blog/superannuation-for-contractors/",
+          "source": "employmenthero.com",
+          "author": "vendor staff (payroll software company)",
+          "date": "2026-11-25",
+          "kind": "spend",
+          "summary": "A paid payroll platform sells automatic SG calculation on the labour portion of contractor payments, but only inside its own pay runs."
+        },
+        {
+          "url": "https://www.xero.com/au/accountant-bookkeeper-guides/super-guarantee-changes/",
+          "source": "xero.com",
+          "author": "Xero guide writer (freelance accounting copywriter)",
+          "date": "2026-11-06",
+          "kind": "mandate",
+          "summary": "Xero's guide for bookkeepers says independent contractors paid mainly for their labour are also eligible under Payday Super and tells advisers to review contractor classifications, with no Xero mechanism for paying their super from bills."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Xero Payroll (contractor set up as employee, super-only pay run)",
+          "url": "https://www.xero.com/au/accounting-software/payroll/",
+          "price": "Auto Super included in every plan; payroll for 2 people on Grow (A$78/month), 5 on Comprehensive (A$107/month), 10 on Ultimate 10 (A$143/month); price per extra person not shown",
+          "gap": "Free within the plan's payroll seats, but contractors use seats, amounts are keyed by hand and there is no labour split from bills."
+        },
+        {
+          "name": "Employment Hero Payroll",
+          "url": "https://employmenthero.com/blog/superannuation-for-contractors/",
+          "price": "unknown",
+          "gap": "Calculates contractor super only inside its own pay runs; the business must move contractor payments out of Xero bills."
+        },
+        {
+          "name": "CloudPayroll",
+          "url": "https://apps.xero.com/au/industry/not-for-profit/app/cloudpayroll",
+          "price": "Customised Plan, per employee paid (amount not shown): unknown",
+          "gap": "Full payroll replacement; contractors handled as payroll, not bills."
+        },
+        {
+          "name": "Wrkr clearing house",
+          "url": "https://www.wrkr.com.au/resources/paying-super-for-contractors-in-australia-with-wrkr",
+          "price": "unknown",
+          "gap": "Takes contractor super without setting contractors up in payroll, by file or manual entry, with a deadline dashboard; needs the amount, TFN, fund USI and member number supplied; no Xero connection and no labour-portion calculation."
+        },
+        {
+          "name": "Cbus Clearing House (QuickSuper)",
+          "url": "https://www.cbussuper.com.au/employers/payment-options/how-to-make-a-contribution",
+          "price": "unknown",
+          "gap": "Accepts CSV v2 and SAFF uploads; page covers employees only; no calculation."
+        },
+        {
+          "name": "Payroller with Beam",
+          "url": "https://payroller.com.au/payroller-guides/payroller-beam-superannuation-faq/",
+          "price": "Beam at no additional cost with a Payroller subscription; subscription price unknown",
+          "gap": "Contractor added as an employee and paid through a super-only pay run with amounts keyed by hand."
+        },
+        {
+          "name": "QuickBooks Online AU",
+          "url": "https://quickbooks.intuit.com/learn-support/en-au/payroll-and-stp/superannuation-for-contractors-at-same-time-of-payment/01/1587112",
+          "price": "unknown",
+          "gap": "Contractor super automation unavailable (moderator, 2025-11-11); another platform."
+        },
+        {
+          "name": "Super-fund clearing houses (AustralianSuper, Hostplus, ART and others)",
+          "url": "https://www.clockon.com.au/blog/list-of-super-clearing-houses-in-australia",
+          "price": "free to registered or participating employers (third-party list, updated October 2026)",
+          "gap": "Portal-based payment of amounts someone has already worked out; no calculation from Xero bills and no due-date clock per paid bill."
+        },
+        {
+          "name": "Xero report export plus a spreadsheet",
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/48739199-au-payroll-pay-contractors-in-payroll-include-g?page=2",
+          "price": "free",
+          "gap": "A 2026-01-23 commenter's workaround: export an Account Transactions report and apply 12% in Excel; no labour split, no due dates, no record of what was paid."
+        }
+      ],
+      "keyFeatures": [
+        "Contractor register with eligible flag, labour rule and fund details",
+        "Daily read of paid contractor bills from Xero",
+        "Super at 12% on the labour portion only, GST and materials excluded",
+        "Due-date clock in business days with state public holidays",
+        "Prepare-and-approve step between bookkeeper and owner",
+        "SAFF or clearing-house CSV export and a submission record"
+      ],
+      "mvpScope": {
+        "features": [
+          "Connect one Xero organisation and choose a contractor contact group",
+          "Contractor register with labour rule and fund USI and member number",
+          "Labour-portion super calculation on paid bills",
+          "Business-day due dates with public holidays",
+          "SAFF-format file export and submitted flag",
+          "Daily email of new and nearly due contributions"
+        ],
+        "outOfScope": [
+          "Paying super or holding bank details",
+          "Storing tax file numbers",
+          "STP reporting of contractors' qualifying earnings",
+          "Multi-organisation practice dashboard",
+          "SG charge statements for late payments",
+          "MYOB, QuickBooks or Manager.io connections"
+        ],
+        "buildEstimate": "about 6 build days (Multi-week)"
+      },
+      "techStack": "React + Vite + Tailwind front end; Supabase for sign-in, the contractor register and contribution history; backend-hub on Render for Xero OAuth 2.0 and Accounting API calls (bills as ACCPAY invoices, payments, contacts, contact groups); a scheduled daily job; transactional email. No LLM.",
+      "pricing": {
+        "model": "Subscription per Xero organisation, with a practice plan",
+        "pricePoint": "A$19/month per organisation (up to 25 contractors); A$99/month for a practice with up to 15 organisations",
+        "rationale": "A$19 a month is below the A$36 a month step from Xero's Comprehensive plan (5 payroll seats) to Ultimate 10 (10 seats), the native way to make room for contractors in payroll; Wrkr and fund clearing houses take the payment but not the calculation; it covers Xero's Core developer tier once past 5 connections."
+      },
+      "revenueSketch": "Estimate: 120 organisations at A$19/month (A$2,280) plus 10 practices at A$99/month (A$990) is about A$3,270 MRR after a year, assuming a working search-ad channel; less Xero's Core developer tier (A$35/month, from the Finder's knowledge file, not re-read today).",
+      "distribution": "Self-serve first: a landing page reached through search ads and organic search for queries such as 'pay super for contractors Xero' and 'contractor super payday super', where today the top results are Xero's own idea threads. Later a Xero App Store listing (needs the Plus partner tier and certification). Community channels: Xero Central community (rule unknown: check before posting); Australian bookkeeper associations' newsletters and forums (rule unknown: check before posting). Never post in the Xero product-ideas thread used as evidence.",
+      "validationTest": {
+        "method": "A landing page describing the product with a price button (A$19 per organisation per month) and a waitlist, driven by a two-week search-ads test on queries such as 'pay super for contractors Xero' and 'contractor super payday super'. In the same week, read Wrkr's and Cbus QuickSuper's published upload specifications to confirm one accepts a contractor contribution file without a payroll account. No outreach and no posts anywhere.",
+        "successCriteria": "At least 400 visitors, a 4% or higher price-button click rate and 15 waitlist sign-ups in two weeks, and at least one clearing house whose published spec accepts the exported file.",
+        "cost": "About A$200 in ads and one day to build the page and read the specifications."
+      },
+      "moat": "Thin: a tested engine (labour rules by account code, a business-day clock with state holidays, clearing-house file formats) and each customer's saved register and payment history; Xero could ship this natively at any time.",
+      "compliance": [
+        "Superannuation guarantee under Payday Super (from 1 July 2026): super for contractors paid principally for labour must reach the fund within 7 business days of the invoice payment; the employer stays liable, so the app calculates and reminds but records the user's own eligibility decision and links to the ATO's eligibility tool rather than deciding.",
+        "Labour portion: 12% on the labour component only; materials, equipment, reimbursements and GST excluded (Creative Australia's Creative Workplaces page); the user sets the split.",
+        "Privacy Act 1988 and the Australian Privacy Principles: contractor names, dates of birth, addresses and fund member numbers are personal information; store the minimum, encrypt, and delete on disconnect.",
+        "Tax file numbers: do not store them (the TFN Rule binds any TFN recipient; not re-read in this run); Wrkr's FAQ lists the TFN as a required detail for contractor contributions, so users enter TFNs in the clearing house, not in the app.",
+        "No money movement or bank details: the clearing house pays the funds.",
+        "Xero developer terms: no AI training on API data; an App Store listing needs certification on the Plus tier.",
+        "Accessibility: WCAG 2.2 AA for the web app."
+      ],
+      "risks": [
+        {
+          "risk": "Xero ships contractor super on bills (86 votes, Gaining Support).",
+          "mitigation": "Keep the register and history exportable; position on the clearing-house file and approval step; add MYOB later."
+        },
+        {
+          "risk": "A clearing house will not take contractor contributions by file without a payroll account, or needs member details the app does not hold.",
+          "mitigation": "Confirm one published upload spec before building (the validation test); capture DOB and address per contractor if the spec requires it."
+        },
+        {
+          "risk": "A wrong calculation or due date leaves the customer exposed to the SG charge.",
+          "mitigation": "Hand-worked test cases for every rule, a visible calculation trail per bill, approval before export, and plain disclaimers that the employer remains liable."
+        },
+        {
+          "risk": "Eligibility (principally for labour) is a legal judgement the app cannot make.",
+          "mitigation": "The user sets the eligible flag; the app links to the ATO's eligibility tool and records who set it."
+        },
+        {
+          "risk": "Xero API tier fees beyond 5 connections (Core A$35/month, Plus A$245/month for listing).",
+          "mitigation": "Price per organisation to cover Core; list only after reaching paying customers."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 3,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 19
+      },
+      "scoreRationale": {
+        "pain": "Four distinct buyers within 90 days (latest 2026-10-22) and about 20 more since 2024 on one 86-vote board describe hand calculation and payroll workarounds, but all on one page: https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/48739199-au-payroll-pay-contractors-in-payroll-include-g",
+        "willingnessToPay": "One paid product half-solves it: Employment Hero calculates labour-portion super, but only inside its own pay runs (https://employmenthero.com/blog/superannuation-for-contractors/); buyers object to paying for payroll seats for contractors and one said they would have to use an external super provider (https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/48739199-au-payroll-pay-contractors-in-payroll-include-g); no paid job for the exact task.",
+        "reachability": "Self-serve search channel only (search for this task lands on Xero's idea threads, https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/48739199-au-payroll-pay-contractors-in-payroll-include-g); the buyers are outside the owner's stated network and an App Store listing costs the Plus tier.",
+        "competitiveGap": "Xero's super-only pay run is free within each plan's payroll seats (https://www.xero.com/au/accounting-software/payroll/) and Wrkr takes contractor super without payroll records (https://www.wrkr.com.au/resources/paying-super-for-contractors-in-australia-with-wrkr), but no product reads paid Xero bills to work out the labour-portion super and its due date.",
+        "feasibility": "Xero OAuth, a daily job, a business-day calendar and a SAFF export fit about 6 build days, but the SAFF spec was not read (ATO 403) and no clearing house page confirmed contractor uploads without payroll (https://www.cbussuper.com.au/employers/payment-options/how-to-make-a-contribution).",
+        "complianceBurden": "Statutory calculation where errors expose users to the SG charge (https://www.grantthornton.com.au/insights/client-alerts/payday-super-and-contractors-key-issues-for-employers/) plus contractors' personal data; no money movement and no TFN storage."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer re-read the 86-vote Xero idea (four distinct posters within 90 days, no vendors, roles mostly unstated) and cut the total from 21 to 19. competitiveGap 4 to 3: every Xero AU plan includes payroll and Auto Super at no extra cost for 2, 5 or 10 people (https://www.xero.com/au/accounting-software/payroll/), so the native super-only pay run is free while contractors fit the seats, and Wrkr already takes contractor super without payroll records, with a deadline dashboard (https://www.wrkr.com.au/resources/paying-super-for-contractors-in-australia-with-wrkr). willingnessToPay 4 to 3: no paid job for the task and no reviewed paid app complaining about the gap; Employment Hero calculates labour-portion super only inside its own pay runs (https://employmenthero.com/blog/superannuation-for-contractors/). Xero has shipped nothing on contractor super since July 2026, Grant Thornton confirms a contractor's QE day is the day the invoice is paid, and the idea is re-scoped to businesses whose bill-paid labour contractors outnumber their payroll seats."
+      },
+      "inspiredBy": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/48739199-au-payroll-pay-contractors-in-payroll-include-g",
+      "gateGap": {
+        "missing": [
+          "total 19 is below 22"
+        ],
+        "closedBy": "The landing test can lift reachability to 4 (total 20) and a confirmed clearing-house file spec can lift feasibility to 4 (total 21); reaching 22 also needs willingnessToPay evidence at the 4 level: three or more paid jobs for this task within 90 days, or a reviewed paid app whose 1 and 2 star reviews complain about this gap."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Vote Night: audience-voted Twine stories on one shared screen",
+      "slug": "vote-night",
+      "category": "Creative & Prosumer",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "fun": true,
+      "topic": "Games & Puzzles",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "The host keeps a library of uploaded stories and comes back to each session's saved path, vote tallies and replay.",
+          "connected": "Imports the story the facilitator already has: a published Twine HTML file (Harlowe 3 or SugarCube 2), and later a Twee source file.",
+          "engine": "A choice bridge runs the real story format in a sandboxed frame, finds the live choices in each passage with the story's variables intact, and applies timed-vote, tie and override rules.",
+          "shared": "Two roles: the host drives the projected story and the audience votes from phones; the replay is an artifact the host shares with the group afterwards."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One story, one room",
+          "delivers": "A signed-in host uploads a published Harlowe story, projects it, shows a QR code; phones join with no account and vote on the first choices; the winning link is followed.",
+          "acceptance": "Deployed; a sample Harlowe story plays five passages with three phones voting, and each device's vote counts once per choice."
+        },
+        {
+          "n": 2,
+          "title": "Choice bridge for both story formats",
+          "delivers": "SugarCube 2 stories work as well as Harlowe 3, with story variables kept because the real format runs inside a sandboxed frame.",
+          "acceptance": "Two test stories (one per format) that set and test a variable reach the same ending by voting as by clicking; on upload, a check lists any passage whose choices the bridge cannot detect."
+        },
+        {
+          "n": 3,
+          "title": "Timed votes, ties and host controls",
+          "delivers": "A countdown per choice, a chosen tie rule (host picks, random, or re-vote), host veto and skip, and a show-of-hands mode where the host types the counts for a phone-free room.",
+          "acceptance": "Scripted tests cover a tie under each rule, a vote with zero phones, and a hands-mode count; the story never advances twice on one choice."
+        },
+        {
+          "n": 4,
+          "title": "Saved stories, history and replay",
+          "delivers": "The host's story library, Twee source import, each session's path saved, and a read-only replay link of the path the room took.",
+          "acceptance": "A session survives a host page reload mid-vote; its replay shows every passage and tally in order; a Twee file and its published HTML give the same passage list."
+        },
+        {
+          "n": 5,
+          "title": "Group tallies and a light data footprint",
+          "delivers": "Optional per-table or per-group tallies for classes; no names or free text from the audience; a nightly job deletes anonymous vote rows after 30 days and keeps only the totals.",
+          "acceptance": "A session with three groups shows each group's split; the database holds no audience field beyond a random session token; a seeded 31-day-old session loses its vote rows on the next run."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Facilitator README with a ten-minute session plan, phone layout for voters, a large-type projector view, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs upload to replay; axe reports no serious issues on the host and voter pages; vote buttons have accessible names."
+        }
+      ],
+      "summary": "For teachers, librarians and workshop leaders who run interactive-story sessions: project a Twine story, let the room vote on each choice by phone or by hands, and keep a replay of the path the group took, without wiring a poll tool by hand.",
+      "public": {
+        "summary": "Play a branching story with a whole room: everyone votes on each choice, and the story moves on the big screen.",
+        "problem": "You want a class, a workshop or a library group to decide a story's choices together. Doing it by hand means switching between the story and a poll, or counting shouts and hands, and then clicking the winning choice yourself. Afterwards there is no record of the path the group took.",
+        "forWhom": "Teachers, librarians and workshop leaders who run interactive-story sessions, and hosts of small live events.",
+        "benefits": [
+          "Start a group story session in minutes from a story you already have",
+          "Everyone joins by scanning a code, with no sign-up",
+          "Fair, timed votes with clear rules for ties",
+          "Works in phone-free rooms with a show-of-hands mode",
+          "A replay of the path your group took, to discuss afterwards"
+        ]
+      },
+      "problemStatement": "People who run interactive fiction for a group want the room to decide together, and do it by hand: in an October 2026 intfiction.org thread one organiser recalls running each choice of a small ARG through a StrawPoll and closing a Twine workshop with attendees shouting out choices, another read a game aloud to a talent-show audience who voted where to go, and in a September 2026 thread an organiser polled a theatre audience at each choice point of a 1930s choice book. Nobody names a tool that plays an existing Twine story and turns its choices into a room vote.",
+      "description": "The host signs in, uploads a published Twine story (Harlowe 3 or SugarCube 2; Twee source later) and starts a session that shows the story on a projector with a QR code. The audience joins on their phones with no account; at each passage the app reads the live choices from the running story and opens a timed vote, then follows the winning link, so story variables and conditions behave exactly as the author wrote them. Ties follow a rule the host picks, the host can veto or skip, and a show-of-hands mode lets a phone-free room vote while the host types the counts. Each session saves the path taken and its tallies as a replay the host can share, with optional per-group tallies for classes.",
+      "targetCustomer": "Teachers, librarians and workshop facilitators who run interactive-fiction or Twine sessions for a group, and hosts of small live events and streams who play a branching story with an audience.",
+      "buyer": "The facilitator or teacher on a personal card, or a library's programme budget for a small annual pack; no evidence was found of paid workshop facilitators or event hosts paying for such a tool, so this is not a small-business buyer.",
+      "whyNow": "An October 2026 intfiction.org thread on deciding a story as a collective drew 30 posts in two days, with organisers describing votes run by StrawPoll, shouting and hands; a Galician cooperative had to build its own Twine-to-live-vote runtime for a 2026 theatre premiere and school tour (434 devices at peak; case study published 2026-05-19, https://contra.com/p/2eXXlUgo-antes-de-maio-before-may), which shows the approach works and that no off-the-shelf tool ran their Twine story; the free live-vote tools found need self-hosting and their own story format (Adventure Voter) or play only ink stories through Twitch chat (StreamINK, last updated 2022).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://intfiction.org/t/82399.json",
+          "source": "intfiction.org",
+          "author": "poster B (organiser: ran a StrawPoll-voted ARG and a Twine workshop), in a thread opened by poster A (IF creator)",
+          "date": "2026-10-16",
+          "kind": "complaint",
+          "summary": "Appetite, organiser side, in a 32-post thread (2026-10-15 to 16, posts 21 to 32 on https://intfiction.org/t/82399.json?page=2) on deciding a story as a collective: poster B ran a small ARG with a StrawPoll for each choice about ten years ago and ended a Twine workshop last year with an exquisite-corpse exercise whose games were presented to the group and chosen by shouting, 'total chaos but a tonne of fun', and recommends the format; poster C read a game aloud to an improv show's audience who voted where to go; a staff member says collaborative play of an existing work is the feasible form; nobody asks for a tool."
+        },
+        {
+          "url": "https://intfiction.org/t/82150.json",
+          "source": "intfiction.org",
+          "author": "poster E (organiser of an interactive performance)",
+          "date": "2026-09-25",
+          "kind": "complaint",
+          "summary": "Appetite, organiser side: in an 'Interactive Theater/Performance' thread, poster E describes staging a 1930s print choice book with four actors, polling the audience at each choice point (vote method not stated) a couple of years ago, giving each character one do-over, and recommends it; no tool is named."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Adventure Voter",
+          "url": "https://adventure-voter.github.io/",
+          "price": "free, open source (Apache-2.0), self-hosted",
+          "gap": "Phone voting by QR code with live results and a timer on branching stories, but in its own markdown format with no Twine import, self-hosted (a Go server behind a reverse proxy for TLS), and described by its README as in heavy alpha."
+        },
+        {
+          "name": "Mazetec for Google Slides",
+          "url": "https://workspace.google.com/marketplace/app/mazetec_for_google_slides/779493036723",
+          "price": "Free of charge with paid features; paid prices unknown",
+          "gap": "Branching Google Slides, not Twine; its live mode is presenter-driven (student screens follow the presenter's choice), with no majority vote stated; listing last updated 2022-07-08."
+        },
+        {
+          "name": "Poll Everywhere (education plans)",
+          "url": "https://polleverywhere.com/plans/education",
+          "price": "Free (no class-size limit, 10 AI prompts a month); Lecture $9/month ($108 billed annually); Educator $16/month ($192); Educator+ $27/month ($324); Campus-wide custom",
+          "gap": "Generic polls: the host retypes every choice, then clicks the winner in the story by hand; no story import, no variables, no replay of the path."
+        },
+        {
+          "name": "Mentimeter (education plans)",
+          "url": "https://www.mentimeter.com/plans/education",
+          "price": "Free $0 (comparison table: 50 participants a month); Basic $8.99 per presenter/month billed yearly; Pro $14.99 per presenter/month billed yearly; Enterprise custom",
+          "gap": "Same manual wiring as any poll tool, and the free plan caps participants per month."
+        },
+        {
+          "name": "Gamiotics",
+          "url": "https://gamiotics.com",
+          "price": "unknown (Contact Us only)",
+          "gap": "A live-audience interactive story platform for theatre and event producers (The Twenty-Sided Tavern); no self-serve sign-up and no Twine import, so not reachable by a teacher or librarian."
+        },
+        {
+          "name": "Stream poll overlays on itch.io (Stream Poll Widget, Chat Tier List, Poll Board)",
+          "url": "https://itch.io/tools/tag-voting",
+          "price": "$3 to $5",
+          "gap": "Generic voting overlays for streamers; not tied to a story's choices."
+        },
+        {
+          "name": "Kahoot unplugged modes",
+          "url": "https://kahoot.com/blog/2026/09/01/teacher-takeover-unplugged-offline/",
+          "price": "unknown",
+          "gap": "Quiz tool whose device-free modes (four corners, answer cards) let a teacher select the group's answer; not a story runner."
+        },
+        {
+          "name": "Antes de Maio custom runtime (one-off)",
+          "url": "https://contra.com/p/2eXXlUgo-antes-de-maio-before-may",
+          "price": "unknown",
+          "gap": "A cooperative's bespoke Twine-to-React live-vote runtime for one production; not offered to others."
+        },
+        {
+          "name": "StreamINK",
+          "url": "https://intfiction.org/t/82399.json?page=2",
+          "price": "Name your own price (its itch.io page carries the creator's handle and is withheld)",
+          "gap": "Plays ink stories only, votes through Twitch chat only, runs on Windows and Linux, alpha last updated 2022-03-04; no Twine and no in-room phone voting."
+        }
+      ],
+      "keyFeatures": [
+        "Upload a published Twine story and project it, with a QR code to join",
+        "Phones vote with no account; each choice opens a timed vote",
+        "The real story format runs in a sandboxed frame, so variables and conditions work as written",
+        "Tie rules, host veto and skip, and a show-of-hands mode for phone-free rooms",
+        "Saved session path and a shareable replay",
+        "Optional per-group tallies for classes"
+      ],
+      "mvpScope": {
+        "features": [
+          "Published Twine HTML import for Harlowe 3 and SugarCube 2",
+          "Projector view with QR join, no audience accounts",
+          "Timed vote per choice with a tie rule and host override",
+          "Show-of-hands mode",
+          "Saved path history per session"
+        ],
+        "outOfScope": [
+          "Twitch or YouTube chat voting",
+          "ink and ChoiceScript stories",
+          "Free-text suggestions from the audience",
+          "Student accounts, names or grades",
+          "Any generated story content"
+        ],
+        "buildEstimate": "About 6 build days (Multi-week)"
+      },
+      "techStack": "React + Vite + Tailwind static front end; the shared Supabase project for host sign-in, story files in Storage, sessions and tallies in Postgres and Realtime broadcast for live votes; the uploaded story runs in a sandboxed iframe (scripts allowed, no same-origin) with a postMessage choice bridge for Harlowe 3 and SugarCube 2; a scheduled job purges vote rows; no LLM.",
+      "pricing": {
+        "model": "Free for small rooms; a host subscription for larger rooms, saved replays and group tallies; an annual pack for libraries and schools",
+        "pricePoint": "Free up to 30 voting devices per session; Host $4/month or $36/year; 5-host library or school pack $120/year",
+        "rationale": "Poll Everywhere's free education plan has no class-size limit and its paid plans start at $9/month, and Twine tools on itch.io sell for $3 to $19, so the price must sit near itch.io tool prices and below general poll tools; the free tier carries the fun use."
+      },
+      "revenueSketch": "Estimate only: 50 hosts at $36/year plus 5 library or school packs at $120/year = about $2,400 a year; assumes paying hosts exist, which no evidence yet shows.",
+      "distribution": "Self-serve: list it as a free tool on itch.io under the twine, interactive-fiction and voting tags (itch.io lets creators publish tools; its content rules were not read this run: check before listing); an intfiction.org announcement in Announcements > Systems & Resources, where earlier runs found released tools belong and that moderators reject announcements from new accounts (rule not re-read this run: check before posting); library and teacher communities: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "No outreach: publish a landing page and a free itch.io tool page with a 60-second video of a room voting through a short sample story, a waitlist with an optional role field (teacher, librarian, workshop leader, streamer, player), a pay-what-you-want button and a 'library or school pack, $120/year' price button; let itch.io's tag browsing and search bring visitors. Never post in or link from the evidence threads.",
+        "successCriteria": "Within four weeks: 30 waitlist sign-ups with at least 8 who say they are teachers, librarians or workshop leaders, and at least 5 pay-what-you-want payments or pack price-button clicks.",
+        "cost": "One day for the demo video and pages; $0."
+      },
+      "moat": "Thin: the choice bridge for two story formats and tested vote rules take some days to get right, and a library of facilitator session plans would help, but a free open-source clone is easy once the idea is visible.",
+      "compliance": [
+        "Children (COPPA and similar): the audience page must collect no names, emails, free text, photos, location or contact details, and set no analytics or advertising cookies; the only audience datum is a random per-session token kept in session storage to count one vote per device. The FTC rule text was not read this run.",
+        "FERPA: no student records are created when the audience is anonymous; a session stores only the path and vote counts, and per-group tallies use table labels, never names.",
+        "Accessibility: the voter page and projector view need WCAG 2.2 AA (large targets, accessible names, contrast); public schools and libraries in the US will ask about ADA Title II web rules (not read this run). The story's own accessibility is its author's.",
+        "GDPR: the only personal data is the host's sign-in email; audience data is anonymous and vote rows are purged after 30 days.",
+        "Content and rights: the host uploads the story and must have the right to show it; stories are never published by the app."
+      ],
+      "risks": [
+        {
+          "risk": "Appetite is for the activity, not for a tool: organisers already manage with StrawPoll, shouting and hands, and Poll Everywhere's free plan has no class-size limit.",
+          "mitigation": "Keep a useful free tier and run the validation test before building; pitch the saved replay and zero setup, which hand-wiring lacks."
+        },
+        {
+          "risk": "Phone-free classrooms: a September 2026 Kahoot post describes no-phones policies and too few devices.",
+          "mitigation": "Ship the show-of-hands mode in the MVP, so a room with no devices can still play."
+        },
+        {
+          "risk": "Story formats render choices differently (custom macros, timed links, text input), and some choices are not links.",
+          "mitigation": "Support Harlowe 3 and SugarCube 2 link elements first; an upload check lists passages with undetected choices; the host can always pick by hand."
+        },
+        {
+          "risk": "An uploaded story runs arbitrary script.",
+          "mitigation": "Run it in an iframe sandboxed without same-origin, talking to the app only by postMessage, so it cannot reach the host's session."
+        },
+        {
+          "risk": "Trolls or ballot-stuffing in larger or streamed rooms, a concern raised in the evidence thread.",
+          "mitigation": "One vote per device token per choice, host veto, no audience free text, a per-session device cap."
+        },
+        {
+          "risk": "Realtime load on the shared Supabase project at hundreds of devices.",
+          "mitigation": "Supabase Realtime allows 200 concurrent connections and 100 messages a second per project on Free and 10,000 and 2,500 on Pro (https://supabase.com/docs/guides/realtime/quotas); cap free sessions at 30 devices, send votes to the host only and batch the tallies."
+        },
+        {
+          "risk": "A free self-hosted vote-and-branch tool exists (Adventure Voter); a Twine importer for it, or a hosted fork, would close most of the gap.",
+          "mitigation": "Keep the hosted, no-install setup, the Twine format bridge, the show-of-hands mode and the replay as the reasons to choose it; validate before building."
+        },
+        {
+          "risk": "Not verified: an iframe sandboxed without same-origin gets an opaque origin where Web Storage and cookies are normally unavailable, and both story formats use storage for saves.",
+          "mitigation": "On build day 1 test that Harlowe 3 and SugarCube 2 boot in that frame, and shim storage if they do not."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "Two independent organiser-side items within 90 days recall past sessions that worked by StrawPoll, shouting and an audience poll, with no friction described and no request for a tool (https://intfiction.org/t/82399.json?page=2, https://intfiction.org/t/82150.json): 2.",
+        "willingnessToPay": "The spend pass found no paid job for live story voting (https://www.freelancer.com/api/projects/0.1/projects/all/?query=twine&limit=12&full_description=true&from_time=1781222400), and Poll Everywhere's free plan has no class-size limit (https://polleverywhere.com/plans/education): 2, the cap.",
+        "reachability": "Self-serve only: an itch.io tool listing on the Twine tag, which lists 91 tools including paid ones (https://itch.io/tools/newest/tag-twine), plus intfiction.org announcements; the buyers are not his stated CS-educator network.",
+        "competitiveGap": "No hosted tool plays an existing Twine story as a room vote, but the mechanic is free elsewhere: Adventure Voter runs phone votes on branching stories if you self-host it (https://adventure-voter.github.io/), Mazetec runs branching Google Slides on students' devices (https://workspace.google.com/marketplace/app/mazetec_for_google_slides/779493036723), and StreamINK (linked in https://intfiction.org/t/82399.json?page=2) does ink plus Twitch: 2.",
+        "feasibility": "A sandboxed story frame with a choice bridge plus Supabase Realtime fits about 6 build days; a cooperative built the same kind of runtime for 434 devices (https://contra.com/p/2eXXlUgo-antes-de-maio-before-may), and Twine 2.12.1 changes nothing here (https://twinery.org/).",
+        "complianceBurden": "No audience accounts or personal data keep it light even with children; phone-free rooms need a hands mode, not data (https://kahoot.com/blog/2026/09/01/teacher-takeover-unplugged-offline/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer cut the total from 19 to 17. competitiveGap 3 to 2: Adventure Voter (https://adventure-voter.github.io/, free, Apache-2.0, updated 2026-11-23) already runs phone votes with live results on branching stories if you self-host it, in its own format, and Mazetec for Google Slides (https://workspace.google.com/marketplace/app/mazetec_for_google_slides/779493036723, free with paid features) runs branching slides on students' devices. pain 3 to 2: re-reading https://intfiction.org/t/82399.json?page=2 and https://intfiction.org/t/82150.json shows organisers recalling past sessions that worked, with no friction and no request for a tool. No free tool plays an existing Twine story as a hosted room vote, so it is re-scoped to a hosted, no-install vote for Harlowe 3 and SugarCube 2 stories; Poll Everywhere's free plan has no class-size limit and Supabase Realtime fits a room of 30 phones (https://supabase.com/docs/guides/realtime/quotas)."
+      },
+      "inspiredBy": "https://intfiction.org/t/82399.json",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The landing page's pay-what-you-want and library-pack price buttons target willingnessToPay: 5 or more payments or pack clicks would raise it to 3, and 8 or more teacher, librarian or workshop-leader sign-ups plus one organiser's dated request for exactly this tool would support pain 4 (total 20). Validated would still need a wider gap than Adventure Voter and Mazetec leave."
+      }
+    },
+    {
+      "n": 5,
+      "title": "Captioned Screen-Reader Sessions: speech captions and a shareable log for live and recorded NVDA test sessions",
+      "slug": "captioned-screen-reader-sessions",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "wildcard": true,
+      "wildcardReason": "It builds on Screen Reader Journeys, the owner's own scripted screen-reader testing project, and on testing with assistive technology, one of the interests the owner named: here a human tester's NVDA session becomes exact captions and a report that sighted clients can follow.",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each tester keeps a library of sessions per client (speech log, marked moments, notes, report) and comes back to it for retests.",
+          "connected": "A small NVDA add-on streams the tester's own screen-reader speech into the app; the app imports the tester's screen recording and exports WebVTT and SRT captions and the report.",
+          "engine": "Turns a raw stream of utterances into readable caption cues (merge, split, minimum display time, reading-rate limit) and aligns them to the recording from a shared clock and a sync marker; separating role and state announcements is best-effort, since NVDA hands the speech layer already rendered strings.",
+          "shared": "The tester runs the session, observers follow a live caption link, and the client receives a read-only report whose timestamps open the recording at each finding."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Live caption link",
+          "delivers": "A signed-in tester starts a session, installs a development build of the add-on, and an observer opening the session link sees the last one or two NVDA utterances in large text as they are spoken.",
+          "acceptance": "With NVDA running, 20 spoken items appear as 20 caption lines on a second device, each within 1 second of speech; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Session log and capture controls",
+          "delivers": "Every utterance is saved with a timestamp (role and state separated where NVDA exposes them, best-effort); capture runs only while the chosen app (the browser under test) has focus, and a pause gesture stops it.",
+          "acceptance": "Speech produced while focus is in another app never reaches the server (automated test with a seeded window switch); pause and resume work; the log survives sign-out and sign-in."
+        },
+        {
+          "n": 3,
+          "title": "Recording alignment and captions",
+          "delivers": "The tester records the screen in the app or uploads a recording; the app aligns the log to it, plays it with captions and a searchable transcript, and exports WebVTT and SRT.",
+          "acceptance": "On a 5-minute sample recording, 10 hand-marked utterances start within 250 ms of their spoken audio; the exported WebVTT validates and plays in a standard player."
+        },
+        {
+          "n": 4,
+          "title": "Moments and client report",
+          "delivers": "A hotkey marks a moment during the session; afterwards the tester adds a bug note and a WCAG criterion to each and shares a read-only report whose timestamps open the recording at that moment.",
+          "acceptance": "A report with 5 moments renders, each timestamp seeks the player to within 1 second, and axe reports no serious issues on the report page."
+        },
+        {
+          "n": 5,
+          "title": "Client library and sharing",
+          "delivers": "Sessions grouped per client, share links with expiry and revocation, the report link emailed to the client, and a retention setting.",
+          "acceptance": "An expired or revoked link returns a clear not-available page; one email is sent per share; a session past retention is deleted."
+        },
+        {
+          "n": 6,
+          "title": "Add-on packaging and caption styles",
+          "delivers": "A packaged add-on with a settings panel (server, session code, focus scope, pause gesture) and observer caption styles (size, contrast, one or two lines).",
+          "acceptance": "The add-on installs on the current NVDA release, runs a 30-minute session with no errors in the NVDA log, and never delays speech when the network is down."
+        },
+        {
+          "n": 7,
+          "title": "Polish",
+          "delivers": "Business-owner README, phone layout for observers, full keyboard and NVDA pass on the tester interface, walkthrough test.",
+          "acceptance": "A walkthrough test runs sign-in to shared report; the tester interface is usable with NVDA alone; axe reports no serious issues."
+        }
+      ],
+      "summary": "For freelance accessibility testers and small consultancies who run NVDA sessions for clients: an add-on and web app that turn what the screen reader says into live captions for observers and an exactly captioned, timestamped recording and report the client can follow.",
+      "public": {
+        "summary": "Lets the people watching a screen-reader test session read exactly what the screen reader said, live and in the recording, with each finding marked at its moment.",
+        "problem": "You run an accessibility test with a screen reader while your client watches the screen share or the recording later. They see the focus move but cannot follow the fast speech, so they miss what was announced and why it matters. You end up retyping announcements into your report by hand.",
+        "forWhom": "Freelance accessibility testers, small accessibility consultancies and UX researchers who run screen-reader sessions for clients.",
+        "benefits": [
+          "Observers follow every announcement in large captions, live or later",
+          "Recordings come with captions taken word for word from the screen reader",
+          "Each finding links straight to the moment it happened",
+          "A clear report your client can read without a screen reader",
+          "Every session for a client kept in one place for retests"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "A tester who runs screen-reader sessions for interviewers and clients says sighted observers, live or watching the recording, cannot follow what NVDA speaks: in the poster's account the built-in Speech Viewer is a separate floating window that is left out when one app is shared, can end up behind the app under test, shows a growing history in small text, and must be placed and resized every session (an NVDA collaborator replied that it is already always on top and has an unassigned toggle command). NV Access closed the request for an on-screen caption box as not planned on 2026-12-01. Meanwhile clients who commission screen-reader audits ask for screenshots, clips and evidence tied to WCAG, which the tester assembles by hand.",
+      "description": "A small NVDA add-on captures every utterance NVDA speaks, with a timestamp (role and state announcements separated where NVDA exposes them), and sends it (only while the app under test has focus, never while paused) to the tester's session in a web app. Observers open a link and follow the last one or two lines in large, high-contrast captions, whatever window is shared. The tester records the screen in the app or uploads a recording; the app aligns the speech log to it and produces exact WebVTT and SRT captions, a player with a searchable transcript, and the moments the tester marked with a hotkey, each with a bug note and a WCAG criterion. The client receives a read-only report whose timestamps open the recording at each finding, and sessions are kept per client for retests.",
+      "targetCustomer": "Freelance accessibility testers (often screen-reader users themselves), small accessibility consultancies of 1 to 10 people, and UX researchers who run sessions with blind participants; the studios and product teams who commission the tests watch the sessions or recordings.",
+      "buyer": "The freelance tester on a personal card, or the consultancy per seat from its tooling budget; observers and clients view free.",
+      "whyNow": "NV Access closed the on-screen caption request as not planned on 2026-12-01, so the screen reader itself will not add it soon; the current NVDA 2026.3.2 User Guide still describes the Speech Viewer as a floating window for developers and demos, with no timestamps or export; JAWS Inspect (version released 2026-09-30) shows a vendor selling speech capture with exports for audit documentation, but for JAWS only; and clients on freelancer.com ask NVDA testers for 'screenshots or short screen-capture clips where useful' (2026-08-05) and for WCAG-referenced screenshots or supporting evidence (2026-10-27).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://github.com/nvaccess/nvda/issues/21211",
+          "source": "github.com",
+          "author": "poster A",
+          "date": "2026-11-24",
+          "kind": "complaint",
+          "summary": "An accessibility tester who runs user-research sessions for an accessibility testing company says interviewers and recording viewers cannot follow NVDA speech and the Speech Viewer is left out of a single-app share; closed as not planned on 2026-12-01; on 2026-12-03 the poster asked for a docked, large-text caption mode because the Speech Viewer ends up behind the app and must be placed every session."
+        },
+        {
+          "url": "https://www.freelancer.com/projects/accessibility-testing/Page-WCAG-Audit",
+          "source": "freelancer.com",
+          "author": "poster B",
+          "date": "2026-08-05",
+          "kind": "spend",
+          "summary": "A business pays a freelancer (INR 1,500 to 12,500) for a manual WCAG 2.2 audit with NVDA and Chrome and with VoiceOver and Safari, asking for screenshots or short screen-capture clips to illustrate problems (date from the API's time_submitted; the page shows a relative date)."
+        },
+        {
+          "url": "https://www.freelancer.com/projects/web-development/WCAG-Accessibility-Audit-for-Web",
+          "source": "freelancer.com",
+          "author": "poster C",
+          "date": "2026-10-27",
+          "kind": "spend",
+          "summary": "A business pays a freelancer (INR 12,500 to 37,500) to test a website and Android app with NVDA, check that roles and states are announced correctly, and log each issue with WCAG references and screenshots or supporting evidence (date from the API's time_submitted; the page shows a relative date)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "NVDA Speech Viewer (built in)",
+          "url": "https://download.nvaccess.org/documentation/userGuide.html",
+          "price": "Free",
+          "gap": "A floating window 'for sighted software developers or people demoing NVDA to sighted audiences' that shows the most recent speech; no timestamps, no export beyond copying, left out of a single-app share, nothing tied to a recording or a report."
+        },
+        {
+          "name": "NVDA Input/output logging (built in)",
+          "url": "https://download.nvaccess.org/documentation/userGuide.html",
+          "price": "Free",
+          "gap": "Logs all speech and keystrokes from every app with a time on each entry, mixed in with other log lines; the guide warns 'If you are concerned about privacy, do not set the logging level to this option'; no captions, no alignment to a recording, no observer view and no report."
+        },
+        {
+          "name": "Windows 11 Live Captions",
+          "url": "https://support.microsoft.com/windows/use-live-captions-to-better-understand-audio-b52da59c-14b8-4031-aeeb-f6a47e6055df",
+          "price": "Free (built into Windows 11 22H2 and later)",
+          "gap": "Captions any audio through the PC, docked at the top or bottom, so it covers approximate live captions in a full-screen share; but it is speech recognition of fast synthetic speech (accuracy unknown), captions 'are not stored anywhere', and there is no log, timestamp, recording alignment or report."
+        },
+        {
+          "name": "LocalVocal (OBS plugin)",
+          "url": "https://obsproject.com/forum/resources/localvocal-local-live-captions-translation-on-the-go.1769",
+          "price": "Free (GPL-2.0)",
+          "gap": "Local speech recognition with on-screen captions and .srt files synced to OBS recordings, but recognition of fast synthetic speech has unknown accuracy, it writes .srt or .txt only, and it gives no exact text, no observer link apart from the stream, and no report."
+        },
+        {
+          "name": "VoiceOver caption panel (built in)",
+          "url": "https://support.apple.com/en-au/guide/voiceover/unac078/10/mac/27",
+          "price": "Free (built into macOS)",
+          "gap": "Shows what VoiceOver speaks for sighted users on the same Mac; VoiceOver only; no save, export or timestamps mentioned; nothing for NVDA."
+        },
+        {
+          "name": "Speech Logger add-on",
+          "url": "https://github.com/opensourcesys/speechLogger",
+          "price": "Free (GPL-2.0)",
+          "gap": "Logs local and NVDA Remote speech to a text file; timestamps only at the start and end of a logging session, not per utterance; no display, sharing or recording alignment."
+        },
+        {
+          "name": "NVDA Recorder add-on",
+          "url": "https://addonstore.nvaccess.org/?channel=stable&language=en&apiVersion=2026.3.2&addonId=NVDARecorder",
+          "price": "Free (GPL v2)",
+          "gap": "Records NVDA speech (except Say All) to a text document and shows it in a dialog; timestamps not mentioned; no observers, captions or recording alignment."
+        },
+        {
+          "name": "JAWS Inspect",
+          "url": "https://vispero.com/jaws-inspect-accessibility-testing-tool/",
+          "price": "unknown (the page says 'Get Pricing'; a free download shows only part of the output)",
+          "gap": "JAWS only; captures JAWS speech and braille output as text with CSV and HTML exports and reusable test flows for audits; no live observer link or alignment with a session recording is mentioned."
+        },
+        {
+          "name": "Fable Engage",
+          "url": "https://makeitfable.com/pricing",
+          "price": "unknown (Engage price not on the fetched page)",
+          "gap": "Recordings, transcripts, shareable links and unlimited observers, but for sessions with Fable's own panel of testers; not a tool for an independent tester or consultancy running their own NVDA sessions, and it does not say its transcripts carry the screen reader's speech."
+        },
+        {
+          "name": "BrowserStack screen reader automation",
+          "url": "https://www.browserstack.com/docs/accessibility/screen-reader-launcher/screen-reader-automation-overview",
+          "price": "unknown (included on 'all paid plans'; public beta)",
+          "gap": "Scripted tests capture NVDA or VoiceOver speech as plain text; not for human-led sessions, observers or recordings."
+        },
+        {
+          "name": "Guidepup",
+          "url": "https://github.com/guidepup/guidepup",
+          "price": "Free (MIT)",
+          "gap": "An automation library for scripted screen-reader tests in CI; no human session, observer captions or recording alignment."
+        }
+      ],
+      "keyFeatures": [
+        "NVDA add-on that streams each utterance with its timestamp, role and state, scoped to the app under test, with a pause gesture",
+        "Live caption link for observers: the last one or two lines in large, high-contrast text, whatever window is shared",
+        "In-app screen recording or upload, aligned to the speech log, with exact WebVTT and SRT captions and a searchable transcript",
+        "Moment hotkey during the session, then a bug note and WCAG criterion per moment",
+        "Read-only client report whose timestamps open the recording at each finding",
+        "Session library per client with retention and link expiry"
+      ],
+      "mvpScope": {
+        "features": [
+          "NVDA add-on streaming speech to a session, with focus scope and pause",
+          "Live caption link for observers",
+          "Saved session log with timestamps, role and state",
+          "Recording upload or in-app recording, alignment, WebVTT and SRT export",
+          "Marked moments with notes and WCAG criteria, and a shareable report"
+        ],
+        "outOfScope": [
+          "JAWS and VoiceOver capture",
+          "Burned-in caption video export",
+          "Suggested WCAG criteria or bug text from a language model",
+          "Team seats and billing beyond one plan",
+          "Mobile screen readers (TalkBack, iOS VoiceOver)"
+        ],
+        "buildEstimate": "About 7 build days over 2 to 3 weeks (a small Python add-on plus the web app)"
+      },
+      "techStack": "React + Vite + Tailwind front end; Supabase (sign-in; Postgres for clients, sessions, utterances and moments; storage for optional short clips); a small Python NVDA add-on that hooks speech output as existing logging add-ons do and posts batches over HTTPS on a background thread; backend-hub (Flask on Render) for the ingest endpoint and a server-sent-events relay to observers; browser MediaRecorder for in-app recording; WebVTT built in the browser; transactional email for share links.",
+      "pricing": {
+        "model": "Per-tester subscription; observers and clients view free",
+        "pricePoint": "$15/month for a solo tester; $49/month for a consultancy of up to 5 testers",
+        "rationale": "Paid speech capture exists but its price is not published (JAWS Inspect says 'Get Pricing'; Fable Engage is a per-project service whose price is not on the fetched page). The freelancer.com audits that ask for NVDA testing pay INR 1,500 to 37,500 per job, so a solo tester will pay little; consultancies pay for the client report and library."
+      },
+      "revenueSketch": "Estimate: 60 solo testers x $15/month + 12 consultancies x $49/month = $900 + $588 = about $1,490 MRR after a year, assuming the add-on store listing and search ads convert a few percent of testers who already use the Speech Viewer. Every input is an assumption.",
+      "distribution": "Self-serve only. (1) The NVDA Add-on Store (https://addonstore.nvaccess.org/): list the free capture add-on, which works with a free plan; its submission guide sets no rule on paid services, network access or licence, NV Access approves each submitter by hand (up to two weeks) and scans submissions with VirusTotal (https://github.com/nvaccess/addon-datastore/blob/master/docs/submitters/submissionGuide.md). (2) A landing page with a demo clip and search ads on queries such as 'NVDA speech viewer recording' and 'screen reader usability testing tool' (no community rule involved). (3) The NVDA users and add-ons mailing lists: rule unknown: check before posting. (4) freelancer.com is for measuring demand (job counts), not promotion: rule unknown: check before posting. Never post in an evidence thread or contact its poster.",
+      "validationTest": {
+        "method": "A landing page with a 60-second demo (a captioned NVDA session on a sample page, made by hand with a WebVTT file), two price buttons ($15/month solo, $49/month team) and a waitlist with one optional question: 'How do you show clients what the screen reader said today?'. Drive traffic with a two-week search-ad test on screen-reader testing queries. Alongside, with no outreach, count freelancer.com jobs over the next 30 days that ask for NVDA or VoiceOver testing with clips, video or recorded evidence.",
+        "successCriteria": "Go if, within three weeks, 400 or more visitors give 20 or more waitlist sign-ups and 8 or more price-button clicks, with at least 3 sign-ups from testing consultancies or UX research teams and at least 3 free-text answers that describe the observer problem in their own words; and the job count finds 3 or more such jobs in 30 days.",
+        "cost": "About one day for the page and demo, about $150 in ads, one hour for the job count."
+      },
+      "moat": "Thin. Exact-speech capture, alignment to the recording and a WCAG-tagged client report form one workflow, and each tester's client library makes switching costly; but NV Access could add a caption mode, Windows Live Captions already gives approximate live captions free, and a vendor such as JAWS Inspect could add recording alignment. NVDA's own Input/output log already gives the exact speech with a time on each entry, so the moat is the integration: focus-scoped capture, alignment, the observer link and the report.",
+      "compliance": [
+        "GDPR and UK GDPR: recordings and logs show that an identifiable participant uses a screen reader, which reveals a disability (special category data, Article 9); the tester needs explicit consent, and the product needs a data processing agreement, retention controls and deletion.",
+        "Captured speech: NVDA speaks whatever is on screen, including notifications and messages from other apps; the add-on must capture only while the app under test has focus, offer a pause gesture and show that it is sending; NV Access warns that add-ons have unrestricted access, so the add-on's source should be public. NVDA's own guide warns about privacy for Input/output logging, which records the same kind of data.",
+        "Client confidentiality: sessions often test unreleased products under NDA; share links need expiry and revocation, and recordings stay with the tester unless uploaded on purpose.",
+        "Accessibility (WCAG 2.2 AA): the tester's interface must work fully with NVDA and the keyboard, since many testers are screen-reader users, and observer captions need adjustable size and contrast."
+      ],
+      "risks": [
+        {
+          "risk": "Free paths cover most pieces: Windows 11 Live Captions and the Speech Viewer for the live display, LocalVocal for roughly captioned recordings, and NVDA's own Input/output log for exact speech with times; a free script or add-on that converts NVDA's Input/output log into SRT would take the core.",
+          "mitigation": "Lead with what they lack: exact text with per-utterance timestamps, alignment to the recording, and the client report; keep live captions as one feature."
+        },
+        {
+          "risk": "Only one complaint, from one tester; observers and commissioning clients have not been heard directly.",
+          "mitigation": "Run the validation test (its free-text question and the job count) before building."
+        },
+        {
+          "risk": "Small, price-sensitive buyers: the audits in the evidence pay INR 1,500 to 37,500 per job.",
+          "mitigation": "Price for consultancies, keep observer and client access free, and offer a free tier with the add-on."
+        },
+        {
+          "risk": "The Python add-on is off the owner's usual stack, and NVDA's add-on API moves with each year's first release.",
+          "mitigation": "Keep the add-on to capture and send only, test it against NVDA beta builds, and track the add-on store's API version."
+        },
+        {
+          "risk": "An add-on that sends speech to a server is a privacy and trust risk for testers and their clients.",
+          "mitigation": "Focus-scoped capture by default, a visible sending indicator, a pause gesture, per-session tokens, and an open-source add-on."
+        },
+        {
+          "risk": "NVDA only at launch; JAWS and VoiceOver sessions are not covered.",
+          "mitigation": "Accept uploaded recordings with a plain text log later; JAWS shops may already own JAWS Inspect, and VoiceOver has its own caption panel."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "One specific, recent complaint from a tester who runs sessions for an accessibility testing company, closed as not planned and pressed again on 2026-12-03 (https://github.com/nvaccess/nvda/issues/21211); no second independent complaint from an observer, client or UX researcher was found in the NVDA tracker or on HN.",
+        "willingnessToPay": "A paid tool sells speech capture with exports for audit documentation, JAWS only, price not published (https://vispero.com/jaws-inspect-accessibility-testing-tool/); clients also pay freelancers for NVDA testing (https://www.freelancer.com/projects/accessibility-testing/Page-WCAG-Audit), though those jobs pay for testing, not for tooling.",
+        "reachability": "Self-serve channel only: a free add-on in the NVDA Add-on Store (about 492 add-ons, https://addonstore.nvaccess.org/), whose submission guide sets no rule on paid services but has NV Access approve each submitter by hand, which may take up to two weeks (https://github.com/nvaccess/addon-datastore/blob/master/docs/submitters/submissionGuide.md).",
+        "competitiveGap": "Free tools cover the live display (the Speech Viewer and Windows Live Captions, https://support.microsoft.com/windows/use-live-captions-to-better-understand-audio-b52da59c-14b8-4031-aeeb-f6a47e6055df) and roughly captioned recordings (LocalVocal, https://obsproject.com/forum/resources/localvocal-local-live-captions-translation-on-the-go.1769), and NVDA's own Input/output log records every utterance with a time, but from every app and under a privacy warning (https://download.nvaccess.org/documentation/userGuide.html); none aligns exact speech to the recording, gives an observer link or produces a client report.",
+        "feasibility": "Capturing NVDA speech in an add-on is proven (https://addonstore.nvaccess.org/?channel=stable&language=en&apiVersion=2026.3.2&addonId=NVDARecorder), but the Python add-on is off the owner's stack and needs yearly NVDA compatibility updates, and the relay plus alignment fill about 7 build days.",
+        "complianceBurden": "Logs and recordings reveal that an identifiable participant uses a screen reader (disability data under GDPR), and the add-on can capture anything NVDA speaks; NV Access warns add-ons have unrestricted access (https://addonstore.nvaccess.org/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review: the reviewer cut the total from 18 to 17. competitiveGap 3 to 2: NVDA's built-in Input/output logging already records every utterance with a time to the millisecond, from every app and under a privacy warning (https://download.nvaccess.org/documentation/userGuide.html), and the free LocalVocal OBS plugin writes recognised captions synced to recordings (https://obsproject.com/forum/resources/localvocal-local-live-captions-translation-on-the-go.1769). No free tool does the whole job for testers and their clients (exact, focus-scoped speech aligned to the recording, an observer link and a WCAG-tagged report), so under the wildcard rule it is a rescore, not a kill. Issue 21211 is from a buyer-side tester and no second complaint was found (pain 3); willingnessToPay rests on JAWS Inspect (https://vispero.com/jaws-inspect-accessibility-testing-tool/); the NVDA Add-on Store sets no rule against add-ons tied to a paid service."
+      },
+      "inspiredBy": "https://github.com/nvaccess/nvda/issues/21211",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 3 is below 4: one complaint from one tester; no complaint from an observer, client or UX researcher found within 180 days"
+        ],
+        "closedBy": "The landing page's free-text answers and sign-ups from consultancies and UX research teams would show whether observers and clients feel the problem (pain to 4 if three or more describe it independently), and price-button clicks would support willingnessToPay; even then the free display paths keep competitiveGap at 3, so it would likely stay provisional unless the test also shows demand for the timestamped log and client report."
+      }
+    }
+  ],
+  "runNotes": {
+    "weekday": "Thursday",
+    "domainLens": "Small business back office and solo professionals: invoicing, scheduling, bookkeeping, client intake, paperwork",
+    "focusSources": [
+      "A16 Vendor feature-request boards",
+      "B11 Freelance job boards",
+      "C10 Change events: shutdowns, price rises, removed free tiers"
+    ],
+    "searches": [
+      "boards-gatherer: site:canny.io invoice feature request deposit booking salon OR clinic OR studio",
+      "boards-gatherer: site:canny.io quickbooks sync feature request plumbing OR cleaning OR landscaping OR \"field service\"",
+      "boards-gatherer: canny.io feature request \"therapy\" OR \"practice\" OR \"salon\" invoices superbill OR \"claim\" 2026",
+      "boards-gatherer: Jobber OR \"Housecall Pro\" OR \"Wave Accounting\" OR FreshBooks ideas board feature request vote 2026",
+      "boards-gatherer: Square Appointments automatically create invoices from booked appointments app OR Zapier",
+      "boards-gatherer: Xero app retentions tracking subcontractor invoices retention release dates CIS add-on",
+      "boards-gatherer: Tennessee law effective January 1 2027 employers one to five employees ID documents",
+      "boards-gatherer: site:canny.io appointments clinic OR physio OR massage \"feature requests\" invoice",
+      "boards-gatherer: Square App Marketplace commission payout report per team member salon tattoo studio",
+      "boards-gatherer: Toggl Track to QuickBooks Online time activities sync service date per entry invoice app",
+      "boards-gatherer: GoHighLevel facturas IRPF España integración Holded OR Verifactu marketplace app agencias",
+      "boards-gatherer: productideas.xero.com search: late fee, payment plan, retention, progress claim, withholding tax (fetch helper)",
+      "boards-gatherer: Square Community LiQL subject MATCHES: exempt, invoice, appointments, deposit, report, payroll, form",
+      "change-gatherer: invoicing app \"free plan\" discontinued OR ending small business 2026",
+      "change-gatherer: bookkeeping software \"price increase\" January 2027 customers notice",
+      "change-gatherer: will be discontinued\" OR \"sunsetting\" scheduling OR invoicing app small business December 2026",
+      "change-gatherer: Xero retiring feature 2027 OR \"no longer be available\" Xero 2026 small business",
+      "change-gatherer: Calendly OR Acuity OR Setmore OR \"Square Appointments\" pricing change 2026 free plan removed",
+      "change-gatherer: Wave accounting free plan changes 2026 \"Wave\" Starter Pro features moved paid",
+      "change-gatherer: Companies House software-only filing accounts 2027 small companies abridged accounts end date",
+      "change-gatherer: Hubdoc OR Dext OR Expensify OR Invoice2go OR Joist price increase OR retiring OR \"end of life\" 2026 announcement",
+      "change-gatherer: penny shortage cash rounding law small businesses 2026 state rounding rule effective",
+      "change-gatherer: Germany e-invoice obligation 1 January 2027 turnover 800,000 Kleinunternehmer Handwerker XRechnung ZUGFeRD",
+      "change-gatherer: Xero app \"shutting down\" OR \"closing\" 2026 Xero API pricing tier small add-on customers",
+      "change-gatherer: QuickBooks Online \"retiring\" OR \"will no longer be available\" feature 2027 customers export before",
+      "change-gatherer: Xero \"classic expenses\" retirement date new Xero Expenses per user price",
+      "change-gatherer: Jobber OR \"Housecall Pro\" OR Gusto OR FreshBooks OR Dubsado \"price increase\" email customers late 2026 OR 2027",
+      "change-gatherer: Companies House identity verification existing directors deadline confirmation statement November 2026 PSC verification accountants ACSP",
+      "change-gatherer: SimplePractice OR \"Jane App\" OR TherapyNotes OR IntakeQ OR Acuity price increase announced 2026 solo practitioners new pricing effective",
+      "change-gatherer: accountants software track Companies House identity verification status all clients directors PSC due dates dashboard",
+      "change-gatherer: Square OR Clover OR \"Shopify POS\" cash rounding setting nearest nickel penny 2026 sellers",
+      "change-gatherer: free expense claims app Xero integration multiple receipts one claim small team pricing per user 2026",
+      "change-gatherer: Xero app assign sequential invoice numbers when approving draft invoices bulk approve renumber add-on",
+      "interests-gatherer: NVDA add-on speech captions overlay for recording screen reader testing sessions",
+      "interests-gatherer: shutting down\" OR \"sunset\" OR \"end of life\" accessibility checker tool announcement November 2026",
+      "interests-gatherer: coding education platform for teachers shutting down 2026 announcement classroom alternative",
+      "interests-gatherer: board game cafe owner software for game library check-out and recommendations forum 2026",
+      "interests-gatherer: trivia host company running weekly bar trivia software for scoring and venues 2026 forum recommendation",
+      "interests-gatherer: live audience vote interactive fiction Twine story phones QR classroom or stream tool",
+      "interests-gatherer: I wish there was a game\" OR \"wish there was an app\" teach students OR club OR library 2026",
+      "interests-gatherer: KDP royalty report import bookkeeping QuickBooks Xero tool authors 2026 Book Report ScribeCount pricing",
+      "interests-gatherer: accessibility tester recording screen reader output captions for developers bug report video NVDA VoiceOver 2026",
+      "interests-gatherer: blind bookkeeper screen reader QuickBooks Online OR Xero OR Square inaccessible JAWS NVDA complaint 2026",
+      "interests-gatherer: Goosechase price increase OR free plan removed 2026 teachers scavenger hunt alternative",
+      "interests-gatherer: murder mystery party host app assign characters send clues to guests phones looking for 2026",
+      "interests-gatherer: goosechase\" too expensive OR \"3 participants\" OR \"$99\" youth group OR teacher OR camp alternative free scavenger hunt app",
+      "interests-gatherer: StartPlaying game master fee change 2026 professional GMs leaving platform own booking",
+      "interests-gatherer: teacher \"choose your own adventure\" whole class votes on projector story game tool 2026",
+      "interests-gatherer: puzzle hunt\" organizers hosting platform answer checking hints team for school club or company 2026 looking for software",
+      "smallbiz-gatherer: Jobber automatic late fees overdue invoices feature",
+      "smallbiz-gatherer: Jobber app marketplace late fee interest overdue invoice integration add-on",
+      "smallbiz-gatherer: invoicing or scheduling app for small businesses shutting down 2026 customers must export data by",
+      "smallbiz-gatherer: Verizon Connect Work\" OR \"Fleetmatics Work\" end of service December 31 2026 field service customers",
+      "smallbiz-gatherer: Payday Super contractors paid by invoice labour component super within 7 days small business how to pay bills Xero",
+      "smallbiz-gatherer: pay super for contractors without payroll Xero bills app clearing house payday super 2026 SAFF file",
+      "smallbiz-gatherer: app calculates superannuation on contractor invoices labour component payday super Xero integration",
+      "smallbiz-gatherer: Jobber GraphQL API invoice mutation edit line items developer.getjobber.com",
+      "smallbiz-gatherer: Stripe Invoicing automatic late fee overdue invoices app marketplace 2026",
+      "smallbiz-gatherer: MYOB OR \"QuickBooks Online\" Australia pay superannuation for contractors from purchase bills payday super without payroll",
+      "smallbiz-gatherer: contractor super\" OR \"super for contractors\" clearing house upload file from accounts payable bills Australia tool 2026",
+      "smallbiz-gatherer: Jobber \"late fees\" new feature 2026 changelog OR \"now available\" invoices",
+      "smallbiz-gatherer: Acuity Scheduling new payments experience 2026 deposits balance due change appointment type",
+      "smallbiz-gatherer: Verizon Connect Work sunset announcement July 2026 field service contractors migrate news",
+      "smallbiz-gatherer: freelance medical court interpreter track assignments multiple agencies invoices late payment spreadsheet app 2026",
+      "smallbiz-gatherer: apps.xero.com superannuation contractors app payday super calculate super on bills",
+      "spend-gatherer: site:apps.shopify.com customer account statement net terms overdue invoices wholesale",
+      "spend-gatherer: site:apps.shopify.com sync payouts xero reconciliation",
+      "spend-gatherer: Xero quotes automatic follow-up reminder accepted declined app add-on",
+      "spend-gatherer: QuickBooks Online automatic estimate reminders follow up unaccepted estimates",
+      "spend-gatherer: QuickBooks Self-Employed discontinued 2026 move to Solopreneur missing features mileage categories",
+      "spend-gatherer: site:apps.xero.com quote follow up reminders unaccepted quotes",
+      "spend-gatherer: HoneyBook time tracker removed 2026 time tracking feature retired",
+      "spend-gatherer: contractor invoice submission portal small business approve freelancer invoices payment status free plan",
+      "spend-gatherer: automatic quote follow-up reminders tradies job management software Xero integration pricing per user",
+      "spend-gatherer: LawPay payment request automatic reminders unpaid retainer intake e-signature small law firm",
+      "bank-transfer-tracker-research: free invoicing app sole trader UK automatically marks invoice paid when bank transfer arrives",
+      "bank-transfer-tracker-research: Australia sole trader invoicing app bank feed automatically matches payments to invoices free plan",
+      "bank-transfer-tracker-research: sole trader \"bank transfer\" invoices \"match\" payments manually spreadsheet which client paid forum 2026",
+      "bank-transfer-tracker-research: FreeAgent free with Mettle business account bank feed invoices marked paid",
+      "bank-transfer-tracker-research: Tide invoice matching automatically mark invoice as paid incoming payment free plan",
+      "contractor-super-research: payday super contractors paid by invoice qualifying earnings \"7 business days\" labour portion 12% clearing house after SBSCH",
+      "contractor-super-research: site:apps.xero.com super contractors",
+      "contractor-super-research: free employer clearing house super fund contractors CSV upload payday super Beam eligible contractor contributions",
+      "contractor-super-research: Beam super clearing house free for employers pay any fund contractors payday super",
+      "contractor-super-research: app calculate super on contractor bills Xero payday super contractors outside payroll 2026",
+      "contractor-super-research: accrue super on contractor invoices bills MYOB QuickBooks Reckon \"contractor\" super payable purchases payday super feature",
+      "number-on-approve-research: Xero app renumber invoices sequential invoice number on approval",
+      "number-on-approve-research: Xero API update InvoiceNumber of AUTHORISED invoice webhook invoice UPDATE event",
+      "number-on-approve-research: central.xero.com invoice numbers next number sequence change invoice number approved invoice",
+      "number-on-approve-research: site:apps.xero.com invoice numbering sequence",
+      "number-on-approve-research: HMRC VAT invoice \"unique sequential number\" cancelled or spoilt invoices gap in sequence gov.uk",
+      "number-on-approve-research: Real Decreto 1619/2012 artículo 6 ... correlativa ... BOE",
+      "provider-credit-research: Square Appointments commission team member credited sale deposit invoice tips report help",
+      "provider-credit-research: Square App Marketplace commission payroll tips staff payouts app salon tattoo studio artist",
+      "provider-credit-research: site:squareup.com app-marketplace commission tracking team member sales report app",
+      "provider-credit-research: Square Bookings API seller-level permissions APPOINTMENTS_ALL_READ Appointments Plus Premium subscription requirement",
+      "provider-credit-research: salon commission and tip payout report for Square Appointments free template or app tattoo artist payouts deposits",
+      "provider-credit-research: app connects to Square calculates stylist commission and tips pay statements for each provider (Square Appointments integration)",
+      "quote-chaser-research: Xero quote reminders new feature 2026",
+      "quote-chaser-research: site:apps.xero.com quote follow up reminders",
+      "quote-chaser-research: Xero blog product updates 2026 quotes reminders chasing agent JAX",
+      "quote-chaser-research: QuickBooks Online automatic estimate reminders follow up unaccepted estimates",
+      "quote-chaser-research: automatically follow up Xero quotes app free \"quote follow-up\" Xero integration",
+      "quote-chaser-research: quote follow-up software automatic reminders unaccepted quotes small business Xero QuickBooks pricing Quotient",
+      "quote-chaser-research: q=xero+quote+reminder",
+      "quote-chaser-research: q=xero+quotes",
+      "quote-chaser-research: query=xero quote",
+      "quote-chaser-research: query=quote follow up",
+      "sr-captions-research: screen reader speech output captions for observers usability testing session recording tool",
+      "sr-captions-research: JAWS Inspect speech viewer price license TPGi",
+      "sr-captions-research: Fable makeitfable user research sessions screen reader users recorded pricing plans",
+      "sr-captions-research: VoiceOver Utility caption panel shows text VoiceOver speaks Mac support guide",
+      "sr-captions-research: Windows 11 live captions caption any audio on the device position docked top bottom floating support.microsoft.com",
+      "vote-night-research: Twine story audience voting phones shared screen classroom tool",
+      "vote-night-research: Gamiotics live audience interactive story pricing",
+      "vote-night-research: Mentimeter pricing free plan participants limit; Poll Everywhere pricing free plan",
+      "vote-night-research: \"Twine\" story audience votes on choices from phones \"QR code\" OR \"Twitch plays\" tool 2026",
+      "vote-night-research: librarian OR teacher \"choose your own adventure\" whole class vote each choice projector students phones 2026",
+      "workiz-estimate-research: Workiz developer API estimates invoices endpoint webhooks",
+      "workiz-estimate-research: Workiz \"what's new\" release notes estimates 2026",
+      "workiz-estimate-research: Workiz pricing plans Developer API add-on Ultimate plan",
+      "workiz-estimate-research: Workiz integration estimate approval signature audit log app OR Zapier OR marketplace",
+      "workiz-estimate-research: Workiz estimate marked approved without client signature price changed invoice after signed",
+      "contractor-super-review: Xero contractor super from bills app payday super contractors outside payroll calculate",
+      "contractor-super-review: free clearing house pay super for contractors no payroll payday super Beam Ozedi QuickSuper contractor contributions",
+      "contractor-super-review: Xero \"contractors\" super \"no plans\" payday super non-employee pay run fixed amount Xero Central",
+      "contractor-super-review: contractor super software calculates super on contractor invoices bills integrates Xero payday super 2026 \"contractor super",
+      "contractor-super-review: payday super\" contractors invoices calculator OR app OR template \"labour\" super bookkeepers Australia contractor super tracking tool",
+      "contractor-super-review: Xero integration super clearing house app contractor super from Xero bills invoices Ozedi OR SuperChoice OR Beam OR \"QuickSuper\" 2026",
+      "quote-chaser-review: Nagging Panda pricing quote follow-ups Xero",
+      "quote-chaser-review: Xero quotes automatic follow-up reminder emails app unaccepted quotes \"Xero\" integration pricing per month",
+      "quote-chaser-review: Xero \"quote reminders\" OR \"quote follow-ups\" new feature JAX quotes November 2026",
+      "quote-chaser-review: Xero \"new quotes\" early access 2026",
+      "quote-chaser-review: MYOB Business quote reminders automatic send reminder for quotes help",
+      "quote-chaser-review: automated quote follow-up app for tradies syncs Xero quotes chase unaccepted quotes SMS email $ per month",
+      "workiz-estimate-review: Workiz integration Make.com OR n8n OR Pipedream estimate approved trigger",
+      "workiz-estimate-review: Workiz new features estimates approval permission 2026",
+      "workiz-estimate-review: \"for Workiz\" app OR tool OR extension estimates invoices audit OR alerts OR \"activity log\" -jobs",
+      "workiz-estimate-review: Workiz Message Center email history estimate invoice sent opened status",
+      "vote-night-review: Twine SugarCube OR Harlowe Twitch chat voting audience plays story macro",
+      "vote-night-review: free tool audience votes choose your own adventure story on phones QR code live room interactive fiction",
+      "vote-night-review: choose your own adventure whole class vote branching slides ClassPoint OR Nearpod OR Wooclap OR \"Pear Deck\" OR Classtime",
+      "vote-night-review: Supabase Realtime quotas concurrent connections messages per second free plan pro plan limits",
+      "vote-night-review: ink inkle story audience voting web player Twitch extension \"choose your own adventure\" chat votes 2026",
+      "vote-night-review: Wooclap OR ClassPoint OR Mentimeter \"branching\" interactive story class votes next slide choose your own adventure feature",
+      "number-on-approve-review: Xero new invoicing draft invoice number assigned when approved setting 2026",
+      "number-on-approve-review: apps.xero.com app invoice numbering sequential numbers draft invoices approve",
+      "number-on-approve-review: Xero Accounting API invoices \"AUTHORISED\" update InvoiceNumber allowed fields developer documentation",
+      "number-on-approve-review: ApprovalMax Xero sales invoice approval invoice number assigned on approval draft",
+      "number-on-approve-review: Xero invoice renumber tool sequential invoice number gaps deleted drafts app OR add-on OR \"chrome extension",
+      "number-on-approve-review: Xero\" app custom invoice numbering per branding theme OR prefix ...",
+      "provider-credit-review: site:squareup.com/us/en/app-marketplace commission",
+      "provider-credit-review: app connects to Square Appointments to calculate stylist or artist commission and tips payroll report (integration, 2026)",
+      "provider-credit-review: Square Appointments 2026 new: collect deposit or prepayment when staff book appointment, credit sale to assigned team member, edit team member on transaction",
+      "provider-credit-review: tattoo studio software artist payout report deposits credited to artist Square integration free",
+      "provider-credit-review: Square Bookings API link booking to order or payment after checkout, invoice team member, booking_id on order",
+      "provider-credit-review: Square Developer Terms of Service \"substantially the same\" Square service applications restriction",
+      "sr-captions-review: NVDA speech output captions overlay OBS stream screen reader text for viewers add-on 2026",
+      "sr-captions-review: screen reader testing tool shows speech output text log for stakeholders \"speech\" transcript NVDA JAWS session recording accessibility audit evidence",
+      "sr-captions-review: Assistiv Labs NVDA JAWS in browser speech viewer text output pricing",
+      "spend-gatherer: freelancer.com API (B11), 26 single-word queries: xero, quickbooks, invoice, intake, jotform, calendly, timesheet, reconciliation, payroll, receipts, quote, bookkeeping, overdue, docusign, booking, automate, estimate, onboarding, stripe, myob, sage, follow-up, zapier, rent, membership, subcontractor"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://www.ato.gov.au/businesses-and-organisations/business-bulletins-newsroom/when-to-pay-contractors-super-under-payday-super",
+        "reason": "HTTP 403 from ato.gov.au to both clients; the rule was read through Grant Thornton's client alert instead."
+      },
+      {
+        "url": "https://squareup.com/us/en/app-marketplace/search?q=commission",
+        "reason": "JavaScript shell to both clients; a Square App Marketplace commission app cannot be ruled out."
+      },
+      {
+        "url": "https://apps.xero.com/au/search?q=contractor%20super",
+        "reason": "Xero App Store search is client-rendered and empty to both clients."
+      },
+      {
+        "url": "https://www.capterra.com/p/131897/Quotient/",
+        "reason": "Seen in search results only; capterra.com is on the avoid list, so Quotient's price and follow-up features are unverified."
+      },
+      {
+        "url": "https://www.inkstudio.tattoo/",
+        "reason": "JavaScript shell to both clients; a possible tattoo-studio competitor that connects to Square, unverified."
+      },
+      {
+        "url": "https://financial-cents.canny.io/feedback",
+        "reason": "A bookkeeper's post cites a Tennessee ID-document law from 2027-01-01 that could not be confirmed (tn.gov answered 403)."
+      },
+      {
+        "url": "https://www.wrkr.com.au/payday-super-clearing-house",
+        "reason": "Wrkr's 'from $5.50/month' small-business clearing price appeared only on a related-article card; not verified."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Signed-Estimate Guard for Workiz",
+        "total": 18,
+        "reason": "Researched (20) and reviewed: survived as a rescore to 18 (pain 4 to 3 and competitiveGap 4 to 3: the email-history request centres on recipients the Workiz API does not expose, and Workiz Automations already message the team on every approval, https://help.workiz.com/hc/en-us/articles/42098040898577-Creating-automations-around-estimates). Not shipped: it would have been a third Small Business Ops idea after two higher-ranked ones, and the first run's provisional cap of 4 was full."
+      },
+      {
+        "title": "Bank-Transfer Invoice Tracker for Sole Traders (UK and Australia)",
+        "total": 16,
+        "reason": "Research ended it (rescored 19 to 16): none of the four paid build jobs asks for bank-transfer matching (https://www.freelancer.com/projects/database-management/Simple-Invoice-Payment-Tracker, 2026-12-08), what they ask for is free in Zoho Invoice, Starling, Tide, Square and PayPal, and matching is sold cheaply inside the customer's own bank (Tide Invoice Assistant GBP 5.99 a month, https://www.tide.co/help-centre/track-your-invoices-with-invoice-assistant/; Monzo Business Pro from GBP 9, https://monzo.com/business-banking/features/invoices)."
+      },
+      {
+        "title": "ID Verification Watch for UK Accounting Practices",
+        "total": 18,
+        "reason": "Not researched: FigsFlow (GBP 15 a month per firm) already tracks every director's and PSC's verification due date across a client book (https://figsflow.com/uk/companies-house-identity-verification/); mandate only, no complaint."
+      },
+      {
+        "title": "Booked-Ahead Income for Solo Square Appointments Users",
+        "total": 18,
+        "reason": "Not researched: one poster (https://community.squareup.com/t5/Feature-Requests/Future-booking-reports/idi-p/850305, 2026-09-29), the tier change unconfirmed, and a developer in the thread already offers a tool and a 10-minute spreadsheet."
+      },
+      {
+        "title": "Freelancer Invoice Inbox with Approval and Payment Status",
+        "total": 18,
+        "reason": "Not researched: one paid build job (https://www.freelancer.com/projects/web-development/Freelancer-Payment-Management-Platform, 2026-12-10) and no complaint; accounts-payable portals and Xero or QuickBooks bills with Hubdoc capture likely cover it."
+      },
+      {
+        "title": "Paid-Date Shopify-to-Xero Sync for Pre-Order Shops",
+        "total": 18,
+        "reason": "Not researched: Reconcile.ly (from 9 dollars a month, https://apps.xero.com/us/app/reconcilely) already posts payout-based sales matched to the bank feed; the complaints (https://apps.shopify.com/xero-6/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest) are from July and August 2026."
+      },
+      {
+        "title": "Trip Claims for Xero (multi-line expense claims after Classic Expenses)",
+        "total": 17,
+        "reason": "Not researched: crowded (Dext, Lightyear, EzzyBills, Pleo, Expensify and others in https://apps.xero.com/uk/function/bills-expenses) and the new Xero Expenses has no public API (https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51176641-xero-expenses-ability-to-bulk-import-expenses)."
+      },
+      {
+        "title": "Withholding Lines on Invoices for Spanish and Philippine Freelancers (HighLevel, Xero)",
+        "total": 16,
+        "reason": "Not researched: Spain only on HighLevel (https://highlevel.canny.io/invoicing/p/allow-negative-tax-rates-withholding-tax-irpf-on-invoices-required-for-freelance, 2026-12-05), where users already pay for Spanish invoicing tools such as Holded, and HighLevel's own preview already computes IRPF, so the vendor can close it."
+      },
+      {
+        "title": "Agency Assignment and Pay Ledger for Freelance Interpreters",
+        "total": 17,
+        "reason": "Not researched: one HN comment (https://hn.algolia.com/api/v1/items/49133670, 2026-08-01) from an interpreter who already built a spreadsheet."
+      },
+      {
+        "title": "KDP Royalty Ledger after the Browser-Agent Block",
+        "total": 17,
+        "reason": "Not researched: royalty dashboards already serve authors (ScribeCount, TrueRoyalties; search results), KDP has no reports API, and the block (https://github.com/anthropics/claude-code/issues/114233) was partly lifted by 2026-12-10."
+      },
+      {
+        "title": "Class and Party Hunts with a Projector Scoreboard (fun)",
+        "total": 17,
+        "reason": "Not researched: no dated complaint; Actionbound is free for personal use (https://en.actionbound.com/pricing) and free hunt apps exist; GooseChase pricing change (https://support.goosechase.com/en/articles/14443542-why-is-the-pricing-on-the-website-different-than-the-pricing-when-i-go-to-make-a-purchase) is the only signal."
+      },
+      {
+        "title": "Payday Super Contribution File for Manager.io",
+        "total": 18,
+        "reason": "Folded into Contractor Super Desk as a second host (https://forum.manager.io/t/paysay-super-and-single-touch-lite-csv/69775.json)."
+      },
+      {
+        "title": "Late Fee and Interest Runner for Jobber",
+        "total": 16,
+        "reason": "Not researched: one App Store review (https://itunes.apple.com/us/rss/customerreviews/page=1/id=1014146758/sortby=mostrecent/json, 2026-09-25); Jobber's API for editing invoices unverified."
+      },
+      {
+        "title": "Fuel Tax Credit Worksheet from Accounting Bills (Australia)",
+        "total": 16,
+        "reason": "Not researched: one forum post (https://forum.manager.io/t/fuel-tax-credits-in-bas/69816.json, 2026-10-05) and the ATO's free fuel tax credit calculator."
+      },
+      {
+        "title": "HoneyBook Batch-Email Replacement",
+        "total": 16,
+        "reason": "Not researched: HoneyBook has no public API (it ended three HoneyBook add-ons on 2026-11-22 to 2026-11-29), and Mailchimp after an export is the free path (https://community.honeybook.com/honeybook-product-talk-7/really-disappointed-honeybook-is-removing-the-batch-emails-feature-6890)."
+      },
+      {
+        "title": "Agent Chat-History Keeper after the Cursor Migration",
+        "total": 16,
+        "reason": "Not researched: a free MIT exporter and native chat import already exist (https://forum.cursor.com/t/179935.json and the forum's export-history search)."
+      },
+      {
+        "title": "German E-Invoice Issuing for Small Firms from 2027",
+        "total": 14,
+        "reason": "Not researched: mandate only (https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eInvoicing%2Bin%2BGermany), no complaint, and e-invoicing niches are crowded."
+      },
+      {
+        "title": "Claims Fee Check for Group Practices on TherapyNotes",
+        "total": 12,
+        "reason": "Not researched: a price change (https://blog.therapynotes.com/2026-pricing-updates) with no complaint, no public API, and protected health information."
+      },
+      {
+        "title": "Gathering-stage drops (about 20 leads)",
+        "total": 0,
+        "reason": "Dropped by the gatherers before scoring because a free or native path already does it or it repeats a past idea: Toggl entries to QuickBooks with service dates (TimeSaver, a Zapier template; close to the rejected Client Hours Statement), retention ledgers for Xero subcontractors (Retention Track), appointment-to-invoice for Square home services (Square's Appointments Invoicing app), intake-to-retainer chasing on LawPay (LawPay Pro reminders), US cash rounding under the Common Cents Act (Square, Clover and Shopify POS handle it), MTD for Income Tax at GBP 30k (Monzo Business files free), Companies House software-only filing (moved to April 2028), QuickBooks Online Canada price rises (duplicate of Books Keeper), Square invoice portals (duplicate of Aging Statements, 2026-12-03), Square overnight boarding (rejected Boarding Nights), an AP CSP text-language bridge (repeats 2026-12-01 and 2026-12-02 ideas), a club fee-split app (not the lens), trivia, board-game cafe and murder-mystery host tools (crowded)."
+      }
+    ],
+    "watchlist": [
+      {
+        "title": "Number on Approve for Xero",
+        "targetCustomer": "Owners, office managers and outside bookkeepers of small Xero businesses in the UK, Spain and other VAT countries that draft or import invoices in Xero itself (drafts ahead, bulk CSV draft imports, repeating invoices saved as drafts).",
+        "problemStatement": "Since Xero retired classic invoicing (27 February 2025), a draft invoice takes the next number when it is created, so deleted drafts leave gaps that tax reviews query and drafts written ahead come out of order; the workaround is a six-step copy, delete and re-paste per invoice, and Xero staff said on 2025-12-30 that no changes are planned.",
+        "total": 19,
+        "missedGate": "Researched (21) and reviewed: rescored to 19 (willingnessToPay 3 to 2: no paid job or app for numbering on approval, and the 'pass the cost to clients' comment was misread; competitiveGap 4 to 3: ApprovalMax and ServiceM8 push invoices to Xero only after approval). Misses the total of 22 and willingnessToPay 3. Not shipped: it would have been a third Small Business Ops idea, and the fun idea took the fourth provisional slot.",
+        "evidence": [
+          "https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/46830625-invoices-add-invoice-number-when-invoice-is-appr",
+          "https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/48182042-new-invoicing-assign-next-number-in-sequence-whe",
+          "https://www.gov.uk/hmrc-internal-manuals/vat-trader-records/vatrec5010"
+        ],
+        "firstSeen": "2026-12-10"
+      }
+    ],
+    "caveats": "All four regular ideas and the wildcard are provisional and none reached the gate of 22: Quote Chaser for Xero (21) passed review unchanged and misses only the total. Eight candidates were researched (one ended: Bank-Transfer Invoice Tracker, on free and bank-bundled invoicing) and seven reviewed (six regular including the fun idea, one wildcard): one pass, six rescored down by 1 to 2 points, none killed. Number on Approve for Xero (19 after review) went to the watchlist and Signed-Estimate Guard for Workiz (18 after review) was not shipped: either would have been a third Small Business Ops idea, and the fun idea Vote Night took the fourth provisional slot. The selection rule of at least one Weekend MVP is not met: every surviving candidate came back Multi-week, and the one Weekend MVP lead researched (the bank-transfer tracker) was ended in research. Contractor Super Desk is filed under Accessibility & Compliance, as a Payday Super compliance tool like the published Payday Super Clock for Bookkeepers, with smallBusiness true. The Square Seller Community moves to a new site on 2026-12-16, so idea 2's evidence links may change; each post is identified by its message id in the URL. URLs that carried a person's handle (personal GitHub accounts and forks, an itch.io creator subdomain) were withheld from the ideas and the records. Wildcard: Captioned Screen-Reader Sessions (n=5), rescored 18 to 17 in wildcard review because NVDA's own Input/output log and the LocalVocal OBS plugin cover parts of the job."
+  }
+}
