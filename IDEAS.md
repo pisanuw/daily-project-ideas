@@ -755,3 +755,8 @@
 | 2026-12-09 | Move-Out Check for Lovable Apps | Small Business Ops | Multi-week | 17 | provisional |  |
 | 2026-12-09 | AI-Grading Check Planner for PrairieLearn | EdTech: Higher Ed | Multi-week | 17 | provisional |  |
 | 2026-12-09 | Fail-First Proof for Agent-Written Tests | Developer Tool | Multi-week | 17 | provisional, wildcard |  |
+| 2026-12-10 | Quote Chaser for Xero | Small Business Ops | Multi-week | 21 | provisional |  |
+| 2026-12-10 | Provider Credit Sheet for Square Appointments | Small Business Ops | Multi-week | 20 | provisional |  |
+| 2026-12-10 | Contractor Super Desk for Xero | Accessibility & Compliance | Multi-week | 19 | provisional |  |
+| 2026-12-10 | Vote Night: audience-voted Twine stories on one shared screen | Creative & Prosumer | Multi-week | 17 | provisional |  |
+| 2026-12-10 | Captioned Screen-Reader Sessions: speech captions and a shareable log for live and recorded NVDA test sessions | Accessibility & Compliance | Multi-week | 17 | provisional, wildcard |  |
