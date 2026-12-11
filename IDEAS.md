@@ -760,3 +760,7 @@
 | 2026-12-10 | Contractor Super Desk for Xero | Accessibility & Compliance | Multi-week | 19 | provisional |  |
 | 2026-12-10 | Vote Night: audience-voted Twine stories on one shared screen | Creative & Prosumer | Multi-week | 17 | provisional |  |
 | 2026-12-10 | Captioned Screen-Reader Sessions: speech captions and a shareable log for live and recorded NVDA test sessions | Accessibility & Compliance | Multi-week | 17 | provisional, wildcard |  |
+| 2026-12-11 | Lead Refund and Credit Ledger for Thumbtack and Angi Pros | Small Business Ops | Multi-week | 18 | provisional |  |
+| 2026-12-11 | Booking History for Square Appointments | Small Business Ops | Multi-week | 18 | provisional |  |
+| 2026-12-11 | Say the Block: numbered, speakable terminal scrollback for Talon users | Developer Tool | Multi-week | 14 | provisional |  |
+| 2026-12-11 | Switch and Voice Action Check for Flutter apps | Developer Tool | Multi-week | 18 | provisional, wildcard |  |

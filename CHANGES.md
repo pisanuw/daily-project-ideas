@@ -841,3 +841,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-10 [decision] New topic Tax & Compliance (Keeper, answering the Finder's request of 7 Dec), after Small Business Operations in ideas/topics-taxonomy.json and the business family; tag_topics.py prompt describes it and narrows Small Business Operations. 25 Small Business Operations ideas moved into it in ideas/topics.json, each chosen by reading it (no tagger run, no retag); no other idea's topic changed. The Finder's copy of the list (hintwise-workflow roles/finder/ROUTINE.md) waits for the owner.
 
 2026-12-10 [code] Tax & Compliance: 24 moves, not 25 (2026-12-03-2 stays in Small Business Operations); studio.json moves Qualified Overtime Checker and US Duty Price Sheet into it
+
+2026-12-11 [doc] Created ideas/2026-12-11.json (schemaVersion 3, 4 ideas): Lead Refunds (18, prov.), Booking History (18, prov.), Say the Block (14, prov.), Switch Voice Check (18, prov., wildcard)

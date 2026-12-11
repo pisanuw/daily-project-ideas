@@ -1,0 +1,1721 @@
+{
+  "date": "2026-12-11",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Lead Refund and Credit Ledger for Thumbtack and Angi Pros",
+      "slug": "lead-refund-credit-ledger-thumbtack-angi",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps each pro's record of leads, charges, outcomes, contact attempts and refund or credit decisions over months.",
+          "connected": "Receives Thumbtack leads through the pro's own self-serve webhook and reads the pro's calendar feed (secret iCal address).",
+          "unattended": "A daily job checks open leads against each platform's refund and credit windows and emails a reminder before they close.",
+          "engine": "Per-platform rule checks (booked-time conflict, outside service ZIPs, wrong category, an expected 72-hour Thumbtack refund that never arrived, Angi's invalid-lead credit rules and credit expiry) and refund and credit outcome totals."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "backend",
+        "scheduled",
+        "email",
+        "llm"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Thumbtack webhook to ledger (vertical slice)",
+          "delivers": "Sign-in; a per-user webhook URL protected by a custom header secret; incoming Thumbtack lead events stored with lead id, price, category, date and a coarse location only (customer name, phone and message text dropped on arrival); a ledger list where the pro tags each lead (booked, no reply, lost, refund requested); refund window shown per lead.",
+          "acceptance": "Posting a sample new-lead webhook payload to the deployed URL adds the lead with its price and no customer identifiers in the database, and tagging one lead as refund requested shows its 45-day deadline."
+        },
+        {
+          "n": 2,
+          "title": "Refunds, credits and balance reconciliation",
+          "delivers": "Import of the Thumbtack Receipts transaction download, with a manual-entry fallback; refunds matched to leads; a monthly reconciliation (opening balance, funds added, lead charges, refunds, closing balance).",
+          "acceptance": "Importing a sample receipts file marks the matching leads as refunded, and the month's reconciliation balances to the cent."
+        },
+        {
+          "n": 3,
+          "title": "Angi import, feed and rules",
+          "delivers": "Upload of the Angi lead export (up to 1,000 leads per export), paste-in of an Angi lead email, and optionally the lead webhook feed Angi's team sets up on request; Angi credit rules: invalid leads only (no credit for a homeowner who does not answer, hired another pro or is still shopping, and none for annual subscribers), request within 45 days, a call attempt within 24 hours, credits expire 6 months after issue.",
+          "acceptance": "A sample Angi export and one pasted lead email both produce correct ledger rows, and each Angi lead shows its credit deadline."
+        },
+        {
+          "n": 4,
+          "title": "Flags, contact log and reminders",
+          "delivers": "Calendar-feed conflict check when a lead arrives; service-area ZIP and category checks; a one-tap time-stamped contact log; a daily email digest of leads whose refund or credit window closes within 7 days, plus expiring Angi credits.",
+          "acceptance": "A lead arriving during a booked calendar event is flagged with the event's time, and the digest lists a lead 40 days old on the right day."
+        },
+        {
+          "n": 5,
+          "title": "Reports",
+          "delivers": "Cost per booked job by platform and service category; refunds requested, approved and denied with totals; a downloadable denied-refund report (CSV and print) per period, with flags and contact log attached.",
+          "acceptance": "On a seeded 3-month dataset, every report total matches a hand calculation, and the CSV opens in a spreadsheet."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README (webhook setup, which downloads to upload), mobile layout, accessibility pass, a walkthrough test using a sample dataset.",
+          "acceptance": "A first-time user connects the webhook and imports a sample file on a phone in under 15 minutes, and the main pages pass an automated accessibility check."
+        }
+      ],
+      "summary": "A refund and credit ledger for solo home-service and event pros who buy leads on Thumbtack and Angi: it takes Thumbtack leads with their price from the pro's own self-serve webhook, imports Thumbtack receipts and Angi lead exports, flags leads that conflict with booked calendar time, fall outside the service area or look like Angi invalid leads, reminds before each 45-day refund or credit window closes, and totals refunds and credits requested, approved and denied across both platforms.",
+      "public": {
+        "summary": "Keep track of every lead refund and credit you are owed on Thumbtack and Angi, and never miss a request deadline again.",
+        "problem": "You pay Thumbtack or Angi for every lead, including leads that ask for a time you are already booked, sit outside your area or turn out to be invalid. Each platform has its own refund or credit rules and a 45-day window, and neither gives you one list of what you asked for back, what was approved and what was denied.",
+        "forWhom": "Owner-operators of home and event services (cleaners, painters, handymen, photographers, makeup artists, officiants, musicians) who buy leads on Thumbtack or Angi and run the business themselves.",
+        "benefits": [
+          "Catch leads that qualify for a refund or credit before the deadline passes",
+          "See which requests were approved, denied or are still pending, on both platforms",
+          "Get a flag when a lead asks for a time your calendar already has booked",
+          "Keep a dated record of your calls and messages to back up a request",
+          "Know how much lead money came back each month"
+        ]
+      },
+      "problemStatement": "Pros who buy leads on Thumbtack and Angi pay for many leads they cannot use. Since March 2026 Thumbtack lets pros block only whole days, so leads arrive at hours the pro is already booked, and a response-status bug blocked automatic refunds in late November 2026. Thumbtack refunds automatically after 72 hours only when the customer answered no pro; other requests are due within 45 days and refunds go to the Thumbtack balance. Angi credits only invalid leads (not a homeowner who never answers, hired another pro or is still shopping, and never for annual subscribers), within 45 days, with credits expiring after 6 months. Thumbtack's dashboard shows cost per lead and booking conversion, but neither platform gives a report of refund and credit requests and their outcomes, so pros track deadlines and denials by hand or not at all.",
+      "description": "The ledger receives each Thumbtack lead with its price through the webhook a pro can set up in their own Thumbtack account, keeping only the lead id, price, category, date and a coarse location, and imports the Thumbtack receipts and Angi lead exports the pro downloads. It checks each lead against the pro's calendar, service ZIPs and categories and each platform's refund and credit rules, and a daily job emails reminders before windows close. The pro marks requests as filed, approved or denied and logs contact attempts; reports show refunds and credits by reason and outcome per platform, and a monthly reconciliation of the prepaid Thumbtack balance. It never logs in as the pro, never scrapes and never files a request on the pro's behalf.",
+      "targetCustomer": "Solo and small (1 to 5 person) home-service and event pros in the US who spend from a few hundred to tens of thousands of dollars a year on Thumbtack and/or Angi leads and do not run a field-service suite such as ServiceTitan, Workiz or Housecall Pro.",
+      "buyer": "The owner-operator, who pays the lead bills.",
+      "whyNow": "Since March 2026 Thumbtack pros can block only whole days, so leads arrive at booked hours (thread 2199, no change committed as of 2026-11-24); 'Open to other dates' is on by default for customers (staff, 2026-11-30); a response-status bug blocked automatic refunds in late November 2026; Thumbtack's self-serve webhooks (docs updated 2026-10-26) let any pro send lead events with the lead price to their own tool; Angi's credit rules were restated on 2026-08-14.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.thumbtack.com/api/v2/discussions/7830",
+          "source": "Thumbtack Pro Community (Vanilla API; comments read via comments?discussionID=7830)",
+          "author": "poster A",
+          "date": "2026-12-04",
+          "kind": "complaint",
+          "summary": "A pro says that after several unanswered calls the app showed the customer as having responded, which blocked the 72-hour non-response refund; the refund request was denied and the dispute team had not replied in 13 days. A second pro replied 'Same here' on 2026-12-07. A platform status bug, unresolved at the end of the thread."
+        },
+        {
+          "url": "https://community.thumbtack.com/api/v2/discussions/7820",
+          "source": "Thumbtack Pro Community",
+          "author": "poster B",
+          "date": "2026-11-28",
+          "kind": "complaint",
+          "summary": "Painting pro charged $129.79 for a lead: replied within two minutes, two unanswered calls, yet the lead showed 'Customer has responded' and the refund was denied at once. Staff found a bug and refunded this one lead on 2026-11-30. A platform status bug."
+        },
+        {
+          "url": "https://community.thumbtack.com/api/v2/comments?discussionID=7808&limit=50",
+          "source": "Thumbtack Pro Community",
+          "author": "poster C",
+          "date": "2026-11-21",
+          "kind": "complaint",
+          "summary": "A pro objects that pros must reply within 4 hours to qualify for a refund while clients get 72 hours. Staff (2026-11-24): automatic refund only 'If the customer doesn't respond to any pro within 72 hours'; other refund reasons can be submitted 'within 45 days'; refunds go to the Thumbtack balance. A complaint about refund policy."
+        },
+        {
+          "url": "https://community.thumbtack.com/api/v2/discussions/7822",
+          "source": "Thumbtack Pro Community",
+          "author": "poster D",
+          "date": "2026-11-29",
+          "kind": "complaint",
+          "summary": "Photographer charged $75 for a lead marked 'Open to other dates' although the customer's event had a fixed date. Says they spend many hours requesting refunds since hourly blocking was removed. Staff: the option is on by default, refunds can be requested within 45 days, no changes planned yet."
+        },
+        {
+          "url": "https://community.thumbtack.com/api/v2/discussions/2670",
+          "source": "Thumbtack Pro Community",
+          "author": "poster D",
+          "date": "2026-10-20",
+          "kind": "complaint",
+          "summary": "Same photographer, about 10 years on Thumbtack and roughly $44,000 spent last year, asks for an account-level report of scheduling-conflict refund requests (approved, denied, total paid for conflicting leads). Staff (2026-10-21): no self-service report; check the Payments Activity tab and download transaction history from Receipts."
+        },
+        {
+          "url": "https://community.thumbtack.com/api/v2/discussions/2641",
+          "source": "Thumbtack Pro Community",
+          "author": "poster E",
+          "date": "2026-10-05",
+          "kind": "complaint",
+          "summary": "Pro charged $218 for a lead that never answered; no automatic refund because the customer replied to another pro. A complaint about refund policy."
+        },
+        {
+          "url": "https://community.thumbtack.com/api/v2/discussions/2605",
+          "source": "Thumbtack Pro Community",
+          "author": "poster F",
+          "date": "2026-09-22",
+          "kind": "complaint",
+          "summary": "Small-business owner charged for leads that sent one message and went silent; asks for an easier refund process. A complaint about refund policy."
+        },
+        {
+          "url": "https://community.thumbtack.com/api/v2/comments?discussionID=2199&limit=50",
+          "source": "Thumbtack Pro Community",
+          "author": "poster G",
+          "date": "2026-03-17",
+          "kind": "complaint",
+          "summary": "'Blocking just a time period': 8 independent pros (makeup artist, officiant, photographers, musicians and AV), most comments in March and April 2026 and 4 pros in October and November 2026, say that since hourly blocking was removed they pay for leads at times they are booked, for example about $120 for one 3-hour booking. Staff (2026-10-13, 2026-11-24): no confirmed changes; request refunds for conflicting leads."
+        },
+        {
+          "url": "https://www.trustpilot.com/review/homeadvisorpros.com?sort=recency",
+          "source": "Trustpilot, Angi Leads (pro reviews)",
+          "author": "poster I",
+          "date": "2026-11-04",
+          "kind": "complaint",
+          "summary": "Angi Leads pro: 'They charged me over $3,200 for leads that are not even real.' A complaint about fake leads and credit policy, not about records."
+        },
+        {
+          "url": "https://www.trustpilot.com/review/homeadvisorpros.com?sort=recency",
+          "source": "Trustpilot, Angi Leads (pro reviews)",
+          "author": "poster J",
+          "date": "2026-10-23",
+          "kind": "complaint",
+          "summary": "Angi Leads pro: 'they want you to pay more money before they will look at your credits.' A complaint about fake leads and credit policy, not about records."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/all/?query=thumbtack&limit=15&full_description=true",
+          "source": "Freelancer.com projects API, project 40106777",
+          "author": "poster K",
+          "date": "2025-12-30",
+          "kind": "spend",
+          "summary": "A restoration/field-service company awarded a USD 1,500 to 3,000 GoHighLevel build listing 'Paid lead apps (Thumbtack/Angi/Nextdoor/...)' and 'Paid lead automation is priority: speed-to-lead + logging + dispute-ready tracking'."
+        },
+        {
+          "url": "https://tacktoolspro.com",
+          "source": "Tack Tools Pro (publisher)",
+          "author": "unknown",
+          "date": "2026-12-11 (page read)",
+          "kind": "spend",
+          "summary": "A paid Thumbtack-only app ($99/$149/$299 a month) whose 'Fair Credit' drafts refund requests in Thumbtack's six refund categories and whose dashboard logs 'refund tracking'. Pros pay for part of this job; the page shows no review counts."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Tack Tools Pro",
+          "url": "https://tacktoolspro.com",
+          "price": "$99/month Starter, $149/month Pro, $299/month Multi-Business (7-day trial)",
+          "gap": "Thumbtack only. Its dashboard already logs every lead with call outcomes and refund tracking, drafts refund requests, and exports CSV on Pro; no Angi, no calendar-conflict check, no refund outcome totals across platforms."
+        },
+        {
+          "name": "Thumbtack Performance Dashboard, lead history download, Payments Activity and Receipts",
+          "url": "https://community.thumbtack.com/api/v2/discussions/2151",
+          "price": "free (native)",
+          "gap": "Free: the dashboard shows leads received, response time, booking conversion and cost per lead (staff, 2026-02-06), and Payments Activity lists each lead charge and its refund status (staff, 2026-10-21). No report of refund requests by reason and outcome, no deadline reminders, no calendar conflicts, Thumbtack only."
+        },
+        {
+          "name": "Thumbtack Toolkit",
+          "url": "https://www.thumbtack.com/toolkit",
+          "price": "unknown (early access)",
+          "gap": "AI job manager, customer management, scheduling, quotes and invoices, website and social posts; no mention of spend, refunds or cost per job. Could absorb parts later."
+        },
+        {
+          "name": "Workiz",
+          "url": "https://www.workiz.com/pricing/",
+          "price": "unknown (page shows 'Request pricing')",
+          "gap": "Reports marketing spend and lead source of booked jobs for Angi, and tags Thumbtack jobs to an ad group, but only inside a full field-service suite; no refund or credit tracking mentioned."
+        },
+        {
+          "name": "Housecall Pro",
+          "url": "https://www.housecallpro.com/pricing/",
+          "price": "Basic $59/month billed annually ($79 monthly)",
+          "gap": "Thumbtack integration and calendar availability sync (Thumbtack integrations hub); full field-service suite; no lead cost, refund or ROI reporting on the pricing page."
+        },
+        {
+          "name": "Jobber",
+          "url": "https://www.getjobber.com/pricing/",
+          "price": "Core $29/month billed annually ($49 monthly)",
+          "gap": "Listed Thumbtack integration partner; pricing page shows lead tagging but no lead source, lead cost or marketing ROI reporting."
+        },
+        {
+          "name": "ServiceTitan",
+          "url": "https://www.thumbtack.com/pro-marketplace",
+          "price": "unknown",
+          "gap": "Enterprise trades software with a Thumbtack leads integration; not aimed at solo pros."
+        },
+        {
+          "name": "Google Local Services Ads lead reports",
+          "url": "https://support.google.com/localservices/answer/7435486",
+          "price": "free with Local Services Ads",
+          "gap": "Charged, In review and Credited lead reports plus automatic credits, but only for Google's ads. Shows that platform is already served, so it is out of scope."
+        },
+        {
+          "name": "PipelineOn",
+          "url": "https://pipelineon.com/blog/workiz-revenue-tracking-marketing-roi/",
+          "price": "$19/month (Attribution Hosting)",
+          "gap": "Website and ad attribution into CRMs; does not handle marketplace lead charges, refunds or credits."
+        },
+        {
+          "name": "Lead auto-responders launched in 2026 (LeadReply, LeadWinner.AI, FirstCall Leads)",
+          "url": "https://itunes.apple.com/search?term=thumbtack+leads&entity=software&country=us&limit=25",
+          "price": "free download; in-app prices unknown",
+          "gap": "Reply to or log leads; no lead spend, refund or cost-per-job tracking in their listings."
+        },
+        {
+          "name": "Spreadsheet",
+          "url": "https://community.thumbtack.com/api/v2/discussions/2416",
+          "price": "free",
+          "gap": "Manual; no lead feed, window reminders or conflict checks."
+        },
+        {
+          "name": "LeadBridge",
+          "url": "https://zapier.com/apps/leadbridge/integrations",
+          "price": "unknown",
+          "gap": "A lead hub for Thumbtack, Yelp and Angi with a 'Lead Booked or Converted' Zapier trigger; its listing shows no fields for lead cost, refunds or credits."
+        },
+        {
+          "name": "Angi for Pros lead statuses and notes",
+          "url": "https://intercom.help/angi/en/articles/11158098-how-to-keep-your-leads-organized",
+          "price": "free (native)",
+          "gap": "Statuses and notes per lead; no spend, credit outcome or ROI report (Angi's own help tells pros to calculate ROI themselves)."
+        }
+      ],
+      "keyFeatures": [
+        "Thumbtack leads arrive with their price through the pro's own self-serve webhook, stored without customer identifiers",
+        "Import of Thumbtack Receipts and Payments Activity downloads, and Angi lead exports or Angi's lead feed, with a manual-entry fallback",
+        "Flags: conflict with a booked calendar event, outside service ZIPs, wrong category, Angi invalid-lead reasons, a 72-hour automatic refund expected but not received",
+        "Daily reminders before Thumbtack's and Angi's 45-day windows close, and before Angi credits expire",
+        "Refunds and credits requested, approved and denied, by platform and reason, with a downloadable report",
+        "One-tap time-stamped contact log and a monthly reconciliation of the prepaid Thumbtack balance"
+      ],
+      "mvpScope": {
+        "features": [
+          "Thumbtack self-serve webhook intake",
+          "Thumbtack receipts import",
+          "Angi lead export import and lead-email paste",
+          "outcome tags and contact log",
+          "calendar-feed conflict flag",
+          "45-day window and credit-expiry reminders",
+          "cost per booked job and refund reports"
+        ],
+        "outOfScope": [
+          "Filing refund or credit requests on the pro's behalf",
+          "Logging into any platform or scraping",
+          "Auto-replying to leads",
+          "Yelp (charged per click) and Google Local Services Ads (native reports)",
+          "Google Calendar OAuth (MVP uses the secret iCal address)",
+          "Multi-location teams"
+        ],
+        "buildEstimate": "About 3 to 4 weeks for one person. The importers depend on sample Thumbtack receipts and Angi export files whose formats this research could not see."
+      },
+      "techStack": "Static front end; shared Supabase for sign-in and per-user tables with row-level security; a small Render backend for the webhook endpoint (custom-header secret, duplicate events skipped by lead id), file imports and iCal parsing; a daily scheduled job for window checks; transactional email for digests; the LLM gateway only to turn pasted lead emails into fields.",
+      "pricing": {
+        "model": "Monthly subscription per business",
+        "pricePoint": "$19/month or $190/year",
+        "rationale": "Far below Tack Tools Pro's $99 a month entry plan. One recovered $75 lead a month covers it, though refunds come back as Thumbtack balance and Angi credits that expire after 6 months, not cash."
+      },
+      "revenueSketch": "Estimate, not a forecast. Assumptions: search ads at about $40 per paying signup, 150 paying pros after 6 months, 5% monthly churn, $19/month. That gives about $2,850 MRR at month 6 against about $6,000 of cumulative ad spend. It only works if the validation test shows a click-to-signup rate of at least 5%.",
+      "distribution": "Google Search ads and a free refund and credit deadline calculator (enter platform and lead date) on searches such as 'thumbtack refund denied' and 'angi lead credit'. Self-serve, no community rule involved. Thumbtack's integrations hub has an 'Become a partner ... Apply here' route (https://www.thumbtack.com/pro-marketplace); a listing requires Thumbtack's approval. Thumbtack Pro Community: the Code of Conduct (https://community.thumbtack.com/discussion/10/community-code-of-conduct, read via the API) has no explicit vendor-promotion rule, but says 'spam will be removed' and 'The Community team has full discretion to remove posts that don't meet the spirit of these standards.' Do not post there, and never in an evidence thread. Facebook groups for Thumbtack and Angi pros: rule unknown: check before posting. Reddit communities for Thumbtack, Angi or the trades: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "Landing page offering 'refund and credit deadlines and outcomes for Thumbtack and Angi', with a waitlist form (platforms used, rough monthly lead spend, whether the pro uses Thumbtack's performance dashboard, whether they are on an Angi annual subscription, how many refunds or credits they requested last month) and a '$19/month: Start' button that records the click and says the product is not live yet. Drive traffic with a 14-day Google Search ad test on refund, credit and lead-cost searches. No outreach: nobody is contacted, and nothing is posted in any forum or evidence thread.",
+        "successCriteria": "From at least 400 visitors: at least 25 waitlist sign-ups, at least 8 price-button clicks, and at least 40% of sign-ups reporting at least one refund or credit request in the last 30 days.",
+        "cost": "About $200 in ads plus about $12 for a domain."
+      },
+      "moat": "Weak to moderate. Each pro's history of leads, outcomes and refund decisions gets more useful over time, and the per-platform refund and credit rules have to be kept current. A platform or a partner like Tack Tools Pro could copy the reports.",
+      "compliance": [
+        "Thumbtack Terms of Use (2026-07-10), Data Sharing: consumer personal information from matched leads 'may be used only for the limited purpose of evaluating, communicating about, and performing that specific service request' and may not be shared with any third party. Keep only lead id, price, category, date and a coarse location; drop name, phone and message text on arrival; have counsel review the design.",
+        "Thumbtack Terms forbid automated tools that access the Platform without consent: use only the self-serve webhook Thumbtack offers for a pro's own tools and the pro's own downloads; never log in as the pro or scrape.",
+        "Angi's current pro terms were not read; an archived agreement (search snippet only) bars disclosing consumer information for the benefit of any third party, so apply the same minimisation to Angi data.",
+        "Thumbtack webhook requests are unsigned: require a per-user custom header secret.",
+        "The calendar's secret iCal address is sensitive: store it encrypted.",
+        "Requests are drafted and filed by the pro; never promise money back."
+      ],
+      "risks": [
+        {
+          "risk": "Thumbtack builds the report itself: its partner API already exposes chargeState and refundDetails 'To keep spend reporting accurate', and the Toolkit is in early access.",
+          "mitigation": "Cover more than one platform and serve solo pros not on a suite; keep the price low; if Thumbtack ships a refund report, refocus on Angi and cross-platform cost per job."
+        },
+        {
+          "risk": "Thumbtack Receipts and Angi export formats and fields are unknown (Angi's article names no format or fields).",
+          "mitigation": "Collect sample files from waitlist users who volunteer them before writing importers; keep manual entry."
+        },
+        {
+          "risk": "The self-serve webhook may not carry the lead price (the doc says the new-lead event includes it).",
+          "mitigation": "Test with a real Thumbtack business before building; fall back to receipts as the source of truth."
+        },
+        {
+          "risk": "Flags do not change platform decisions, so the value may feel small.",
+          "mitigation": "Sell visibility (cost per booked job, reconciliation) first and refund recovery second."
+        },
+        {
+          "risk": "Pros resist another subscription on top of lead costs.",
+          "mitigation": "The price-button test; annual plan; free deadline calculator."
+        },
+        {
+          "risk": "Tack Tools Pro adds Angi or refund-outcome reports.",
+          "mitigation": "Compete on price and on pros who do not want an auto-reply suite."
+        },
+        {
+          "risk": "Recovered money is platform credit, not cash (Thumbtack refunds go to the balance; Angi credits expire), so the value may feel small.",
+          "mitigation": "Show credits recovered and used each month; keep the price well under one recovered lead."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "4: about ten independent Thumbtack pros complained within 90 days about paying for unusable leads and denied or blocked refunds, but almost all ask Thumbtack for a policy change or a bug fix, and only one asks for the missing refund report, https://community.thumbtack.com/api/v2/discussions/2670 (reviewer).",
+        "willingnessToPay": "3: one paid app sells part of the job (Tack Tools Pro, $99 to $149/month, refund drafts and refund tracking, no review counts shown, https://tacktoolspro.com) plus one awarded job for 'dispute-ready tracking' dated 2025-12-30, https://www.freelancer.com/api/projects/0.1/projects/all/?query=thumbtack&limit=15&full_description=true.",
+        "reachability": "3: self-serve search ads and a free deadline calculator are the only clean channel; the Thumbtack community reserves 'full discretion to remove posts' and removes spam, https://community.thumbtack.com/api/v2/discussions/10.",
+        "competitiveGap": "2: Thumbtack's free dashboard shows booking conversion and cost per lead (https://community.thumbtack.com/api/v2/discussions/2151), Payments Activity shows refund status, and Tack Tools Pro logs refund tracking (https://tacktoolspro.com); left over are refund and credit outcome totals, deadline reminders, conflict flags and one view across Thumbtack and Angi.",
+        "feasibility": "3: the self-serve webhook carries lead price without partner approval (https://developers.thumbtack.com/docs/pro-integrations/negotiations), but refunds need imports whose formats are unverified (https://intercom.help/angi/en/articles/11146161-how-to-export-and-print-leads names no format). Multi-week.",
+        "complianceBurden": "3: Thumbtack's Data Sharing clause limits consumer information to the specific request and bars sharing it with third parties (https://www.thumbtack.com/terms/), so the app must drop customer identifiers at intake and needs counsel review; Angi's current pro terms are unchecked."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 21 to 18 and re-scoped from cost per booked job to refund and credit outcomes and deadlines. The reviewer re-opened the Thumbtack threads through the community API: about ten independent pros complained within 90 days, but almost all ask Thumbtack to change refund or calendar policy or fix a status bug (7820 was refunded by staff after a bug), which a ledger cannot do, and only one pro (2670) asks for the missing report; 2416 came from a business with an accounting team and was dropped; thread 2199 holds 8 independent pros once a repeated cleaning-business account is excluded. Free native paths the research missed: Thumbtack's dashboard already shows booking conversion and cost per lead (https://community.thumbtack.com/api/v2/discussions/2151) and Payments Activity shows refund status; Tack Tools Pro already logs call outcomes and refund tracking for Thumbtack ($99 a month and up, no Angi, no calendar, https://tacktoolspro.com); LeadBridge connects Thumbtack, Yelp and Angi leads but shows no cost or refund fields. Angi credits only invalid leads, never non-response or annual subscribers (https://intercom.help/angi/en/articles/11403440-how-to-request-a-lead-credit-for-an-invalid-lead). Thumbtack's Terms limit consumer data to the specific request and bar sharing it with third parties (https://www.thumbtack.com/terms/), so the app keeps no customer identifiers. pain 5 to 4, competitiveGap 3 to 2, complianceBurden 4 to 3; the self-serve webhook with lead price is confirmed (https://developers.thumbtack.com/docs/pro-integrations/self-serve-webhooks), with no refund events."
+      },
+      "inspiredBy": "https://community.thumbtack.com/api/v2/discussions/2670",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22"
+        ],
+        "closedBy": "The landing-page and search-ad test: if at least 25 sign-ups and 8 price-button clicks arrive and at least 40% of sign-ups requested a refund or credit in the last 30 days, raise willingnessToPay to 4 and competitiveGap to 3 on that evidence; a total of 22 would also need a refund-outcome gap that Tack Tools Pro and Thumbtack's dashboard leave open."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Booking History for Square Appointments",
+      "slug": "booking-history-square-appointments",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps a snapshot of every booking per shop and an append-only history of changes, which Square itself does not keep",
+          "connected": "Square OAuth (read-only seller-level scopes) and Square booking webhooks",
+          "unattended": "Processes booking webhooks as they arrive (or polls ListBookings every 10 to 15 minutes for shops whose webhooks do not arrive), reconciles nightly, and sends the daily digest and monthly report on schedule.",
+          "engine": "A diff and classification step that turns raw booking versions into 'client moved', 'rescheduled from original time', 'cancelled by seller or customer' and cancel-and-rebook pairs"
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and record",
+          "delivers": "Square OAuth with read-only seller-level booking scopes, a signed webhook endpoint on the backend, and a per-shop table of booking snapshots storing only team member, start time, duration, service and status (never notes or address), with before and after values; a plain change list page behind sign-in.",
+          "acceptance": "In a Square sandbox shop, rescheduling one booking and changing another booking's team member each appear as a row with old and new values within one minute; the deployed app is reachable at its public URL"
+        },
+        {
+          "n": 2,
+          "title": "Backfill, polling and reconciliation",
+          "delivers": "First-connect backfill of bookings from 30 days back to 90 days ahead in 31-day windows; a ListBookings poll every 10 to 15 minutes with version comparison for shops whose webhooks do not arrive (webhook delivery tested first on a free-plan sandbox seller); a nightly job that records any change a webhook missed.",
+          "acceptance": "With webhook delivery disabled, a sandbox edit appears within 15 minutes from polling; replaying events out of order produces no false changes; the free-plan webhook test result is written in the README."
+        },
+        {
+          "n": 3,
+          "title": "Change classification",
+          "delivers": "Labels for client moved between team members, rescheduled (original booked time kept), cancelled by seller or by customer, no-show and declined; a linker that pairs a cancellation on one team member with a new booking for the same client on another within a set window and shows the new booking's creator when Square provides it",
+          "acceptance": "Eight scripted sandbox scenarios (move, reschedule twice, seller cancel, customer cancel, cancel-and-rebook, series edit, no-show, duration change) each get the right label in automated tests"
+        },
+        {
+          "n": 4,
+          "title": "Alerts and daily digest",
+          "delivers": "Email to the owner within minutes of a client move; a daily digest in the shop's time zone listing every change, with the original time and reschedule count per client",
+          "acceptance": "A sandbox move triggers an email within five minutes; the digest arrives at the chosen hour and matches the change list for that day"
+        },
+        {
+          "n": 5,
+          "title": "Monthly report and search",
+          "delivers": "Per-team-member list of clients gained and lost by moves, clients with three or more reschedules, search by client or date, CSV export",
+          "acceptance": "For a seeded month the CSV totals equal the counts in the change list"
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README (what the log records, what Square does not reveal: who clicked, personal events and blocked time; how to set Square team permissions and individual logins), disconnect with data deletion on OAuth revocation, mobile layout, accessibility pass, walkthrough test",
+          "acceptance": "A tester with no briefing connects a sandbox shop, finds a client move and exports the month from a phone; revoking access deletes the shop's rows; automated accessibility check shows no serious issues"
+        }
+      ],
+      "summary": "For barbershop, salon, spa and grooming owners on Square Appointments whose front desk, managers or staff can edit any calendar: keeps the booking history Square throws away, every change of team member, time, duration or status with before and after values, each appointment's original time, and a monthly list of clients gained and lost per staff member, because Square keeps no edit history and says one is not planned.",
+      "public": {
+        "summary": "A booking history for Square Appointments: every move of a client between staff, every reschedule and every cancellation, kept with the old and new values and the date it happened.",
+        "problem": "When a regular client turns up on another barber's book, you cannot see when that happened or what the appointment looked like before. Square shows each appointment only as it is now, so a reschedule erases the original time and a staff swap leaves no trace. Owners who ask are told there is no edit log and to look for patterns by hand.",
+        "forWhom": "Owners and managers of barbershops, salons, spas and grooming shops with 3 to 15 staff on Square Appointments, where the front desk or managers can edit every calendar.",
+        "benefits": [
+          "See every client moved from one staff member to another, with the date it happened.",
+          "Keep each appointment's original time and every reschedule after it.",
+          "See each month which clients every staff member gained and lost.",
+          "Spot clients whose bookings move again and again before deciding on deposits or limits.",
+          "Have a dated record to settle a dispute over whose client it was."
+        ]
+      },
+      "problemStatement": "Square Appointments keeps no edit history: when a booking's team member, time or status changes, the old values are gone. A barbershop owner asked on 2026-11-15 whether employees had moved clients from other barbers to themselves and was told Square 'doesn't keep an edit log when someone changes the assigned barber'. Square's free custom permissions can stop barbers with their own logins from editing each other's calendars, and owners can turn on email copies of appointment activity, but neither keeps a searchable record of past values for shops where a front desk, managers or a shared login edit every calendar. Requests for rescheduling history and an appointment audit trail run from 2025 to 2026, and Square staff said on 2026-02-17 that the feature is not on the roadmap.",
+      "description": "A small web app that connects to a shop's Square account with read-only OAuth, receives Square's booking webhooks (or polls the Bookings API where webhooks do not arrive) and keeps a snapshot of every booking, so each change of team member, start time, duration, service or status is stored with its before and after values and the time it was seen. It keeps each appointment's original time and previous team member, flags a client moved between team members (including a cancellation followed by a new booking for the same client on another team member), counts reschedules per client by anyone, and builds a monthly per-staff list of clients gained and lost. Move alerts and a daily digest are secondary, since Square can already email owners about appointment activity. Square's API does not say who made an edit or whether a client rescheduled online, so the app reports what changed and when, never who clicked; it stores no booking notes or addresses.",
+      "targetCustomer": "Owners of US barbershops, salons, spas and grooming shops with 3 to 15 bookable staff on Square Appointments where a front desk or managers hold all-calendar rights, staff share a login, or clients reschedule online. Shops whose barbers each have their own restricted login are already protected from client moves by Square's free permissions.",
+      "buyer": "The shop owner or owner-manager, paying monthly by card.",
+      "whyNow": "Square staff wrote on 2026-02-17 that rescheduling history is not on the roadmap (https://community.squareup.com/t5/Feature-Requests/Appointment-Rescheduling-History/idc-p/835614#M17072), and Square's feature log to 2026-12-14 adds no edit history; a barbershop owner asked again on 2026-11-15. Square's docs say seller-level reads work without a paid Appointments plan, while booking webhooks are listed under the features that need Appointments Plus or Premium, so free-plan shops are polled (https://developer.squareup.com/docs/bookings-api/what-it-is).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.squareup.com/t5/Appointments-Bookings/Appointment-History/td-p/852792",
+          "source": "Square Seller Community (read through the LiQL API)",
+          "author": "poster A",
+          "date": "2026-11-15",
+          "kind": "complaint",
+          "summary": "A barbershop owner wants 'to make sure employees are unable to move clients from other barbers to themselves' and asks 'Is there a way to see if this has happened? ... I just want to see appointment history.' Two community replies (2026-11-15 and 2026-11-16, not Square staff) say Square 'doesn't keep an edit log when someone changes the assigned barber'; one points to a free custom permission set that stops barbers managing other calendars and to owner email copies of appointment activity. No log was found; no promotion in the thread."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Appointment-Audit-Trail/idi-p/797667",
+          "source": "Square Seller Community feature request",
+          "author": "poster C",
+          "date": "2025-06-10",
+          "kind": "complaint",
+          "summary": "Asks for an appointment edit history showing 'Who changed what, how, when, and with which device' and for reschedule notices to include the original time; 4 kudos and three supporting replies from other accounts (2025-06-11 to 2025-07-09), one proposing log lines such as 'changed staff on {service} from {staff} to {staff}'. Status Open. The same account added on 2026-02-05 in the rescheduling-history thread that 'a log of all changes to an appointment makes conversations with customers and employees much more productive' (counted once)."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Appointment-Rescheduling-History/idi-p/799689",
+          "source": "Square Seller Community feature request",
+          "author": "poster D",
+          "date": "2025-06-24",
+          "kind": "complaint",
+          "summary": "Clients book a promotion and reschedule it again and again, 'But I can never see the original date booked AND each reschedule'; wants it to 'appropriately decline, charge, require prepayment'. 15 kudos; replies continue to 2026-03-11; Square staff replied on 2026-02-17 'I took a look at our roadmap and don't see this feature planned'."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Appointment-Rescheduling-History/idc-p/819388#M14575",
+          "source": "Square Seller Community reply",
+          "author": "poster E",
+          "date": "2025-10-01",
+          "kind": "complaint",
+          "summary": "'I had a client reschedule and she confessed that it wasn't her. Which of my employees could have this malicious intent? I need to know!' Note: this app could show that and when the booking moved, but not which person clicked. The app could show that and when the booking moved, but not which employee did it."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Appointment-Rescheduling-History/idc-p/831882#M16679",
+          "source": "Square Seller Community reply",
+          "author": "poster F",
+          "date": "2026-01-14",
+          "kind": "complaint",
+          "summary": "Finds it 'exceptionally difficult as well to monitor clients who repeatedly reschedule appointments'; other booking platforms 'offer detailed appointment history' and 'are charging similar rates to Square each month'; 'I will be forced to change platform providers.' 7 kudos; no product promoted."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Appointment-Rescheduling-History/idc-p/837948#M17266",
+          "source": "Square Seller Community reply",
+          "author": "poster G",
+          "date": "2026-03-11",
+          "kind": "complaint",
+          "summary": "A dog grooming salon: 'It would also be very helpful to be able to identify clients that reschedule frequently.'"
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Square Appointments (native: History page and CSV export, per-team-member owner notifications, Team Permissions)",
+          "url": "https://squareup.com/help/us/en/article/5351",
+          "price": "Free $0/mo, Plus $49/mo, Premium $149/mo per location (https://squareup.com/us/en/appointments/pricing)",
+          "gap": "History shows appointments as they are now, with no record of edits or original times. On all plans a free custom permission set can stop staff managing other calendars, and 'Notify owner of appointment activity' emails the owner when appointments are booked, changed or cancelled; an inbox filter on those copies is a free stopgap log (https://community.squareup.com/t5/Square-Appointments/Setting-up-appointment-notifications-at-the-location-level/td-p/691513), but it keeps no structured past values or monthly totals. The claim that staff can suppress owner copies rests on one community reply and is unverified (Square's help ties 'No notification' to the client). Square staff: an edit history is not planned (2026-02-17)."
+        },
+        {
+          "name": "Zapier (Square integration)",
+          "url": "https://zapier.com/apps/square/integrations",
+          "price": "unknown (pricing page not fetched)",
+          "gap": "Square's only appointment trigger is 'New Appointment'; there is no trigger for updated, rescheduled or cancelled bookings, so a do-it-yourself change log is not possible."
+        },
+        {
+          "name": "Make (Square integration)",
+          "url": "https://www.make.com/en/integrations/square",
+          "price": "unknown (pricing page not fetched)",
+          "gap": "Watch modules cover customers, orders, payments and events for inventory, invoices, transactions, disputes, orders and labor; no booking trigger; the only booking module is 'Cancel a Booking'."
+        },
+        {
+          "name": "Phorest (salon software with an Appointment Trail)",
+          "url": "https://support.phorest.com/hc/en-us/articles/360016487119",
+          "price": "unknown ('Request a quote' only on https://www.phorest.com/pricing/)",
+          "gap": "Shows 'a log of all changes made to that appointment, along with the original details', with staff names only when PIN codes are used; requires leaving Square for a full salon platform, which is the switch poster F describes."
+        }
+      ],
+      "keyFeatures": [
+        "Read-only Square connection; every booking change stored with before and after values (team member, start time, duration, service, status) and the time it was seen; no notes or addresses stored",
+        "Original booked time and previous team member kept through every change",
+        "Client-move flag for a changed team member or a cancel-and-rebook onto another team member's book",
+        "Monthly per-team-member list of clients gained and lost, and reschedule counts per client (by anyone), with CSV export",
+        "Webhooks where Square sends them, polling and nightly reconciliation where it does not",
+        "Optional move alerts and a daily digest",
+        "A plain statement of what Square does not reveal: who clicked, whether a client rescheduled online, personal events and blocked time"
+      ],
+      "mvpScope": {
+        "features": [
+          "Square OAuth (read-only seller-level booking and customer scopes), one location",
+          "Webhook receiver with signature check and a polling fallback, booking snapshots and before-and-after diffs",
+          "First-connect backfill and nightly reconciliation",
+          "Change labels and cancel-and-rebook linker",
+          "Monthly per-staff report and CSV; optional move email and daily digest",
+          "Disconnect, and data deletion on revocation or when the shop deletes a customer in Square"
+        ],
+        "outOfScope": [
+          "Naming the person who made an edit (Square's Booking object has no last-modified-by field)",
+          "Telling a client's own online reschedule from a staff reschedule (the Booking object has no change-source field)",
+          "Personal events and blocked time (not exposed by the Bookings API)",
+          "Blocking or undoing edits, or writing anything back to Square",
+          "Several locations and roll-ups",
+          "Text message alerts",
+          "Class bookings",
+          "HIPAA-covered practices and treatment notes"
+        ],
+        "buildEstimate": "About 6 build days"
+      },
+      "techStack": "Static front end; shared Supabase for owner sign-in and per-shop tables (connections, booking snapshots, changes); small Node backend on Render for Square OAuth, webhook signature checks and Bookings API calls; the platform's scheduled job for nightly reconciliation, digests and the monthly report; transactional email. No LLM.",
+      "pricing": {
+        "model": "Monthly subscription per location with a 14-day free trial",
+        "pricePoint": "$12 per month per location",
+        "rationale": "Below the cost of one haircut a month and far below Square's $49 Plus tier, which adds no edit log; no paid job or app for this task was found, so the price is a hypothesis for the landing-page test."
+      },
+      "revenueSketch": "Estimate only: 60 paying shops at $12 a month after six months is $720 a month ($8,640 a year). Assumptions: search ads and search pages reach owners asking this question; 3% of landing visitors start a trial and a third of trials convert; 4% monthly churn; no marketplace fee because the app is an unlisted OAuth app.",
+      "distribution": "Search: a page and small exact-match ads answering 'Square Appointments history of changes', 'see who moved an appointment in Square', 'barber moving clients Square'; no community rule applies. Square Seller Community: do not post. Per the brief, its Community Etiquette Guidelines forbid unprompted self-promotion; the guidelines page (https://community.squareup.com/t5/About-the-Seller-Community/Community-Etiquette-Guidelines/m-p/654675) came back empty to both clients, so the exact wording was not read. The community was read-only from 2026-12-01 and moves to a new platform on 2026-12-16 (https://community.squareup.com/t5/Community-News/The-new-Community-experience-key-dates-and-what-to-expect-during/ba-p/853262). Square App Marketplace: onboarding of new apps paused since 2026 (per the brief); an unlisted OAuth app needs no listing, so this is not a channel for now. Reddit barber and salon-owner communities: rule unknown: check before posting. Barbershop and salon owner Facebook groups: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page that states the problem in owners' words, lists what the log records and what it cannot see (who clicked, blocked time), and says plainly that Square's own owner emails and permissions exist, and shows a '$12 a month, start free trial' button leading to a waitlist form; a 14-day Google Search ad test on exact-match queries such as 'square appointments history', 'square appointments who changed appointment' and 'barber moving clients square'. No community posts, no contact with any poster, no surveys.",
+        "successCriteria": "At least 8% of landing visitors click the price button and at least 10 waitlist sign-ups give a shop name within 14 days; if the ads get fewer than 100 impressions in 14 days, record that search demand is too thin and drop reachability to 1.",
+        "cost": "About $100 in search ads plus a domain (about $12)."
+      },
+      "moat": "Modest: a shop's history builds up from the day it connects and cannot be rebuilt later because Square keeps no past values, so a shop with months of log has a reason to stay. The code is simple to copy and Square could add an edit log, though staff said in February 2026 it is not planned.",
+      "compliance": [
+        "Square developer terms and OAuth: request read-only seller-level scopes only, handle the authorization-revoked event and delete the shop's data on disconnect.",
+        "Employee monitoring notice: some US states require employers to notify staff of electronic monitoring; whether a booking-change log is covered was not verified, so the README should advise owners to tell staff that booking changes are logged.",
+        "Exclude HIPAA-covered practices (med spas, therapy clinics) from the MVP.",
+        "Booth renters are separate businesses; the log is a record of booking changes, not a ruling on who owns a client.",
+        "Client personal data: store Square customer and booking IDs, team member, times, service and status only; never customer_note, seller_note or address, which can hold health or personal details for groomers and spas; publish a privacy policy and a retention limit (for example 13 months).",
+        "Delete a client's rows when the shop deletes that customer in Square (customer deletion event or a nightly check), and all of a shop's rows on revocation."
+      ],
+      "risks": [
+        {
+          "risk": "Square's API does not say who made an edit (no last-modified-by field; webhooks carry only the new state), the same limit that ended the 2026-11-07 WildApricot who-changed-what idea.",
+          "mitigation": "Sell what changed and when, plus who gained a moved client; state the limit on the landing page and see whether owners still click the price button."
+        },
+        {
+          "risk": "Square's free team permissions already stop barbers with their own logins from managing other barbers' calendars, so the poaching case may be prevented rather than logged.",
+          "mitigation": "The README explains that setting first; target shops where a front desk, managers or covering staff need full calendar rights, and the larger rescheduling-history demand (15 kudos)."
+        },
+        {
+          "risk": "Missed or out-of-order webhooks and bursts from recurring-series edits (a reported Square bug also changes past dates).",
+          "mitigation": "Order by booking version, reconcile nightly, group series edits in the digest."
+        },
+        {
+          "risk": "Few self-serve channels: the community bans unprompted promotion and the App Marketplace is closed to new apps.",
+          "mitigation": "Measure search demand with the ad test before building."
+        },
+        {
+          "risk": "No evidence that owners pay for this.",
+          "mitigation": "Price button on the landing page; stop if fewer than 10 sign-ups."
+        },
+        {
+          "risk": "Square's owner email copies and an inbox filter already give owners a rough log for free.",
+          "mitigation": "Lead with structured past values, original times and monthly per-staff totals; the landing page names Square's own emails and permissions and tests whether owners still click the price button."
+        },
+        {
+          "risk": "Booking webhooks may not reach free-plan shops (Square lists them under Plus or Premium).",
+          "mitigation": "Polling every 10 to 15 minutes with version comparison; test on a free-plan sandbox seller in milestone 2."
+        },
+        {
+          "risk": "Reschedule counts mix client and staff reschedules.",
+          "mitigation": "Label them 'by anyone' and show the booking source only where Square provides it."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 3,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "pain 3: only one in-scope complaint within 180 days, answered with Square's free permission setting (https://community.squareup.com/t5/Appointments-Bookings/Appointment-History/td-p/852792); the other log requests date from 2025-06 to 2026-03 (https://community.squareup.com/t5/Feature-Requests/Appointment-Rescheduling-History/idi-p/799689) (reviewer).",
+        "willingnessToPay": "willingnessToPay 2: no payment evidence; none of the 15 newest freelancer.com jobs for 'square appointments' asks for a change log (https://www.freelancer.com/api/projects/0.1/projects/all/?query=square%20appointments&limit=15&full_description=true), and the one rival with an appointment trail sells only by quote (https://www.phorest.com/pricing/).",
+        "reachability": "reachability 2: self-serve channel is search ads and search pages; the Square community forbids unprompted promotion and was read-only during its move (https://community.squareup.com/t5/Community-News/The-new-Community-experience-key-dates-and-what-to-expect-during/ba-p/853262), and the App Marketplace is closed to new apps.",
+        "competitiveGap": "competitiveGap 3: no edit log on Square and none planned (https://community.squareup.com/t5/Feature-Requests/Appointment-Rescheduling-History/idc-p/835614#M17072), Zapier has no booking-update trigger (https://zapier.com/apps/square/integrations), but Square's owner emails and team permissions cover part of the job (https://community.squareup.com/t5/Appointments-Bookings/How-to-prevent-a-team-member-from-canceling-an-appointment/m-p/827935#M6144).",
+        "feasibility": "feasibility 4: seller-level reads work on the free plan, but booking webhooks are listed under Plus or Premium (https://developer.squareup.com/docs/bookings-api/what-it-is), so free-plan shops need polling; Square staff advise storing the previous booking and comparing (https://developer.squareup.com/forums/t/can-booking-webhook-api-provide-old-and-new-appointment/5211); about 6 to 7 build days.",
+        "complianceBurden": "complianceBurden 4: read-only access to booking and customer IDs under Square's seller-level permissions (https://developer.squareup.com/reference/square/objects/BookingCreatorDetails), no payments or health data in scope; a staff-monitoring notice may apply in some states."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 19 to 18 (pain 4 to 3) and re-scoped from move alerts to a retained booking history. The reviewer re-read the threads through the LiQL API: the 2026-11-15 barbershop question and the rescheduling-history request (15 kudos; Square staff 2026-02-17: 'don't see this feature planned') read as the research says, no poster promotes a product and none was solved later; but only three items fall within 180 days and only one of them asks for a booking log, so the personal-events request (853558) and two permission requests (826992, 852537) were dropped as evidence. The recent complaint was answered with a free setting: a custom permission set stops barbers managing other calendars, and 'Notify owner of appointment activity' emails the owner on all plans (reply in https://community.squareup.com/t5/Appointments-Bookings/Appointment-History/td-p/852792; an inbox filter is a free stopgap log, https://community.squareup.com/t5/Square-Appointments/Setting-up-appointment-notifications-at-the-location-level/td-p/691513), so alerts are not a differentiator; the claim that staff can suppress those emails is unverified. The Booking object has no last-modified-by or change-source field (https://developer.squareup.com/reference/square/objects/Booking), so the app cannot name who moved a client, but unlike the 2026-11-07 membership-log kill the changes themselves are visible. Square's docs list booking webhooks under Appointments Plus or Premium (https://developer.squareup.com/docs/bookings-api/what-it-is), so free-plan shops need polling. No app, extension, launch post or Square release to 2026-12-14 adds an edit history (https://squareup.com/us/en/feature-log). Booking notes and addresses must not be stored."
+      },
+      "inspiredBy": "https://community.squareup.com/t5/Appointments-Bookings/Appointment-History/td-p/852792",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The landing page and search-ad test: 10 waitlist sign-ups naming a shop and 8% price-button clicks at $12 a month, after the page names Square's own emails and permissions, would lift willingnessToPay to 3; a new owner complaint about lost booking history within 90 days would lift pain to 4."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Say the Block: numbered, speakable terminal scrollback for Talon users",
+      "slug": "say-the-block-terminal-scrollback-talon",
+      "category": "Developer Tool",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps a per-machine block index and a session log across sessions",
+          "connected": "Integrates with tmux and shell hooks (later OSC 133 prompt marks) on the developer's machine and sends keys to the terminal pane.",
+          "engine": "Splits a raw terminal stream into numbered command and output blocks, including coding-agent output treated as ordinary output, across a long scrollback."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Vertical slice: numbered shell blocks you can copy by voice",
+          "delivers": "CLI with tmux plus zsh/bash hooks that numbers every command and output block in a side pane; Talon commands 'copy block N', 'copy command N', 'rerun N'; landing page with sign-in and download",
+          "acceptance": "On macOS and Linux a user runs three commands and copies the second one's output by saying 'copy block 2' with no keyboard or mouse; the site is deployed"
+        },
+        {
+          "n": 2,
+          "title": "Edit, jump and find",
+          "delivers": "'edit N' opens command N in $EDITOR and runs it on save; 'jump N' scrolls the pane to the start of block N; 'find <words>' lists matching blocks",
+          "acceptance": "A typo in an earlier three-line command is fixed and rerun by voice only; 'jump 12' lands on block 12 in a 2,000-line scrollback"
+        },
+        {
+          "n": 3,
+          "title": "No-tmux mode and a second voice engine",
+          "delivers": "OSC 133 shell-integration mode for terminals used without tmux, and a macOS Voice Control custom-commands file.",
+          "acceptance": "The milestone-1 and milestone-2 walkthrough passes in iTerm2 without tmux and with macOS Voice Control."
+        },
+        {
+          "n": 4,
+          "title": "Session log and secret guard",
+          "delivers": "Local SQLite log with search and export; keys and tokens masked in the pane, the log and copies unless confirmed",
+          "acceptance": "Seeded API keys never appear in the log, exports or clipboard during a scripted session"
+        },
+        {
+          "n": 5,
+          "title": "Polish",
+          "delivers": "README for voice users with a spoken-command card, a large-label high-contrast side pane that works with screen magnifiers, licence and billing, a recorded voice-only walkthrough test",
+          "acceptance": "A new user installs and completes the walkthrough by voice in under 15 minutes"
+        }
+      ],
+      "summary": "A terminal adapter and Talon command set that numbers every command and output block in a long shell scrollback, coding-agent output included, so a developer who codes by voice can say 'copy block 7', 'edit 5' or 'jump 12' instead of scrolling, arrowing and mouse-dragging.",
+      "public": {
+        "summary": "Numbered, speakable blocks for your terminal scrollback, so you can copy, fix, rerun and revisit earlier commands and output by voice.",
+        "problem": "You code by voice because your hands cannot take a keyboard and mouse all day, and your editor works by voice, but your terminal does not. Scrolling back, fixing an earlier command or copying a few lines of output still needs a scroll wheel, arrow keys or careful mouse dragging. Coding-agent sessions make it worse, because their long answers are exactly what you need to read back and reuse.",
+        "forWhom": "Developers with RSI or a motor disability who code by voice and work in terminals and terminal coding agents.",
+        "benefits": [
+          "Copy any earlier command or block of output by saying its number",
+          "Fix and rerun an earlier command without arrow keys",
+          "Jump back to any block of output instead of scrolling",
+          "Find an earlier block by a word in it",
+          "Keep a private log of each session so past commands are easy to find"
+        ]
+      },
+      "problemStatement": "Developers who code by voice with Talon have little to target in a terminal: reading back through scrollback, editing an earlier command and copying a multi-line block of output still lean on scroll gestures, arrow keys or careful selection. Free tools cover pieces (Talon's voice scrolling, talon-gaze-ocr for visible text, tmux hint plugins for matches on screen, iTerm2's prompt marks, Claude Code's /copy for its own replies), but none numbers whole multi-line output blocks deep in scrollback so they can be named by voice.",
+      "description": "Say the Block runs alongside the shell (through tmux, later shell integration) and splits a session into numbered blocks, each command and its output; coding-agent output is treated as ordinary output. A side pane shows the numbers in large type, and a ready-made Talon command set acts on them: copy, edit and rerun, jump, find. Everything stays on the developer's machine, with a searchable session log and a guard that masks secrets. It does no speech recognition itself; it gives the voice engine the user already has something to aim at.",
+      "targetCustomer": "Developers with RSI or motor disabilities who code by voice with Talon and work in terminals, including terminal coding agents, mainly on macOS and Linux.",
+      "buyer": "The developer, from their own pocket; an employer buying it as an accommodation would bring a security questionnaire, so it is not the first sale.",
+      "whyNow": "Terminal coding agents became daily tools in 2026 and their long output is what voice coders must read back and reuse; Talon 1.0 (2026-09-20) added labels and text selection for editable fields but nothing for terminal scrollback (https://talonvoice.com/dl/latest/changelog.html), and on 2026-11-03 a disabled Talon user wrote that there is still 'no true voice first terminal experience' (https://lobste.rs/s/r3gton.json). Coding-agent CLIs close their own voice gaps within weeks (Claude Code 2.1.339 and 2.1.341, https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md), so the product stays at the terminal layer.",
+      "founderFit": "He teaches courses that use agentic coding tools; nothing links him to voice coders.",
+      "problemEvidence": [
+        {
+          "url": "https://lobste.rs/s/r3gton.json",
+          "source": "Lobsters (Ask post, tag a11y)",
+          "author": "poster A",
+          "date": "2026-11-03",
+          "kind": "complaint",
+          "summary": "A disabled user of Talon and a Svalboard, who wrote some of their own Talon extensions, says terminal work is still bound to keyboard and mouse: scrolling needs a physical scroll device, editing a previous command means overshooting with Ctrl+arrows or clicking, and copying output needs precise mouse highlighting. 'I am fairly convinced there is no true voice first terminal experience.' 18 other accounts replied with keyboard workarounds (fc, Ctrl-X Ctrl-E, tmux copy mode, zsh vi mode, WezTerm copy mode, Ghostty selection keys). None solved it, and the poster did not say any worked."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Talon community command set (talonhub/community)",
+          "url": "https://raw.githubusercontent.com/talonhub/community/main/apps/tmux/tmux.talon",
+          "price": "free",
+          "gap": "Terminal commands cover cd, ls, 'rerun <text>' and tmux panes and windows; no commands for copy mode, scrollback or copying output (tmux.talon, tags/terminal/terminal.talon); warp.talon defines no block commands."
+        },
+        {
+          "name": "Talon 1.0 default command set",
+          "url": "https://talonvoice.com/dl/latest/changelog.html",
+          "price": "free (no price on talonvoice.com; Talon+ via Patreon reported at $25/month on a third-party page, https://lumevoice.com/vs/talon-voice/)",
+          "gap": "Adds labels, 'show numbers' and 'select <text> through <text>' (https://raw.githubusercontent.com/talonvoice/default_commands/main/text_selection.talon). Terminals are not mentioned, and whether it reaches terminal text or scrollback is untested. This is the main risk."
+        },
+        {
+          "name": "gaze-ocr / talon-gaze-ocr",
+          "url": "https://pypi.org/project/gaze-ocr/",
+          "price": "free (Apache 2.0)",
+          "gap": "Works with or without an eye tracker (its README) and selects any visible text in apps that support shift-click selection; alpha software; no numbered blocks and nothing off screen in scrollback."
+        },
+        {
+          "name": "Cursorless (VS Code) and cursorless.nvim",
+          "url": "https://github.com/hands-free-vim/cursorless.nvim",
+          "price": "free",
+          "gap": "Editor only; the Neovim plugin is 'very experimental' with no hats and needs absolute row numbers."
+        },
+        {
+          "name": "Warp Blocks and Warp Voice",
+          "url": "https://docs.warp.dev/terminal/blocks",
+          "price": "Free $0; Build $20/month (https://www.warp.dev/pricing)",
+          "gap": "Blocks can be copied, bookmarked and navigated, but the page shows no numbering or voice addressing; Voice is dictation only."
+        },
+        {
+          "name": "WezTerm Quick Select",
+          "url": "https://wezterm.org/quickselect.html",
+          "price": "free",
+          "gap": "Labels pattern matches (URLs, paths, git hashes, numbers) with letter prefixes; not whole outputs, earlier commands or agent blocks."
+        },
+        {
+          "name": "Claude Code /voice",
+          "url": "https://github.com/anthropics/claude-code/issues/103268",
+          "price": "included with a claude.ai plan",
+          "gap": "Push-to-talk prompt dictation; Claude Code fixed typing your own answer on any picker option (2.1.339) and dictated words acting as menu keys (2.1.341); no commands for terminal scrollback."
+        },
+        {
+          "name": "Windows Voice Access",
+          "url": "https://support.microsoft.com/en-us/accessibility/windows/voice-access/select-text-with-voice",
+          "price": "free with Windows 11",
+          "gap": "Phrase selection works in text boxes; for non-editable text the page says to use grid-overlay dragging."
+        },
+        {
+          "name": "Smalt (Mac)",
+          "url": "https://emergent.sh/news/smalt-launches-voice-control-claude-code-mac",
+          "price": "unknown",
+          "gap": "Launched 2026-11-02: speech-to-prompt with custom triggers for Claude Code; the article says the keyboard is still used 'for editing or navigation'."
+        },
+        {
+          "name": "KoeCode (iPhone)",
+          "url": "https://apps.apple.com/us/app/koecode/id6758522991",
+          "price": "$4.99",
+          "gap": "Phone companion for desk agents: approve edits and copy messages from the phone; 1 rating; does not mention accessibility; not for voice-control users at the desk."
+        },
+        {
+          "name": "Dictation apps for coding agents (Wispr Flow, VoiceInk, Superwhisper)",
+          "url": "https://devtoolpicks.com/blog/best-voice-coding-tools-indie-hackers-2026",
+          "price": "Wispr Flow $15/month; VoiceInk $29 to $69 one-time; Superwhisper free tier",
+          "gap": "Dictation into prompts only; none numbers or selects terminal output (page dated 2026-08-03)."
+        },
+        {
+          "name": "Serenade",
+          "url": "https://serenade.ai/",
+          "price": "free, open-source",
+          "gap": "Lists iTerm2 and Hyper and types commands; no output targeting shown; maintenance status not shown."
+        },
+        {
+          "name": "Claude Code /copy and /copy N",
+          "url": "https://dev.classmethod.jp/articles/claude-code-copy-export-guide/",
+          "price": "free with Claude Code",
+          "gap": "Copies Claude Code's own last or earlier reply, with a picker for code blocks; nothing for shell commands and output outside the agent; an open request asks to number code blocks for copying (https://github.com/anthropics/claude-code/issues/111869)."
+        },
+        {
+          "name": "Talon community voice scrolling ('wheel' commands)",
+          "url": "https://raw.githubusercontent.com/talonhub/community/main/plugin/mouse/mouse.talon",
+          "price": "free",
+          "gap": "Scrolls by voice, continuously or in steps; no way to name and copy a block."
+        },
+        {
+          "name": "iTerm2 shell integration",
+          "url": "https://iterm2.com/documentation-shell-integration.html",
+          "price": "free (donations)",
+          "gap": "Jumps between prompts and selects the last command's output; no numbering of earlier blocks and no voice commands; iTerm2 only."
+        },
+        {
+          "name": "tmux hint plugins (extrakto, tmux-fingers, tmux-thumbs) and kitty hints",
+          "url": "not logged: the project pages sit on personal accounts",
+          "price": "free",
+          "gap": "Letter-label or fuzzy-copy visible matches (extrakto searches a pane's history) that Talon can drive by spelling; matches, not whole numbered output blocks."
+        }
+      ],
+      "keyFeatures": [
+        "Numbered blocks for every command and its output across the whole scrollback, in a large-type side pane",
+        "Spoken actions: copy block N, copy command N, rerun N, edit N (opens in your editor and runs on save), jump N, find <words>",
+        "Ready-made Talon command set, later a macOS Voice Control commands file",
+        "Local session log with search and export",
+        "Secret guard that masks keys and tokens in the pane, the log and copies"
+      ],
+      "mvpScope": {
+        "features": [
+          "tmux plus zsh/bash blocks on macOS and Linux",
+          "Talon command set: copy, rerun, edit, jump, find",
+          "Local log with secret masking",
+          "Licence sign-in and download site"
+        ],
+        "outOfScope": [
+          "Agent-specific adapters (answers, diffs, pickers): coding agents already offer /copy, /diff and numbered pickers",
+          "Speech recognition of its own",
+          "Native Windows, Voice Access and Dragon (after testing)",
+          "Cloud sync of logs",
+          "Screen-reader output (other ideas cover it)",
+          "Editor integration (Cursorless covers it)"
+        ],
+        "buildEstimate": "About 2 to 3 weeks for one person (Multi-week); the local adapter sits outside the web platform and needs testing by voice on a desktop with Talon."
+      },
+      "techStack": "TypeScript CLI on Node, distributed through npm and Homebrew; tmux control mode and capture-pane, zsh/bash/fish hooks and OSC 133 prompt marks; local SQLite for the block index and log; Talon .talon and .py files; static site with Supabase sign-in for licences and a small Render backend for Stripe webhooks. No LLM.",
+      "pricing": {
+        "model": "Open core: the block engine and Talon commands free; a paid tier for the session log, search and multi-engine command files",
+        "pricePoint": "$7/month or $70/year",
+        "rationale": "Comparable Talon add-ons are free and open source (https://api.github.com/search/repositories?q=talonvoice+in:topics,name,description+pushed:>2026-08-01); dictation apps such as Wispr Flow ($15 a month) do a different job. Consider donations instead of a subscription."
+      },
+      "revenueSketch": "Estimate only. Assumptions: a few thousand people worldwide code by voice in terminals (unverified); the site draws 1,500 visitors in year one from search and community listings; 5% start a trial (75) and 40% of those pay (30) at $70/year, about $2,100 in year one. A side income at best unless employers buy it as an accommodation.",
+      "distribution": "Landing page plus small search ads (no community rule applies). Talon community Slack (talonvoice.com/chat redirects to a Slack invite): rule unknown: check before posting. talon.wiki community tools list: rule unknown: check before posting. Lobsters: 'As a rule of thumb, self-promo should be less than a quarter of one's stories and comments in the last year'; 'New users are not allowed to submit self-promo' (https://lobste.rs/about). Never post in the evidence thread. Show HN, only once it can be installed and tried: 'Show HN is for something you've made that other people can play with' and 'Don't post landing pages or fundraisers' (https://news.ycombinator.com/showhn.html). Reddit r/talonvoice and r/RSI: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "First, a desk test of the free stack: talon-gaze-ocr without an eye tracker in Terminal.app, iTerm2 and tmux; extrakto driven by Talon on a 2,000-line scrollback; iTerm2 prompt marks and 'Select Output of Last Command'; Claude Code /copy N. Stop if together they copy an earlier multi-line output by voice in three commands or fewer. If not, publish a landing page with the command card, a short captioned demo of the planned commands and a price button leading to a waitlist, and run a 21-day search-ad test on queries such as 'voice control terminal', 'talon terminal', 'coding by voice RSI'. No community posts until each rule is checked, and no contact with anyone whose post is evidence.",
+        "successCriteria": "At least 400 visitors, at least 32 waitlist sign-ups (8%) and at least 8 price-button clicks in 21 days, and the Talon 1.0 desk test shows it cannot copy scrollback or agent output by voice.",
+        "cost": "About $150 in ads plus a $15 domain."
+      },
+      "moat": "Weak to moderate: maintained adapters for fast-changing agent session formats and terminal integrations, tested voice command sets across engines, and a local block index. A determined Talon power user could script parts of it for free.",
+      "compliance": [
+        "Terminal output and agent transcripts contain secrets and client code: keep the block index and log on the machine, never upload them, and mask secrets (commenters in the evidence thread already worry about secrets in tmux buffers, https://lobste.rs/s/r3gton.json)",
+        "Copying blocks can put secrets into clipboard managers: warn and mask before copying",
+        "Accessibility claims: name the exact voice engines and terminals tested; make no legal-compliance claims",
+        "Employer accommodation purchases may come with a security questionnaire; the local-only design answers most of it",
+        "Reads the user's own local agent session files and sends keystrokes to their own pane; follow each agent's terms",
+        "Licence accounts hold an email only (privacy policy, account deletion)"
+      ],
+      "risks": [
+        {
+          "risk": "Talon 1.0's built-in text selection and labels, or a talonhub/community change, already cover copying terminal text for free",
+          "mitigation": "Run the desk test before building; focus on what is off screen (scrollback, earlier commands) and agent-aware blocks"
+        },
+        {
+          "risk": "The Lobsters poster ('this is something I am hoping to change') or another Talon power user releases a free voice-first terminal",
+          "mitigation": "Watch the Talon spaces; compete on maintained agent adapters and support across engines; consider an open core"
+        },
+        {
+          "risk": "Agent session formats and TUIs change weekly (the issue thread moves from Claude Code 2.1.302 to 2.1.333 in six weeks, https://github.com/anthropics/claude-code/issues/103268)",
+          "mitigation": "Adapter tests against pinned versions, with plain shell blocks as the fallback"
+        },
+        {
+          "risk": "The market is tiny and price-sensitive",
+          "mitigation": "Employer accommodation invoice; free tier for students"
+        },
+        {
+          "risk": "Agents add voice answers to pickers and output commands themselves",
+          "mitigation": "Serve users of Talon and OS voice control, who do not use agent-specific dictation"
+        },
+        {
+          "risk": "Anthropic or other agent makers number output blocks for copying themselves (an open Claude Code request asks for '/copy 2' per block, https://github.com/anthropics/claude-code/issues/111869).",
+          "mitigation": "Stay at the shell layer, where agent output is only one kind of block."
+        },
+        {
+          "risk": "The free stack (talon-gaze-ocr, extrakto, iTerm2 prompt marks, voice scrolling) is good enough for most voice coders.",
+          "mitigation": "The extended desk test before any build; open core."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 2,
+        "complianceBurden": 4,
+        "total": 14
+      },
+      "scoreRationale": {
+        "pain": "pain 2: one complaint from the exact customer, a disabled Talon user (https://lobste.rs/s/r3gton.json, 2026-11-03); a second voice user in the thread dictates by choice and describes no problem, and the Claude Code picker issue concerns another customer and has since been fixed (reviewer).",
+        "willingnessToPay": "willingnessToPay 2: no payment for this job; Talon add-ons are free and open source (https://api.github.com/search/repositories?q=talonvoice+in:topics,name,description+pushed:>2026-08-01), and the paid voice tools are dictation apps (https://devtoolpicks.com/blog/best-voice-coding-tools-indie-hackers-2026).",
+        "reachability": "reachability 2: the self-serve channel is a landing page with search ads; Lobsters limits self-promotion and bars it for new users (https://lobste.rs/about), Show HN needs an installable product (https://news.ycombinator.com/showhn.html), and the Talon Slack rule is unknown",
+        "competitiveGap": "competitiveGap 2: Claude Code's /copy and /copy N (https://dev.classmethod.jp/articles/claude-code-copy-export-guide/), Talon voice scrolling (https://raw.githubusercontent.com/talonhub/community/main/plugin/mouse/mouse.talon) and iTerm2 prompt marks (https://iterm2.com/documentation-shell-integration.html) cover parts of the job; the gap is numbered multi-line blocks in scrollback.",
+        "feasibility": "feasibility 2: the core is a local tmux, shell and Talon adapter outside the HintWise platform that the build agent cannot test by voice, and voice-to-terminal timing needs per-terminal fixes (https://github.com/talonhub/community/pull/2256).",
+        "complianceBurden": "complianceBurden 4: local-only, no audio processed, but terminal output and logs hold secrets (https://lobste.rs/s/r3gton.json, commenters on clearing secrets from tmux buffers)"
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 17 to 14 and re-scoped to numbered shell scrollback for Talon users. On a re-read of the Lobsters thread (https://lobste.rs/s/r3gton.json) only the opening poster, a disabled Talon user, complains; the second voice user dictates by choice and keeps keyboard editing, so that item was dropped, and the poster's own later reply advises making tools keyboard accessible and scripting them in Talon. The Claude Code picker issue (https://github.com/anthropics/claude-code/issues/103268) was dropped: it concerns Claude Code's own push-to-talk, its confirmers do not rely on voice, and Claude Code has since shipped 'type on any option' (2.1.339) and a fix for dictated words acting as menu keys (2.1.341). Free paths the research missed: Claude Code's /copy and /copy N, talon-gaze-ocr working without an eye tracker, extrakto's fuzzy copy from a pane's history, Talon's voice scrolling, iTerm2's prompt marks and 'select output of last command', tmux-fingers, tmux-thumbs and kitty hints; none numbers whole multi-line blocks deep in scrollback, which is the gap left. No fix from the poster or another Talon user was found. Every Talon voice-coding add-on found is free and open source. pain 3 to 2, competitiveGap 3 to 2, feasibility 3 to 2 (a local adapter outside the platform that the build agent cannot test by voice, with per-terminal timing fixes, https://github.com/talonhub/community/pull/2256)."
+      },
+      "inspiredBy": "https://lobste.rs/s/r3gton.json",
+      "gateGap": {
+        "missing": [
+          "total 14 is below 22",
+          "pain 2 is below 4",
+          "willingnessToPay 2 is below 3",
+          "only 1 independent evidence item"
+        ],
+        "closedBy": "The desk test first: if the free stack cannot copy an earlier multi-line output by voice in three commands, the landing page's waitlist and price clicks would show whether any voice coder pays; a second dated complaint from a voice coder would lift pain to 3. Even then the total stays far below 22, so this is a lead for an open-source tool more than a product."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Switch and Voice Action Check for Flutter apps",
+      "slug": "switch-voice-action-check-flutter",
+      "category": "Developer Tool",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps each build's per-screen action sets and traversal order so the next build can be compared with it",
+          "connected": "A GitHub Action uploads each CI run's report and sets a check status on the pull request",
+          "unattended": "Runs on every CI build with nobody watching, and emails the studio only when a build adds a finding",
+          "engine": "A rule engine over the Flutter semantics tree plus a perform-and-observe probe that fires each node's tap action in the widget test and checks that something changed."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "backend",
+        "email"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Vertical slice: one rule, one CI upload, one report page",
+          "delivers": "A Dart test helper that walks the semantics tree of a pumped screen and lists nodes that look actionable (button, link, expandable, checkable, focusable read-only field) but have no tap action; a CLI that uploads the JSON result to a small backend on Render; a static report page (Supabase sign-in) that shows the findings per screen.",
+          "acceptance": "A fixture app with a choose-only DropdownMenu (requestFocusOnTap false) on Flutter 3.50.1 is flagged, the same field with requestFocusOnTap true is not, and the finding appears on the hosted report page after one CI run."
+        },
+        {
+          "n": 2,
+          "title": "Rule pack from real regressions",
+          "delivers": "Three more rules: a perform-and-observe probe that fires each node's tap action and flags actions that change nothing; an extra-voice-label rule for nodes whose only actions cannot be triggered by a tap (dismiss-only, scroll-only) and for nested duplicate actionable nodes; an overlay-escape rule for modal drawers and sheets whose barrier is excluded from semantics. Each screen runs under both the Android and the iOS target platform.",
+          "acceptance": "Fixtures rebuilt from flutter/flutter #197952, #195050 and #196337 are each flagged by the matching rule, and the flutter create counter app produces zero findings."
+        },
+        {
+          "n": 3,
+          "title": "Build-to-build diff and GitHub check",
+          "delivers": "Per-screen action sets and traversal order stored per build in Supabase; the report shows actions lost or gained and order changes since the previous build or the previous framework version; a GitHub Marketplace action that uploads and sets a pass or fail check.",
+          "acceptance": "Running the fixture app on two Flutter versions, where one removes a tap action, shows that node as new since the last build, and the pull request check fails only on new findings."
+        },
+        {
+          "n": 4,
+          "title": "Studio workspace, suppressions and alerts",
+          "delivers": "A studio account with several client apps, per-finding suppressions with a written reason, an email when a build adds a finding, and a read-only report link the studio can send to its client.",
+          "acceptance": "A suppressed finding stays hidden on later builds and is listed with its reason; a build that adds a finding sends one email; the client link opens without sign-in and shows no other app."
+        },
+        {
+          "n": 5,
+          "title": "Polish and walkthrough",
+          "delivers": "A README for studio owners that says what the check finds and what still needs a device test with Switch Access and Voice Access; a report page that works at phone width and passes its own keyboard and screen-reader checks; a walkthrough test from sign-up to the first CI report.",
+          "acceptance": "A new user goes from sign-up to a first report in under 15 minutes following only the README; the report page has no axe-core violations and can be operated by keyboard alone."
+        }
+      ],
+      "summary": "A widget-test helper and CI check for small app studios that build Flutter apps for local businesses: per screen and per build it lists the controls Switch Access and Voice Access users cannot activate (actionable-looking nodes with no tap action, tap actions that change nothing, extra voice labels, modal barriers they cannot dismiss), with a pull request check that fails only on new findings.",
+      "public": {
+        "summary": "A test helper and CI check that lists the buttons, menus and drawers in your Flutter app that switch and voice users cannot activate, and tells you when an upgrade takes an action away.",
+        "problem": "A dropdown, drawer or button in your app can look right and pass your tests while giving switch and voice users nothing to activate. These gaps often arrive with a framework upgrade rather than with your own code, and nothing in your build tells you. You find out only when you test by hand on a device.",
+        "forWhom": "Small app studios and freelance developers who build booking, ordering and loyalty apps for local businesses in Flutter.",
+        "benefits": [
+          "See, screen by screen, every control that switch and voice users cannot activate before you ship",
+          "Learn in the same build when an upgrade removes an action from a control that used to work",
+          "Send your client a clear report of switch and voice checks for each release",
+          "Spend your hands-on device testing time on the screens that actually changed"
+        ]
+      },
+      "problemStatement": "Flutter updates keep removing or breaking the activation action on standard controls: a choose-only DropdownMenu that exposes only focus and expand on Flutter 3.47 to 3.50 (#197952), a drawer scrim excluded from semantics on Android so Switch Access cannot close the drawer except with system Back (#195050), SnackBar Voice Control tags that trigger nothing (#196337, reopened after a fix). A studio's tests pass, and the free Flutter checkers (flutter_test guidelines, attest_flutter, flutter_a11y_check, A11yShip, accessibility_tools) look at labels, sizes, contrast and order, not at whether a control can be activated; the one rule that does check it (axe DevTools for Mobile's Inaccessible Action) is sold to enterprises through sales.",
+      "description": "A Dart helper runs inside the studio's existing widget tests, walks the semantics tree of each pumped screen under both Android and iOS target platforms, and lists nodes that look actionable but expose no tap action, tap actions that change nothing, voice labels on nodes a tap cannot trigger, and modal barriers switch users cannot dismiss. Each CI run uploads its result; the hosted report keeps each build's action sets and traversal order and shows what was lost or gained since the last build or Flutter upgrade, with a pull request check that fails only on new findings. The rule pack is built from real 2026 Flutter regressions, and the report says plainly which screens still need a device test with Switch Access and Voice Access. An Android node-tree runner for native, Compose and React Native apps is a later milestone, built only if the validation test passes.",
+      "targetCustomer": "Small app studios and freelance Flutter developers (1 to 10 people) who build and maintain customer-facing booking, ordering and loyalty apps for local businesses, especially those whose clients write accessibility into acceptance criteria.",
+      "buyer": "The studio owner or lead developer, paying by card and folding the cost into client maintenance retainers.",
+      "whyNow": "Flutter 3.50 (11 November 2026) deprecated the bundled Material and Cupertino libraries, so studios are moving apps to the standalone material_ui package, and the DropdownMenu regression labelled p: material_ui (#197952, reproduced on 3.50.1) shows an upgrade can silently remove a tap action. Flutter is building accessibility evaluations (made public in PR #196544 on 2026-12-10; guideline tests in every new flutter create app since 2026-11-06, PR #195827) that cover tap targets, contrast and labels, not activation.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://github.com/flutter/flutter/issues/197952",
+          "source": "GitHub issues (flutter/flutter)",
+          "author": "poster A",
+          "date": "2026-12-04",
+          "kind": "complaint",
+          "summary": "App developer: a choose-only DropdownMenu (requestFocusOnTap false, the mobile default) exposes only focus and expand, no tap, 'so switch/voice control can't activate it'; three app-side workarounds (Semantics onTap, MergeSemantics, custom trailing icon) failed. A Flutter team member reproduced it on 3.50.1 and on main the same day and called it a side effect of the fix for #151686; labelled c: regression, P2, p: material_ui. Open, no fix. Tested on a simulator, not on a real device."
+        },
+        {
+          "url": "https://github.com/flutter/flutter/issues/195050",
+          "source": "GitHub issues (flutter/flutter)",
+          "author": "poster B",
+          "date": "2026-10-22",
+          "kind": "complaint",
+          "summary": "External developer, on an emulator: on Android, Switch Access cycles only through NavigationDrawer destinations and neither the scrim nor the drawer container receives focus, so a switch user cannot close the modal drawer without choosing an item; the system Back route remains. A team member confirmed from source that the scrim is wrapped in ExcludeSemantics on Android. P2, open."
+        },
+        {
+          "url": "https://github.com/flutter/flutter/issues/196337",
+          "source": "GitHub issues (flutter/flutter)",
+          "author": "poster C",
+          "date": "2026-11-10",
+          "kind": "complaint",
+          "summary": "App developer on a physical iPhone (Flutter 3.47.9): a SnackBar shows an extra Voice Control tag that 'triggers no action', because an onDismiss action is exposed even when swipe dismissal is off; the close button's tag still works, so the extra tag blocks nothing. Reopens #193966 (same account), closed on 2026-10-29 after a fix. P2, open."
+        },
+        {
+          "url": "https://github.com/software-mansion/react-native-gesture-handler/pull/4614",
+          "source": "GitHub pull requests (react-native-gesture-handler)",
+          "author": "poster D",
+          "date": "2026-10-19",
+          "kind": "complaint",
+          "summary": "Contributor's fix PR: on Android, an activation that no pointer drives (Switch Access and Voice Access clicks, hardware Enter or Space, a TalkBack double tap) presses no gesture-handler button. On 2026-11-24 an app developer wrote 'For now I'm wrapping our elements heavily'; their stated need is keyboard access on Android 16+ desktop modes. Only automated reviews so far."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/all/?query=talkback&limit=15&full_description=true",
+          "source": "Freelancer.com projects API",
+          "author": "unknown",
+          "date": "2026-09-30",
+          "kind": "spend",
+          "summary": "Project 40742113, Android UI/UX Bug Fixes, awarded (closed_awarded), INR 600 to 1,500, submitted 2026-09-30 (time_submitted 1790759202; the brief's 'about 2026-08-30' was wrong): acceptance includes checks for 'talkback focus order, contrast ratio'. Same listing: project 40398869, Android App Screen Reader Optimization, awarded, INR 12,500 to 37,500, 2026-04-26, mentions 'Espresso accessibility tests'. Project 40306130 (2026-03-17, hourly, names 'switch control') was not awarded. All are paid labour for screen-reader fixes, none for a switch or voice activation check."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/all/?query=flutter%20accessibility&limit=15&full_description=true",
+          "source": "Freelancer.com projects API",
+          "author": "unknown",
+          "date": "2026-11-29",
+          "kind": "spend",
+          "summary": "Project 40841598 (Sports Park Social App Development), awarded, USD 100 to 250, 2026-11-29: acceptance requires the UI to 'follow native accessibility guidelines'. Project 40843974 (Appointment Booking Mobile App Build, 2026-12-01, not awarded) asks that the app 'follows standard accessibility and performance best practices'. Clients write accessibility into app acceptance criteria; none names switch or voice access."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Flutter accessibility guidelines in flutter_test (meetsGuideline)",
+          "url": "https://api.flutter.dev/flutter/flutter_test/AccessibilityGuideline-class.html",
+          "price": "free (part of the Flutter SDK)",
+          "gap": "Four guidelines only: Android and iOS tap-target size, labeledTapTargetGuideline ('all nodes with a tap or long press action also have a label', the reverse direction) and text contrast. Nothing flags a node that lacks a tap action."
+        },
+        {
+          "name": "matchesSemantics(hasTapAction: true) assertions in flutter_test",
+          "url": "https://api.flutter.dev/flutter/flutter_test/matchesSemantics.html",
+          "price": "free (part of the Flutter SDK)",
+          "gap": "A developer can assert a tap action on one widget at a time by hand; nothing scans every screen for actionable-looking nodes without one, and the page does not describe performing actions."
+        },
+        {
+          "name": "Flutter DevTools accessibility page and framework accessibility evaluations",
+          "url": "https://github.com/flutter/devtools/issues/9893",
+          "price": "free",
+          "gap": "In progress (issue open, P1; evaluations merged in flutter/flutter PR #191994 on 2026-10-09): scans for tap target, colour contrast and semantics label, shown interactively in DevTools. No missing-action scan, no Switch or Voice Access, no build-to-build diff, no CI report stated. The biggest threat: Flutter could add the rule. Since then Flutter made its accessibility evaluations public (PR #196544, merged 2026-12-10) and added a guideline test to every new flutter create app (PR #195827, 2026-11-06): a missing-action evaluation there would reach every new project for free."
+        },
+        {
+          "name": "Flutter Accessibility Agent (Antigravity)",
+          "url": "https://docs.flutter.dev/ai/tools",
+          "price": "unknown (Antigravity's price not read)",
+          "gap": "Chat-based code audit: semantic labels, touch targets, contrast and missing focus indicators, with suggested fixes. Only in Google Antigravity; no missing-action check, no CI run."
+        },
+        {
+          "name": "accessibility_tools (Rebel App Studio)",
+          "url": "https://pub.dev/packages/accessibility_tools",
+          "price": "free (MIT)",
+          "gap": "Debug-mode runtime overlay: semantic labels on tappable widgets, tap area, input and image labels, large-font overflow. No CI, no missing-action or Switch/Voice Access check. About 653k downloads, which shows Flutter developers find accessibility packages on pub.dev."
+        },
+        {
+          "name": "attest_flutter (sahland.tech)",
+          "url": "https://pub.dev/packages/attest_flutter",
+          "price": "free (BSD-3-Clause)",
+          "gap": "Closest competitor: 15 rules in widget tests, including interactive elements hidden from assistive technology and illogical focus order, with a CI baseline gate (attest_cli) and flow audits. No rule for nodes without a tap action, no Switch or Voice Access, no traversal diff between builds. 1.0.0 on 2026-07-02; 237 downloads."
+        },
+        {
+          "name": "Conalyz",
+          "url": "https://pub.dev/packages/conalyz",
+          "price": "free (MIT; conalyz.com showed no pricing)",
+          "gap": "Static source analysis CLI with an 'Inaccessible gesture detectors' check and JSON output for CI; no runtime tree, so framework regressions such as #197952 are invisible to it; no diff."
+        },
+        {
+          "name": "Google Accessibility Test Framework for Android (Espresso and Compose accessibility checks)",
+          "url": "https://github.com/google/Accessibility-Test-Framework-for-Android",
+          "price": "free (Apache-2.0)",
+          "gap": "Checks speakable text, touch target, clickable spans, duplicate clickable bounds, traversal order, contrast, text size and unexposed text; none for actionable-looking views without a click action, none for Switch or Voice Access. Compose 1.8+ runs it through enableAccessibilityChecks (https://developer.android.com/develop/ui/compose/accessibility/testing)."
+        },
+        {
+          "name": "Accessibility Scanner",
+          "url": "https://support.google.com/accessibility/android/answer/6376570",
+          "price": "unknown (the help page gives no price)",
+          "gap": "Manual, on-device scans and recordings: content labels, touch target size, clickable items, contrast. No Switch or Voice Access, no CI, no history."
+        },
+        {
+          "name": "Android Lint ClickableViewAccessibility",
+          "url": "https://googlesamples.github.io/android-custom-lint-rules/checks/ClickableViewAccessibility.md.html",
+          "price": "unknown (not stated on the page; ships with Android lint)",
+          "gap": "Warns when a View overrides onTouchEvent or uses an OnTouchListener without performClick, which accessibility services call. Views only: no Compose, Flutter or React Native, and no runtime check."
+        },
+        {
+          "name": "axe DevTools for Mobile (Deque)",
+          "url": "https://www.deque.com/axe/devtools/mobile-accessibility/",
+          "price": "unknown (Request a Demo or Contact Us only)",
+          "gap": "Its Android rule 'Inaccessible Action' (https://docs.deque.com/devtools-mobile/2025.7.2/en/android-inaccessible-action) does flag focusable elements whose action cannot be triggered with TalkBack or Switch Access, across Views, Compose, React Native and Flutter; but it is sold to enterprises through sales with no free mobile tier found, has no build-to-build diff of action sets and no check that an action actually does something."
+        },
+        {
+          "name": "Evinced Mobile Flow Analyzer and mobile SDKs",
+          "url": "https://evinced.com/products/flow-analyzer-for-mobile",
+          "price": "unknown (Book a demo)",
+          "gap": "Rule list not published on the fetched pages; Switch Access, Voice Access and missing actions not mentioned. Enterprise sale."
+        },
+        {
+          "name": "BrowserStack App Accessibility Testing",
+          "url": "https://www.browserstack.com/app-accessibility-testing",
+          "price": "unknown (no App Accessibility plan on the pricing page parts read)",
+          "gap": "Labels, contrast, touch target size and spacing, orientation, focus order suggestions, CI integration. No missing actions, no Switch or Voice Access, Flutter not mentioned."
+        },
+        {
+          "name": "GitHub Marketplace actions",
+          "url": "https://github.com/marketplace?type=actions&query=accessibility",
+          "price": "n/a",
+          "gap": "110 accessibility actions, all for the web except one React Native code review action; searches for 'flutter accessibility' and 'android accessibility' return 0 results."
+        },
+        {
+          "name": "A11yShip",
+          "url": "https://a11yship.web.app",
+          "price": "free in early access for up to 3 apps; planned Pro $39 a month (1 app) and Agency $129 a month (10 apps, white-label PDF reports)",
+          "gap": "Already gives Flutter apps a score trend, new-versus-fixed issues for every build and PDF audit reports; no rule for missing actions, actions that do nothing or barriers users cannot dismiss."
+        },
+        {
+          "name": "flutter_a11y_check",
+          "url": "https://pub.dev/packages/flutter_a11y_check",
+          "price": "free (MIT)",
+          "gap": "Eight CI rules published in October 2026, none about activation actions; 68 downloads."
+        },
+        {
+          "name": "flutter_test SemanticsController and semantics finders",
+          "url": "https://api.flutter.dev/flutter/flutter_test/SemanticsController/performAction.html",
+          "price": "free (part of the Flutter SDK)",
+          "gap": "tap and performAction throw a StateError when a node lacks the action, but only for a node a developer targets by hand: no scan of every screen, no observe step, no diff."
+        },
+        {
+          "name": "Groundhog (research)",
+          "url": "https://seal.ics.uci.edu/projects/groundhog",
+          "price": "free research code (licence not stated)",
+          "gap": "An Android crawler (ASE 2022) that compares touch and TalkBack results; not CI-ready and does not run in Flutter widget tests."
+        }
+      ],
+      "keyFeatures": [
+        "Missing-activation rule: per screen, every node that looks actionable (button, link, expandable, checkable, focusable read-only field) but has no tap action",
+        "Perform-and-observe probe: fires each node's tap action in the widget test and flags actions that change nothing",
+        "Extra voice-label rule: nodes that Voice Access or Voice Control would number or name but that a tap cannot trigger",
+        "Overlay-escape rule: modal drawers and sheets whose barrier is hidden, so switch users must make a selection to leave",
+        "Runs each screen under both Android and iOS target platforms",
+        "Pull request check that fails only on new findings, with a build-to-build diff of action sets",
+        "A per-release report the studio can send its client, stating which screens still need a device test"
+      ],
+      "mvpScope": {
+        "features": [
+          "Dart test helper with the four rules, running under Android and iOS target platforms",
+          "JSON result and a CLI upload from CI",
+          "Hosted report per build with a diff against the previous build",
+          "GitHub Marketplace action that sets a pass or fail check",
+          "Studio account with several apps, suppressions with a reason, email on new findings, read-only client link"
+        ],
+        "outOfScope": [
+          "Android node-tree runner for native, Compose and React Native apps (a later milestone, gated on the validation test)",
+          "iOS native runner (XCUITest) and real-device runs",
+          "Automatic code fixes or LLM explanations",
+          "Screen-reader (TalkBack, VoiceOver) speech checks, contrast and label rules that free tools already cover",
+          "Any conformance statement or WCAG, EAA or ADA claim"
+        ],
+        "buildEstimate": "Multi-week: about 2 to 3 weeks for one person; the Flutter helper, upload and hosted diff report fit in about 7 build days, studio accounts and polish take the rest."
+      },
+      "techStack": "Dart package on flutter_test (SemanticsNode traversal, semantics actions, debugDefaultTargetPlatformOverride); GitHub Action (composite) for upload and check status; Small backend on Render to receive reports and compute diffs; Shared Supabase for sign-in and per-app data (builds, screens, nodes, findings, suppressions); Static front end for report pages; Transactional email for new-finding alerts",
+      "pricing": {
+        "model": "Freemium: the rule pack is free and runs locally; the hosted history, build-to-build diffs, client report links and alerts are paid per studio per month.",
+        "pricePoint": "$19 per month per studio for up to 5 apps; $39 per month for up to 20 apps",
+        "rationale": "Lead with the pull request check and the rule pack, not the history: the free checkers set the expectation that rules cost nothing, A11yShip's planned paid tier starts at $39 a month, and the enterprise mobile tools publish no price."
+      },
+      "revenueSketch": "Estimate only. Assumptions: the free package reaches 1,500 downloads in its first year (about six times attest_flutter's pace of 237 downloads since July 2026); 3 percent of downloaders run it in CI for a studio; a third of those pay $19 per month. That gives about 15 paying studios, roughly $285 per month or $3,400 per year. If the Android runner draws native and React Native studios and 50 pay, about $950 per month. The low base case is the likelier one.",
+      "distribution": "pub.dev (free rule-pack package linking to the hosted report): No rule on promotion or paid services found; content moderation covers 'spam and deceptive content or practices', and packages 'must contain Dart source code'. (https://pub.dev/policy) GitHub Marketplace (action for CI upload and check): 'The action must be in a public repository.' 'Each repository must contain a single action metadata file (action.yml or action.yaml) at the root.' The owner must accept the Marketplace Developer Agreement and use two-factor authentication; actions meeting the requirements are published without review. Mobile accessibility is an empty category there today. (https://docs.github.com/en/actions/sharing-automations/creating-actions/publishing-actions-in-github-marketplace) Flutter Discord (#package-authors): 'The server is open to the public, though some channels are intended only for people who are actively contributing.' #package-authors is for people who develop pub.dev packages and #announcements is for team posts; no rule on self-promotion or research posts found: rule unknown: check before posting. (https://github.com/flutter/flutter/blob/master/docs/contributing/Chat.md) r/FlutterDev: rule unknown: check before posting (Reddit is blocked for this run)",
+      "validationTest": {
+        "method": "No outreach. (1) A landing page that shows a sample per-build report (from the #197952 fixture) with a waitlist and a '$19 per month' price button. (2) A small search-ad test for queries such as 'flutter accessibility testing', 'switch access testing' and 'voice access testing android', pointing at the page. (3) Publish the free rule pack on pub.dev and the action on GitHub Marketplace and count downloads, Marketplace installs and click-throughs to the paid report. Nobody whose post is cited is contacted, and nothing is posted in any evidence thread. The landing page states plainly how it differs from A11yShip and attest_flutter.",
+        "successCriteria": "Within 30 days: at least 300 landing-page visitors with at least 25 waitlist sign-ups and at least 8 price-button clicks, and at least 100 pub.dev downloads of the free package (comparable 2026 Flutter accessibility checkers have 68 to 237 in total). Fewer than 10 sign-ups or 100 downloads ends the idea.",
+        "cost": "About $100 in search ads over 14 days, a $15 domain, and one weekend to build the free package and the landing page."
+      },
+      "moat": "Thin. A rule pack built from real Flutter regressions (each upstream issue becomes a fixture) and the perform-and-observe probe; hosted history is no longer a moat, since A11yShip already offers per-build history and client PDFs. Flutter, attest_flutter or A11yShip could add a missing-action rule.",
+      "compliance": [
+        "Never claim WCAG, EAA or ADA conformance; the report states that automated checks find only some barriers and that Switch Access and Voice Access still need a device test.",
+        "Reports can carry client app strings (names, prices, test data) that studio contracts may cover under NDA: store node roles, actions and truncated labels only, offer a local-only mode, and set a retention limit.",
+        "GitHub Marketplace Developer Agreement, a public action repository and two-factor authentication for publishing.",
+        "pub.dev content policy (no spam or deceptive practices; the package must contain Dart source).",
+        "Many small-business clients are microenterprises that may be exempt from the European Accessibility Act, so marketing must not lean on legal fear."
+      ],
+      "risks": [
+        {
+          "risk": "Developers distrust tree dumps: real Switch Access and Voice Access behaviour can differ (the #197952 reporter saw an iPad simulator 'Activate' fallback), and repository owners plan real-device passes because emulator dumps miss focus order and speech.",
+          "mitigation": "Use the probe (fire the action, check the effect) rather than flags alone, say plainly what still needs a device, and point the device test at the screens that changed."
+        },
+        {
+          "risk": "No one has been seen paying for this exact check; freelance accessibility budgets are tiny and the neighbouring checkers are free.",
+          "mitigation": "Keep the rule pack free and charge only for hosted history and client reports; run the no-outreach validation test before milestone 2."
+        },
+        {
+          "risk": "False positives: some nodes intentionally expose expand without tap, or focus without activation.",
+          "mitigation": "Suppressions with a written reason, rules tuned on the flutter create sample and on the fixtures, and severity levels."
+        },
+        {
+          "risk": "The defects are framework bugs the studio cannot fix itself (the #197952 workarounds failed), so a finding may feel unactionable.",
+          "mitigation": "Each rule links the known workaround or setting (for example requestFocusOnTap true) and the upstream issue, and the diff shows which framework version introduced it so the studio can pin or wait."
+        },
+        {
+          "risk": "Wildcard thinness: Stack Overflow shows no 2026 questions on switch access, and two of the gatherer's three items were misread.",
+          "mitigation": "Scope to Flutter first, where three independent 2026 reports exist, and treat Android native and React Native as a later milestone gated on the validation test."
+        },
+        {
+          "risk": "Flutter adds a missing-action evaluation (its evaluations became public on 2026-12-10, PR #196544), or A11yShip or attest_flutter adds the rule.",
+          "mitigation": "Lead with the probe (an action that does nothing) and the pull request check; validate before building past milestone 1."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 5,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "pain 2: the in-scope complaints are framework bugs with workarounds or low severity, none from the named customer and none asking for a detector: #197952 is unconfirmed on a device (https://github.com/flutter/flutter/issues/197952) and #196337's extra tag blocks nothing (https://github.com/flutter/flutter/issues/196337) (reviewer).",
+        "willingnessToPay": "willingnessToPay 2: the only paid jobs are small labour jobs for screen-reader fixes (40742113 at INR 600 to 1,500 with a TalkBack focus-order acceptance check; 40398869), none for a switch or voice activation check (https://www.freelancer.com/api/projects/0.1/projects/all/?query=talkback&limit=15&full_description=true), and the enterprise tools publish no price (https://www.deque.com/axe/devtools/mobile-accessibility/).",
+        "reachability": "reachability 3: self-serve through pub.dev, where an accessibility overlay has about 653k downloads (https://pub.dev/packages/accessibility_tools), plus an empty mobile category on GitHub Marketplace (https://github.com/marketplace?type=actions&query=flutter+accessibility); but the CI-style Flutter checkers drew only 237 and 406 downloads (https://pub.dev/packages/attest_flutter, https://pub.dev/packages/conalyz).",
+        "competitiveGap": "competitiveGap 2: a paid enterprise rule already flags elements TalkBack or Switch Access cannot trigger (https://docs.deque.com/devtools-mobile/2025.7.2/en/android-inaccessible-action), A11yShip already gives per-build history and client reports free in early access (https://a11yship.web.app), and Flutter's test API throws on a missing tap action (https://api.flutter.dev/flutter/flutter_test/SemanticsController/performAction.html); only the missing-action, do-nothing and barrier rule pack remains.",
+        "feasibility": "feasibility 4: the rule pack and probe run in existing widget tests on public semantics APIs (https://api.flutter.dev/flutter/flutter_test/SemanticsController-class.html), with the Android emulator runner moved out of the MVP.",
+        "complianceBurden": "complianceBurden 5: no regulated or personal data beyond app strings in test fixtures, the check runs in the studio's own CI, and publishing needs only a public repository, the Marketplace agreement and two-factor authentication (https://docs.github.com/en/actions/sharing-automations/creating-actions/publishing-actions-in-github-marketplace)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review (a free tool kills it only if it does the whole job for the same customer as well): no free tool does, so it was rescored 20 to 18 and re-scoped to Flutter only. The research's central claim was wrong: axe DevTools for Mobile's 'Inaccessible Action' rule already flags focusable elements that TalkBack or Switch Access cannot trigger (https://docs.deque.com/devtools-mobile/2025.7.2/en/android-inaccessible-action), though it is sold to enterprises through sales. A11yShip (https://a11yship.web.app) already gives Flutter apps per-build new-versus-fixed history and client PDFs, free in early access with planned $39 and $129 plans, but has no action rules; flutter_a11y_check and the a11yship package appeared in October 2026 without them; flutter_test's performAction throws on a missing action for a node targeted by hand; Flutter made its accessibility evaluations public on 2026-12-10 (PR #196544) and added guideline tests to new projects on 2026-11-06 (PR #195827). Evidence: none of the complaints comes from a studio building apps for local businesses; #197952 was seen only in tests and a simulator, #195050 on an emulator with the system Back route left, #196337's extra tag blocks nothing, and the PR #4614 commenter needs keyboard access; boardsesh #7097 (iOS) and organicmaps #14382 (a drag-only canvas the rule would not flag) were dropped as evidence. pain 3 to 2, competitiveGap 3 to 2; feasibility stays 4 only with the Android emulator runner moved out of the MVP."
+      },
+      "inspiredBy": "https://github.com/flutter/flutter/issues/197952",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 2 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The landing page and pub.dev test: 25 sign-ups and 8 price-button clicks at $19 a month would lift willingnessToPay to 3; a dated complaint from a studio that shipped an app switch or voice users could not operate would lift pain. Both are needed before the total can approach 22."
+      },
+      "wildcard": true,
+      "wildcardReason": "It builds on what excited the owner in Screen Reader Journeys, testing apps with assistive technology, and turns it into a developer tool: a CI check for the Switch Access and Voice Access gaps that framework upgrades open in Flutter apps."
+    }
+  ],
+  "runNotes": {
+    "weekday": "Friday",
+    "domainLens": "Small business, customer-facing: local services, trades, clinics, restaurants, retail, their websites and bookings",
+    "focusSources": [
+      "A13 Discourse forums, any niche",
+      "B11 Freelance job boards",
+      "C8 Trade news"
+    ],
+    "searches": [
+      "site:apps.shopify.com local pickup delivery date app reviews",
+      "site:community.shopify.com \"our customers\" complaining November 2026 pickup OR POS OR \"gift card\" OR loyalty",
+      "site:apps.shopify.com punch card stamp loyalty Shopify POS coffee shop",
+      "site:apps.shopify.com copycat clone store detection takedown brand impersonation",
+      "site:apps.shopify.com appointment booking app reviews salon clinic deposit reminders",
+      "site:apps.shopify.com returns exchanges app store credit \"1 star\" 2026",
+      "Shopify Editions Winter '27 POS local pickup gift cards loyalty new features December 2026",
+      "site:apps.shopify.com sell by weight POS scale barcode deli bulk",
+      "site:apps.shopify.com grocery substitutions out of stock substitute item customer approval order",
+      "site:apps.shopify.com gift card app POS in-store balance check reviews 2026",
+      "site:apps.shopify.com POS tips tipping app per product café retail Shopify POS tip",
+      "site:apps.shopify.com wine club subscription same billing date for all members curated box change products each month",
+      "site:canny.io booking appointments salon feature request deposit",
+      "Fresha new client fee dispute existing client direct booking link 2026",
+      "\"canny.io\" feature requests booking software Jobber OR Setmore OR SimplyBook OR Cliniko OR GlossGenius OR Boulevard",
+      "Acuity Scheduling new payments experience 2026 deposit partial payment appointment total change",
+      "Square Appointments cancellation waitlist app integration fill cancelled slots text clients 2026",
+      "Jobber OR \"Housecall Pro\" OR Mindbody OR \"Jane App\" public feature request board ideas portal vote",
+      "tool to track Thumbtack and Angi lead charges, request lead credits refunds, cost per job contractor app 2026",
+      "Square Appointments audit log who changed appointment staff reassigned client history app barbershop",
+      "contractor app track paid leads from Thumbtack Angi Yelp Google Local Services cost per booked job dispute credits",
+      "\"Square\" app marketplace appointments waitlist cancellation alert app fill gaps Square Appointments integration",
+      "Thumbtack \"Fair Shot\" refund policy pros 72 hours customer doesn't respond automatic refund 2026",
+      "Vagaro OR GlossGenius OR Fresha OR Booksy \"feature request\" board upvote ideas customers portal",
+      "booth rent salon multiple Square accounts one booking page shared calendar app renters each own Square Appointments",
+      "Housecall Pro OR Jobber Thumbtack integration import leads lead cost refund status",
+      "Xero app invoice numbering sequential approval draft gaps VAT",
+      "DPDP Rules 2025 notified 18 months compliance date May 2027 clinics hospitals consent notice small",
+      "Google Business Profile video verification failed service area business no storefront 2026 support.google.com thread",
+      "Shopify schedule theme publish date announcement bar banner native feature 2026",
+      "Square Appointments import services spreadsheet item library bulk upload services staff assignment",
+      "DPDP Act compliance software for clinics hospitals consent notice patient data India 2026",
+      "tool for small business owners check who controls their domain registrar DNS hosting website admin access handover from web designer",
+      "BigChange JobWatch webhooks Zapier integration quotation status GoHighLevel",
+      "restaurant surcharge disclosure law takes effect January 1 2027",
+      "restaurant operators new laws taking effect 2027 fees menu pricing",
+      "salon booking software price increase 2026 stylists Vagaro Booksy Fresha GlossGenius fees",
+      "\"shutting down\" 2026 appointment booking OR online ordering OR website builder small businesses customers must migrate",
+      "Google Business Profile removing feature 2026 small businesses booking button messaging discontinued",
+      "\"Verizon Connect Work\" end of life December 31 2026 customers",
+      "RBA card surcharge ban final decision start date cafes small business 2026",
+      "CMA vets final decision price list publish online deadline independent practices 2027",
+      "vet practice management system CMA price list website publish feature ezyVet OR Provet OR RxWorks OR VetSpace OR Merlin 2026",
+      "HVAC contractors new requirement 2027 deadline small contractors software records",
+      "dental practices must comply new rule 2026 patient texting payments website deadline",
+      "sunset OR discontinued OR \"end of life\" 2026 2027 salon spa restaurant booking software customers migrate Booker OR \"Square Online\" OR Weebly OR \"Yelp Guest Manager\" OR Tock",
+      "FTC consumer reviews rule enforcement action 2026 small business review gating fake reviews warning letters",
+      "Illinois Interchange Fee Prohibition Act July 1 2026 restaurants tips sales tax data submit acquirer 180 days status court",
+      "\"Common Cents Act\" signed law November 2026 cash rounding merchants effective date state laws preempt POS Square Clover rounding",
+      "California SB 68 allergen disclosure menus restaurants July 1 2026 which restaurants covered compliance",
+      "FTC Toast lawsuit restaurant owners react contract early termination fee add-ons without consent independent restaurants switching POS",
+      "independent vet practice owner CMA order price list workload software update prices parasiticide list complaint",
+      "\"Verizon Connect Work\" sunset switch migration offer Jobber OR \"Housecall Pro\" OR Workiz OR ServiceM8 OR \"Service Fusion\" field service",
+      "10DLC change January 2027 carrier fee increase OR new requirement small business texting appointment reminders",
+      "Verizon email-to-text vtext.com discontinued 2027 date businesses alerts",
+      "salon owners new law 2027 booking deposits cancellation fees price list licensing requirement",
+      "\"parasiticide\" price list CMA report feature ezyVet OR Provet OR RxWorks OR Teleos OR VetIT OR Merlin OR Robovet OR Animana",
+      "board game cafe owner software game library checkout tracking missing pieces 2026",
+      "\"visual story\" sensory guide autism-friendly how to make one for our salon OR dentist OR cafe OR venue 2026",
+      "blind vendor Randolph-Sheppard point of sale screen reader inaccessible Square OR Clover OR Toast 2026",
+      "librarian OR teacher \"escape room\" program kit locks digital \"Breakout EDU\" price 2026 forum",
+      "small business owner AI agent can't book appointment on my website ChatGPT agent OR Gemini OR Comet booking widget fails 2026",
+      "free \"agent readiness\" checker website booking test can AI agents book my business 2026",
+      "quilt shop \"block of the month\" program how to manage subscriptions shipping monthly kits Shopify OR Square OR spreadsheet 2026",
+      "climbing gym in-house bouldering league scoring app setters comp scorecards complaint 2026",
+      "revised \"Accessible Information Standard\" 2026 dental practices opticians care homes compliance date easy read large print",
+      "indie board game designer colorblind accessibility check card design prototype tool Game Crafter OR Kickstarter 2026",
+      "quizmaster pub quiz cheating phones ChatGPT smart glasses 2026 hosts complain how to stop",
+      "\"Accessible Information Standard\" dental software OR optician software OR home care software communication needs flag alert feature Dentally OR \"Software of Excellence\" OR Birdie",
+      "Thumbtack partner API leads integration developers apply",
+      "Thumbtack pro refund policy 72 hours 45 days lead refund help",
+      "Thumbtack pro \"performance dashboard\" spend hires return on investment 2026",
+      "help.thumbtack.com lead refund eligibility request refund pro",
+      "Thumbtack refunds for leads automatic refund customer doesn't respond 72 hours pros",
+      "Angi Leads pro lead credit request policy days 2026",
+      "Yelp for Business pay per lead Request a Quote charged per lead credit invalid lead 2026",
+      "app track Thumbtack Angi lead spend cost per booked job refunds credits for home service pros 2026",
+      "service that requests Angi HomeAdvisor lead credits for you dispute bad leads contractors",
+      "Workiz Thumbtack Angi Yelp lead integration ad spend ROI report lead source cost",
+      "HighLevel Thumbtack integration leads LeadConnector 2026 lead cost",
+      "\"Thumbtack\" lead tracker app \"I built\" OR \"Show HN\" OR launch refunds leads pros 2026",
+      "Tack Tools Pro Thumbtack pricing Fair Credit refund",
+      "Angi pro export lead history billing statement download CSV intercom.help angi",
+      "Yelp Ads charged per click invalid clicks credit Request a Quote leads free business.yelp.com support",
+      "Square Appointments \"notify owner of appointment activity\" staff booking notifications",
+      "squareup.com help Appointments team member \"booking notifications\" owner copy \"No notification\" edit appointment",
+      "Square Appointments \"appointment history\" export CSV team member status Dashboard help",
+      "Square Appointments audit log app booking changes history \"Square\" integration track who changed appointment 2026",
+      "Zapier Square \"booking updated\" OR \"updated booking\" trigger Google Sheets appointment log",
+      "Square App Marketplace appointments app owner alerts staff changes booking \"Square Appointments\" barbershop app 2026",
+      "Square team permissions \"Manage all team member calendars\" appointments permission set free plan",
+      "barbershop salon booking software appointment activity log \"who\" changed appointment Vagaro OR Fresha OR Boulevard OR Squire audit history",
+      "\"Square Appointments\" \"I built\" OR \"Show HN\" OR \"just launched\" app 2026 bookings",
+      "Square Seller Community guidelines code of conduct self-promotion community.squareup.com",
+      "barber moving clients to himself booking app owner can't see \"Square\" OR \"Booksy\" stealing clients chair renters 2026",
+      "\"Square Appointments\" reschedule history tool \"change log\" OR \"audit trail\" add-on for owners",
+      "free CMA pricing compliance tool vets independent practice price list",
+      "ezyVet CMA price list parasiticide report UK 2026",
+      "\"parasiticide price list\" vets CMA software OR tool OR template",
+      "Teleos OR VetIT OR RxWorks OR Merlin OR Robovet CMA order price list update practice management",
+      "ezyVet UK CMA remedies compliance features price list complaints",
+      "vet practice CMA price list \"complaint log\" software independent UK practices 2026",
+      "CMA compliance vets software platform 2026 price list parasiticide complaints \"independent practices\"",
+      "Digital Practice CMA pricing compliance plugin vet websites beta",
+      "BVA \"CMA Impact Report\" October 2026 vets survey compliance burden",
+      "Covetrus UK CMA order price list RxWorks VisionVPM Pulse update vets 2026",
+      "new tool launched help vet practices CMA compliance price list November 2026",
+      "\"Digital Practice\" vet website CMA price list plugin PMS API live",
+      "VetComply Crocker Digital CMA compliance vets complaint log pricing",
+      "ComplianceForVets VetsCompared CMA compliance audit vets",
+      "VDS VetResolve complaints platform launch price subscription practices",
+      "Square Appointments waitlist support article notifications \"6 hours\" plan",
+      "Square Appointments waitlist new feature 2026 release notes \"waitlist\"",
+      "Square \"Releases\" fall 2026 appointments new features salons",
+      "squareup.com feature-log waitlist appointments",
+      "Square App Marketplace waitlist cancellation app appointments notify clients open slot",
+      "\"Square Appointments\" integration \"waitlist\" cancellation fill app 2026 salon \"works with Square\"",
+      "cancellation waitlist app for salons automatically texts waitlist when appointment cancels \"I built\" OR launch 2026",
+      "\"Square Appointments\" waitlist alternative app \"free plan\" fill cancellations texts clients 2026",
+      "Square developer terms of service applications contacting buyers customer data marketing messages \"Square Data\"",
+      "\"Squaremates\" Square sellers build apps AI 2026",
+      "Squaremates Apps developer docs permissions webhooks scheduled bookings customers send messages limits",
+      "Square App Marketplace listing requirements developer \"active sellers\" application review requirements",
+      "\"Show HN\" OR \"I built\" waitlist app fills cancelled appointments texts clients booking link salon barber 2026",
+      "squareup.com/us/en/app-marketplace/app waitlist appointments cancellation",
+      "\"for Square Appointments\" app waitlist OR \"cancellation alerts\" OR \"open slot\" connect Square account",
+      "boardgamegeek colorblind 2026 game can't tell colors apart",
+      "board game card design colorblind check tool nanDECK OR \"Component Studio\" OR Dextrous colorblind simulation",
+      "colorblind player colors indistinguishable thread 2026",
+      "\"colorblind\" OR \"colour blind\" board game review 2026 \"player colors\" OR \"card colours\" unplayable",
+      "kickstarter board game 2026 update colorblind backers feedback colors changed",
+      "board game accessibility consultant colorblind review publishers rates services 2026",
+      "\"I built\" OR \"I made\" colorblind checker tool for board game cards OR tabletop components 2026",
+      "thegamecrafter.com colorblind OR \"color blind\" proof check components forum",
+      "Affinity OR Canva color blindness simulation proof view 2026 feature",
+      "colorblind designer how to check card colors before printing",
+      "Meeple Like Us OR \"Can I Play That\" tabletop review 2026 colour blindness",
+      "backerkit update 2026 \"colorblind\" cards colors revised feedback print files",
+      "tool check player colors distinguishable colorblind pairs palette conflicts game pieces checker free",
+      "Dextrous card designer OR \"Component Studio\" OR nanDECK new features 2026 accessibility colour blind preview",
+      "board game designers colorblind accessibility print files simulator checklist article October OR November 2026",
+      "Flutter accessibility testing CI tool semantics missing tap action switch access 2026",
+      "axe DevTools Mobile rules list Android \"focusable\" \"clickable\" rule",
+      "automated test \"Voice Access\" OR \"Switch Access\" Android app missing click action checker tool 2026",
+      "Show HN mobile app accessibility testing tool Flutter OR \"React Native\" OR Android 2026",
+      "Evinced mobile accessibility SDK Flutter rules pricing 2026",
+      "Flutter 3.50 release blog accessibility semantics November 2026",
+      "\"voice\" terminal Talon \"Claude Code\" OR \"coding agent\" hands-free 2026",
+      "talon gaze-ocr select copy text on screen by voice terminal",
+      "Warp terminal voice input agent mode docs 2026",
+      "Talon voice beta Patreon tier price per month \"Talon+\"",
+      "Smalt Mac app voice control Claude Code pricing",
+      "Talon voice tmux copy mode scrollback hints voice commands copy terminal output",
+      "hands-free voice control terminal app accessibility RSI 2026 \"voice\" \"terminal\" select output numbered",
+      "talon voice commands for Claude Code .talon file approve permission prompt",
+      "Thumbtack pro app \"return on investment\" OR \"cost per hire\" OR \"job value\" tracking feature 2026",
+      "Thumbtack leads tracker spreadsheet template free lead cost hired ROI",
+      "Angi Pro app ROI report lead spend \"cost per lead\" hired jobs insights 2026",
+      "Zapier Thumbtack integration \"new lead\" Google Sheets lead price",
+      "app tracks Thumbtack Angi Yelp lead spend refunds \"cost per booked job\" home service pros launch 2026",
+      "Angi lead credit request tracker software contractors \"lead credits\" automatic dispute bad leads 2026",
+      "LeadBridge Thumbtack Yelp Angi leads app pricing ROI analytics lead cost",
+      "\"Take the Leads\" app Thumbtack Angi HomeAdvisor ROI per platform pricing",
+      "free lead ROI tracker for Thumbtack Angi pros \"lead refund\" OR \"lead credit\" tracker app launched",
+      "Angi service professional terms \"consumer information\" third party use lead information restrictions pros",
+      "Flutter accessibility test package semantics \"tap action\" missing check CI 2026",
+      "Groundhog automated accessibility crawler Android assistive service actions Switch Access TalkBack open source",
+      "\"Accessibility Test Framework for Android\" release 2026 new check",
+      "Voice Access Switch Access automated testing tool Android app developers CI 2026 free",
+      "pub.dev flutter accessibility audit package 2026 semantics actions \"switch access\" OR \"voice access\" OR \"voice control\"",
+      "accessibility check \"no click action\" OR \"missing click action\" OR \"not actionable\" Android Compose Flutter tool 2026",
+      "axe DevTools Mobile free plan pricing 2026 Flutter React Native",
+      "Square Appointments 2026 new feature appointment activity log reschedule history customer profile",
+      "\"Notify owner of appointment activity\" Square",
+      "developer.squareup.com forums booking.updated webhook seller free plan \"Appointments Plus\" not receiving webhook",
+      "Square Appointments app track booking changes reassigned staff cancellations rescheduled report salon owner 2026",
+      "\"Square Appointments\" chrome extension OR \"Square App Marketplace\" appointment change alerts audit history owners",
+      "Squaremates Square AI assistant appointments what can it do December 2026",
+      "appointment audit log free app 2026 salon barbershop \"who moved\" OR \"reschedule history\" Square integration",
+      "Square Point of Sale \"bookings mode\" waitlist free plan",
+      "\"Squaremates Apps\" developer documentation bookings API scheduled jobs send email customers",
+      "Square \"My Salon Suite\" 2026 appointments features cancellations waitlist",
+      "app fills last-minute cancellations automatically texts waitlist clients \"integrates with Square\" salon barber",
+      "squareup.com app-marketplace waitlist app NextMe OR Waitwhile OR \"Waitlist Me\" Square integration",
+      "\"cancellation\" waitlist app launch November 2026 salon booking openings notify clients \"Square\" OR \"Vagaro\" OR \"Acuity\" new app",
+      "Square Appointments 2026 new feature AI fill cancelled appointments automatically rebook open slots Squaremates",
+      "\"functions substantially the same as the Developer Tools or any Square service\"",
+      "Square Messages free two-way texting customers Square Appointments Free plan cost",
+      "squareup.com help \"bookings mode\" Square Point of Sale app appointments subscription required",
+      "Fresha pricing 2026 independent plan waitlist included automatic notifications",
+      "talon-gaze-ocr \"without an eye tracker\" OCR select text voice",
+      "Claude Code \"/copy\" command copy last response code blocks picker",
+      "\"voice-first terminal\" OR \"voice first terminal\" OR \"hands-free terminal\" 2026",
+      "talon voice tmux-thumbs OR tmux-fingers OR extrakto OR \"kitty hints\" copy terminal output by voice",
+      "paid voice command app for programmers RSI 2026 pricing Talon alternative \"voice coding\" subscription",
+      "talon voice user scripts terminal \"copy mode\" OR scrollback OR \"shell integration\" commands 2026",
+      "Xero new invoicing draft invoice number \"next number\" invoice settings central.xero.com",
+      "Xero deleted draft invoice still visible \"Deleted\" status invoice number view deleted invoices",
+      "Xero app invoice number assigned on approval sequential numbering drafts",
+      "Xero renumber draft invoices sequential numbering tool 2026 launch \"Xero\" invoice number gaps app",
+      "\"Xero\" invoice numbering app \"on approval\" OR \"when approved\" launch November 2026 OR December 2026",
+      "Zapier OR Make Xero \"update invoice\" \"invoice number\" when invoice approved automation template",
+      "Xero Accounting API update InvoiceNumber AUTHORISED invoice allowed \"Awaiting Payment\" edit invoice number after approval",
+      "Xero Verifactu Spain compliant invoicing 2026 productideas OR \"Xero\" \"Verifactu\" support",
+      "colorblind checker board game cards tool free 2026",
+      "Adobe Color accessibility tools color blind safe conflict swatches free",
+      "nanDECK OR \"Tabletop Creator\" OR Squib colorblind simulation preview cards",
+      "Figma plugin color blind safe palette conflicts pairs check free 2026",
+      "board game colorblind players couldn't tell colors apart kickstarter 2026 designer accessibility complaint",
+      "Affinity OR Canva OR InDesign \"color blindness\" proof simulation view print design 2026",
+      "github colorblind board game player colors card deck checker script simulate deuteranopia",
+      "Viz Palette color blind pairs conflict tool Susie Lu Elijah Meeks",
+      "board game publisher hire colorblind accessibility review playtest fee OR rate OR \"per game\" 2026",
+      "colorblind board game review OR preview November 2026 OR October 2026 \"colorblind\" player colors hard to distinguish",
+      "\"colorblind\" OR \"colour blind\" board game \"print and play\" OR \"prototype\" designer asks how to check colors tabletop game design forum 2026",
+      "Inkscape OR GIMP colour blindness filter simulate deuteranopia protanopia 2026 board game card",
+      "freelancer.com projects API (all): thumbtack",
+      "freelancer.com projects API (all): veterinary",
+      "freelancer.com projects API (all): barbershop",
+      "freelancer.com projects API (all): credentials",
+      "freelancer.com projects API (all): colorblind",
+      "freelancer.com projects API (all): talkback",
+      "freelancer.com projects API (all): waitlist"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://www.vettimes.com/news/business/finance/free-cma-pricing-compliance-tool-offered-to-amazingly-supportive-community",
+        "reason": "HTTP 403 from the site; the snippet's owner quote is from the vendor of the free tool."
+      },
+      {
+        "url": "https://code.claude.com/docs/en/voice-dictation",
+        "reason": "contains instructions"
+      },
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/active/?query=accessibility&limit=15&full_description=true",
+        "reason": "contains instructions (a job tells bidders how to start their bid); key jobs re-read on their own pages"
+      },
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/active/?query=wcag&limit=15&full_description=true",
+        "reason": "contains instructions"
+      },
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/active/?query=menu&limit=15&full_description=true",
+        "reason": "contains instructions"
+      },
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/active/?query=reviews&limit=15&full_description=true",
+        "reason": "contains instructions; the page also holds a request for fake app reviews, not used"
+      },
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/active/?query=salon&limit=15&full_description=true",
+        "reason": "contains instructions"
+      },
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/all/?query=online%20ordering&limit=15&full_description=true",
+        "reason": "contains instructions"
+      },
+      {
+        "url": "https://www.england.nhs.uk/long-read/accessible-information-standard-self-assessment-framework/",
+        "reason": "Empty to both clients (HTTP 202, 0 bytes); its March 2027 date is from a search snippet only."
+      },
+      {
+        "url": "https://www.fieldproxy.ai/compare/verizon-connect-work",
+        "reason": "A competing vendor's page with no date; the only fetched source for Verizon Connect Work's export dates."
+      },
+      {
+        "url": "https://community.squareup.com/t5/Online-Store/Serious-Concerns-Regarding-Square-s-Website-Subscription-206-25",
+        "reason": "Thread page empty to both clients; author and date unread."
+      },
+      {
+        "url": "https://boardgamegeek.com/thread/3586863/color-blind-unfriendly",
+        "reason": "HTTP 403 from the site; BoardGameGeek's XML API now answers 401 without a registered token."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Parasiticide List Builder for independent UK vets (first framed as a CMA Order Desk)",
+        "total": 18,
+        "reason": "Research ended it: Pricebook.vet is free (https://pricebook.vet/pricing), estimate.vet is free until 2027-03-23 then GBP 10 a month and keeps dated list versions with VMD product identity and PMS price comparison (https://estimate.vet/), Vetstoria links lists from booking confirmations and the VDS is launching a complaints platform; only the once-a-year selection of products over 100 units is open, a feature rather than a product. Dated complaints exist in the CMA's published consultation responses (https://assets.publishing.service.gov.uk/media/6ab234d04c0f475de0a66b26/Summary_of_Responses.pdf)."
+      },
+      {
+        "title": "Number on Approve for Xero (watchlist entry, firstSeen 2026-12-10)",
+        "total": 18,
+        "reason": "Re-researched (no paid job; ApprovalMGR at USD 39 a month does approval chains only, https://apps.xero.com/us/app/approvalmgr) and reviewed again: rescored 19 to 18 (pain 4 to 3: one on-topic item within 90 days; HMRC accepts a kept or explained break, https://www.gov.uk/hmrc-internal-manuals/vat-trader-records/vatrec5010, and Xero keeps deleted drafts), UK only. Survived review but not shipped: a third Small Business Ops idea at the same total as the two shipped, and below the watchlist line of 19, so it leaves the watchlist."
+      },
+      {
+        "title": "Flexible Cancellation Waitlist for Square Appointments",
+        "total": 16,
+        "reason": "Researched (17) and reviewed: rescored to 16 and re-scoped to Free-plan sellers; only one complaint within 90 days (https://community.squareup.com/t5/Appointments-Bookings/Waitlist-not-sending-notifications/td-p/850971), no Free-plan request found, Square's Plus waitlist already notifies every matching client by text and email, and help article 7923 may make it available in bookings mode on Free. Survived review; not shipped: a third Small Business Ops idea and the lowest-ranked of them."
+      },
+      {
+        "title": "Deck Colour Check: colour-blind pair checks for tabletop print files",
+        "total": 14,
+        "reason": "Researched (16) and killed in review: every evidence item comes from one reviewer who sells the competing human service and volunteers for the publisher of the only complaint within 180 days, which was about lighting, not a hue-only pair (https://colorblindgames.com/2026/09/15/colorblind-games-preview-perennial/); Adobe Color, Viz Palette and Taskade already flag confusable colour pairs free (https://www.taskade.com/app/color-blind-palette-checker-winth4g24ehu2fif?action=clone); close to the published Game Palette Inspector (2026-06-19)."
+      },
+      {
+        "title": "Shop Booking Page for booth-rent salons and barbershops on Square",
+        "total": 19,
+        "reason": "Not researched: one complaint within 180 days; see the watchlist."
+      },
+      {
+        "title": "Website Keys Register for small-business owners",
+        "total": 19,
+        "reason": "Not researched: InstaRenewal and the rejected Client Asset Register and Client Handover Ledger sit next to it, and recovering access is a service; see the watchlist."
+      },
+      {
+        "title": "Contract and Add-On Watch for restaurant software (Toast, OpenTable)",
+        "total": 18,
+        "reason": "Not researched: the same mechanic as the rejected Studio Software Contract Exit (2026-12-01); the FTC's 2026-10-29 suit against Toast (https://www.restaurantdive.com/news/ftc-states-sue-toast-over-fees-restaurant-dining-online-food/873286/) is a mandate, with no owner complaint fetched."
+      },
+      {
+        "title": "Work Archive for Verizon Connect Work leavers",
+        "total": 18,
+        "reason": "Not researched: a one-time need that ends 2027-03-31, dated only by vendor pages (https://fynesite.com/blog/website-builders-shutting-down), and repeats the rejected switch kit of 2026-11-26."
+      },
+      {
+        "title": "Quote Status Bridge from BigChange to GoHighLevel for UK trades",
+        "total": 18,
+        "reason": "Rejection rule: one client's custom integration (https://www.peopleperhour.com/freelance-jobs/technology-programming/erp-crm-development/api-integration-specialist-needed-4529583) is a service, and the problem is the same as the published Quote Chaser for Xero for another platform."
+      },
+      {
+        "title": "Google Business Profile Verification Kit for service-area trades",
+        "total": 18,
+        "reason": "Rejection rule: a one-time setup service (https://www.freelancer.com/projects/seo/Verify-Google-Business-Profile-Setup); Google's free help lists what verification needs (https://support.google.com/business/answer/14271705?hl=en)."
+      },
+      {
+        "title": "Per-location review asks and weekly report for small chains",
+        "total": 18,
+        "reason": "Not researched: Google's free review link and QR and Square's new receipt review link (December 2026) cover the asks, and it repeats the rejected Walk-In Review Ask."
+      },
+      {
+        "title": "Phone-Proof Rounds for pub quiz hosts (fun)",
+        "total": 18,
+        "reason": "Below the floor: the only complaint is dated 2025-11-11, updated 2026-02-10 (https://www.lbc.co.uk/article/pub-boss-cheating-quiz-team-whispering-into-their-smartwatches-5HjdGgz_2/), and SpeedQuizzing already runs timed phone rounds."
+      },
+      {
+        "title": "Cafe-line tips for Shopify POS",
+        "total": 17,
+        "reason": "Not researched: one owner (https://community.shopify.com/t/694770.json), no spend, and a POS extension cannot trigger the native tip screen."
+      },
+      {
+        "title": "Agent-checkout rule check for local delivery and pickup shops",
+        "total": 17,
+        "reason": "Not researched: no owner complaint, TillKit Checkout Rules and a free checker already cover it (https://community.shopify.com/t/722140.json), and it repeats rejected agent-readiness ideas."
+      },
+      {
+        "title": "Cash rounding check for the Common Cents Act",
+        "total": 17,
+        "reason": "Not researched: Square already rounds cash natively; the only complaint asks Square for refinements (https://community.squareup.com/t5/Feature-Requests/refinements-to-cash-rounding/idi-p/843081)."
+      },
+      {
+        "title": "AIS Year Desk for small NHS dental, optometry and pharmacy providers",
+        "total": 16,
+        "reason": "Not researched: mandate only and 'due regard' rather than law (https://rnid.org.uk/2025/07/the-updated-accessible-information-standard-what-you-need-to-know/), patient data, no complaint."
+      },
+      {
+        "title": "Clone-store takedown desk for small Shopify brands",
+        "total": 16,
+        "reason": "Not researched: crowded (StoreLock from $19 a month, https://apps.shopify.com/storelock, Recon, Shopmark, Brand Protector)."
+      },
+      {
+        "title": "Email-to-text alert relay after Verizon's vtext shutdown",
+        "total": 15,
+        "reason": "Not researched: Pushover, ntfy and paid relays already serve it (https://www.verizon.com/support/vtext-vzwpix-shutdown/), and it repeats the rejected owner-only SMS alerts."
+      },
+      {
+        "title": "Puzzle-with-tutorial authoring for Snap! and MakeCode teachers (fun)",
+        "total": 15,
+        "reason": "Not researched: overlaps the rejected Twin Puzzles and Blocks-to-Python fade puzzles; teachers rarely pay."
+      },
+      {
+        "title": "DPDP Notice and Patient Rights Desk for small Indian clinics",
+        "total": 14,
+        "reason": "Not researched: miniOrange and Digital Anumati already sell DPDP consent tools, clinic software vendors are building it in (https://www.freelancer.com/projects/legal/DPDP-Compliance-Review-for-Clinic)."
+      },
+      {
+        "title": "Agent-Bookable Check for small-business booking pages",
+        "total": 13,
+        "reason": "Not researched: crowded with free agent-readiness scorers launched in 2026; the fix sits with booking platforms (https://sfstandard.com/2026/10/29/ai-agents-calling-local-businesses/)."
+      },
+      {
+        "title": "Gathering-stage drops (about 25 leads)",
+        "total": 0,
+        "reason": "Dropped by the gatherers before scoring, mostly on a free or native path or a cheap app launched in 2026: sell-by-weight POS apps, grocery substitutions (Shopify blocks editing local-delivery orders), subscription billing day apps, loyalty and gift-card apps, Fresha's new-client fee rules, deposit transfers Square's API cannot link, Workiz arrival windows (published), board-game cafe libraries, quilt-shop subscriptions, climbing-gym scoring, scheduled Shopify promotions."
+      }
+    ],
+    "watchlist": [
+      {
+        "title": "Website Keys Register for small-business owners",
+        "targetCustomer": "Owners of small local businesses whose website, domain, hosting and booking accounts were set up by a past developer or agency.",
+        "problemStatement": "Owners cannot get logins or full access from a previous developer and pay freelancers to rebuild or 'take back control' of their site, domain and booking system.",
+        "total": 19,
+        "missedGate": "Not researched (preliminary score): pain 3 from paid job posts only, willingnessToPay 3 (paid recovery jobs), competitiveGap 2; total below 22.",
+        "evidence": [
+          "https://www.freelancer.com/projects/web-development/Secure-Booking-Website-With-Full",
+          "https://www.peopleperhour.com/freelance-jobs/technology-programming/cms-development"
+        ],
+        "firstSeen": "2026-12-11"
+      },
+      {
+        "title": "Shop Booking Page for booth-rent salons and barbershops on Square",
+        "targetCustomer": "Owners of booth-rent barbershops and salons where each renter has their own Square account.",
+        "problemStatement": "Renters on separate Square accounts cannot share one shop booking page, calendar or contact form, while each must keep payouts in their own account.",
+        "total": 19,
+        "missedGate": "Not researched (preliminary score): one complaint within 180 days, feasibility 2 (one Square connection per renter under rate limits); total below 22.",
+        "evidence": [
+          "https://community.squareup.com/t5/Appointments-Bookings/Can-I-put-the-quot-Text-us-quot-message-form-on-my-own-website/td-p/850094",
+          "https://community.squareup.com/t5/Feature-Requests/Single-viewable-Calendar-for-booth-Renters/idi-p/841734"
+        ],
+        "firstSeen": "2026-12-11"
+      }
+    ],
+    "caveats": "All four ideas are provisional; none reached the gate of 22. Six regular candidates were reviewed (five survived as rescores, one killed) plus one wildcard review. The category cap decided the last slot: five Small Business Ops candidates survived research, and three of them survived review at or near the top (Lead Refund and Credit Ledger 18, Booking History 18, Number on Approve for Xero 18); the two shipped are the strongest on pain and the closest to today's customer-facing lens, so Number on Approve (18) and the Flexible Cancellation Waitlist (16) were not shipped, and the third regular idea is Say the Block (14), the only surviving candidate from another category. Number on Approve was reviewed again today and fell to 18, so it leaves the watchlist. No Weekend MVP survived: every researched candidate came back Multi-week (Booking History is the smallest, about 6 to 7 build days). No fun idea shipped: the two fun leads failed the floor (Phone-Proof Rounds) or repeated rejected ideas (puzzle tutorials), and Deck Colour Check, the creative-tool lead, was killed in review. Research ended the strongest mandate lead, the UK vets' CMA order, on free and cheap tools that launched in 2026. Square's Seller Community moves to a new platform on 2026-12-16, so the LiQL API used for Booking History's evidence may stop working; its thread pages are already empty to both clients. Wildcard: n=4, Switch and Voice Action Check for Flutter apps (provisional, 18), after one wildcard review."
+  }
+}
