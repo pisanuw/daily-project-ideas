@@ -764,3 +764,7 @@
 | 2026-12-11 | Booking History for Square Appointments | Small Business Ops | Multi-week | 18 | provisional |  |
 | 2026-12-11 | Say the Block: numbered, speakable terminal scrollback for Talon users | Developer Tool | Multi-week | 14 | provisional |  |
 | 2026-12-11 | Switch and Voice Action Check for Flutter apps | Developer Tool | Multi-week | 18 | provisional, wildcard |  |
+| 2026-12-12 | SPPA Annual Return Export for Xero UK Payroll | Small Business Ops | Multi-week | 18 | provisional |  |
+| 2026-12-12 | Shop Booking Page for Booth-Rent Salons and Barbershops on Square | Small Business Ops | Multi-week | 16 | provisional |  |
+| 2026-12-12 | NSW Levy Run for Self-Managed Strata Schemes in Xero | Micro-SaaS | Multi-week | 13 | provisional |  |
+| 2026-12-12 | Scrambled-Text Check: find PDF pages that look right but read wrong | Accessibility & Compliance | Multi-week | 16 | provisional, wildcard |  |

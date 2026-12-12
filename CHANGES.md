@@ -844,4 +844,6 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 
 2026-12-11 [doc] Created ideas/2026-12-11.json (schemaVersion 3, 4 ideas): Lead Refunds (18, prov.), Booking History (18, prov.), Say the Block (14, prov.), Switch Voice Check (18, prov., wildcard)
 2026-12-12 [code] Brick by Constraint launch files: implemented.json entry (url, repo, notes, publicNotes with "Limitation:"), studio.json entry (learners, educators; Algorithms & Data Structures; make), web/media/brick-by-constraint.jpg and its thumb (from the app's docs/home-result-1280.png)
+
+2026-12-12 [doc] Created ideas/2026-12-12.json (schemaVersion 3, 4 ideas): SPPA Return (18, prov.), Booth Page (16, prov.), Levy Run (13, prov.), Scrambled Text (16, prov., wildcard)
 2026-12-12 [code] Brick by Constraint Studio image and thumb retaken from the app's new docs/home-result-1280.png, with the owner's layout (CR-4 and CR-5)
