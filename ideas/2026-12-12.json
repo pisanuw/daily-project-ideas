@@ -1,0 +1,1687 @@
+{
+  "date": "2026-12-12",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "SPPA Annual Return Export for Xero UK Payroll",
+      "slug": "sppa-annual-return-xero-payroll",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps each year's computed return, the uploaded Active Member List and the amendment history, so later NSR06 corrections can use the stored full-year totals",
+          "connected": "Reads pay runs, payslip lines and salary history from the Xero Payroll UK API over OAuth",
+          "unattended": "A monthly job after each posted pay run checks contribution tier rates, new pensionable starters and full-time/part-time changes, and emails reminders in February (Active Member List issued) and May (31 May deadline)",
+          "engine": "SPPA rule engine for full-time days, pensionable pay, employee and employer contributions, salary rate at 31 March, deviation keywords and EDM-style validation"
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "backend",
+        "scheduled",
+        "email"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Deployable vertical slice",
+          "delivers": "Sign-in, Xero Payroll UK connection, pull one tax year's posted pay runs and payslips for one employee, show one draft NSR03 row and download it",
+          "acceptance": "On a Xero UK demo organisation with an NHS pension deduction/benefit set up, the downloaded row has the NSR03 columns in SPPA formats (8-digit pensionable pay, 7-digit contributions, DDMMYYYY dates, 15-character pay reference)"
+        },
+        {
+          "n": 2,
+          "title": "Full-year engine for all members",
+          "delivers": "Full-time days (excluding 29 February), part-time FTD (weekly hours / full-time hours x days) from salary-and-wages history, mid-year starters, employer contribution at 22.5%, salary rate at 31 March, Employers Pensionable Pay flag with deviation keywords for sick and maternity pay",
+          "acceptance": "Unit tests pass on SPPA's own examples (GBP 58,859.60 -> 05885960; GBP 1,459.00 -> 0145900; GBP 59,700 -> 05970000) and on full-time, part-time, starter and sick-pay scenarios"
+        },
+        {
+          "n": 3,
+          "title": "Active Member List reconciliation",
+          "delivers": "Upload the Active Member List from EDM, match on superannuation number, date of birth and name, and list missing members (starter form needed), leavers (leaver form, no annual return), nil returns and bad pay references",
+          "acceptance": "A test list with three planted mismatches shows all three, each with the form it needs"
+        },
+        {
+          "n": 4,
+          "title": "Validation and export",
+          "delivers": "Checks EDM cannot make (employee contribution rate against the SPPA tier table, employer contributions at 22.5 percent, part-time full-time days, starters, leavers and service changes that need NSR01, NSR02 or NSR04), NSR03 CSV export that keeps leading zeros and follows SPPA's EDM template, NSR06 amendment rows giving the year's total pay for prior-year corrections, and a stored audit trail for each year",
+          "acceptance": "A file with one planted contribution-rate error is flagged with a plain-language fix; a clean file exports with the pay reference padded; an amendment carries full-year totals, not differences"
+        },
+        {
+          "n": 5,
+          "title": "Scheduled checks and reminders",
+          "delivers": "Monthly job after posted pay runs: tier-rate drift, new pensionable starters, part-time/full-time changes that need a service change form; email reminders in February and May",
+          "acceptance": "On the demo organisation, a pay run with a changed tier triggers one email listing the affected employee and the action needed"
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "A plain-language README for practice managers, mobile layout, an accessibility pass and an end-to-end walkthrough test",
+          "acceptance": "Someone new to the tool goes from connecting Xero to downloading a validated file in under 20 minutes by following the README; automated accessibility checks show no critical issues"
+        }
+      ],
+      "summary": "An add-on for Scottish GP practices on Xero UK Payroll. It reads a full year of pay runs, builds each NHS Pension Scheme member's SPPA annual return (full-time days, pensionable pay, contributions, starters and part-time staff), checks it against SPPA's Active Member List, and exports a validated NSR03 file plus NSR06 amendment rows, so practices no longer key the return by hand. The idea comes from practice staff (poster A opened the Xero idea and speaks for practice manager colleagues; posters B to F are practice staff) who say the missing return is what stops them moving payroll to Xero, or is a manual year-end burden for those already there.",
+      "public": {
+        "summary": "Turn a year of payroll into a ready-to-upload Scottish NHS pension annual return, checked before you submit.",
+        "problem": "Every spring you have to send the pension agency a return for every NHS pension member at your practice. If your payroll can't produce it, you work out each person's days, pay and contributions by hand and then key them in or fill in the agency's template. Part-time staff, mid-year starters and leavers make the figures hard to get right, errors hold up the return until each one is fixed in the portal, and late or poor returns can bring fines and a report to the regulator.",
+        "forWhom": "Practice managers and payroll staff at Scottish GP practices that run their own payroll, and the accountants who look after them.",
+        "benefits": [
+          "Get the annual return file out of payroll you already run, without re-keying each member",
+          "Find missing starters, leavers and wrong pay references before the deadline, not after a rejection",
+          "Get part-time days and contribution rates right, with each figure explained",
+          "Keep each year's return on record so a later correction takes minutes",
+          "Get reminders when the member list arrives and as the deadline nears"
+        ]
+      },
+      "problemStatement": "Scottish GP practices must submit an NHS Pension Scheme annual return for every active member to SPPA through the EDM portal by 31 May, with amendments only on form NSR06. Xero UK Payroll has no SPPA export, so practices on Xero key the return by hand (one reports entries landing in pension years two years earlier), and practices on Xero accounts say this gap is what keeps their payroll elsewhere.",
+      "description": "The app connects to Xero Payroll UK, reads every posted pay run of the scheme year (1 April to 31 March), and builds each member's NSR03 record: full-time days (with the part-time formula), employee and employer pensionable pay, contributions at the published rates, start date, salary rate at 31 March and service codes. It reconciles the result against the Active Member List the practice downloads from EDM, flagging missing starters, leavers, nil returns and bad pay references. It runs the same kinds of checks EDM runs and exports a file the practice uploads itself, plus NSR06 amendment rows for prior-year corrections. A monthly check after each pay run catches tier-rate and starter problems during the year instead of in May.",
+      "targetCustomer": "Practice managers and payroll staff at Scottish GP practices (independent partnerships, 880 practices in April 2026) that run Xero UK Payroll or want to move to it, and medical accountants who run payroll for such practices.",
+      "buyer": "The practice manager or partners of a GP practice (a small business buying its own software); in some cases the practice's accountant buying per client.",
+      "whyNow": "Xero's SPPA idea was moved to Gaining Support on 2026-09-04 and drew 19 comments between 2026-10-30 and 2026-11-10, with no native fix announced. IRIS ended support for its KashFlow payroll product on 5 April 2026 (https://www.iris.co.uk/iris-solutions/small-business-owners/kashflow-payroll/), and two commenters moved to Xero Payroll this year. The next return is due 31 May 2027, and Active Member Lists go out in early February. One commenter says their health board no longer provides payroll software and practices aim to move by March 2027 (not verified).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51577058-uk-payroll-automated-integration-and-reporting-f",
+          "source": "Xero Product Ideas",
+          "author": "poster A",
+          "date": "2026-08-06",
+          "kind": "complaint",
+          "summary": "GP practice staff member opened the idea: other payroll software exports everything needed for the SPPA annual return at a click; their GP practice manager colleagues say this is the main thing stopping them moving to Xero Payroll; reruns are complex for part-time and mid-year starters. 32 votes; Xero moved it to Gaining Support on 2026-09-04 and asked users to describe what they prepare by hand. Of 19 distinct commenters, 13 posted on 30 and 31 October and only five say they already run Xero Payroll; the rest use Xero accounting with payroll elsewhere."
+        },
+        {
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51577058-uk-payroll-automated-integration-and-reporting-f",
+          "source": "Xero Product Ideas (comment)",
+          "author": "poster B",
+          "date": "2026-10-30",
+          "kind": "complaint",
+          "summary": "Practice staff member on Xero: enters SPPA returns by hand; some manual entries are not allocated to the right pension pots from two years earlier; has considered leaving Xero."
+        },
+        {
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51577058-uk-payroll-automated-integration-and-reporting-f",
+          "source": "Xero Product Ideas (comment)",
+          "author": "poster C",
+          "date": "2026-11-02",
+          "kind": "complaint",
+          "summary": "Practice that recently moved its payroll to Xero because of rising IRIS costs; SPPA not being integrated is the only drawback."
+        },
+        {
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51577058-uk-payroll-automated-integration-and-reporting-f",
+          "source": "Xero Product Ideas (comment)",
+          "author": "poster D",
+          "date": "2026-11-02",
+          "kind": "complaint",
+          "summary": "Practice that moved to Xero Payroll this year: the SPPA process is manual and very time consuming."
+        },
+        {
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51577058-uk-payroll-automated-integration-and-reporting-f",
+          "source": "Xero Product Ideas (comment)",
+          "author": "poster E",
+          "date": "2026-11-04",
+          "kind": "complaint",
+          "summary": "Practice staff member on Xero: Xero has been a great change, but they are 'worried sick about the year end' because of SPPA."
+        },
+        {
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51577058-uk-payroll-automated-integration-and-reporting-f",
+          "source": "Xero Product Ideas (comment)",
+          "author": "poster F",
+          "date": "2026-11-10",
+          "kind": "complaint",
+          "summary": "Practice staff member: their health board no longer provides payroll software, all their practices are looking at alternatives, SPPA calculations and reporting stop them moving to Xero, and they aim to change provider by March 2027 (the health board claim is not verified)."
+        },
+        {
+          "url": "https://pensions.gov.scot/sites/default/files/2026-02/2026-01_NHS_Circular_Annual_Return_Data_Requirements_2025-26.pdf",
+          "source": "Scottish Public Pensions Agency, NHS Circular 2026/01",
+          "author": "unknown",
+          "date": "2026-02-10",
+          "kind": "mandate",
+          "summary": "Statutory annual return for all active members due 31 May 2026; GP practices submit via the EDM portal (health boards via ATOS Origin); Active Member Lists issued to GP practices on 05/02/2026; amendments only on form NSR06 with total pay for the year; late or poor returns can bring SPPA fines, a report to the Pensions Regulator and publication of the employer's name."
+        },
+        {
+          "url": "https://pensions.gov.scot/sites/default/files/2025-11/NSR03_Annual_Return_Form_Guidance_Nov_2025.pdf",
+          "source": "Scottish Public Pensions Agency, NSR03 Annual Return Form Guidance",
+          "author": "unknown",
+          "date": "2025-11-14",
+          "kind": "mandate",
+          "summary": "Publishes the NSR03 column layout (form type, superannuation number, 15-character pay reference, DOB, names, full-time days with the part-time formula, pensionable pay, contribution rate, contributions, employer contributions at 22.5%, salary rate at 31 March, start date, employment and service codes, notes) with field widths; EDM offers manual entry, and a wrong employer contribution 'will return a file error'. The May 2026 version (https://pensions.gov.scot/sites/default/files/2026-07/NSR03_Annual_Return_Form_Guidance_20%20May_2026.pdf) changes only the employment-type wording."
+        },
+        {
+          "url": "https://pensions.gov.scot/sites/default/files/2024-03/NHS_Annual_Returns_Readiness_2024.pdf",
+          "source": "Scottish Public Pensions Agency, NHS Annual Returns Readiness",
+          "author": "unknown",
+          "date": "2024-03-08",
+          "kind": "mandate",
+          "summary": "All annual returns must go through EDM; if one member fails validation 'this will cause the whole file to fail until the errors are fixed'; pay reference must be the practice number padded to 15 characters or data fails to load."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Xero UK Payroll (native)",
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51577058-uk-payroll-automated-integration-and-reporting-f",
+          "price": "unknown (payroll comes with Xero plans; plan price not fetched)",
+          "gap": "No SPPA export; the request sits at Gaining Support with 32 votes and no plan announced. No Xero 2026 release note on SPPA or NHS pensions was found."
+        },
+        {
+          "name": "IRIS GP Payroll",
+          "url": "https://www.iris.co.uk/products/iris-gp-payroll/",
+          "price": "unknown (no price on the fetched page)",
+          "gap": "Separate GP payroll product, not Xero Payroll. Produces the NSR03 file for SPPA bulk upload (IRIS help page, seen only as a search snippet; the page returned 503). A commenter left IRIS over rising costs."
+        },
+        {
+          "name": "SPPA EDM bulk upload with CSV templates (manual route)",
+          "url": "https://pensions.gov.scot/sites/default/files/2020-01/Bulk_Upload_Guide.pdf",
+          "price": "Free (needs an EDM user)",
+          "gap": "Blank per-form CSV templates behind the EDM login; the practice still works out each member's full-time days, pensionable pay, contributions and salary rate from Xero reports. EDM checks format and flags errored records to fix one by one in the portal."
+        },
+        {
+          "name": "Moneysoft Payroll Manager",
+          "url": "https://www.moneysoft.co.uk/payroll-manager/",
+          "price": "GBP 95 / 190 / 285 annual licence (20 / 100 / 250 employees) as shown",
+          "gap": "Desktop payroll, not Xero; the page does not mention NHS pensions or SPPA."
+        },
+        {
+          "name": "Outsourced payroll bureau",
+          "url": "unknown",
+          "price": "unknown",
+          "gap": "Practice gives up control and pays extra; still separate from Xero Payroll."
+        }
+      ],
+      "keyFeatures": [
+        "Xero Payroll UK connection that reads a full scheme year of posted pay runs, payslip lines and salary history",
+        "NSR03 rule engine: full-time days, part-time formula, pensionable pay, contributions, salary rate at 31 March, start dates, employment and service codes",
+        "Active Member List reconciliation with missing starters, leavers, nil returns and pay-reference checks",
+        "Checks EDM cannot make: contribution rate against the tier table, employer contributions at 22.5 percent, part-time full-time days, starters and leavers against the Active Member List, and service changes that need an NSR04",
+        "NSR03 file export and NSR06 amendment rows from stored full-year totals",
+        "Monthly checks after each pay run and reminders in February and May"
+      ],
+      "mvpScope": {
+        "features": [
+          "Xero Payroll UK OAuth connection and full-year pull",
+          "Mapping screen to mark which deduction/benefit is the NHS pension (employee and employer)",
+          "NSR03 calculation for full-time, part-time and mid-year starters, with sick/maternity flags",
+          "Active Member List upload and reconciliation",
+          "Validation and NSR03 file download; NSR06 amendment rows",
+          "Per-year stored history"
+        ],
+        "outOfScope": [
+          "Submitting to EDM on the practice's behalf (the practice uploads the file itself)",
+          "GP principals (type 09, reported through Practitioner Services) and locum forms",
+          "England (NHS Pensions/PCSE) and Northern Ireland (HSC GP55a) returns",
+          "Running payroll or changing pay runs in Xero",
+          "Generating starter, leaver and service change forms beyond flagging that one is needed"
+        ],
+        "buildEstimate": "About 12 to 15 build days (Multi-week); the rule engine and reconciliation need careful test cases."
+      },
+      "techStack": "Static front end; shared Supabase for sign-in and per-practice data with row-level security; a small Node backend on Render for Xero OAuth 2.0 and Payroll UK API calls (PayRuns, Payslips by PayRunID, Employees/SalaryAndWages, Benefits/Deductions) and CSV generation; a scheduled job on Render for the monthly checks; platform email for reminders. No LLM needed.",
+      "pricing": {
+        "model": "Annual subscription per practice, with an accountant rate for several practices",
+        "pricePoint": "GBP 150 per practice per year; GBP 100 per practice per year for an accountant with 5 or more practices",
+        "rationale": "The return is a yearly statutory task that today costs hours of keying and risks fines. Practices are price-sensitive (one left IRIS over cost), so the price sits well below a separate GP payroll product and close to a year of a small add-on. Annual billing matches the once-a-year job."
+      },
+      "revenueSketch": "Estimate only: 880 Scottish GP practices (PHS, April 2026). Assume 10-15% are on Xero Payroll or would move within two years if the return were solved (assumption; the only signal is 19 commenters and 32 votes), about 90-130 practices. If 40% buy at GBP 150/year, that is roughly 35-50 practices, GBP 5,000-7,500 a year. Northern Ireland's GP55a return and England could widen this later (not verified).",
+      "distribution": "1) Google search ads on 'SPPA annual return', 'NSR03', 'SPPA Xero' from February to May, when Active Member Lists arrive and the deadline nears (paid ads; no community rule applies). 2) Xero App Store listing later: only the Plus tier (AUD 245 a month, about AUD 2,940 a year) and above can list, subject to Xero approval and certification (https://developer.xero.com/pricing). 3) Xero Community: 'don't spam us with advertisements, promotions, or posts of a commercial nature' (https://www.xero.com/uk/support/community-guidelines/), so no promotional posts, and never post in the evidence idea thread. 4) Scottish practice manager networks and groups: rule unknown: check before posting. 5) Medical accountants who serve Scottish practices on Xero (e.g. AISMA members): rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A one-page site, 'Your SPPA annual return file, straight from Xero Payroll', with a sample NSR03 preview built from made-up data, a waitlist form (practice name optional) and a 'Reserve for the 2027 return: GBP 150/year' button that records intent without charging. Traffic comes from a Google Ads search test targeted at Scotland on 'SPPA annual return', 'NSR03', 'SPPA Xero payroll' and 'GP practice payroll Scotland', run 1 February to 15 May 2027. Read-only check of the Xero idea's vote count at the start and end. No posts, replies, messages or contact with anyone. Before buying ads, check the search volume in Scotland for 'SPPA annual return' and 'NSR03'; at very low volume the test cannot reach its target.",
+        "successCriteria": "At least 8 waitlist sign-ups from distinct Scottish practices and at least 3 price-button clicks, at under GBP 25 per sign-up, and Xero has not moved the idea to Planned or Delivered during the test.",
+        "cost": "About GBP 200 in ads, GBP 10 for a domain, and one build day for the page."
+      },
+      "moat": "Encoded SPPA rules and validations, which change by year (contribution tiers, employer rate, deviation keywords). Stored multi-year history that makes NSR06 amendments quick. Reconciliation against the Active Member List. A small, tight-knit niche that large vendors and Xero have so far left alone. The moat is modest: Xero could ship a native export.",
+      "compliance": [
+        "UK GDPR: processes staff names, dates of birth, superannuation numbers and pay; the practice is controller and the app is processor; needs a data processing agreement, UK/EU data residency, retention limits and access controls",
+        "The practice stays legally responsible for an accurate, on-time return (SPPA fines, Pensions Regulator reporting, published names); the app must show figures for review and the practice uploads the file itself",
+        "Xero developer terms and API tier limits; certification if listed on the Xero App Store",
+        "No pension advice: the app formats and checks data only"
+      ],
+      "risks": [
+        {
+          "risk": "Xero ships a native SPPA export",
+          "mitigation": "Offer more than the export (reconciliation, monthly checks, NSR06 history) and keep the price low. On Xero's own list the top UK payroll idea (180 votes) is Accepted but 'not on the immediate roadmap'."
+        },
+        {
+          "risk": "The EDM CSV template sits behind the EDM login, and the Active Member List layout is not published",
+          "mitigation": "SPPA's Bulk Upload Guide confirms CSV uploads (https://pensions.gov.scot/sites/default/files/2020-01/Bulk_Upload_Guide.pdf); get the template from EDM support or from an early customer who chooses to share it"
+        },
+        {
+          "risk": "Small market: 880 practices, unknown share on Xero",
+          "mitigation": "Accountant pricing; later Northern Ireland GP55a and England practice staff returns, once verified"
+        },
+        {
+          "risk": "Seasonal, once-a-year use leads to churn",
+          "mitigation": "Annual billing plus year-round monthly checks and reminders"
+        },
+        {
+          "risk": "A calculation error misstates a member's pension",
+          "mitigation": "Test against SPPA worked examples, explain every figure, and require practice review before export"
+        },
+        {
+          "risk": "Practices set up the NHS pension in Xero in different ways (benefit vs deduction, names)",
+          "mitigation": "Mapping step at connection plus a sanity check of employee and employer rates against pensionable pay"
+        },
+        {
+          "risk": "A Xero App Store listing needs the Plus tier at AUD 245 a month, about a fifth to a third of the revenue sketch (estimate)",
+          "mitigation": "Start unlisted on the Core tier (up to 50 connections) and reach practices through search ads during the February to May season"
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 3,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "4: five practices already on Xero Payroll describe current pain between 2026-10-30 and 2026-11-10 (keying by hand, misallocated entries, 'worried sick about the year end', 'very time consuming'), but 14 of the 19 commenters only wish to switch and 13 comments came on 30 and 31 October (https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51577058-uk-payroll-automated-integration-and-reporting-f)",
+        "willingnessToPay": "3: practices already pay for a payroll product that produces the NSR03 file (https://www.iris.co.uk/products/iris-gp-payroll/, price unknown) and one commenter left IRIS over cost; freelancer.com searches for 'SPPA' and 'NHS pension' found no paid job for this task (https://www.freelancer.com/api/projects/0.1/projects/all/?query=SPPA&limit=15&full_description=true)",
+        "reachability": "2: a Xero App Store listing needs the Plus tier at AUD 245 a month and the Starter and Core tiers cannot list (https://developer.xero.com/pricing); Xero Community bans commercial posts (https://www.xero.com/uk/support/community-guidelines/), so narrow search ads remain for a pool of perhaps a hundred practices",
+        "competitiveGap": "3: Xero has no SPPA export (https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51577058-uk-payroll-automated-integration-and-reporting-f) and KashFlow's payroll product reached end of support on 2026-04-05 (https://www.iris.co.uk/iris-solutions/small-business-owners/kashflow-payroll/), but IRIS GP Payroll does the whole job (https://www.iris.co.uk/products/iris-gp-payroll/) and SPPA's free CSV templates and EDM's own checks cover the file format (https://pensions.gov.scot/sites/default/files/2020-01/Bulk_Upload_Guide.pdf)",
+        "feasibility": "3: the Payroll UK API exposes pay runs, payslip lines and salary history (https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero-payroll-uk.yaml) and EDM takes CSV uploads (https://pensions.gov.scot/sites/default/files/2020-01/Bulk_Upload_Guide.pdf), but the template sits behind the EDM login, practices set up the NHS pension in Xero in different ways, and part-time and service-change rules need careful tests: multi-week",
+        "complianceBurden": "3: handles staff personal and pay data under UK GDPR, and errors feed a statutory return backed by SPPA fines and Pensions Regulator reporting (https://pensions.gov.scot/sites/default/files/2026-02/2026-01_NHS_Circular_Annual_Return_Data_Requirements_2025-26.pdf)"
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 19 to 18 (reachability 3 to 2). The Xero idea has 32 votes and sits at Gaining Support since 2026-09-04 with no plan; its 19 comments come from distinct accounts, but 13 fell on 30 and 31 October and only five commenters already run Xero Payroll, the rest wishing to switch. No Xero release touches NHS pensions and no Xero App Store app, accountant's tool, shared spreadsheet or recent launch does the job. SPPA's EDM Bulk Upload Guide shows bulk uploads are CSV files with per-form templates, and a file with bad records gets an amber status and is fixed record by record in the portal, so 'one bad record fails the whole file' was overstated and validation is refocused on checks EDM cannot make (tier rates, 22.5 percent employer contributions, part-time days, starters, leavers and service changes). IRIS KashFlow Payroll reached end of support on 2026-04-05 and was dropped as a competitor; IRIS GP Payroll still does the whole job. A Xero App Store listing needs the Plus tier at AUD 245 a month, so reachability falls to 2. pain 4, willingnessToPay 3, competitiveGap 3, feasibility 3 and complianceBurden 3 stand."
+      },
+      "inspiredBy": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51577058-uk-payroll-automated-integration-and-reporting-f",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "willingnessToPay 3 rests on one paid product (IRIS GP Payroll) with no price seen and no paid job for the task"
+        ],
+        "closedBy": "The February to May 2027 search-ad test with the GBP 150 'reserve' button: 8 or more sign-ups from distinct Scottish practices on Xero Payroll would lift willingnessToPay and reachability toward a validated total; fewer than 3 ends it."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Shop Booking Page for Booth-Rent Salons and Barbershops on Square",
+      "slug": "booth-rent-shop-booking-page-square",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Stores shops, renters, encrypted Square tokens, service mappings and cached availability",
+          "connected": "Each renter connects their own Square account by OAuth; bookings are written into that renter's Square Appointments calendar",
+          "unattended": "A scheduled job refreshes tokens and the availability cache, and flags revoked connections",
+          "engine": "Merges open slots across renters' separate accounts into one 'first available' search with shop-level service categories",
+          "shared": "Owner, front desk and renters see one shop board, and each renter controls what the shop sees"
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "backend",
+        "scheduled",
+        "email"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One renter, end to end",
+          "delivers": "Owner signs in and creates a shop; one renter connects Square by OAuth (APPOINTMENTS_READ, APPOINTMENTS_WRITE and APPOINTMENTS_ALL_READ, never APPOINTMENTS_ALL_WRITE, which makes Free-plan bookings fail) and records consent; the public shop page lists that renter's services and the next 14 days of open slots; a client books, the booking lands in the renter's Square calendar, and the renter gets an email",
+          "acceptance": "In the Square sandbox, a booking made on the deployed shop page appears in the renter's Appointments calendar on the free plan, the renter receives one email, and the returned booking status (pending or accepted) is shown to the client correctly"
+        },
+        {
+          "n": 2,
+          "title": "Many renters, one availability search",
+          "delivers": "Invite links for renters; shop categories that group each renter's own services as the renter names and prices them; 'any renter, first available' and 'pick a renter' views; availability cache with backoff and per-renter staggering to stay under the per-application rate limit; a fresh availability check and an app-level lock right before each booking to avoid double-booking",
+          "acceptance": "With 6 sandbox renters, the shop page returns merged slots in under 2 seconds from cache, and a 429 from Square never shows an error to the client"
+        },
+        {
+          "n": 3,
+          "title": "Front-desk day board",
+          "delivers": "Read-only day and week board of all connected renters' bookings, busy blocks by default; each renter chooses whether the shop sees client names; desk booking into a renter's open slot only where that renter has turned it on",
+          "acceptance": "A renter who keeps 'busy only' shows no client details; a renter who has not turned on desk booking cannot be booked from the desk; a permitted desk booking appears in the right renter's Square calendar"
+        },
+        {
+          "n": 4,
+          "title": "Unattended upkeep and fallbacks",
+          "delivers": "Scheduled token refresh and cache refresh; detection of revoked or expired connections with an email to the renter and the owner; link-out to the renter's own Square booking site for unconnected renters and for services with a cancellation fee, which the API cannot book",
+          "acceptance": "Revoking a sandbox renter's token produces an email within one scheduled cycle, and that renter's card switches to link-out automatically"
+        },
+        {
+          "n": 5,
+          "title": "Embed and confirmations",
+          "delivers": "Embeddable widget for the shop's existing website; transactional confirmation emails; renter onboarding checklist (make yourself bookable in the Square Dashboard, enable online booking)",
+          "acceptance": "Widget renders on a static test site, and a booking through it sends one confirmation email and creates one Square booking"
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README (setup in 15 minutes, what renters must do in Square), mobile layout, accessibility pass (keyboard, labels, contrast), walkthrough test of a 5-renter shop",
+          "acceptance": "A non-technical tester sets up a 5-renter sandbox shop from the README alone; pages pass an automated accessibility check with no serious issues"
+        }
+      ],
+      "summary": "A shop-wide booking page and front-desk board for booth-rent and chair-rent salons and barbershops where every renter keeps their own Square account. Each renter connects Square by OAuth, and clients book any renter from one page. Bookings land in the renter's own Square Appointments calendar, so payouts and client history stay with the renter. Square's API allows this on the free Appointments plan through buyer-level bookings.",
+      "public": {
+        "summary": "One booking page and one shared day view for a booth-rent shop, while every renter keeps their own Square account.",
+        "problem": "Your renters each run their own Square account, so your shop has as many booking links as it has chairs. Clients who just want 'the next opening' have to check each one, and your front desk cannot see the whole day in one place. Moving everyone onto one shared system means renters give up their own Square calendar, booking site and client list.",
+        "forWhom": "Owners and front desks of booth-rent and chair-rent salons and barbershops with 3 to 12 independent renters, where each renter takes bookings and payments in their own Square account.",
+        "benefits": [
+          "Clients book anyone in your shop from one page, or ask for the first opening",
+          "Your front desk sees every renter's day on one board",
+          "Renters keep their own calendar, client list and payouts",
+          "Each renter decides how much of their schedule the shop can see",
+          "Nobody has to switch systems or retrain clients"
+        ]
+      },
+      "problemStatement": "In booth-rent shops on Square, each renter has a separate Square account, booking site and calendar. Square's team features work only inside one account, so the shop has no single booking page, no shared availability and no front-desk view. Operators end up running two systems, which confuses front-desk staff.",
+      "description": "Shop Booking Page connects each renter's own Square account by OAuth, with each renter's recorded consent, and builds one public booking page for the shop. Clients can pick a renter or ask for the first opening across all of them; shop categories only group each renter's own service names and prices. A front-desk board shows every connected renter's day as busy blocks unless a renter shares client names, and desk booking into a renter's calendar stays off unless that renter turns it on. Bookings are created in the renter's own Square Appointments calendar as buyer-level bookings, which Square allows on the free plan, so client history stays with the renter, and the app emails the renter for every booking it makes because Square sends none. Renters who have not connected, and services with a cancellation fee, fall back to a link to the renter's own Square booking site.",
+      "targetCustomer": "Owners of US booth-rent and chair-rent hair salons and barbershops with 3 to 12 renters, each renter on their own Square account (often the free Appointments plan).",
+      "buyer": "The shop owner, who pays the subscription and invites renters to connect.",
+      "whyNow": "On 10 October 2026 Square moved Appointments Plus subscribers ($29) to Square Plus ($49), and booth renters in that thread talk of leaving Square or finding a cheaper plan (https://community.squareup.com/api/2.0/search?q=SELECT%20id%2Csubject%2Cpost_time%2Cauthor.id%2Cdepth%2Cbody%20FROM%20messages%20WHERE%20topic.id%20%3D%20%27847889%27%20ORDER%20BY%20post_time%20ASC%20LIMIT%2012), which puts shops that keep renters on Square at risk of a scattered setup. Square's 2026 team features stay inside one account: a Square employee said of per-stylist pricing that if each renter has 'their own separate Square account, this feature wouldn't apply' (https://community.squareup.com/t5/Feedback-Discussions/Upcoming-feature-Stylist-pricing-amp-duration/td-p/849209). Square staff confirmed on 2026-11-06 that an app can read all of a Free-plan seller's bookings with APPOINTMENTS_ALL_READ (https://developer.squareup.com/forums/t/28474.json), and unlisted OAuth apps are allowed while App Marketplace onboarding is paused (https://developer.squareup.com/forums/t/28547.json).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Chair-Rental-1099-Worker-Split-Banking/idi-p/848535",
+          "source": "Square Seller Community (Feature Requests, read through the LiQL API)",
+          "author": "poster A",
+          "date": "2026-08-24",
+          "kind": "complaint",
+          "summary": "A Square seller (role not stated; writes about chair-rental operators in the third person) asks for split banking. Operators 'must use two separate systems, one for booking, one for payments', 'creating confusion for front desk staff and a fragmented client experience'. No replies, 0 kudos. It asks Square for split banking; the booking split is the context."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Appointments-Bookings/Can-I-put-the-quot-Text-us-quot-message-form-on-my-own-website/td-p/850094",
+          "source": "Square Seller Community (Appointments & Bookings, read through the LiQL API)",
+          "author": "poster B",
+          "date": "2026-09-25",
+          "kind": "complaint",
+          "summary": "Shop owner of a seven-barber booth-rental barbershop, 'each with their own Square account and their own Appointments booking site'. Booking already runs through per-barber links on the shop's own website; the complaint is that the shop cannot offer one shop-wide 'Text us' contact form across seven accounts. A reply on 2026-09-28 found no supported embed. Not solved."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Single-viewable-Calendar-for-booth-Renters/idi-p/841734",
+          "source": "Square Seller Community (Feature Requests, read through the LiQL API)",
+          "author": "poster D",
+          "date": "2026-04-28",
+          "kind": "complaint",
+          "summary": "Booth renter, one of four independent-contractor stylists in a two-chair salon: 'need a way to view a central calendar to book appointments and block days', and wants separate bank accounts. No replies. Older than 180 days."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Appointments-Bookings/Is-there-any-beta-testing-for-booth-renters-Featurerequest/td-p/830666",
+          "source": "Square Seller Community (Appointments & Bookings, read through the LiQL API)",
+          "author": "poster E",
+          "date": "2026-01-03",
+          "kind": "complaint",
+          "summary": "Salon owner and stylist asks for shared access to renters' appointment calendars, easy switching between stylists, and individually linked accounts for each renter's funds. The only reply says the feature is not available and points to the feature-request board. Older than 180 days."
+        },
+        {
+          "url": "https://squareup.com/app-marketplace/app/barberly",
+          "source": "Square App Marketplace listing (publisher: Barberly)",
+          "author": "unknown",
+          "date": "2026-08-20",
+          "kind": "spend",
+          "summary": "Paid barbershop booking system whose listing says 'Allow barbers to connect their own Square accounts'. Pricing at https://barberly.com/pricing: $25/month for 1 team member, $45/month for 2-5, $9 per barber per month above 5. Shows that shops pay for a shop booking site where barbers keep their own Square payouts."
+        },
+        {
+          "url": "https://glossgenius.com/blog/best-booth-rental-salon-software",
+          "source": "GlossGenius blog (publisher: GlossGenius)",
+          "author": "unknown",
+          "date": "2026-10-23",
+          "kind": "spend",
+          "summary": "Paid booth-rental support: GlossGenius plans start at $24 a month billed annually ($28 month to month), and booth-rental team members' payouts go to their own bank accounts. The pricing page (https://glossgenius.com/pricing) lists 'Separate bank accounts for booth renters'."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Per-renter booking buttons on the shop's own website (free workaround)",
+          "url": "https://community.squareup.com/t5/Appointments-Bookings/Multiple-service-providers/td-p/698110",
+          "price": "$0",
+          "gap": "Links out to each renter separately: no shared availability, no 'first opening', no front-desk view. Each renter must supply their own widget code."
+        },
+        {
+          "name": "One shop Square Appointments account on the free plan, renters as staff",
+          "url": "https://squareup.com/us/en/appointments/pricing",
+          "price": "$0 (Free plan includes unlimited staff calendars)",
+          "gap": "Gives one shop page, but renters' bookings and client records sit in the shop's account, appointments are closed out in each renter's own payment account (the 'two separate systems' complaint), and it runs against renters scheduling their own appointments."
+        },
+        {
+          "name": "Square Appointments Google Calendar sync (renters share synced calendars)",
+          "url": "https://squareup.com/help/us/en/article/5387-sync-your-personal-calendar-with-square-appointments",
+          "price": "Paid plans only: Plus or Premium, $49 or $149 a month per location (https://squareup.com/us/en/appointments/pricing)",
+          "gap": "Not available on the free plan many renters use; gives a view only, with no shop booking page and no booking into renters' calendars"
+        },
+        {
+          "name": "Square Multi-Account Suite",
+          "url": "https://squareup.com/us/en/release-notes/release-notes-october-8th",
+          "price": "unknown (contact sales)",
+          "gap": "Built for franchises and complex businesses (menus, reporting, gift cards); appointments not mentioned"
+        },
+        {
+          "name": "My Salon Suite member directory with Square Appointments",
+          "url": "https://squareup.com/us/es/press/my-salon-suite",
+          "price": "unknown",
+          "gap": "Only for members of the My Salon Suite franchise network (about 400 locations); a directory of booking links, not a shop calendar"
+        },
+        {
+          "name": "Barberly",
+          "url": "https://barberly.com/docs/payments/connect-a-payment-provider",
+          "price": "$25/month (1), $45/month (2-5), $9 per barber per month (5+)",
+          "gap": "Not barbershop-only (its prices count stylists and hairdressers). Each team member can connect their own Square account for payments, but booking and client records live in Barberly, with no Square Appointments sync stated."
+        },
+        {
+          "name": "GlossGenius",
+          "url": "https://glossgenius.com/pricing",
+          "price": "Standard $24/month billed annually or $28 monthly; which plan includes separate renter bank accounts: unknown",
+          "gap": "Every renter must move bookings and payments off Square to GlossGenius"
+        },
+        {
+          "name": "Rosy",
+          "url": "https://www.rosysalonsoftware.com/booth-rental-software/",
+          "price": "unknown (the pricing page shows $29/month with RosyPay and a placeholder regular price; booth-renter price not shown)",
+          "gap": "Every renter must move to Rosy and RosyPay"
+        },
+        {
+          "name": "Vagaro",
+          "url": "https://www.vagaro.com/pro/pricing",
+          "price": "$23.99/month for the first 6 months, then $30",
+          "gap": "Every renter must move to Vagaro; the booth-renter page does not state a shared shop booking page"
+        },
+        {
+          "name": "ChairSlay",
+          "url": "https://chairslay.pages.dev/operators",
+          "price": "Pro $39/month ($24 for the first 100 pros); operator pricing unknown",
+          "gap": "Waitlist only. Operator features 'in development'; 'directory-style booking' is planned for suite properties only, and booking runs in ChairSlay's own calendar, not Square Appointments"
+        },
+        {
+          "name": "iBooker",
+          "url": "https://ibooker.online/",
+          "price": "$14.90 a month or $120 a year per project",
+          "gap": "A Square Appointments booking page for one Square account over OAuth; no multi-account shop page stated. A likely fast follower."
+        }
+      ],
+      "keyFeatures": [
+        "Renter connects their own Square account by OAuth through an invite link, with consent recorded",
+        "Public shop page: pick a renter, or 'first opening with anyone' across renters",
+        "Shop categories that group each renter's own service names and prices, never edit them",
+        "Bookings written into the renter's own Square Appointments calendar (buyer-level, free plan), with an email to the renter for each one",
+        "Front-desk day board across connected renters, busy blocks by default; desk booking only where a renter turns it on",
+        "Link-out fallback for unconnected renters and for services the API cannot book",
+        "Embeddable widget for the shop's existing website",
+        "Connection health monitor with email alerts"
+      ],
+      "mvpScope": {
+        "features": [
+          "Owner account and shop setup",
+          "Renter OAuth connection (APPOINTMENTS_READ, APPOINTMENTS_WRITE, APPOINTMENTS_ALL_READ, APPOINTMENTS_BUSINESS_SETTINGS_READ)",
+          "Merged availability with caching and backoff",
+          "Public shop booking page and embeddable widget",
+          "Front-desk board with renter privacy setting",
+          "Scheduled token and cache refresh with revocation alerts",
+          "Link-out fallback"
+        ],
+        "outOfScope": [
+          "Payments, deposits and rent collection",
+          "Moving money between renters' accounts",
+          "Seller-level writes (reschedule or cancel other bookings), which need Plus or Premium",
+          "SMS messaging",
+          "Non-Square renters beyond a plain link-out",
+          "Marketplace listing (Square onboarding paused)"
+        ],
+        "buildEstimate": "About 10 to 14 build days (estimate)"
+      },
+      "techStack": "Static front end; shared Supabase for sign-in, shops, renters, encrypted OAuth tokens and cached availability; small Render backend for Square OAuth and the Bookings API (SearchAvailability, CreateBooking, ListBookings, RetrieveBusinessBookingProfile) with backoff; scheduled job for token refresh, cache refresh and health checks; transactional email.",
+      "pricing": {
+        "model": "Flat monthly subscription per shop, paid by the owner",
+        "pricePoint": "$29/month per shop for up to 10 connected renters",
+        "rationale": "Below Barberly's $45/month for 2-5 barbers (https://barberly.com/pricing) and Square Plus at $49/month (https://squareup.com/us/en/appointments/pricing), with nothing for renters to move or re-buy; an owner can pass it on in booth rent."
+      },
+      "revenueSketch": "Estimate only. Assumptions: search ads and one SEO page bring 4 new paying shops a month from month 2, 5% monthly churn, $29 per shop. That gives about 35 to 40 shops by month 12, roughly $1,000 to $1,150 MRR. Square API usage is free to developers (https://developer.squareup.com/forums/t/28547.json); hosting stays on the shared platform.",
+      "distribution": "1) Search ads on owner queries ('booth renters Square booking', 'multiple Square accounts one booking page', 'booth rental salon booking software'): paid channel, no community rule applies. 2) SEO page answering the long-running question 'Can I use Square Appointments with booth renters at my salon?' (a Square community thread since 2019: https://community.squareup.com/t5/Beauty-Wellness/Can-I-use-Square-Appointments-with-booth-renters-at-my-salon/td-p/111118). Own site, no community rule applies. 3) Square Seller Community: read-only now and moving to a new site on 2026-12-16; promotion rule for the new site: rule unknown: check before posting. 4) Facebook groups for salon and barbershop owners: rule unknown: check before posting. 5) Reddit (barber and hairstylist communities): rule unknown (not fetched; Reddit is blocked for this run). 6) Square App Marketplace: not available; onboarding of new apps is paused (https://developer.squareup.com/forums/t/28043.json).",
+      "validationTest": {
+        "method": "No outreach. A landing page states the promise (one booking page and front-desk board, renters keep their own Square accounts) and has a '$29/month - start free trial' price button that leads to a waitlist form asking shop size and renter count. Run a 14-day Google search-ad test on the owner queries above. Also count organic signups from the SEO page. Contact nobody from the evidence threads. The waitlist form asks two more questions: 'Do your renters each keep their own Square Appointments calendar?' and 'Would they move to one shared system such as Barberly?'.",
+        "successCriteria": "At least 3% of ad clicks press the price button, and at least 10 waitlist sign-ups within 14 days from shops reporting 3 or more renters who each keep their own Square Appointments calendar and would not move to one shared system",
+        "cost": "About $150 in search ads plus a domain (about $12)"
+      },
+      "moat": "Modest: the work of multi-account OAuth upkeep, cross-renter service mapping and rate-limit-aware caching, plus each shop's settings and renter connections, which make switching a nuisance. Square could close the gap natively.",
+      "compliance": [
+        "Square developer terms and OAuth: each renter authorizes their own account; request minimum scopes (https://developer.squareup.com/docs/bookings-api/get-ready-to-use-the-api); encrypt tokens; honour revocation promptly.",
+        "Client personal data across separate businesses: renters' client lists belong to the renters. Default the shop board to busy blocks and let each renter opt in to sharing names and to desk booking (ChairSlay states the same norm: the operator does not see client lists, https://chairslay.pages.dev/operators).",
+        "Worker classification: the shop must never set or edit a renter's hours or services; the IRS test asks whether the business controls 'what the worker does and how the worker does his or her job' (https://www.irs.gov/businesses/small-businesses-self-employed/independent-contractor-self-employed-or-employee). Each renter controls their own availability in Square.",
+        "Email: transactional booking confirmations only; any marketing email follows CAN-SPAM.",
+        "Square developer terms (updated 2026-10-27) bar storing or publicly displaying a seller's content without that seller's express consent: record each renter's consent for storage, the public page and any client names (https://squareup.com/us/en/legal/general/developers).",
+        "California's Board of Barbering and Cosmetology lists scheduling their own appointments and setting their own menu as the booth renter's duties, and 'offer only the services listed on the establishment's menu' as a sign of employment (https://barbercosmo.ca.gov/forms_pubs/publications/bbc_workers_rights_brochure_owners.pdf): the shop page shows renters' own services and never edits them."
+      ],
+      "risks": [
+        {
+          "risk": "Square extends team or Multi-Account features to booth-rent setups",
+          "mitigation": "Month-to-month pricing, small build, watch Square release notes (https://squareup.com/us/en/release-notes)"
+        },
+        {
+          "risk": "Some renters refuse to connect, leaving the shop page incomplete",
+          "mitigation": "Link-out card for unconnected renters; busy-only privacy default lowers the barrier"
+        },
+        {
+          "risk": "Bookings with a non-zero cancellation fee cannot be created through the API (https://developer.squareup.com/docs/bookings-api/get-ready-to-use-the-api)",
+          "mitigation": "Detect such services and link to the renter's own Square booking site for them"
+        },
+        {
+          "risk": "Low, unpublished per-application rate limits (https://developer.squareup.com/forums/t/rate-limits-for-a-multi-tenant-appointments-app/27864)",
+          "mitigation": "Cache availability, stagger refreshes per renter, back off on 429; Square staff review limits on request"
+        },
+        {
+          "risk": "Buyer-level bookings cannot double-book or book outside business hours, and ListBookings at buyer level returns only the app's own bookings (https://developer.squareup.com/docs/bookings-api/what-it-is)",
+          "mitigation": "Use the APPOINTMENTS_ALL_READ scope allowed on the free plan for the board, and confirm in the milestone 1 sandbox that it returns all bookings"
+        },
+        {
+          "risk": "Renters leave Square for cheaper all-in-one tools (GlossGenius, ChairSlay)",
+          "mitigation": "Allow a plain external booking link per renter so the shop page still works"
+        },
+        {
+          "risk": "The Square community moves to a new site on 2026-12-16, so evidence URLs may break",
+          "mitigation": "Re-verify evidence on the new site before shipping"
+        },
+        {
+          "risk": "Renters leave Square after the Square Plus move (topic 847889)",
+          "mitigation": "Allow a plain external booking link per renter so the shop page still works for renters on other systems"
+        },
+        {
+          "risk": "Concurrent buyer-level bookings can double-book (https://developer.squareup.com/forums/t/28368.json)",
+          "mitigation": "An app-level lock and a fresh SearchAvailability check right before CreateBooking"
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "3: within 180 days only one complaint names the booking split, with no role stated and asking for split banking (https://community.squareup.com/t5/Feature-Requests/Chair-Rental-1099-Worker-Split-Banking/idi-p/848535, 2026-08-24); a seven-barber shop's complaint is about a shop-wide contact form (https://community.squareup.com/t5/Appointments-Bookings/Can-I-put-the-quot-Text-us-quot-message-form-on-my-own-website/td-p/850094); the direct asks for a shared calendar are older than 180 days",
+        "willingnessToPay": "3: one paid app does the job for shops willing to move booking off Square: Barberly at $45 a month for 2 to 5 people, each paid into their own Square account (https://barberly.com/pricing, https://barberly.com/docs/payments/connect-a-payment-provider); no owner seen paying for an add-on that keeps renters on Square Appointments, and no paid freelance job",
+        "reachability": "2: self-serve channel is search ads and SEO only. No Square App Marketplace listing while onboarding is paused (https://developer.squareup.com/forums/t/28043.json), and the Square Seller Community is read-only and moving on 2026-12-16.",
+        "competitiveGap": "2: the free one-account path (https://squareup.com/us/en/appointments/pricing, unlimited staff calendars) and Barberly (salons too, payouts to each renter's own Square account) both give one shop page; the gap left is shops whose renters keep their own Square calendar and client list",
+        "feasibility": "3: staff confirm Free-plan reads with APPOINTMENTS_ALL_READ (https://developer.squareup.com/forums/t/28474.json), but concurrent bookings can double-book (https://developer.squareup.com/forums/t/28368.json), cancellation-fee services cannot be booked (https://developer.squareup.com/docs/bookings-api/get-ready-to-use-the-api) and rate limits are per application (https://developer.squareup.com/forums/t/rate-limits-for-a-multi-tenant-appointments-app/27864)",
+        "complianceBurden": "3: renters schedule their own appointments and set their own menu under California's guidance (https://barbercosmo.ca.gov/forms_pubs/publications/bbc_workers_rights_brochure_owners.pdf), and Square's terms require each renter's express consent to store or display their content (https://squareup.com/us/en/legal/general/developers)"
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 18 to 16 (pain 4 to 3, complianceBurden 4 to 3) and re-scoped; no product puts several renters' own Square Appointments calendars behind one shop page, so not a kill. Barberly is not barbershop-only and lets each team member connect their own Square account for payments, with booking in Barberly ($45 a month for 2 to 5). Square Appointments Free includes unlimited staff calendars, so one shop account with renters as staff is a free path, at the cost of 'two separate systems'. The five evidence posters are distinct accounts, but the studio owner's post describes the single-account setup (dropped) and the seven-barber shop's complaint is about a shop-wide messaging form, so only one complaint within 180 days names the booking split. The Square Plus move pushes renters to leave Square, not to the free plan. Square staff confirm that APPOINTMENTS_ALL_READ reads all bookings on the Free plan, while APPOINTMENTS_ALL_WRITE breaks Free-plan writes; concurrent bookings can double-book; Square sends no alert for app bookings. California's board says renters schedule their own appointments and set their own menu, and Square's terms require each renter's consent, so shop categories only group renters' own services, desk booking is opt-in per renter and consent is recorded. iBooker ($14.90 a month) already sells a one-account Square booking page."
+      },
+      "inspiredBy": "https://community.squareup.com/t5/Feature-Requests/Chair-Rental-1099-Worker-Split-Banking/idi-p/848535",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 3 is below 4: only one complaint within 180 days names the booking split"
+        ],
+        "closedBy": "The 14-day search-ad test with the $29 price button and the two waitlist questions: 10 or more shops with 3 or more renters who keep their own Square calendars and would not move to one shared system would show both the pain and a gap Barberly does not fill."
+      }
+    },
+    {
+      "n": 3,
+      "title": "NSW Levy Run for Self-Managed Strata Schemes in Xero",
+      "slug": "nsw-levy-run-self-managed-strata-xero",
+      "category": "Micro-SaaS",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Nonprofit Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Keeps each scheme's lots, unit entitlements, budgets, levy runs and arrears ledger",
+          "connected": "Creates contacts, invoices and attachments in the scheme's Xero organisation through OAuth",
+          "unattended": "A nightly job pulls payments from Xero and works out interest due on overdue levies",
+          "engine": "Splits the budget by unit entitlement to the cent, and computes 10% simple interest and the payment-plan repayment order",
+          "shared": "The treasurer, secretary and chair work on the same scheme with their own roles"
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Budget to levy schedule (deployed slice)",
+          "delivers": "Sign-in; create a scheme, paste lots and unit entitlements; enter administrative and capital works fund budgets; quarterly levy per lot; download the levy schedule and one PDF levy notice with the official Financial Hardship Information Statement appended",
+          "acceptance": "For a 6-lot test scheme the per-lot levies add up to each fund's budget to the cent, and the notice PDF carries the statement"
+        },
+        {
+          "n": 2,
+          "title": "Connect Xero and post draft invoices",
+          "delivers": "Xero OAuth2; match lot owners to Xero contacts (create missing ones); choose income accounts and a tracking category for the two funds; post one quarter's invoices as drafts in a single request",
+          "acceptance": "In the Xero demo company, one draft invoice per lot appears with the right amount, the fund tracking set, and a due date at least 30 days after issue"
+        },
+        {
+          "n": 3,
+          "title": "Send compliant notices",
+          "delivers": "Approve the run; attach the notice PDF and hardship statement to each invoice and send them by email; a guard blocks any due date less than 30 days away (14 days for urgent special levies)",
+          "acceptance": "Every sent notice carries the statement; a run with a short due date is refused with the rule shown"
+        },
+        {
+          "n": 4,
+          "title": "Arrears, interest and payment plans",
+          "delivers": "Nightly payment sync from Xero; 10% simple interest per year payable by law on overdue levies (the accrual start date confirmed against section 85 before building), with any owners corporation resolution to charge no interest recorded case by case or generally; payment plans whose repayments go to overdue levies (oldest first), then interest, then recovery costs",
+          "acceptance": "Interest test cases, which state the accrual start date they use, match a hand calculation to the cent; a recorded no-interest resolution stops interest for the lots it covers; a plan repayment is applied in the statutory order"
+        },
+        {
+          "n": 5,
+          "title": "Committee sharing and AGM records",
+          "delivers": "Invite roles; an audit log of every levy run and Xero post; arrears and levy-register PDF for the AGM",
+          "acceptance": "A second committee member sees the same scheme; the audit log lists each post with time and user"
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Treasurer's README in plain language, mobile layout, accessibility to WCAG 2.2 AA, and a walkthrough test from budget to sent notices on a demo scheme",
+          "acceptance": "The walkthrough passes on a phone-width screen with keyboard only"
+        }
+      ],
+      "summary": "For volunteer treasurers of self-managed NSW strata schemes who keep their books in Xero: enter the approved budget and unit entitlements, and get each lot's levy invoices in Xero with the NSW Financial Hardship Information Statement attached; it then computes the 10% simple interest payable by law on overdue levies and records any owners corporation resolution to charge no interest (the rate cannot be changed) and applies payment-plan repayments in the statutory order.",
+      "public": {
+        "summary": "Turn your approved strata budget into each owner's levy notice and invoice in a few minutes, with the required hardship statement and interest worked out for you.",
+        "problem": "You volunteered as treasurer, and each year you split the budget across the lots by unit entitlement in a spreadsheet, then type every owner's invoice into your accounts by hand. Each notice must now carry a financial hardship statement, and when someone pays late you have to work out the interest yourself and apply payment-plan repayments in the right order. One slip means a wrong bill to a neighbour.",
+        "forWhom": "Treasurers, secretaries and chairs of self-managed strata schemes of about 2 to 20 lots in New South Wales whose books are in Xero.",
+        "benefits": [
+          "Every lot's levy adds up exactly to the approved budget, split the way the law requires",
+          "Notices go out with the required hardship statement and enough notice, every time",
+          "Interest on late levies is worked out the way the law sets it, and any decision not to charge it is recorded",
+          "Your accounts match the levy register with no retyping",
+          "The whole committee can see who has paid, ready for the AGM"
+        ]
+      },
+      "problemStatement": "NSW law requires levies by unit entitlement, at least 30 days to pay, 10% simple interest on levies unpaid a month after the due date, and a Financial Hardship Information Statement with every levy notice. Xero cannot split a budget by ownership share or issue levy invoices per unit, so whoever runs a small scheme's Xero books calculates and enters each levy by hand.",
+      "description": "Levy Run takes a scheme's lots, unit entitlements and approved administrative and capital works fund budgets, and computes each lot's levy for each period so the total matches the budget to the cent. It creates one invoice per lot in the scheme's own Xero organisation, tagged by fund, and attaches a levy notice with the official hardship statement. A nightly job reads payments back from Xero, computes the 10% simple interest payable by law on overdue levies and records any owners corporation resolution to charge no interest (the rate cannot be changed), and applies payment-plan repayments in the statutory order. It does not hold money and does not replace the scheme's accounts; it is the levy workflow Xero lacks for the once-a-year split and the arrears that follow.",
+      "targetCustomer": "Volunteer treasurers and committee members of self-managed NSW strata schemes of about 2 to 20 lots that already keep their books in Xero; New Zealand body corporates only after NZ rules and licensing are checked.",
+      "buyer": "The owners corporation or body corporate, paying from its administrative fund on the committee's approval.",
+      "whyNow": "Since 2025-10-27 every NSW levy notice must carry the Financial Hardship Information Statement, and payment-plan repayments must go to overdue levies first, then interest, then costs. From 2026-10-23 payment plans can also cover current levies and interest (https://www.nsw.gov.au/housing-and-construction/strata/guide-to-2025-strata-law-changes). A Xero feature request of 2026-12-10 shows Xero has not built levy invoicing. England's prescribed service charge demands start 2027-11-01, though whether residents' management companies are covered is unknown.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/51968732-proposed-xero-feature-body-corporate-accounting-f",
+          "source": "Xero Product Ideas",
+          "author": "poster A",
+          "date": "2026-12-10",
+          "kind": "complaint",
+          "summary": "Feature request (1 vote, status Submitted, only an automated reply, no comments). The poster states no role and writes about 'Body Corporate managers responsible for managing multiple properties' and chairpersons. Managers calculate each owner's levy from ownership percentages and the approved budget by hand and create invoices separately. The poster asks Xero for per-unit levy invoices and a budget tool, for NZ, Australia and the UK. Not a vendor, and no product promoted. In NSW, managing several schemes' finances for pay is licensed strata managing agent work, so the poster's segment is served by agency software."
+        },
+        {
+          "url": "https://www.nsw.gov.au/housing-and-construction/strata/guide-to-2025-strata-law-changes",
+          "source": "NSW Government",
+          "author": "unknown",
+          "date": "2026-12-03",
+          "kind": "mandate",
+          "summary": "Last updated 2026-12-03. From 2025-10-27 levy notices must be provided with a Financial Hardship Information Statement or include its information. Payment-plan repayments go to overdue levies oldest first, then interest, then recovery costs. From 2026-10-23 plans can cover overdue levies, current levies and interest. Committee training is required from 2026-10-01, and two-lot schemes are exempt from annual reporting."
+        },
+        {
+          "url": "https://www.nsw.gov.au/housing-and-construction/strata/serving-on-a-committee/levies",
+          "source": "NSW Government",
+          "author": "unknown",
+          "date": "2025-10-27",
+          "kind": "mandate",
+          "summary": "Levies must be charged by unit entitlement and kept in separate funds. Owners get at least 30 days to pay standard and special levies (14 days for urgent repairs). Levies unpaid one month after the due date attract 10% simple interest per year, which the owners corporation can waive but not change. Notices must carry the hardship statement. No calculator is offered. Its line that a payment plan cannot cover future contributions is superseded from 2026-10-23 by the 2025 law changes guide (updated 2026-12-03)."
+        },
+        {
+          "url": "https://www.nsw.gov.au/housing-and-construction/strata/serving-on-a-committee/levies/strata-levy-notices",
+          "source": "NSW Government",
+          "author": "unknown",
+          "date": "2025-10-27",
+          "kind": "mandate",
+          "summary": "The only mandatory element named is the Financial Hardship Information Statement (or its information) with each levy notice. Nine items are recommended, including plan number, owner names, due dates, breakdown and interest charged. The statement exists in 10 translations. No template levy notice is offered."
+        },
+        {
+          "url": "https://stratabody.com.au/pricing",
+          "source": "StrataBody pricing page",
+          "author": "unknown",
+          "date": "2026-12-12 (fetched; page undated)",
+          "kind": "spend",
+          "summary": "A paid plan for this job for self-managed schemes: levy schedules, splitting each lot's levy by unit entitlement, payments and arrears, an arrears CSV. Essentials costs A$29 a month (launch, first 50 paying schemes) or A$49 standard for up to 14 lots, plus A$3.50 a month per extra lot."
+        },
+        {
+          "url": "https://cms.law/en/gbr/legal-updates/leasehold-reform-dates-set-for-service-charge-and-litigation-costs-changes",
+          "source": "CMS (law firm)",
+          "author": "unknown",
+          "date": "2026-10-29",
+          "kind": "mandate",
+          "summary": "In England, service charge demands must use a prescribed form from 2027-11-01 for private landlords, or lease terms on late payment will not apply; annual reports start the same date. Residents' and right-to-manage companies are not mentioned, so coverage is unknown."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "StrataBody",
+          "url": "https://stratabody.com.au/pricing",
+          "price": "Essentials A$29/month launch (first 50 paying schemes), A$49 standard, up to 14 lots, A$3.50 per extra lot; Pro A$45 launch, A$69 standard (no GST charged; listed prices are the full amount; checked 2026-12-10)",
+          "gap": "Covers the core levy job for the same customer (unit-entitlement split, arrears, BECS/PayTo payments), but its fetched pages show no Xero or MYOB link (CSV export only). Interest, the hardship statement and the two-fund split are not mentioned."
+        },
+        {
+          "name": "GoodStrata",
+          "url": "https://goodstrata.com.au/",
+          "price": "Free (hosted or self-hosted, Apache-2.0)",
+          "gap": "Computes each lot's levy share, sends notices, matches payments, chases arrears and charges penalty interest for owners corporations; names only Victoria, no Xero link, no NSW hardship statement or payment plans mentioned."
+        },
+        {
+          "name": "Strack (self-managed plan)",
+          "url": "https://www.strack.com.au/software-for-self-managed-strata/",
+          "price": "Self-Operated A$10 + GST per lot per month, Admin-Assisted A$14 + GST, setup A$350 + GST",
+          "gap": "A full strata ledger with levy calculation and overdue reminders; no Xero link; interest, hardship statement and plans not mentioned."
+        },
+        {
+          "name": "OwnersHub (pilot)",
+          "url": "https://ownershub---landing-page.pages.dev/",
+          "price": "unknown (not finalised; pilot limited to 5-10 NSW schemes)",
+          "gap": "Lists levy invoicing, budgets and bank reconciliation for self-managing NSW committees. No Xero link, hardship statement, interest or levy calculation mentioned; pre-launch."
+        },
+        {
+          "name": "Xero (native repeating invoices and branding themes)",
+          "url": "https://www.xero.com/au/accounting-software/send-invoices/",
+          "price": "included in a Xero subscription (the fetched AU pricing page showed only Comprehensive at A$107/month and up; lower plans not shown)",
+          "gap": "Repeating invoices re-issue fixed levies, and Xero staff advise a custom DOCX invoice template for standard documents (https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/46079620-sales-invoicing-files-enable-seamless-attachment), which puts the hardship statement on every levy invoice for free. No unit-entitlement split, no budget-to-levy step, no statutory interest, no payment-plan order."
+        },
+        {
+          "name": "Paidnice",
+          "url": "https://www.paidnice.com/pricing",
+          "price": "Essentials A$99/month (150 invoices); Pro from A$139/month",
+          "gap": "Adds late fees and interest to Xero invoices, but costs several times a small scheme's likely budget for software. No levy split or notices; whether it does simple interest is not stated on the pricing page."
+        },
+        {
+          "name": "NSW Capital Works Fund Planner",
+          "url": "https://www.nsw.gov.au/housing-and-construction/strata/strata-hub/capital-works-fund-planner",
+          "price": "unknown (government tool in Strata Hub; the page does not say)",
+          "gap": "Builds the mandatory 10-year capital works plan; it takes the quarterly levy per unit entitlement as an input but issues no notices and tracks no arrears."
+        },
+        {
+          "name": "StrataView",
+          "url": "unknown (strataview.com.au answered 403; not confirmed as its site)",
+          "price": "unknown",
+          "gap": "Not verified; third-party listings say it targets self-managed schemes."
+        }
+      ],
+      "keyFeatures": [
+        "Budget to levy schedule by unit entitlement for administrative and capital works funds, rounded so totals match to the cent",
+        "One Xero invoice per lot per period, posted as drafts in one request, with a tracking category per fund",
+        "Levy notice PDF with the official Financial Hardship Information Statement attached to each invoice and email",
+        "Notice-period guard (30 days; 14 for urgent special levies)",
+        "Nightly payment sync and the statutory 10% simple interest on overdue levies, with any owners corporation resolution to charge no interest recorded",
+        "Payment plans with repayments applied to overdue levies oldest first, then interest, then costs",
+        "Committee roles, audit log and an AGM arrears report"
+      ],
+      "mvpScope": {
+        "features": [
+          "NSW schemes only",
+          "Lots and entitlements by CSV paste",
+          "Two funds, quarterly or custom periods",
+          "Xero OAuth, contact matching, draft invoices with tracking",
+          "Notice PDF plus hardship statement attachment",
+          "Interest calculation and approve/waive",
+          "Single treasurer user plus read-only committee invite"
+        ],
+        "outOfScope": [
+          "Collecting money or direct debit",
+          "Full accounting or bank reconciliation",
+          "Meetings, by-laws, maintenance",
+          "MYOB and QuickBooks",
+          "Other states, NZ and England until NSW is validated",
+          "Strata Hub annual reporting"
+        ],
+        "buildEstimate": "About 10-14 build days for one person across six milestones (estimate); Xero app certification time is extra"
+      },
+      "techStack": "Static front end; shared Supabase for sign-in and per-scheme Postgres data with row-level security; small Node backend on Render for Xero OAuth2 token refresh and Accounting API calls (Invoices array with summarizeErrors, Invoices/{id}/Email, Invoices/{id}/Attachments); scheduled nightly job for payment sync and interest; server-side PDF generation; transactional email as fallback.",
+      "pricing": {
+        "model": "Flat subscription per scheme",
+        "pricePoint": "A$12 a month or A$120 a year for up to 20 lots",
+        "rationale": "Below StrataBody's A$29-49 and far below Paidnice's A$99, small enough for a committee to approve from the administrative fund, and it covers only the Xero levy workflow."
+      },
+      "revenueSketch": "Estimate only: 100 paying schemes x A$120/year = A$12,000/year; 300 schemes = A$36,000/year. Assumptions: NSW has tens of thousands of schemes, mostly small (OwnersHub, a vendor, claims more than half have five lots or fewer). The count of self-managed schemes and the share on Xero are unknown, and no fetched source gives either.",
+      "distribution": "1) Search ads in NSW only on terms like 'strata levy calculator', 'self managed strata levies', 'levy notice hardship statement NSW' (ad-platform policies apply; no community rule involved). 2) A free unit-entitlement levy calculator page as a search lead magnet. 3) Xero App Store listing: needs Xero app partner certification; terms not fetched: rule unknown: check before listing. 4) Whirlpool Forums (forums.whirlpool.net.au): rule unknown: check before posting (pages answered 403). 5) Flat Chat strata forum (flatchat.com.au): rule unknown: check before posting (answers 403). 6) Never post in the Xero Product Ideas evidence thread.",
+      "validationTest": {
+        "method": "No outreach. Publish a landing page with a working free levy calculator (budget and entitlements in, per-lot levies out) and a 'Start for A$120 a year' price button that leads to a waitlist form asking scheme size, whether the scheme is self-managed or agent-managed, its accounting tool, and how it issues levies in Xero today (repeating invoices, manual, other). Run about A$200 of search ads over three weeks, NSW only.",
+        "successCriteria": "At least 10 waitlist sign-ups from self-managed NSW schemes that keep their books in Xero, at least 4 price-button clicks per 100 visitors and at least 30 calculator runs; stop if most sign-ups already use repeating invoices and see no need to switch, or fewer than 30% use Xero.",
+        "cost": "About A$200 ads plus about A$20 domain; one build day"
+      },
+      "moat": "Weak. The per-scheme data (entitlements, levy history, arrears ledger, Xero mappings) makes switching tedious, and keeping the rules current per jurisdiction (NSW now; NZ's 10% cap and England's demand form later) is ongoing work. A competitor adding Xero sync would close the gap.",
+      "compliance": [
+        "NSW strata rules: levies by unit entitlement; at least 30 days to pay (14 for urgent special levies); 10% simple interest payable by law unless the owners corporation resolves to charge none, rate not changeable, with official guidance saying it runs from one month after the due date (https://www.nsw.gov.au/housing-and-construction/strata/living/help-if-you-cant-pay-your-strata-levies; confirm against section 85); hardship statement or its information with every levy notice",
+        "Payment-plan repayments applied to overdue levies oldest first, then interest, then recovery costs, unless a court, tribunal or the owner specifies otherwise; from 2026-10-23 plans may include current levies and interest",
+        "Use the official hardship statement unchanged, keep it current, and offer the translated versions",
+        "Software only: in NSW, doing an owners corporation's financial management for reward needs a strata managing agent licence (https://www.nsw.gov.au/business-and-economy/licences-and-credentials/becoming-a-property-agent/strata-managing-agent-licence), so the product serves the scheme's own volunteers and never acts for them",
+        "Owners' names, contact details and debts are personal information: Australian Privacy Principles, Australian hosting preferred, least-privilege Xero scopes",
+        "Xero developer and app partner terms, connection limits and certification",
+        "Not legal advice: show the rule source for each calculation, and the committee approves every run before it posts to Xero"
+      ],
+      "risks": [
+        {
+          "risk": "StrataBody or OwnersHub adds Xero sync",
+          "mitigation": "Stay Xero-native and cheaper; target bookkeepers running several schemes in Xero, whom committee suites do not serve"
+        },
+        {
+          "risk": "Few self-managed schemes keep books in Xero",
+          "mitigation": "The waitlist form asks for the accounting tool; stop before building if the Xero share is low"
+        },
+        {
+          "risk": "Evidence is one feature request from a manager, not a treasurer",
+          "mitigation": "Run the no-outreach validation test before any build"
+        },
+        {
+          "risk": "An error in interest or notice content harms an owner or the scheme",
+          "mitigation": "Test cases from the NSW pages, rule citations in the interface, committee approval before sending, waive option"
+        },
+        {
+          "risk": "Xero developer pricing or certification blocks a small app",
+          "mitigation": "Check Xero's current developer terms before milestone 2; pilot within uncertified connection limits"
+        },
+        {
+          "risk": "Xero developer tiers: Starter is free for 5 connections, Core A$35 a month for 50, Plus A$245 a month with certification beyond that (https://developer.xero.com/pricing)",
+          "mitigation": "Stay under 50 schemes on Core until demand is shown; the revenue sketch of 100 or more schemes needs Plus and certification"
+        },
+        {
+          "risk": "Most self-managed schemes already issue annual levies as Xero repeating invoices and see no need to switch",
+          "mitigation": "The waitlist asks how levies are issued today; stop if most answer repeating invoices"
+        }
+      ],
+      "scores": {
+        "pain": 1,
+        "willingnessToPay": 3,
+        "reachability": 1,
+        "competitiveGap": 1,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 13
+      },
+      "scoreRationale": {
+        "pain": "1: the only complaint is written about managers of multiple properties, a licensed role in NSW (https://www.nsw.gov.au/business-and-economy/licences-and-credentials/becoming-a-property-agent/strata-managing-agent-licence), not a self-managed treasurer, and for annual levies the manual step comes once a year (https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/51968732-proposed-xero-feature-body-corporate-accounting-f)",
+        "willingnessToPay": "3: paid plans for the levy job exist for self-managed schemes: StrataBody at A$29 to 49 a month (https://stratabody.com.au/pricing) and Strack at A$10 + GST per lot per month (https://www.strack.com.au/software-for-self-managed-strata/); no paid job found",
+        "reachability": "1: the bookkeeper and manager segment needs a licence in NSW, the Xero share of self-managed schemes is unknown and no self-managed product links to Xero (https://stratabody.com.au/faq); search ads are the only channel whose rules are known",
+        "competitiveGap": "1: repeating invoices plus a DOCX template carry the hardship statement for free (https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/46079620-sales-invoicing-files-enable-seamless-attachment), GoodStrata splits levies and charges penalty interest for free (https://goodstrata.com.au/), and StrataBody does the NSW split and arrears; only Xero-side interest and plan-order allocation remain",
+        "feasibility": "4: the Xero Accounting API takes invoice arrays with attachments (https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero_accounting.yaml); going past 50 schemes needs certification and the A$245-a-month tier (https://developer.xero.com/pricing)",
+        "complianceBurden": "3: it computes statutory interest whose start date the official page (https://www.nsw.gov.au/housing-and-construction/strata/living/help-if-you-cant-pay-your-strata-levies) and industry guides state differently, official pages disagree on whether plans can cover current levies, and owners' debts are personal information (https://www.nsw.gov.au/housing-and-construction/strata/serving-on-a-committee/levies)"
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 17 to 13 (pain 2 to 1, reachability 2 to 1, competitiveGap 2 to 1, complianceBurden 4 to 3) and re-scoped to volunteer committee members of self-managed NSW schemes already on Xero. The only complaint (Xero Product Ideas, 2026-12-10) still has 1 vote and no comments and is written about managers of multiple properties; in NSW that work needs a strata managing agent licence, so that segment is served by agency software and was dropped. Free and native paths cover most of the job: Xero repeating invoices re-issue annual levies and Xero staff advise a custom DOCX template that puts the hardship statement on every invoice; GoodStrata is free and open source and splits levies, sends notices and charges penalty interest (Victoria only, no Xero); Strack sells a self-managed plan at A$10 + GST per lot a month; StrataBody and OwnersHub have no Xero link. The draft misstated interest: it is payable by law unless the owners corporation resolves to charge none, and its rate cannot be changed; official guidance says it runs from one month after the due date, and the statute could not be read this run. A Xero App Store listing needs certification and A$245 a month past 50 connections."
+      },
+      "inspiredBy": "https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/51968732-proposed-xero-feature-body-corporate-accounting-f",
+      "gateGap": {
+        "missing": [
+          "total 13 is below 22",
+          "pain 1 is below 4: no complaint from a self-managed treasurer",
+          "only one complaint item, and it describes another segment"
+        ],
+        "closedBy": "The NSW search-ad test with the free levy calculator: 10 or more sign-ups from self-managed NSW schemes on Xero that do not already use repeating invoices would show a real treasurer need; otherwise drop it."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Scrambled-Text Check: find PDF pages that look right but read wrong",
+      "slug": "scrambled-text-check",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "wildcard": true,
+      "wildcardReason": "It sits squarely in the owner's interests in accessible course documents and testing with assistive technology: a check that the words a PDF shows are the words a screen reader gets, best built beside Heard-As Check and Tagging Doctor. It catches what structure validators and the tagged-layer reading miss: a scrambled or wrong character map and hidden text.",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Saved client projects with per-file report history, so a remediator can show the before and after of each delivery",
+          "engine": "An in-browser render, OCR and alignment engine that compares each page's pixels with its text layer, run by run",
+          "shared": "A read-only report link the remediator sends to their client with the delivered files"
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Text-layer triage slice",
+          "delivers": "A deployed static page: drop a PDF, pdf.js extracts each page's text in the browser, and a per-page report flags Private Use Area characters, replacement characters, fonts without a Unicode map and pages with no text.",
+          "acceptance": "The public Sans AI sample PDF is flagged on page 1 with its share of Private Use Area characters (about 99.7%); a plain word-processor PDF shows no flags; nothing is uploaded (network panel shows no file transfer). On a pdfTeX paper, fonts without ToUnicode whose glyph names resolve are not flagged, while an epsilon extracted as a control character is."
+        },
+        {
+          "n": 2,
+          "title": "Render-and-OCR comparison",
+          "delivers": "Each prose page is rendered with pdf.js and read with tesseract.js in a web worker; OCR words are aligned with text-layer runs by position, and runs whose characters differ beyond a threshold are outlined on the page image with both readings side by side. Pages set in math or symbol fonts (CMMI, CMSY, CMEX, MSAM and the like) are reported as 'not compared'.",
+          "acceptance": "A test PDF with a deliberately wrong Unicode map for three glyphs is flagged at exactly the words that use them; on a 20-file corpus of ordinary PDFs, under 1 false flag per 10 pages. A math-heavy LaTeX file returns its math pages as 'not compared'."
+        },
+        {
+          "n": 3,
+          "title": "Hidden and contradicting text",
+          "delivers": "Flags hidden text that Acrobat's own tools miss (off-page or outside the crop box, under 2 pt, invisible render mode) and, for tagged files, ActualText or alt text that contradicts the visible words; OCR layers over scans are labelled as such, not as hidden.",
+          "acceptance": "A test corpus with one file per hidden-text kind is flagged kind by kind; an OCR'd scan is reported as an OCR layer with its match rate."
+        },
+        {
+          "n": 4,
+          "title": "Accounts, projects and report links",
+          "delivers": "Sign-in with the shared Supabase project, client projects, saved reports per file version, a printable report and a read-only share link.",
+          "acceptance": "A report saved on one device reopens on another; the share link opens without sign-in and shows no file contents beyond the flagged snippets the owner chose to include."
+        },
+        {
+          "n": 5,
+          "title": "Batch, limits and price button",
+          "delivers": "A multi-file queue with page sampling for long files, the free limit (one file, 20 pages) and a Pro price button that records clicks.",
+          "acceptance": "Ten files and 300 pages complete in one session on a mid-range laptop without the tab crashing; price-button clicks are counted per visitor."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, mobile layout for reading reports, the tool's own WCAG 2.2 AA pass with a screen-reader read of the report, and a walkthrough test with a first-time user.",
+          "acceptance": "A first-time user checks a file and finds the flagged page within five minutes; the report reads in order with a screen reader."
+        }
+      ],
+      "summary": "For freelance PDF remediators and small accessibility shops: a browser check that compares what each PDF page draws with what its text layer says, and flags scrambled 'anti-AI' fonts, wrong character maps and hidden text that pass structure validators but leave a screen reader silent or wrong.",
+      "public": {
+        "summary": "Check, page by page, that the words a PDF shows are the words a screen reader will get.",
+        "problem": "Your PDF can pass the accessibility checker while a page looks right on screen and its text layer says something else: a scrambled 'anti-AI' font, a broken character map or hidden white text. A screen reader then says nothing, reads garbage or reads words nobody can see, and you only find out if you listen to every page.",
+        "forWhom": "Freelance PDF remediators and small accessibility shops who deliver files to clients; campus accessible-materials teams second.",
+        "benefits": [
+          "Know before delivery that every page's text matches what the page shows",
+          "See exactly which words are scrambled, missing or hidden, outlined on the page",
+          "Hand your client a clear report with the files",
+          "Spend listening time on reading order and meaning, not on hunting for silent pages",
+          "Keep client files on your own computer while they are checked"
+        ]
+      },
+      "problemStatement": "PDF/UA-1 validators check that a PDF's fonts carry a Unicode map, not that the map is right, so a file can look correct and still read as nothing or as garbage: a blind VoiceOver user found that RMIT's free Sans AI font makes VoiceOver say 'content is empty' in Preview and read nothing in Chrome, and filed a formal complaint (2026-12-04); an Acrobat user reported text that reads normally to people but is illegible 'at the parsing level' (2026-06-29). PDF/UA-2 and PDF/A-2a rules do flag Private Use Area characters without ActualText, but nothing free compares the drawn page with the text layer to find maps that are present but partly wrong.",
+      "description": "A remediator drops a PDF into the page, and everything runs in the browser. pdf.js extracts each page's text layer and renders the page; a free triage pass flags Private Use Area and control characters, replacement characters and text that draws no ink and that Acrobat misses (off-page, tiny, invisible render mode). Pro runs tesseract.js on prose pages and aligns each text run with what is drawn by position, so a map that is present but partly wrong shows up; pages set in math or symbol fonts are reported as 'not compared' rather than flagged. Mismatches are outlined on the page image with both readings and saved to a client report. It complements the published Heard-As Check, which compares a viewer's tagged-layer reading with the structure tree from the same text layer and puts OCR out of scope, and could share its front end.",
+      "targetCustomer": "Freelance PDF remediators and accessibility shops of 1 to 10 people who tag and test PDFs for clients at per-page rates; second, campus accessible-materials and disability-services teams who check course files.",
+      "buyer": "The freelancer or shop owner, paying by card from their own revenue; campus teams on a card under their purchasing threshold.",
+      "whyNow": "'Looks right, reads wrong' has several causes: subset fonts that remap glyphs, broken character maps from generators, hidden text, and in 2026 a wave of anti-AI type (ShieldFont in August; RMIT's Sans AI on 2 December, whose designers call the screen-reader break 'an unfortunate trade-off' and which Dezeen says 'serves a small target group of screenwriters', https://www.dezeen.com/2026/12/10/sans-ai-font/). RMIT says a solution is being worked on, so Sans AI is a fading trigger; the lasting gap is that PDF/UA-1 tests only that a map exists.",
+      "founderFit": "He teaches CS at a university and ships a web app alone in days; nothing in his stated background reaches freelance remediators.",
+      "problemEvidence": [
+        {
+          "url": "https://lobste.rs/s/zvdlk0",
+          "source": "Lobsters (a11y tag), story submitted 2026-12-07 linking a personal blog post (URL not recorded)",
+          "author": "poster A",
+          "date": "2026-12-04",
+          "kind": "complaint",
+          "summary": "A blind VoiceOver user reports that RMIT's free Sans AI font makes VoiceOver say 'content is empty' in Preview and Quick Look and give no output in Chrome ('Not a scrambled word, not a single symbol'); plain text extraction gave nothing while the rendered image was readable; they sent RMIT a formal complaint by email asking it to stop promoting the tool until it works with screen readers, disclose the breakage, and fix or withdraw it. The post also names ShieldFont (word decoys), Ghost Font (a dot-motion video) and Decoy Font (an optical illusion), which work differently. Lobsters commenters (2026-12-07) said an in-browser OCR app and an LLM read the sample PDF fine. The submitter is not the post's author."
+        },
+        {
+          "url": "https://lobste.rs/s/zvdlk0",
+          "source": "Lobsters comment",
+          "author": "poster B",
+          "date": "2026-12-07",
+          "kind": "complaint",
+          "summary": "A sighted reader who highlights text with the cursor while reading says 'Sans AI breaks that, too' and that it makes them stop reading."
+        },
+        {
+          "url": "https://lobste.rs/s/zvdlk0",
+          "source": "Lobsters comment",
+          "author": "poster C",
+          "date": "2026-12-09",
+          "kind": "complaint",
+          "summary": "A text-to-speech user: 'Trying to make things harder for computers to read necessarily makes it harder for TTS to work' and 'Taking it away from us cripples us.' Lobsters does not show whether this is the post's author, so it is not counted as independent of poster A."
+        },
+        {
+          "url": "https://community.adobe.com/questions-9/cesar-cipher-1629901",
+          "source": "Adobe Community (Acrobat)",
+          "author": "poster D",
+          "date": "2026-06-29",
+          "kind": "complaint",
+          "summary": "An Acrobat user (role not stated) reports PDF text that reads normally to people but is illegible 'at the parsing level' for specific characters, words and phrases. The community manager's marked answer suggests pasting into a text editor to see the garble and re-running OCR to rebuild the character mapping, noting subset fonts can 'remap glyph IDs in ways that look correct visually but break parsing'; the poster never confirmed a fix."
+        },
+        {
+          "url": "https://www.rmit.edu.au/about/schools-colleges/media-and-communication/industry/sans-ai",
+          "source": "RMIT University, School of Media and Communication (undated page, © 2026; tool launched 2 December 2026)",
+          "author": "unknown",
+          "date": "undated (© 2026)",
+          "kind": "mandate",
+          "summary": "RMIT says each character 'is swapped for a random, hidden code', offers a web font, Chrome extension and PDF converter free to staff and students, warns it may affect copying, searching and translation, states 'Sans AI is not currently compatible with screen readers', and says it 'should not yet be used on new outputs that are used as learning resources for RMIT students'. The page now adds that 'a solution is currently being worked on'; keeping Sans AI out of RMIT learning resources argues against campus demand."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/all/?query=remediation&limit=15&full_description=true",
+          "source": "Freelancer.com project 40844147",
+          "author": "poster E",
+          "date": "2026-12-01",
+          "kind": "spend",
+          "summary": "'Accessible PDF Remediation $15/Page': remediation to WCAG, PDF/UA, Section 508 and AODA with JAWS, NVDA and VoiceOver testing (listed budget INR 1,500 to 2,000, fixed). Paid remediation work, not this check: it names no fonts, Unicode or OCR. Status frozen (timed out), 6 bids: a posted budget, not a payment."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "veraPDF (PDF/UA-1, PDF/UA-2 and PDF/A-2a rules)",
+          "url": "https://github.com/veraPDF/veraPDF-validation-profiles/wiki/PDFUA-Part-1-rules",
+          "price": "unknown",
+          "gap": "PDF/UA-1 rule 7.21.7-1 tests only that a ToUnicode map exists. PDF/UA-2 rules 8.4.3-1 and 8.6-1 (https://github.com/veraPDF/veraPDF-validation-profiles/wiki/PDFUA-Part-2-rules) and PDF/A-2a rule 6.2.11.7.3-1 flag Private Use Area characters without ActualText, which catches Sans AI; none checks that a present map matches the drawn glyph."
+        },
+        {
+          "name": "PDF OCR Quality Checker (a2z.tools)",
+          "url": "https://a2z.tools/pdf-ocr-quality-checker",
+          "price": "Free with ads (ad-free option, price not read)",
+          "gap": "Flags private-use, replacement and control characters and a low share of dictionary words page by page, which is this idea's free triage; no OCR, so it cannot find maps that are present but partly wrong, or hidden text; English only."
+        },
+        {
+          "name": "PAC 2026",
+          "url": "https://pac.pdf-accessibility.org/en/resources/quickstart-guide/introducing-pdf-accessibility-checker-2026",
+          "price": "Free",
+          "gap": "Checks PDF/UA and WCAG 2.2; its announcement lists no check that compares the visible page with the text layer."
+        },
+        {
+          "name": "Adobe Acrobat Pro accessibility checker and Preflight",
+          "url": "https://community.adobe.com/questions-9/cesar-cipher-1629901",
+          "price": "unknown",
+          "gap": "Adobe's own answer to a 'looks right, reads wrong' report is a manual paste-into-a-text-editor test and re-running OCR; the help page for the checker returned 403, so its exact character-encoding rule was not read. Its Remove Hidden Information lists transparent, background-coloured and covered text (https://acrobatusers.com/tutorials/what-else-your-document), so most hidden text is already found by a tool remediators own."
+        },
+        {
+          "name": "Anthology Ally",
+          "url": "https://help.anthology.com/ally-lms/en/instructors/improve-content-accessibility/scanned-pdfs.html",
+          "price": "unknown",
+          "gap": "Flags scanned PDFs and runs OCR on request inside the LMS; its help page says nothing about text that is present but scrambled or wrongly mapped, and it is sold to institutions."
+        },
+        {
+          "name": "PhantomLint",
+          "url": "https://arxiv.org/html/2508.17884v2",
+          "price": "Free (open source per the paper; licence not stated)",
+          "gap": "Renders and OCRs text blocks and compares them with extracted text, but screens only blocks that resemble known prompt phrases, aims at hidden LLM prompts in papers, and is a research CLI, not a remediator's report."
+        },
+        {
+          "name": "hidden-text-detector",
+          "url": "not logged: carries a handle",
+          "price": "Free (MIT licence)",
+          "gap": "Flags white, tiny, off-page and invisible-mode text for prompt-injection review; its README lists remapped glyphs as a known limitation and it does no OCR comparison."
+        },
+        {
+          "name": "pdf-inspector (Firecrawl)",
+          "url": "https://github.com/firecrawl/pdf-inspector",
+          "price": "Free (MIT licence)",
+          "gap": "A library for LLM ingestion that flags broken font encodings so callers can fall back to OCR; no comparison report, no accessibility framing, no hidden-text checks."
+        },
+        {
+          "name": "Split-view PDF static scanner (research)",
+          "url": "https://arxiv.org/pdf/2606.15020",
+          "price": "unknown",
+          "gap": "A 2026 security paper (v3, 13 October 2026) shows ToUnicode overrides that draw one character and extract another and builds a static scanner for LLM supply chains; a research artifact for another customer."
+        },
+        {
+          "name": "Browser text-layer checkers (PDF Text Layer Checker; an open-source PDF text accessibility tester)",
+          "url": "https://convurter.pages.dev/tools/pdf-text-layer-checker/",
+          "price": "unknown (the open-source tester is MIT)",
+          "gap": "Check whether selectable text exists and, for one, whether it looks garbled; neither says it OCRs the page and compares, and the first says it does not prove extraction quality."
+        },
+        {
+          "name": "Manual screen-reader testing by remediation vendors",
+          "url": "https://accessible.org/pricing/",
+          "price": "PDFs start at $4.00 a page (FAQ says $7.50), $250 minimum",
+          "gap": "Listening catches a fully silent page but is slow and misses a few wrong glyphs or hidden lines; this is the step the check would shorten."
+        }
+      ],
+      "keyFeatures": [
+        "Per-page triage of the text layer: Private Use Area share, replacement characters, fonts with no Unicode map",
+        "Render-and-OCR comparison with mismatched runs outlined on the page image and both readings shown",
+        "Hidden-text detection: invisible render mode, background-coloured, tiny, off-page and covered text",
+        "Alt text and ActualText compared with the visible words in tagged files",
+        "Runs in the browser; files stay on the user's computer",
+        "Saved client projects, printable report and read-only share link"
+      ],
+      "mvpScope": {
+        "features": [
+          "Text-layer triage",
+          "Render-and-OCR comparison for English text",
+          "Hidden-text detection",
+          "Saved reports and share link",
+          "Free limit and Pro price button"
+        ],
+        "outOfScope": [
+          "Fixing files (rebuilding Unicode maps, re-OCR, tagging)",
+          "Web pages that use anti-AI web fonts (later)",
+          "Spoken math, formulas and non-Latin scripts beyond what OCR handles well",
+          "Real screen-reader runs and viewer transcripts (the Heard-As Check's job)",
+          "Any PDF/UA or WCAG conformance claim"
+        ],
+        "buildEstimate": "About 8 to 10 build days for one person (estimate): 1 for triage, 3 to 4 for OCR alignment by position and math-page detection, 1 for hidden text, 1 for accounts and reports, 1 for batch and limits, 1 for polish"
+      },
+      "techStack": "Static front end on the HintWise platform; pdf.js for text extraction and page rendering; tesseract.js (WebAssembly) in a web worker for OCR; Shared Supabase for sign-in and saved reports; A payment link for Pro",
+      "pricing": {
+        "model": "Freemium subscription",
+        "pricePoint": "Free for one file up to 20 pages; Pro $15 a month or $120 a year for unlimited pages, batch, saved projects and share links",
+        "rationale": "Remediators charge per page ($4.00 to $7.50 a page at accessible.org/pricing; a 2026-12-01 Freelancer job at $15 a page), so one ten-page job pays for months, and the free tier lets campus teams and one-off users check a file without a purchase."
+      },
+      "revenueSketch": "Estimate only. Assumes 1,500 search visits a month after six months, 10% run a check, 3% of those who check buy Pro: about 4 new subscribers a month, about 30 to 40 paying at $15 after a year, roughly $450 to $600 a month. No paid jobs or apps for this exact check were found, so the conversion rate is the weakest assumption.",
+      "distribution": "1) Search: a landing page and free single-file check aimed at searches such as 'PDF text copies as gibberish', 'check PDF screen reader readable' and 'Sans AI screen reader'; no community rule applies. 2) Lobsters (a11y tag): 'self-promo should be less than a quarter of one's stories and comments in the last year' and 'New users ... are not allowed to submit self-promo' (https://lobste.rs/about); invite-only, so usable only by an existing member, and never in the evidence thread. 3) ATHEN mailing list (higher-education accessibility): 'Any postings to the ATHEN list of a commercial nature or for personal gain are not permitted' (https://athenpro.org/?p=42); not a channel for promotion. 4) WebAIM mailing list: decommissioned in August 2025 (https://webaim.org/discussion/); not a channel. 5) Reddit accessibility communities: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "Publish a landing page with the free in-browser triage check (milestone 1) and a 'Pro $15 a month' button that leads to a waitlist, and run a small search-ad test for 30 days on remediators' queries such as 'Acrobat character encoding failed' and 'PDF text copies as gibberish'. No outreach, no posts in any evidence thread, nobody contacted.",
+        "successCriteria": "At least 300 checks run and at least 15 Pro-button clicks or waitlist sign-ups whose stated role is remediator or accessibility shop within 30 days.",
+        "cost": "About $100 in search ads plus one build day"
+      },
+      "moat": "Thin: a growing test corpus of real failure cases (scrambling fonts, generators with broken maps, hidden-text tricks) with tuned thresholds that keep false flags low on symbol, math and icon fonts, plus each client's report history.",
+      "compliance": [
+        "Process files in the browser and store only report metadata and snippets the user chooses, so client documents never reach the server",
+        "State plainly that the report is a quality aid, not a PDF/UA or WCAG conformance result",
+        "Privacy notice for accounts and saved reports (US and Australian users at least)",
+        "Do not bundle or redistribute anti-AI fonts in the test corpus without a licence; use self-made test files",
+        "Make the tool itself meet WCAG 2.2 AA, since its users and their clients include screen-reader users"
+      ],
+      "risks": [
+        {
+          "risk": "The trigger may fade: RMIT says a screen-reader fix is in progress and already bars the tool from new RMIT learning resources.",
+          "mitigation": "Scope the product to every 'looks right, reads wrong' cause (wrong maps, subset-font remaps, hidden text), not to one font."
+        },
+        {
+          "risk": "Remediators already listen to every file and catch fully silent pages by ear.",
+          "mitigation": "Sell on partial mismatches and hidden lines that listening misses, on batch speed, and on the client-facing report."
+        },
+        {
+          "risk": "OCR false flags on math, symbols, icon fonts, ligatures and small type.",
+          "mitigation": "Per-run confidence thresholds, a symbol-font allowance when ActualText is present, and a corpus test in every release."
+        },
+        {
+          "risk": "No evidence anyone pays for this check alone (willingness to pay 2).",
+          "mitigation": "The price-button test decides before building past milestone 3; fall back to a free tool or a module of the Heard-As Check."
+        },
+        {
+          "risk": "OCR in the browser is slow on long files.",
+          "mitigation": "Triage every page cheaply, OCR only flagged and sampled pages, run in web workers."
+        },
+        {
+          "risk": "The triage and most hidden-text checks are free elsewhere (a2z.tools, veraPDF PDF/UA-2 rules, Acrobat Pro)",
+          "mitigation": "Give the triage away free and charge only for the OCR comparison on prose pages and the client report"
+        },
+        {
+          "risk": "OCR differs on 23 to 28 percent of tokens on math pages and 5 percent on prose in a local tesseract.js test of a LaTeX paper",
+          "mitigation": "Align by position, report math and symbol-font pages as 'not compared', and test every release on a LaTeX corpus"
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 5,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "2: the complaints come from readers about one font aimed at 'a small target group of screenwriters' (https://www.dezeen.com/2026/12/10/sans-ai-font/; https://lobste.rs/s/zvdlk0) that RMIT keeps out of learning resources while a fix is worked on (https://www.rmit.edu.au/about/schools-colleges/media-and-communication/industry/sans-ai); one Acrobat user's parsing complaint has no role or fix (https://community.adobe.com/questions-9/cesar-cipher-1629901); no remediator complaint names this check",
+        "willingnessToPay": "2: no paid job or app for this check; the one remediation job found is frozen and names no fonts, Unicode or OCR (https://www.freelancer.com/api/projects/0.1/projects/all/?query=remediation&limit=15&full_description=true)",
+        "reachability": "2: the only open self-serve channel is search; ATHEN forbids commercial posts (https://athenpro.org/?p=42), WebAIM's list is closed (https://webaim.org/discussion/) and Lobsters limits self-promotion (https://lobste.rs/about).",
+        "competitiveGap": "2: the triage is free at https://a2z.tools/pdf-ocr-quality-checker and in veraPDF's PDF/UA-2 rule 8.4.3-1 (https://github.com/veraPDF/veraPDF-validation-profiles/wiki/PDFUA-Part-2-rules), and Acrobat Pro lists most hidden text (https://acrobatusers.com/tutorials/what-else-your-document); only the OCR comparison for maps that are present but wrong, and the report, remain",
+        "feasibility": "3: pdf.js and tesseract.js run in the browser (https://github.com/naptha/tesseract.js), but a local test on a LaTeX paper (https://arxiv.org/pdf/1412.6980) showed 23 to 28 percent token differences on math pages and 24 of 26 fonts without ToUnicode, so alignment by position and math-page skipping push it past 7 days; Tesseract is weak on tables (https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html)",
+        "complianceBurden": "5: files are processed locally in the browser with WebAssembly OCR (https://github.com/naptha/tesseract.js), with no regulated data and no certification claim."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review (1 of at most 2): rescored 19 to 16 (pain 3 to 2, competitiveGap 3 to 2, feasibility 4 to 3); not killed, because no free tool compares the drawn page with the text layer for remediators. The Lobsters thread and the Adobe thread hold as described, but no commenter is a remediator; RMIT now says a solution is being worked on and Dezeen says Sans AI serves a small group of screenwriters, so the trigger is fading. The free gap was overstated: veraPDF's PDF/UA-2 and PDF/A-2a rules flag Private Use Area characters without ActualText (the Sans AI sample has neither tags nor ActualText), a free ad-supported checker already does page-by-page triage of private-use and garbled characters, and Acrobat Pro's Remove Hidden Information lists most hidden text. A local tesseract.js test on a pdfTeX paper found 24 of 26 fonts without ToUnicode yet extracting fine, an epsilon extracted as a control character, and naive word differences of 5 percent on prose and 23 to 28 percent on math pages, so the product is re-scoped to OCR comparison on prose pages aligned by position, with math pages reported as not compared. Not a duplicate of Heard-As Check or Tag Order Desk; best built beside Heard-As."
+      },
+      "inspiredBy": "https://lobste.rs/s/zvdlk0",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 2 is below 4: complaints come from readers, not the remediators who would buy",
+          "willingnessToPay 2 is below 3: no paid job or app for this check"
+        ],
+        "closedBy": "The 30-day landing page with the free triage and the $15 Pro button: 300 checks and 15 Pro clicks or sign-ups from remediators would show both the pain and willingness to pay; fewer than 5 remediator sign-ups means folding it into Heard-As Check as a free module."
+      }
+    }
+  ],
+  "runNotes": {
+    "weekday": "Saturday",
+    "domainLens": "Institutional back-office work",
+    "focusSources": [
+      "A2 Other LMS and classroom forums",
+      "B5 Acquisition marketplaces",
+      "C4 Job postings that describe manual work"
+    ],
+    "searches": [
+      "screen reader math accessibility complaint MathML PDF course materials December 2026",
+      "\"alt text\" PowerPoint slides Title II deadline faculty struggling remediation forum 2026",
+      "coding agent rules AGENTS.md CLAUDE.md drift problem discussion November 2026",
+      "hidden white text prompt injection student essays AI grading teachers caught November 2026",
+      "detect hidden text prompt injection in PDF before sending to LLM open source tool white text resume scanner",
+      "intfiction.org \"I wish there was\" tool OR game 2026",
+      "blind players tabletop RPG screen reader PDF random tables dice roller accessible 2026",
+      "Foundry VTT OR Owlbear Rodeo blind screen reader accessible battle map module 2026",
+      "puzzle hunt organizers hosting software answer checking hints team leaderboard small hunt 2026 forum",
+      "board game designers simulate playtests balance tool AI bots house rules 2026 app",
+      "SNAP work requirement volunteer hours verification food pantry form nonprofits 2026",
+      "food bank pantry overwhelmed SNAP volunteers verification letters … December 2026",
+      "volunteer management software SNAP Medicaid … verification letter feature",
+      "\"child care\" center job posting 2026 \"subsidy\" billing …",
+      "food bank job posting \"volunteer coordinator\" \"work requirements\" …",
+      "\"shutting down\" OR \"sunsetting\" software … churches nonprofits schools November 2026",
+      "free plan discontinued 2026 nonprofits small business …",
+      "discontinued end of support small business accounting payroll software …",
+      "Employment Rights Act 2025 holiday pay record keeping duty …",
+      "Xero payroll UK holiday records … 12.07% … product idea 2026",
+      "new California employment laws effective January 1, 2027 …",
+      "payroll administrator job UK 2026 \"holiday pay\" …",
+      "Charities SORP 2026 small charity treasurer …",
+      "nonprofit job posting 2026 \"time and effort\" …",
+      "\"will be discontinued\" OR \"will shut down\" 2027 app … clubs leagues PTAs",
+      "Xero UK payroll rolled up holiday pay … feature release 2026",
+      "DEA special registration telemedicine final rule December 2026 …",
+      "telehealth company job \"licensing coordinator\" …",
+      "state auto-IRA employer deadline 2026 2027 …",
+      "CalSavers OR \"Secure Choice\" employer upload … QuickBooks Xero",
+      "quickbooks.intuit.com community CalSavers …",
+      "UK late payment legislation 2026 bill …",
+      "New Zealand Employment Leave Bill …",
+      "productideas.xero.com \"legal requirement\" payroll 2026 …",
+      "QuickBooks Online payroll \"RetirePath\" OR \"Secure Choice\" …",
+      "Victoria early childhood worker register 2026 …",
+      "\"WWC Connect\" Victoria organisations notify volunteers 21 days …",
+      "software track DEA special registration … Medallion OR Verifiable OR CertifyOS",
+      "WWC Connect integration childcare software …",
+      "Medicaid work requirements January 2027 nonprofits churches …",
+      "productideas.xero.com \"UK Payroll\" SPPA integration and reporting",
+      "SPPA NHS Pension Scheme Scotland GP practice employer annual return …",
+      "health board GP practice payroll service ending 2027 Scotland …",
+      "GP practice payroll software Scotland SPPA annual return export …",
+      "private school business office re-enrollment contracts tuition \"spreadsheet\" frustrated 2026",
+      "Jackrabbit Class feature request forum dance studio enrollment",
+      "canny.io feature requests childcare OR preschool OR \"tutoring\" software board",
+      "daycare director \"Procare\" OR \"brightwheel\" complaint subsidy billing manual 2026",
+      "\"My Music Staff\" OR TutorBird OR Teachworks forum feature request 2026 tutoring centre invoices",
+      "community forum \"Sycamore\" OR \"FACTS SIS\" OR \"Veracross\" school office registrar complaint report cards transcripts 2026",
+      "daycare.com forum provider software billing attendance sign in 2026",
+      "piano teachers forum studio software invoices tuition policy 2026 pianoworld",
+      "piano teacher studio lesson scheduling invoicing makeup frustration",
+      "private school office manager student information system re-enrollment tuition",
+      "small private high school DSO SEVIS F-1 students workload \"duration of status\" final rule 2026 schools",
+      "UKVI student sponsor attendance monitoring small language school independent college 2026 compliance spreadsheet",
+      "ManageBac OR OpenApply OR iSAMS OR Arbor ideas portal feature requests vote school admissions office",
+      "TutorCruncher OR Teachworks OR Oases Online feature request board public roadmap tutoring agency",
+      "Blackbaud SKY API School attendance endpoint ...",
+      "tutoring center OR daycare OR private school enrollment attendance tuition base build help",
+      "private school annual immunization status report secretary nurse compile 2026 deadline small schools exemptions count",
+      "childcare centre software ideas board vote \"feature request\" Famly OR Lillio OR Kangarootime OR Storypark OR Xplor OR Procare 2026",
+      "private school extended day aftercare drop-in sign out billing software parents charged per day 2026",
+      "EnglishUSA intensive English program fixed admission period rule 24 months language training effective date pause December 2026",
+      "small private school finding substitute teachers each morning group text spreadsheet absence management too expensive 2026",
+      "Blackbaud school forms bulk download PDF export tool myschoolapp forms Chrome extension",
+      "Planning Center feature request church administrator 2026",
+      "Cliniko ideas board feature request clinic owner",
+      "Givebutter feature request board nonprofit",
+      "HOA management software feature requests board volunteer treasurer frustrated",
+      "youth sports league volunteer coach certifications background check expiration tracking spreadsheet registrar",
+      "church management software ideas portal feature request vote Breeze OR ChurchTrac OR Elvanto OR Tithely",
+      "site:forum.manager.io non-profit OR membership OR donations 2026",
+      "volunteer scheduling software feature requests board canny OR uservoice OR \"ideas portal\" nonprofit coordinator",
+      "youth sports league software feature request board TeamSnap OR LeagueApps OR SportsEngine OR \"Sports Connect\" ideas vote",
+      "membership management software feedback board canny \"membership renewal\" club secretary request 2026",
+      "childcare center subsidy attendance double entry Brightwheel OR Procare … 2026",
+      "community.myob.com idea 2026 small business owner frustrated feature missing",
+      "nonprofit raffle license annual report state reporting volunteer treasurer spreadsheet 2026",
+      "Incorporated Societies Act annual return financial statements volunteer treasurer … New Zealand club",
+      "Employment Rights Act holiday pay records six years small employers 2026 requirement start date",
+      "ChurchSuite OR \"Tithely\" feedback board feature requests vote church admin",
+      "\"feature requests\" board private practice clinic software Practice Better OR Zanda OR Halaxy OR Nookal canny",
+      "childcare nursery software feature request board Famly OR Playground OR Kangarootime OR Lillio ideas vote",
+      "village hall booking secretary booking system invoices deposits hirers volunteer committee 2026 forum",
+      "church building rental outside groups certificate of insurance facility use agreement tracking …",
+      "self-managed body corporate levies Xero ownership interest levy invoices … New Zealand",
+      "self managed strata scheme software small strata levy notices admin fund capital works fund treasurer app 2026",
+      "app for self-managed strata committees levy notices arrears interest Xero integration …",
+      "Planning Center Giving QuickBooks Online sync batches deposits church treasurer integration 2026",
+      "\"Planning Center\" batches cash check \"QuickBooks\" don't sync church bookkeeper …",
+      "Leasehold and Freehold Reform Act service charge demand standard form commencement date 2026 …",
+      "site:flippa.com daycare SaaS",
+      "site:app.acquire.com church management software",
+      "site:app.acquire.com SaaS for schools tutoring membership",
+      "small business owner web designer won't give domain login access hosting account help 2026",
+      "tool for small businesses to track who owns domain hosting website logins \"digital assets\" register owner agency handover",
+      "booth rental salon booking software each renter own Square payouts one shop booking page",
+      "Square App Marketplace booth renter app combine calendars salon suite renters Square Appointments integration",
+      "site:apps.xero.com membership club association invoicing renewals",
+      "site:apps.shopify.com sales tax filing reconciliation accounting app reviews",
+      "antique mall vendor booth software works with Square POS vendor monthly statements commission booth rent payouts",
+      "site:flippa.com SaaS church OR HOA OR \"volunteer scheduling\" OR nonprofit subscribers",
+      "\"web developer\" registered my domain in his name can't get access forum November 2026 OR October 2026 small business",
+      "Square Bookings API requirements seller subscription Appointments Plus create booking on behalf of seller OAuth",
+      "Square Appointments staff blocked time personal events owner notification permission API \"personal event\"",
+      "Snap! Berkeley Lisp syntax text representation of scripts \"code to text\" Snap 10",
+      "Snap! API.md",
+      "Snap! autograder BJC edX autograding Snap projects github",
+      "code golf for block-based programming Scratch Snap! shortest script challenge judge leaderboard",
+      "SnapCheck automated testing Snap! programs tool github",
+      "Gradescope OR CodeGrade autograde Snap! block-based XML projects support",
+      "\"Snap!\" project checker tool 2026 test cases block-based challenge \"allowed blocks\" automatic",
+      "FTC amended COPPA rule 2025 compliance date April 2026 screen name personal information",
+      "\"I built\" OR \"Show HN\" code golf judge leaderboard Scratch OR Snap OR blocks 2026",
+      "booth renter booking page multiple Square accounts one shop booking site",
+      "Square booth rental salon renters own Square account shop website book any barber",
+      "salon suite booking directory one page all tenants booking links software 2026",
+      "app combine multiple Square Appointments accounts one calendar booth renters front desk",
+      "Square Appointments booth rental feature 2026 independent contractors separate payouts new",
+      "GlossGenius booth rental team booking site clients book any renter separate payouts",
+      "Vagaro booth renter feature renters own payouts one salon business page book any stylist",
+      "Square Bookings API buyer-level booking free Appointments plan requirements limitations SearchAvailability rate limit",
+      "Square Appointments what's new 2026 release notes booking site team features",
+      "Square App Marketplace booth rental salon suite app integrates Square Appointments renters",
+      "\"booth renters\" booking app launch 2026 one link whole salon independent stylists own accounts",
+      "\"Show HN\" OR \"I built\" booking page barbershop salon multiple stylists Square OAuth November 2026",
+      "Square Seller Community guidelines self-promotion advertising rule new community December 2026",
+      "Square Appointments sync Google Calendar two-way help article",
+      "manager.io \"Profit and Loss Statement",
+      "manager.io extensions guide custom report extension 2026",
+      "forum.manager.io \"report transformation\" OR \"advanced query\" profit and loss budget 2026",
+      "\"Manager.io\" extension paid subscription price e-invoicing OR payroll OR reports add-on",
+      "free grant budget vs actual template Excel Google Sheets nonprofit funder report 2026",
+      "\"Manager.io\" nonprofit grant tracking divisions budget funder report",
+      "\"I built\" OR \"Show HN\" grant budget tracker small nonprofits budget vs actual 2026",
+      "rolled-up holiday pay 12.07% Xero add-on app",
+      "Xero payroll UK holiday pay 52 week average irregular hours manual spreadsheet 2026",
+      "Xero Central UK payroll \"holiday pay\" new feature release 2026 average pay irregular hours",
+      "Xero product updates payroll UK leave \"rolled-up holiday pay\" OR \"holiday pay\" site:xero.com blog OR central",
+      "accountingweb any answers holiday pay Xero irregular hours rolled up 52 week",
+      "Xero community discussion UK \"holiday pay\" \"irregular hours\" OR \"zero hours\" payroll calculate 2026 -productideas",
+      "UK payroll software automatically calculates 52-week average holiday pay Staffology OR PayCaptain OR Moneysoft OR BrightPay",
+      "productideas.xero.com UK payroll holiday pay average irregular hours leave records",
+      "NSW strata levy notices guide what a levy notice must include financial hardship information statement",
+      "self-managed strata software NSW levies Xero integration 2026",
+      "NSW number of self-managed strata schemes Strata Hub data 2026",
+      "whirlpool self managed strata levies spreadsheet treasurer Xero",
+      "\"\\\"self-managed\\\" strata schemes NSW percentage ... Strata Commissions Review issues paper figures\"",
+      "software for self-managed owners corporation levies unit entitlement levy notices app Australia small strata committee",
+      "body corporate software small self-managed New Zealand levies Xero app",
+      "\"apps.xero.com strata OR \\\"body corporate\\\" OR \\\"owners corporation\\\" levy app integrates with Xero\"",
+      "\"self managed strata treasurer levy notices spreadsheet\" (Whirlpool, Xero domains)",
+      "\"body corporate levies invoices unit entitlement Xero strata owners\" (Xero domains)",
+      "\"StrataView OR \\\"Strata Plus\\\" OR \\\"Owners Hub\\\" OR MyStrata self-managed strata software pricing per lot\"",
+      "free strata levy calculator unit entitlement spreadsheet template self-managed owners corporation",
+      "StrataView strata software self-managed levies free plan official site",
+      "Xero new feature 2026 late payment fees interest on overdue invoices automatic",
+      "\"\\\"self managed\\\" strata OR \\\"body corporate\\\" treasurer levies Xero \\\"by hand\\\" OR \\\"manually\\\" 2026\"",
+      "\"\\\"I built\\\" OR \\\"Show HN\\\" OR \\\"launched\\\" app for self-managed strata committees levies 2026\"",
+      "\"NSW strata schemes \\\"five lots or fewer\\\" OR \\\"self-managed\\\" per cent statistics Fair Trading strata data\"",
+      "small body corporate New Zealand self-managed software levies unit titles 2026 pricing",
+      "RMIT \"Sans AI\" font",
+      "ShieldFont anti-AI font Playtype decoy words",
+      "Mixfont \"Ghost Font\" OR \"Decoy Font\" anti-AI",
+      "teachers hidden white text assignment \"Trojan horse\" AI cheating screen reader students accessibility",
+      "PDF accessibility checker detect missing ToUnicode garbled text \"character mapping\" PAC veraPDF Acrobat",
+      "tool compare OCR with PDF text layer detect garbled or hidden text mismatch open source 2026",
+      "\"Show HN\" PDF hidden text detector prompt injection render text layer",
+      "PDF/UA \"private use area\" Unicode ActualText requirement veraPDF rule",
+      "Anthology Ally PDF accessibility checks list \"scanned\" OCR text detection how Ally detects",
+      "\"anti-AI font\" OR \"Sans AI\" screen reader accessibility complaint blind university students December 2026",
+      "accessibility remediation tool detect incorrect Unicode mapping garbled text layer \"OCR\" compare visible text PDF 2026",
+      "teachers \"AI-proof\" PDF worksheet scrambled font students cannot copy paste into ChatGPT tool 2026",
+      "Adobe Acrobat accessibility checker new features release notes 2026 \"accessibility\"",
+      "\"Show HN\" OR \"I built\" PDF accessibility checker browser free 2026",
+      "check if PDF text copies as gibberish online tool \"screen reader\" readable text layer checker free",
+      "ATHEN listserv Access Technology Higher Education Network list guidelines commercial vendor posts",
+      "SPPA NHS annual return NSR03 file format EDM portal upload GP practice",
+      "payroll software SPPA annual return NSR03 export GP practice BrightPay OR Sage OR Moneysoft OR Staffology",
+      "\"SPPA\" payroll software GP practice Scotland NHS pension annual return export cloud payroll",
+      "health board GP practice payroll service ending Scotland practices move payroll provider 2027",
+      "KashFlow Payroll NHS pension Scotland SPPA NSR03 GP pension reports price per month",
+      "Xero Payroll UK NHS pension scheme GP practice app OR integration OR add-on 2026",
+      "Public Health Scotland number of GP practices in Scotland 2026 practice list sizes",
+      "\"GP practice\" payroll service NHS Scotland health board practice staff payroll SPPA annual return provided by health board",
+      "GP practice staff NHS pension year end update Pensions Online England practice payroll software file upload Xero",
+      "\"SPPA\" OR \"Scottish Public Pensions Agency\" annual return Xero payroll export tool OR spreadsheet OR template GP practice manager",
+      "Xero product updates UK payroll new features 2026 pension",
+      "BrightPay OR Moneysoft OR \"Shape Payroll\" OR Staffology \"NHS pension\" Scotland SPPA GP practices support",
+      "\"NSR03\" export csv tool",
+      "Xero developer API pricing tiers app partners 2026 connections payroll API access",
+      "Xero Community guidelines self-promotion advertising apps posts rules",
+      "strata levy software Xero integration self-managed owners corporation levies posted to Xero",
+      "self-managed strata software free NSW app levies 2026",
+      "GoodStrata free strata management owners corporation levies arrears open source",
+      "Strack strata app self-managed levies $10 per month online levy collection",
+      "body corporate levies Xero app integration small body corporate self-managed New Zealand OR Queensland software syncs invoices to Xero",
+      "Xero 2026 new invoicing features late payment fee interest overdue invoices automatic reminders release",
+      "\"\\\"self managed\\\" strata OR \\\"owners corporation\\\" treasurer accounts Xero OR MYOB OR spreadsheet which accounting software small scheme\"",
+      "NSW strata managing agent licence required bookkeeper levy notices for reward self-managed owners corporation Property and Stock Agents Act",
+      "\"Xero repeating invoice template add attachment included on each invoice email branding theme terms\" (Xero domains)",
+      "new app self-managed strata committee levies launched November 2026 OR December 2026 ...",
+      "\"NSW strata levy interest 10% simple interest calculated from the due date or one month after \\\"section 85\\\" ...\"",
+      "small body corporate New Zealand self-managed software levies Xero integration free app unit titles",
+      "Block Angel app Xero service charge residents management company sync units owners",
+      "StratSphera strata software committees levies pricing",
+      "\"Xero import sales invoices CSV template tracking category draft invoices import\" (Xero domains)",
+      "Square Bookings API personal events blocked time \"SearchAvailability\" developer forum",
+      "Square Appointments permissions \"personal events\" team member block time help",
+      "Square Appointments release notes 2026 new features permissions calendar",
+      "squareup.com help team permissions appointments \"own calendar\" \"all calendars\" permission set",
+      "Square Appointments app alert owner when staff block time availability monitor",
+      "salon software \"time block\" approval ... Vagaro OR Boulevard OR Mangomint OR Fresha",
+      "Square Appointments \"utilization\" report staff booked hours available hours",
+      "\"Square\" appointments marketplace app staff schedule alerts OR \"availability alerts\" OR \"calendar audit\" 2026",
+      "Vagaro OR Boulevard OR Mangomint OR GlossGenius employee permission \"block time\" ... approval",
+      "\"Square Appointments\" \"I built\" OR \"Show HN\" OR \"launched\" tool for salon owners staff schedule 2026",
+      "Square Seller Community guidelines self-promotion advertising not allowed",
+      "app alerts salon owner when stylist blocks time or changes availability online booking 2026",
+      "\"Square\" \"manage personal events\" OR \"create personal events\" permission team member appointments",
+      "food pantry director SNAP volunteers verify hours paperwork work requirements 2026",
+      "volunteer management software SNAP Medicaid work requirements hours verification letter feature nonprofits 2026",
+      "food bank partner agencies SNAP Medicaid volunteer hours verification template partner pantries host site",
+      "pantry church volunteers Medicaid work requirements \"verification\" hours letters burden small nonprofits news",
+      "\"I built\" OR \"Show HN\" app track volunteer hours SNAP Medicaid work requirements verification letter",
+      "pantry director says signing SNAP volunteer hour forms every month extra work ABAWD volunteers 2026",
+      "app fills state SNAP volunteer verification form automatically FIA-1021z OR \"PA 1938\" OR \"FIA 500-B\" OR \"CF 888\" volunteer hours",
+      "booth renters each own Square account one booking page for the whole shop app",
+      "Square Appointments booth rental feature 2026 renters separate payouts release",
+      "barbershop booking software barbers connect their own Square account booth rent 2026",
+      "salon chair renters \"Square\" booking app launch \"first available\" any stylist renters separate accounts",
+      "Square developer terms of service use of seller data share with third parties aggregate multiple sellers application",
+      "Square release notes 2026 Appointments booking site new features November December 2026",
+      "\"Square Appointments\" app multiple sellers one booking page salon renters OAuth integration 2026 new",
+      "booth rental salon software launched November 2026 shop booking page renters keep their own accounts",
+      "California Labor Code 2778 booth renter cosmetology \"book of business\" \"schedule their own appointments\" requirements",
+      "Xero payroll SPPA annual return GP practice spreadsheet OR template OR report NHS pension Scotland",
+      "SPPA EDM portal bulk upload annual return CSV file GP practice payroll software",
+      "Scotland health board GP practice payroll software provision ending practices alternative payroll 2026 2027",
+      "\"GP practice\" payroll bureau Scotland SPPA annual return NHS pension practice staff payroll service price",
+      "Xero app NHS pension GP practice payroll integration ... 2026",
+      "Xero UK payroll new features 2026 product update pensions",
+      "medical accountants Scotland GP practice payroll service SPPA annual return ...",
+      "SPPA annual return calculator spreadsheet practice managers Scotland ... NSR03 Excel",
+      "\"SPPA\" Xero payroll integration launch OR \"now available\" OR app GP practices November 2026",
+      "KashFlow Payroll closing end of life Staffology migration NHS pension GP licence 2026 2027",
+      "IRIS GP Payroll price per year licence cost ...",
+      "PDF accessibility checker \"Private Use Area\" ActualText check PAC OR veraPDF OR CommonLook OR axesCheck",
+      "free tool compare PDF text layer with OCR detect mismatch garbled text 2026",
+      "PAC 2026 PDF Accessibility Checker PDF/UA-2 support release Unicode \"Private Use Area\"",
+      "Acrobat accessibility checker \"Character encoding\" rule \"mapped to Unicode\" fix remediation",
+      "Acrobat Pro \"Remove Hidden Information\" OR \"Examine Document\" \"hidden text\" same color as background covered by other content",
+      "\"Sans AI\" font RMIT screen reader fix update` (extended)",
+      "tesseract OCR mathematical equations formulas not supported LSTM \"equ\" traineddata accuracy math symbols",
+      "PDF remediation screen reader reads gibberish font \"ToUnicode\" OR \"character encoding\" remediator time consuming 2026",
+      "detect anti-AI font scrambled PDF text checker tool \"Sans AI\" OR ShieldFont detector",
+      "Snap! Berkeley autograder 2026 free check student projects blocks",
+      "block-based code golf leaderboard Snap! OR Scratch shortest script contest site 2026",
+      "Snap! 12 tutorial scene autograder metaprogramming check student script puzzle",
+      "freelancer.com API (spend gatherer): membership renewals",
+      "freelancer.com API (spend gatherer): reconcile spreadsheet invoices",
+      "freelancer.com API (spend gatherer): enrollment forms school",
+      "freelancer.com API (spend gatherer): staff roster scheduling",
+      "freelancer.com API (spend gatherer): church",
+      "freelancer.com API (spend gatherer): nonprofit donors database",
+      "freelancer.com API (spend gatherer): HOA association dues",
+      "freelancer.com API (spend gatherer): daycare",
+      "freelancer.com API (spend gatherer): credentialing insurance clinic",
+      "freelancer.com API (spend gatherer): square appointments",
+      "freelancer.com API (spend gatherer): tuition fees invoices parents",
+      "freelancer.com API (main-session spend pass): chart accessibility screen reader",
+      "freelancer.com API (main-session spend pass): volunteer hours tracking",
+      "freelancer.com API (main-session spend pass): board game simulation balance",
+      "freelancer.com API (main-session spend pass): donor thank you letters",
+      "freelancer.com API (main-session spend pass): packing list app food hub"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://lobste.rs/s/hreu0b",
+        "reason": "contains instructions: the linked post (on a personal domain, URL withheld under the Posters rule) carries a demonstration prompt-injection payload addressed to AI readers; not used as evidence"
+      },
+      {
+        "url": "https://www.capterra.com/p/10043508/StrataView/",
+        "reason": "on the avoid list; a gatherer fetched it by mistake and got HTTP 403; nothing used"
+      },
+      {
+        "url": "https://www.justanswer.com/software/ouky8-hired-digital-agency-design-website-no.html",
+        "reason": "HTTP 403 from the site"
+      },
+      {
+        "url": "https://help.staffology.co.uk/payroll/upgrades/kfp/landing-kfp.htm",
+        "reason": "HTTP 502; KashFlow Payroll's exclusion of GP users from the Staffology migration seen in search snippets only"
+      },
+      {
+        "url": "https://community.xero.com/business/discussion/85031887",
+        "reason": "host did not resolve in this session's network (environment, not a site block)"
+      },
+      {
+        "url": "https://forum.dolibarr.org/search.json?q=membership+after%3A2026-09-13",
+        "reason": "host did not resolve in this session's network (environment, not a site block)"
+      },
+      {
+        "url": "https://flatchat.com.au/topic/financial-software",
+        "reason": "HTTP 403 from the site"
+      },
+      {
+        "url": "https://forums.whirlpool.net.au/archive/2678490",
+        "reason": "HTTP 403 from the site"
+      },
+      {
+        "url": "https://www.cnn.com/2026/11/26/politics/snap-work-requirement-volunteer",
+        "reason": "HTTP 451 from the site; a syndicated copy was read instead"
+      },
+      {
+        "url": "https://boingboing.net/2026/08/21/anti-ai-fonts-considered-harmful.html",
+        "reason": "HTTP 403 from the site"
+      },
+      {
+        "url": "https://legislation.nsw.gov.au/view/html/inforce/current/act-2015-050#sec.85",
+        "reason": "HTTP 403 from the site; the NSW levy interest start date was not checked against the statute"
+      },
+      {
+        "url": "https://helpx.adobe.com/acrobat/using/create-verify-pdf-accessibility.html",
+        "reason": "HTTP 403 from the site; Acrobat's character-encoding rule not read"
+      },
+      {
+        "url": "https://rolledup.redfordlabs.com/",
+        "reason": "HTTP 403 from the site; the add-on's terms were read from the vendor's own comment on the Xero idea"
+      },
+      {
+        "url": "https://loopnet.ca/biz/Business-Opportunity/established-church-tech-saas-business-primed-to-scale/2311285",
+        "reason": "seen in a search snippet only; not fetched"
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Availability Drop Alerts for Square Appointments (first framed as Blocked-Time Alerts)",
+        "total": 16,
+        "reason": "Researched and reviewed (rescored 19 to 17 to 16): one request within 180 days with 0 kudos (https://community.squareup.com/t5/Feature-Requests/Owner-and-Manager-Notifications-for-Personal-Events-and-Blocked/idi-p/853558); Square's free side-by-side calendar already shows every provider's blocks (https://squareup.com/help/us/en/article/8442); the API exposes no personal events, and no doc says SearchAvailability drops slots for them. Survived review but not shipped: a third Small Business Ops idea, tied at 16 with the Shop Booking Page, which has more pain and payment evidence; below the watchlist line of 19."
+      },
+      {
+        "title": "Holiday Pay Check and Six-Year Holiday Records for Xero UK Payroll",
+        "total": 16,
+        "reason": "Research ended it: holidaypay.co.uk already checks each holiday against the 52-week average for Xero Payroll UK employers and keeps six-year records, free in early access with planned prices of GBP 12 to 49 a month (https://holidaypay.co.uk/pricing); a rolled-up add-on sells from GBP 15 a month; no complaint dated on or after 2026-09-13, and two of the gatherer's posters were one account."
+      },
+      {
+        "title": "Grant Budget Report for Manager.io non-profits",
+        "total": 17,
+        "reason": "Research ended it: Manager.io's own Actual vs Budget report filtered to one division with 'Exclude zero balances' gives a grant's budget against actual for free (https://www.manager.io/guides/profit-and-loss-statement-actual-vs-budget-form); only all-zero lines are lost, the single complaint has no likes, and Manager.io extensions are free or donation-funded."
+      },
+      {
+        "title": "Volunteer Hours Verification for SNAP and Medicaid host sites",
+        "total": 17,
+        "reason": "Research ended it: free plans of Volunteer Shift Manager, GivePulse and Golden already give small hosts tablet check-in, monthly totals and verified-hours letters (https://www.volunteershiftmanager.com/learn/snap-volunteer-requirements); my80hours is free on the volunteer side and regional volunteer centres give hosts free accounts; only filling each state's own form is unserved, and no complaint names it."
+      },
+      {
+        "title": "Block Golf Judge: auto-scored constraint challenges for Snap! (fun)",
+        "total": 19,
+        "reason": "Killed in review: the appetite rests on one setter, the only one of five December setters who scores, keeps a table or ships a checker; several items were misread; Snap! 12's Tutorials library with meta_current already works as a free in-project autograder that this setter uses (https://forum.snap.berkeley.edu/t/20715.json); no request for a judge or leaderboard found, so the no-appetite rule applies. Having no paying buyer was not held against it."
+      },
+      {
+        "title": "Website Keys Register for small-business owners (watchlist entry, firstSeen 2026-12-11)",
+        "total": 18,
+        "reason": "Re-researched to 18 by the spend gatherer: still no dated complaint from an owner (pain capped at 3), Azetly's free beta already targets owners (https://vin-assetz.vercel.app//features/digital-asset-manager), and Tree Ring Digital sells the job as a service (https://www.treeringdigital.com/?p=9800); below 19, so it leaves the watchlist."
+      },
+      {
+        "title": "Chart Read-Out Check (screen-reader read-out of charts as a CI test)",
+        "total": 18,
+        "reason": "Not researched: the wildcard backup, unused because the first wildcard survived its review; the issues are maintainers' own task lists, not complaints (https://github.com/rivm-syso/ROvis.echarts/issues/42), ECharts' aria option, ParaCharts and Guidepup cover parts, and the spend search found no paid job."
+      },
+      {
+        "title": "Tablet Packing Screen for Open Food Network hubs",
+        "total": 18,
+        "reason": "Not researched: the hub's need is second-hand and dated 2026-06-11, outside 180 days, with only a staff post of 2026-12-12 inside (https://community.openfoodnetwork.org/t/digital-packing-warehouse-interface-scoping-feedback-wanted/3970.json); the tick-off mechanic was published as Pickup Stop Check-Off (2026-11-18); the spend search found nothing."
+      },
+      {
+        "title": "Thank-You Letters for offline gifts on Givebutter",
+        "total": 18,
+        "reason": "Not researched: all three accounts on the request were created days before posting (https://community.givebutter.com/raise/p/option-to-print-or-download-donor-acknowledgments-with-receipts), Givebutter is free and offline receipts already download, the job is close to the published Donation Receipts for Xero, and the spend search found nothing."
+      },
+      {
+        "title": "Bot Table: simulate house rules before game night (fun)",
+        "total": 17,
+        "reason": "Not researched: one Show HN thread (https://news.ycombinator.com/item?id=50706875), the mechanic was published as Procedural Game Balance Tester (2026-07-07) for another customer, paid AI playtesters exist (seen in search only), and the spend search found nothing."
+      },
+      {
+        "title": "Form Drop for Blackbaud Schools (export school-form PDFs and uploads)",
+        "total": 16,
+        "reason": "Not researched: Blackbaud staff confirmed there are no school form endpoints (https://community.blackbaud.com/api/v2/comments?discussionID=86793), so it would automate the browser over minors' medical forms; no price signal."
+      },
+      {
+        "title": "Aftercare Drop-In Desk for Blackbaud Schools",
+        "total": 16,
+        "reason": "Not researched: crowded with paid extended-day tools that bill drop-ins and check children in (https://www.homeroom.com/info/solutions/extended-day-care); only the Blackbaud sync is open; minors' data."
+      },
+      {
+        "title": "Cash-and-check batches to QuickBooks for Planning Center churches",
+        "total": 16,
+        "reason": "Not researched: no complaint, only the vendor's own guide (https://help.planningcenter.com/en/138347-introduction-for-bookkeepers.html), which gives a CSV and weekly journal workaround."
+      },
+      {
+        "title": "Staff Change Notices for Victorian kinders (WWC Connect)",
+        "total": 16,
+        "reason": "Not researched: mandate only (https://www.vic.gov.au/early-childhood-update-october-2026/changes-working-children-check), and the regulators' own systems are free with bulk upload."
+      },
+      {
+        "title": "Turn Recap for blind tabletop players",
+        "total": 15,
+        "reason": "Not researched: consumers rather than businesses, Foundry Navigator is free for Foundry and D&D 5e (https://foundryvtt.com/packages/foundry-navigator), and Spoken Grid (2026-12-07) covers the same problem for Twine authors."
+      },
+      {
+        "title": "Verified Tardy Ladder for Blackbaud Schools",
+        "total": 14,
+        "reason": "Not researched: Blackbaud's built-in attendance thresholds plus Conduct already escalate tardies (https://community.blackbaud.com/api/v2/search?query=tardy&dateInserted=%3E%3D2026-09-13), and the API reportedly cannot tell tardies from absences."
+      },
+      {
+        "title": "Immunization Report Builder for small private schools",
+        "total": 13,
+        "reason": "Not researched: mandate only (https://www.dshs.texas.gov/sites/default/files/LIDS-Immunizations/pdf/2025-2026-annual-report-of-immunization-status-of-students.pdf), minors' health data and state-specific dose rules."
+      }
+    ],
+    "watchlist": [
+      {
+        "title": "Partner Cash Ledger for small room-rental operators",
+        "targetCustomer": "Owners of small room, bed and villa rental businesses run with one partner who collects rent in cash.",
+        "problemStatement": "Owners cannot see how much rent cash a partner holds against what they hold, and pay freelancers for spreadsheet systems with separate cash ledgers per partner and a monthly profit and loss.",
+        "total": 19,
+        "missedGate": "Not researched (preliminary score): pain 2 from one paid job only (no complaint), competitiveGap 2 (spreadsheet templates; the buyer asked for Google Sheets); total below 22.",
+        "evidence": [
+          "https://www.freelancer.com/projects/google-sheets/Google-Sheets-Rental-Property-Management-40861725",
+          "https://www.freelancer.com/projects/data-management/Property-Income-Expense-Tracker"
+        ],
+        "firstSeen": "2026-12-12"
+      }
+    ],
+    "caveats": "All four ideas are provisional; none reached the gate of 22. Four regular candidates were reviewed and all survived as rescores (SPPA Annual Return Export 21 to 19 to 18, Shop Booking Page 20 to 18 to 16, NSW Levy Run 19 to 17 to 13, Availability Drop Alerts 19 to 17 to 16); research ended three more (Holiday Pay Check, Grant Budget Report for Manager.io, Volunteer Hours Verification) on free or live products. The category cap decided the second slot: SPPA, the Shop Booking Page and Availability Drop Alerts are all Small Business Ops, and the Shop Booking Page (16) beat Availability Drop Alerts (16) on pain and payment evidence, so the third regular idea is the NSW Levy Run (13), the only surviving candidate from another category; it is weak and labelled so. No Weekend MVP survived: every researched candidate came back Multi-week, and the two smallest (Grant Budget Report, Volunteer Hours) were ended in research. No fun idea shipped: Block Golf Judge was killed in review (one setter; Snap! 12 already gives setters a free in-project checker) and Bot Table was not researched. Saturday's focus sources again gave little: A2's Discourse forums (Open edX, Gibbon, Frappe) were developer and partner talk for the sixth Saturday running and only the Blackbaud community API gave dated school-office complaints; B5 listings carry no dates; C4 gave no usable posting (governmentjobs.com answered HTTP 503 twice, schooljobs.com showed titles only). The three shipped regular ideas came from A16 (productideas.xero.com) and the Square Seller Community. Square's Seller Community moves to a new site on 2026-12-16, so the Shop Booking Page's evidence URLs may change. Wildcard: n=4, Scrambled-Text Check (provisional, 16), after one wildcard review."
+  }
+}
