@@ -847,3 +847,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 
 2026-12-12 [doc] Created ideas/2026-12-12.json (schemaVersion 3, 4 ideas): SPPA Return (18, prov.), Booth Page (16, prov.), Levy Run (13, prov.), Scrambled Text (16, prov., wildcard)
 2026-12-12 [code] Brick by Constraint Studio image and thumb retaken from the app's new docs/home-result-1280.png, with the owner's layout (CR-4 and CR-5)
+
+2026-12-13 [doc] Created ideas/2026-12-13.json (schemaVersion 3, 4 ideas): Faire Sync Preview (16, prov.), Ghost Sale Window (15, prov.), Card Arcade (15, prov., fun), Zoom Walk (17, prov., wildcard)

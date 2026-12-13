@@ -1,0 +1,1383 @@
+{
+  "date": "2026-12-13",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Faire Sync Preview and Drift Check for Shopify Makers",
+      "slug": "faire-sync-preview-and-drift-check",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps a dated snapshot of both catalogues per store, the brand's confirmed pairs and acknowledged items, and compares each new check with them.",
+          "connected": "Reads the brand's Shopify store (read-only product scopes) and its Faire account with a brand API key used for reads only.",
+          "unattended": "A daily scheduled check after linking that emails the brand only when a variant, image or listing has drifted.",
+          "engine": "A fuzzy matcher pairs the products Faire's exact-SKU matching leaves Not linked (barcode, normalised title and option values), and a field-by-field diff predicts what turning on product content sync and the import price equation would change."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Unlinked-product matcher, deployed",
+          "delivers": "Sign-in, connect a Shopify store read-only, paste a Faire brand key, pull both catalogues, and pair the products Faire's own exact-SKU matching would leave Not linked (no SKU, duplicate SKU, mismatched SKU) by barcode, then normalised title and option values, flagging likely duplicates.",
+          "acceptance": "On a seeded 60-product store and a Faire fixture with 5 planted duplicates and 6 SKU mismatches, the deployed page proposes every planted pair, flags every duplicate and makes no false pair; the request log shows read calls only."
+        },
+        {
+          "n": 2,
+          "title": "Content sync preview",
+          "delivers": "For each pair, a field-by-field preview of what turning on Faire's product content sync would overwrite on Faire (name, description, images, SKU, GTIN), so the brand sees which wholesale texts and photos it would lose.",
+          "acceptance": "A fixture with 10 planted field differences shows each one under the right field, marked 'would be overwritten'; unchanged pairs show nothing."
+        },
+        {
+          "n": 3,
+          "title": "Price equation preview",
+          "delivers": "Per variant: Shopify price, the wholesale price and MSRP the brand's import price equation would set, the current Faire prices, and flags for a wholesale price below the brand's floor or an MSRP above the Shopify price.",
+          "acceptance": "Planted below-floor and MSRP-above-retail cases are flagged and ordinary rows are not; rows in a different currency are marked not compared."
+        },
+        {
+          "n": 4,
+          "title": "Post-link checks and email",
+          "delivers": "A daily scheduled job that snapshots both catalogues after linking and emails a digest when a variant is unpublished or missing on Faire, an image is missing, or a product is active on Faire that the brand did not select.",
+          "acceptance": "Two scheduled runs over fixture change sets send one email listing exactly the planted changes; a day with no change sends nothing."
+        },
+        {
+          "n": 5,
+          "title": "History, acknowledgements and export",
+          "delivers": "A dated list of findings, a way to mark an item as intended so it stops alerting, and a CSV of open items to fix in Faire's Brand Portal.",
+          "acceptance": "An acknowledged item does not reappear in the next digest; the CSV opens in a spreadsheet with one row per open item."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, mobile layout, keyboard and screen reader pass, and a walkthrough test from connecting both accounts to the first preview and the first email.",
+          "acceptance": "A non-developer completes the walkthrough on a phone in under 15 minutes; an automated accessibility check reports no serious issue."
+        }
+      ],
+      "summary": "For small maker brands that sell retail on Shopify and wholesale on Faire: a read-only preview, before they switch on Faire's channel settings, of what product content sync and the import price equation would change and which products Faire's exact-SKU matching would leave unlinked, then a daily check for unpublished variants, missing images and products listed on Faire by mistake.",
+      "public": {
+        "summary": "Before you connect your shop to your wholesale account, see exactly what will be overwritten, priced wrong or left unmatched, and get an email if listings drift afterwards.",
+        "problem": "You connect your shop to your wholesale account and cannot tell beforehand what will happen: the text you wrote for retailers may be replaced, products may duplicate or be left out, and a wholesale price can come out wrong. You usually find out when a retailer has already ordered, or when a product you never meant to wholesale shows up in your catalogue.",
+        "forWhom": "Small maker brands, one to ten people, that sell retail on their own online shop and wholesale to boutiques through a wholesale marketplace.",
+        "benefits": [
+          "See which product texts and photos would be replaced before you switch anything on.",
+          "Catch a wholesale price that would come out below your floor before a retailer orders at it.",
+          "Match the products the automatic matching leaves behind, without hunting by hand.",
+          "Get an email when a variant, photo or listing goes missing or appears where you did not choose it.",
+          "Nothing is ever changed in your shop or your wholesale account."
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Brands linking Shopify to Faire through Faire's own channel cannot see the effect of its settings before they run: Shopify's help says the channel 'doesn't recognize duplicate products', Faire matches automatically only on an exact and unique SKU and leaves the rest Not linked, and its product content sync setting overwrites and locks Faire's fields irreversibly. Reviewers of the channel report duplicated and missing products, every product tagged and pushed to Faire, variants partly published, metadata not carried, a synced wholesale price that sold units too cheaply, and a brand that could not learn whether linking would overwrite its descriptions.",
+      "description": "The brand connects its Shopify store read-only and pastes a Faire brand API key that the app uses for reads only. Before it changes any channel setting, the app shows which products Faire's exact-SKU matching would leave unlinked and proposes pairs for them by barcode, title and options; previews field by field what turning on product content sync would overwrite on Faire; and shows the wholesale prices and MSRPs the import price equation would set against the brand's floor. After linking, a daily check emails the brand when a variant is unpublished, an image is missing or a product is active on Faire that it did not select. It never writes to either side, so it sits beside Faire's channel or any other sync.",
+      "targetCustomer": "Small maker brands (1 to 10 people: jewellery, stationery, small-press books, home goods, apparel) that sell retail on their own Shopify store and wholesale on Faire through Faire's own Shopify channel, at the moment they link an existing Faire catalogue and in the months after.",
+      "buyer": "The brand owner, who also runs wholesale; paid by card through the Shopify App Store.",
+      "whyNow": "Faire's own channel drew a run of 1- and 2-star reviews about broken linking through 2026 (four between 2026-07-08 and 2026-08-05, and on 2026-11-09 a brand still waiting for Faire to say whether linking overwrites descriptions), with no developer replies, while Faire's help documents only an all-or-nothing content sync toggle and exact-SKU matching. Since 2026-10-09 a free third-party app (Pricefort) has shown that a brand can give an outside app read-only access to its Faire account with one API key.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://apps.shopify.com/reviews/2413059",
+          "source": "Shopify App Store review of Faire: Sell Wholesale",
+          "author": "poster A",
+          "date": "2026-11-09",
+          "kind": "complaint",
+          "summary": "Brand owner (US) moving an existing Faire store to Shopify wanted to link only inventory and orders and keep separate wholesale and retail product text; Faire's help did not make clear whether linking would overwrite product descriptions, and Faire's integrations team gave no answer from 2026-10-21 to the review's edit on 2026-11-09. 1 star, no developer reply. Faire documents a product content sync setting that governs overwrites (search snippet only, faire.com answers 403), so the gap is a clear preview of its effect."
+        },
+        {
+          "url": "https://apps.shopify.com/faire-sell-wholesale/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+          "source": "Shopify App Store, 1- and 2-star reviews of Faire: Sell Wholesale, page 1 (review 2310786)",
+          "author": "poster B",
+          "date": "2026-08-05",
+          "kind": "complaint",
+          "summary": "Wholesale brand (UK), over a year on the app: integrating products between Shopify and Faire is 'a nightmare'; most products do not import into Faire correctly. 1 star."
+        },
+        {
+          "url": "https://apps.shopify.com/reviews/2296556",
+          "source": "Shopify App Store review of Faire: Sell Wholesale",
+          "author": "poster C",
+          "date": "2026-07-24",
+          "kind": "complaint",
+          "summary": "Brand owner (US), 5 months on the app: since March, products duplicating, some missing, carts emptying; 'too many ways that you can sync the two systems and no good troubleshooting support'; the Faire store was essentially ineffective during Faire's Summer Market; deleting the app to start over. 1 star."
+        },
+        {
+          "url": "https://apps.shopify.com/faire-sell-wholesale/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+          "source": "Shopify App Store, 1- and 2-star reviews of Faire: Sell Wholesale, page 1 (review 2282678)",
+          "author": "poster D",
+          "date": "2026-07-13",
+          "kind": "complaint",
+          "summary": "General store owner (US) wholesaling a fraction of its products: on install every product got the Faire tag; after removing the tag the products stayed on Faire, disabled, with no easy way to remove them; Faire orders in Shopify skew daily sales; values the inventory sync. 2 stars. (The tagging part is the problem of the rejected 2026-11-29 candidate Selective Faire Sync.)"
+        },
+        {
+          "url": "https://apps.shopify.com/faire-sell-wholesale/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+          "source": "Shopify App Store, 1- and 2-star reviews of Faire: Sell Wholesale, page 1 (review 2276183)",
+          "author": "poster E",
+          "date": "2026-07-08",
+          "kind": "complaint",
+          "summary": "Shop owner (US), over a year on the app: product variations are only partly published on Faire; support keeps sending irrelevant setting videos. 1 star."
+        },
+        {
+          "url": "https://apps.shopify.com/reviews/2219302",
+          "source": "Shopify App Store review of Faire: Sell Wholesale",
+          "author": "poster F",
+          "date": "2026-05-26",
+          "kind": "complaint",
+          "summary": "Small press (US), about a year on the app: inventory keeps going out of sync; colour, materials and other metadata are not carried to Faire, so after import every product, photo and variant photo must be checked and refilled; disconnecting, unpublishing or editing on Shopify is not reflected on Faire; a third-party sync used before had the same problems. 1 star."
+        },
+        {
+          "url": "https://apps.shopify.com/faire-sell-wholesale/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest&page=2",
+          "source": "Shopify App Store, 1- and 2-star reviews of Faire: Sell Wholesale, page 2 (review 2106159)",
+          "author": "poster G",
+          "date": "2026-03-04",
+          "kind": "complaint",
+          "summary": "Monogram shop (US), 9 months on the app: syncing does not work as expected and there is no way to access settings. 1 star."
+        },
+        {
+          "url": "https://apps.shopify.com/reviews/2065410",
+          "source": "Shopify App Store review of Faire: Sell Wholesale",
+          "author": "poster H",
+          "date": "2026-02-03",
+          "kind": "complaint",
+          "summary": "New brand (US) in its first week on Faire: the catalogue sync looked seamless but the price synced to Faire differed from Shopify, so units sold to retailers at very low prices; Faire offered no compensation or commission waiver for an integration mistake. 1 star."
+        },
+        {
+          "url": "https://apps.shopify.com/faire-sell-wholesale/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest&page=2",
+          "source": "Shopify App Store, 1- and 2-star reviews of Faire: Sell Wholesale, page 2 (review 2014433)",
+          "author": "poster I",
+          "date": "2025-12-25",
+          "kind": "complaint",
+          "summary": "Brand (US), almost two years on the app: price syncing is inconsistent and images do not sync properly. 2 stars."
+        },
+        {
+          "url": "https://apps.shopify.com/reviews/1232915",
+          "source": "Shopify App Store review of Faire: Sell Wholesale",
+          "author": "poster J",
+          "date": "2023-11-17",
+          "kind": "complaint",
+          "summary": "Older context only (2023): Brand (UK), older context: Faire's 'Import from Shopify', described as importing only SKUs missing from Faire, duplicated all 384 listings; Faire could not sort by SKU to remove them; starting over lost collections and sales history and four weeks of Faire orders."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Faire: Sell Wholesale (Faire's own Shopify channel)",
+          "url": "https://apps.shopify.com/faire-sell-wholesale",
+          "price": "Free to install; Faire commission and fees apply to orders",
+          "gap": "Price, inventory and order sync toggles, a price equation at import, Product Matching (automatic on an exact and unique SKU, or manual), a Not linked list with 'Not sold on Shopify', and a product content sync setting that overwrites and locks Faire fields and cannot be undone (Faire's help, search snippets only). Shopify's help says it 'doesn't recognize duplicate products'; no preview of what a setting will change and no sync log are documented. 35 one-star and 7 two-star of 477 reviews."
+        },
+        {
+          "name": "Trunk",
+          "url": "https://apps.shopify.com/trunk",
+          "price": "$35 to $119 a month, 14-day trial",
+          "gap": "4.9 from 408 reviews; syncs stock between matching SKUs across channels including Faire, with email and inventory alerts. No content or price preview and no check of unpublished variants or unselected products."
+        },
+        {
+          "name": "Pricefort",
+          "url": "https://apps.shopify.com/pricefort",
+          "price": "Free",
+          "gap": "Reads Faire with one API key and flags store prices below the Faire MSRP and thin wholesale markups when the dashboard is opened; no matching, content preview, schedule or email. Launched 2026-10-09, 0 reviews."
+        },
+        {
+          "name": "Faire: Import, Export, Fulfill (DPL)",
+          "url": "https://apps.shopify.com/faire-integration-dpl",
+          "price": "$29, $39, $59, $79 a month (100 to 3,000 products), 7-day trial",
+          "gap": "5.0 from 31 reviews, launched 2022-06-16; a two-way sync with error reports, detailed logs, automated alerts and custom notifications; it replaces Faire's channel rather than previewing it."
+        },
+        {
+          "name": "LinkSyncSell - Multi-Channel",
+          "url": "https://apps.shopify.com/linksyncsell",
+          "price": "Free (50 products), $49, $99, $199 a month",
+          "gap": "A multichannel sync naming Faire with unspecified price alerts; no preview or catalogue comparison described. Launched 2026-07-27, 0 reviews."
+        },
+        {
+          "name": "Manual comparison: Faire Brand Portal CSV export, a Shopify product CSV and a spreadsheet",
+          "url": "https://help.shopify.com/en/manual/online-sales-channels/marketplaces/faire/brands/product-catalog",
+          "price": "$0",
+          "gap": "Possible by hand for a small catalogue; no fuzzy matching, no preview of content sync and no alerts. The Faire export is known from search snippets only."
+        }
+      ],
+      "keyFeatures": [
+        "Read-only connection to the Shopify store and the Faire account; nothing is ever written to either side",
+        "Fuzzy matching for the products Faire's exact-SKU matching leaves Not linked, with likely duplicates flagged and a reason for each proposed pair",
+        "Field-by-field preview of what turning on Faire's product content sync would overwrite",
+        "Preview of the wholesale prices and MSRPs the import price equation would set, against the brand's floor",
+        "Daily post-link check with an email only when a variant is unpublished, an image is missing or a product is active on Faire that the brand did not select",
+        "Dated history, 'this is intended' acknowledgements, and a CSV of open items"
+      ],
+      "mvpScope": {
+        "features": [
+          "Shopify connection with read-only product scopes, and a pasted Faire key used for reads only",
+          "Matcher for unlinked products with duplicate flags",
+          "Content sync preview and price equation preview",
+          "Daily post-link check and email digest",
+          "History with acknowledgements and CSV export"
+        ],
+        "outOfScope": [
+          "Writing any change to Shopify or Faire, or one-click fixes",
+          "Inventory drift (Faire's own sync and Trunk cover it)",
+          "Running the sync itself",
+          "Channels other than Faire",
+          "Currency conversion between catalogues in different currencies"
+        ],
+        "buildEstimate": "About 15 build days for one person (estimate), plus Shopify App Store review time and the time to read Faire's API licence terms first."
+      },
+      "techStack": "Static front end on the HintWise platform; shared Supabase for sign-in and per-app tables (stores, encrypted Faire keys, catalogue snapshots, findings, acknowledgements); small Node backend on Render for Shopify OAuth, Faire API reads and the matching and diff engine; a scheduled job for the daily check; platform email for the digest; no LLM.",
+      "pricing": {
+        "model": "One-time preview report at linking time, plus an optional monthly subscription for the daily post-link check, billed through the Shopify App Store",
+        "pricePoint": "$29 one-time for the preview report; $15 a month for daily checks",
+        "rationale": "Most brands need the preview once, when they link, so a one-time price is the main test; linked wholesale prices are locked to Shopify, so later drift comes mostly from bugs, which keeps the monthly tier below the $29 entry plan of the paid Faire sync (https://apps.shopify.com/faire-integration-dpl) and far below the cost of one wholesale order sold at a wrong price."
+      },
+      "revenueSketch": "Estimate only: if 1,000 brands a year find the listing while setting up Faire's channel and 5% buy the $29 preview, that is about $1,450 a year, plus perhaps 15 stores on the $15 monthly check (about $225 a month). Assumptions: the Shopify App Store is the only channel, no paid acquisition beyond the validation test; Faire's channel shows 477 reviews but its install count is unknown.",
+      "distribution": "1) Shopify App Store listing, the self-serve channel; few listings answer a search for Faire. 2) A public 'before you link Faire and Shopify' checklist page for search traffic on linking, duplicate and wrong-price queries. 3) Shopify Community: promotion only on the Ask and Offer board ('App recommendations are allowed only on the Ask and Offer board.'), with disclosure of 'any ownership, employment, affiliate, or other commercial relationship', and 'AI-generated content is highly discouraged and will be removed' (https://community.shopify.com/faq); its rule on market research posts: rule unknown: check before posting. 4) Faire's own brand community: rule unknown: check before posting. Never in an evidence thread or a review reply.",
+      "validationTest": {
+        "method": "A landing page showing a sample preview report and a sample drift email, with two buttons that record the click and then offer a waitlist (no charge): 'Get my preview, $29 once' and 'Daily checks, $15 a month'. Traffic from a 14-day search-ad test on queries such as 'faire shopify sync', 'faire duplicate products', 'link faire products shopify' and 'faire overwrite description'; ads describe compatibility only and state no affiliation with Faire or Shopify. No outreach: nobody is contacted, messaged or surveyed, and nothing is posted in an evidence thread.",
+        "successCriteria": "At least 150 ad clicks at under $1.50 each, at least 8% of visitors pressing either price button, and at least 10 waitlist sign-ups that give a Shopify store address.",
+        "cost": "About $200 in search ads plus a domain (about $12); no build beyond the landing page."
+      },
+      "moat": "Weak. A per-store history of both catalogues and matching rules tuned to Faire's data shapes (case packs, MSRP, wholesale multipliers); being read-only lets it sit beside any sync. Faire could add a preview to its channel, and a free price checker already exists.",
+      "compliance": [
+        "Faire's API use is governed by its API Policy and API License Agreement, which could not be read (faire.com answers 403 to the fetch tool); Faire's help describes brands generating a key in Brand Portal (Settings, Integrations) and emailing it to a partner (search snippet), so third-party read access is an intended path. Read both documents before building.",
+        "Use the brand key for reads only, store it encrypted, show brands how to revoke it, and move to OAuth with read scopes if Faire grants an application id.",
+        "Faire's price parity rule (search snippet only): the report shows numbers and flags and gives no pricing advice.",
+        "Shopify App Store requirements: least-privilege scopes (products only, no customer or order data) and the mandatory privacy webhooks.",
+        "Trademarks: use 'Faire' and 'Shopify' only to describe compatibility, and state no affiliation."
+      ],
+      "risks": [
+        {
+          "risk": "Faire adds a preview of content sync or a sync log to its own channel.",
+          "mitigation": "Run the validation test before building; keep the build small and the price one-time."
+        },
+        {
+          "risk": "Faire restricts third-party API access or changes the API (v1 is already unsupported and the current docs could not be read).",
+          "mitigation": "Read the API License Agreement first; isolate the Faire client; keep a CSV-upload fallback for the preview."
+        },
+        {
+          "risk": "Most of the reviews describe sync bugs that only Faire can fix, not a missing preview.",
+          "mitigation": "The validation test's price buttons measure whether brands want the preview itself."
+        },
+        {
+          "risk": "Pairing mistakes (false duplicates or wrong pairs) erode trust.",
+          "mitigation": "Show a confidence and the reason for each pair, let the brand confirm pairs, and never write changes."
+        },
+        {
+          "risk": "Low discoverability: a two-month-old Faire price checker shows no reviews.",
+          "mitigation": "The search-ad test measures demand before any build; target the linking moment with the checklist page."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 1,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "3: several independent 1- and 2-star reviews of Faire's channel within 180 days (https://apps.shopify.com/faire-sell-wholesale/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest) but only one text complaint within 90 days (https://apps.shopify.com/reviews/2413059), and its question has a native answer in Faire's content sync setting; most older reviews describe sync bugs only Faire can fix.",
+        "willingnessToPay": "3: brands pay for Faire sync apps, from $29 a month (https://apps.shopify.com/faire-integration-dpl) and $35 a month (https://apps.shopify.com/trunk), but nobody visibly pays for a check yet: Pricefort is free with 0 reviews (https://apps.shopify.com/pricefort).",
+        "reachability": "2: self-serve only, through a Shopify App Store listing and one disclosed Ask and Offer post (https://community.shopify.com/faq); no owner network fits.",
+        "competitiveGap": "1: Faire's channel matches by exact and unique SKU and lists unlinked products (https://help.shopify.com/en/manual/online-sales-channels/marketplaces/faire/brands/product-catalog), Trunk syncs stock with alerts (https://apps.shopify.com/trunk) and Pricefort checks prices (https://apps.shopify.com/pricefort); only a preview of content sync and the price equation, fuzzy matching of unlinked products and non-price post-link checks are left.",
+        "feasibility": "3: a third-party Shopify app already reads Faire with one brand key (https://apps.shopify.com/pricefort), but Faire's API docs and licence could not be read and the build is about 15 days plus App Store review.",
+        "complianceBurden": "4: read-only business catalogue data with no customer data, and read-only Faire access already passes Shopify's listing review (https://apps.shopify.com/pricefort); held below 5 because Faire's API License Agreement is unread."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 18 to 16 (pain 4 to 3, competitiveGap 2 to 1) and re-scoped. The reviewer re-read the permalinked reviews and all twenty 1- and 2-star reviews on the two list pages: the posters are distinct US and UK stores, none is a vendor and no review has a developer reply, but only one text complaint falls within 90 days (2026-11-09; the other review in that window, https://apps.shopify.com/reviews/2163032, has no text), and most older complaints describe sync bugs and slow support that only Faire can fix. The 2026-11-09 question has a native answer: Faire documents a product content sync setting that makes Shopify the source of truth for name, description, images, SKU and GTIN, locks those fields and overwrites them irreversibly (search snippet; faire.com answers 403). Faire's channel already matches products automatically on an exact and unique SKU and keeps a Not linked list (https://help.shopify.com/en/manual/online-sales-channels/marketplaces/faire/brands/product-catalog), Trunk ($35 to $119 a month, https://apps.shopify.com/trunk) syncs stock with alerts, Pricefort (free, https://apps.shopify.com/pricefort) checks prices, and DPL lists error reports and alerts. When the catalogue syncs from Shopify, Faire locks wholesale prices to Shopify (snippet), so price errors arise at import rather than as drift, which weakens a monthly fee. No marketplace rule kills it: Faire's help tells brands to generate an API key and email it to a partner (snippet). Not a duplicate of the 2026-11-08 Sync Switch Pre-flight (Etsy sellers switching sync apps), though the pre-link matching is the same mechanism on another platform. Re-scoped to a field-by-field preview of content sync and the price equation, fuzzy matching for products left Not linked, and post-link checks for variants, images and unselected products; inventory drift dropped; a one-time price added. The research had already dropped the price-drift rule to Pricefort and found one more within-90-days rating-only review."
+      },
+      "inspiredBy": "https://apps.shopify.com/reviews/2413059",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 3 is below 4 (one text complaint within 90 days)"
+        ],
+        "closedBy": "The landing-page test with the $29 one-time and $15 monthly buttons: at least 10 waitlist sign-ups with a Shopify store address and 8% of visitors pressing a price button would show brands want the preview itself, and a run that then finds two more dated complaints about not knowing what linking will change would lift pain to 4."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Sale Window for Ghost: every Subscribe button sells the sale price, and the sale ends on time",
+      "slug": "sale-window-for-ghost",
+      "category": "Creative & Prosumer",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": false,
+        "notes": {
+          "stateful": "Stores each site's connection, its sale windows and the offers it reuses for them, so a publisher can run the next sale from the last one.",
+          "connected": "Reads, activates and archives offers through the publication's Ghost Admin API (Ghost(Pro) Publisher or higher, or self-hosted).",
+          "unattended": "A scheduled job opens and closes each window and archives or reactivates its offers with no one at the keyboard."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Deployable slice: route sign-ups to one offer",
+          "delivers": "Sign-in, connect a Ghost site (URL plus Admin API key, checked with one read call and stored encrypted), pick one existing first-period offer, and get a Code Injection snippet that sends the theme's Subscribe links, data-portal sign-up links, paywall buttons and the Portal button to that offer.",
+          "acceptance": "On a test Ghost site with the snippet installed, the navigation Subscribe button, a paywall button, a data-portal sign-up link and the floating Portal button all open the offer screen."
+        },
+        {
+          "n": 2,
+          "title": "Windows that reuse offers",
+          "delivers": "Form for start, end, tiers, monthly or yearly, and a once or repeating first-period discount; the backend reactivates a matching archived offer or creates one, and reuses offers across windows to stay inside the plan's offer cap.",
+          "acceptance": "A second window with the same terms reactivates the first window's offer instead of creating a new one; a day-1 test records whether archived offers count toward the cap."
+        },
+        {
+          "n": 3,
+          "title": "Scheduled open and close",
+          "delivers": "A job every 5 minutes; at the end it archives the window's offers and the snippet stops routing; failures show as an alert on the dashboard.",
+          "acceptance": "After the end time the offers show as archived in Ghost Admin and Subscribe opens the normal Portal sign-up."
+        },
+        {
+          "n": 4,
+          "title": "Countdown and sale chooser",
+          "delivers": "A countdown added to the announcement bar area for visitors and free members, and a small chooser for the generic sign-up listing the sale price of each tier and cadence, each opening its offer.",
+          "acceptance": "Works on Ghost's default Source and Casper themes, works by keyboard, respects reduced motion, and disappears at the end time."
+        },
+        {
+          "n": 5,
+          "title": "After the window",
+          "delivers": "A link that opens Ghost's own member filter ('Paid start date' within the window, without the offer), so the publisher can see and refund anyone who still paid full price, plus a short summary of offer redemptions.",
+          "acceptance": "On a test site the link opens a filtered member list that contains the full-price member and not the member who used the offer."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README (adding the snippet, revoking the key, what happens at the end of a window), mobile layout, accessibility pass, walkthrough test on a fresh Ghost site after each Ghost minor release.",
+          "acceptance": "A person who has not seen the app before runs a 10-minute test sale on a fresh site using only the README."
+        }
+      ],
+      "summary": "For solo writers and small paid publications on Ghost who run time-limited sales: during a sale window the theme's own Subscribe, paywall and Portal buttons open the first-period sale offer, a countdown shows time left, and the offer is archived automatically at the end. Evidence is one recent publisher whose readers paid full price and asked for refunds, plus feature requests from 2022 and 2024.",
+      "public": {
+        "summary": "Run a subscription sale on your Ghost site that every new reader gets, whichever button they click, and that starts and stops exactly when you said it would.",
+        "problem": "You announce a sale, but a reader who clicks the normal Subscribe button instead of your special link pays full price and then writes in to ask for the difference back. The sale also keeps running until you remember to switch it off. That leaves you choosing between unhappy readers and a calendar reminder every time you run a promotion.",
+        "forWhom": "Solo writers and small paid publications on Ghost that run launch, holiday or anniversary sales.",
+        "benefits": [
+          "Every new subscriber during your sale gets the sale price, wherever they click",
+          "Your sale opens and closes on the dates you set, with a countdown readers can trust",
+          "Fewer refund requests and awkward emails after a promotion",
+          "Run the next sale from the last one in a minute"
+        ]
+      },
+      "problemStatement": "A Ghost offer applies only through its own offer link, so during a sale every reader who uses the site's normal Subscribe button or Portal pays full price, and publishers field refund requests (forum.ghost.org/t/64361, 2026-11-30). Ghost offers also have no end date and must be archived by hand (Ghost staff, forum 48089: 'not possible to schedule this to be done automatically').",
+      "description": "Sale Window connects to a Ghost publication with an Admin API key and lets the publisher set a sale: start, end, tiers, cadences and a once or repeating first-period discount. It reuses or creates the Ghost offers for the window, and a small Code Injection snippet sends the theme's Subscribe links, paywall buttons, data-portal sign-up links and the Portal button to the matching offer, with a countdown for visitors and free members. At the end a scheduled job archives the offers and the snippet stops routing. Forever discounts stay with Ghost's free tier price cut, the full-price list stays with Ghost's own member filters, and the app links to them.",
+      "targetCustomer": "Solo writers and small paid publications (one to five people) on Ghost(Pro) Publisher or higher, or self-hosted Ghost with Stripe, who run one to four time-limited sales a year.",
+      "buyer": "The publication's owner or editor-publisher, paying by card.",
+      "whyNow": "Black Friday 2026 produced a fresh complaint (forum.ghost.org/t/64361 and /t/64362, 2026-11-30). Ghost's releases from March to December 2026 (https://github.com/TryGhost/Ghost/releases?q=offer&expanded=true) added offer fixes and retention offers but no end date, default offer or sitewide offer, while 6.45.0 made offer links always open Portal's offer page, which makes routing every sign-up link to an offer dependable.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://forum.ghost.org/t/64361.json",
+          "source": "Ghost Forum, Memberships & subscriptions",
+          "author": "poster A",
+          "date": "2026-11-30",
+          "kind": "complaint",
+          "summary": "Paid newsletter publisher: readers who miss the discount mentioned in a post pay full price, feel unfairly treated and ask for refunds; asks for Substack-style 'Automatically apply to all new subscribers'. Three other members replied 2026-12-03 and 12-04 with workarounds (offer-only calls to action, a temporary tier price cut that new joiners keep at renewal, Stripe partial refunds) and two said native auto-apply would be the better fix. No solution."
+        },
+        {
+          "url": "https://forum.ghost.org/t/64362.json",
+          "source": "Ghost Forum, Memberships & subscriptions",
+          "author": "poster A",
+          "date": "2026-11-30",
+          "kind": "complaint",
+          "summary": "Same publisher as 64361 (same account, counted once): 'Currently, Ghost does not have a setting for configuring the end date of a special offer/discount.' Another member's reply of 2026-12-05 gave a manual archive-and-reminder workaround."
+        },
+        {
+          "url": "https://forum.ghost.org/t/30407.json",
+          "source": "Ghost Forum, Ideas",
+          "author": "poster B",
+          "date": "2022-05-27",
+          "kind": "complaint",
+          "summary": "Publisher running a 3-months-free offer asks to 'promote an offer to temporarily replace the default subscription cost for a tier' for new Portal sign-ups; the only workaround was disabling Portal. No replies, 0 votes. Older than 180 days."
+        },
+        {
+          "url": "https://forum.ghost.org/t/53649.json",
+          "source": "Ghost Forum",
+          "author": "poster C",
+          "date": "2024-12-28",
+          "kind": "complaint",
+          "summary": "Feature request: a publisher asks for a built-in way to set an expiry date on offers instead of archiving them by hand; the only reply points back to the Offers page. Older than 180 days; shows the request recurs."
+        },
+        {
+          "url": "https://forum.ghost.org/t/27766.json",
+          "source": "Ghost Forum, Ideas",
+          "author": "poster D",
+          "date": "2022-01-07",
+          "kind": "complaint",
+          "summary": "Feature request with 2 votes for an offer end date and a redemption cap: 'Offers often work better when they come with some sort of urgency.' Older than 180 days."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Outpost",
+          "url": "https://outpost.pub/pricing/",
+          "price": "Space Station $50/year (lists 'Discount Offers'), Voyager $60/year; 21-day free trial; the plan that includes offer expiry is not stated",
+          "gap": "Sets expiry dates on and archives Ghost and Stripe offers (release 3.9.6, https://outpost.pub/changelog) and, on Voyager, shows discount offers in site-wide pop-ups and slide-ups (release 2.4.2); the theme's own Subscribe and Portal still sell full price."
+        },
+        {
+          "name": "Ghost native offers",
+          "url": "https://ghost.org/help/offers/",
+          "price": "included with Ghost(Pro) Publisher and above (Starter has no offers; Publisher caps special offers at 15, Business at 50, https://ghost.org/pricing/)",
+          "gap": "Each offer has its own URL; no end date or default offer; archived by hand; not usable by existing paid members."
+        },
+        {
+          "name": "Ghost announcement bar",
+          "url": "https://ghost.org/help/announcement-bar/",
+          "price": "free, included",
+          "gap": "Shows a sale message to visitors and free members on any theme; no countdown or schedule, removed by hand, does not change the Subscribe button."
+        },
+        {
+          "name": "Ghost member filters 'Paid start date' and 'Offer', with export",
+          "url": "https://ghost.org/help/member-management/",
+          "price": "free, included",
+          "gap": "Gives the list of members who paid full price during a sale; the publisher must know to build the filter."
+        },
+        {
+          "name": "Temporary tier price cut (native workaround)",
+          "url": "https://forum.ghost.org/t/64361.json",
+          "price": "free",
+          "gap": "Every sign-up gets the lower price, but forever, existing members are not moved, and the price must be reset by hand; no first-period-only discount."
+        },
+        {
+          "name": "Ghost coupon-code beta (Stripe promotion codes)",
+          "url": "https://forum.ghost.org/t/63770.json",
+          "price": "included, enabled per site on request",
+          "gap": "Adds a coupon field at checkout; the reader must know and type the code."
+        },
+        {
+          "name": "Common Ninja Countdown Bar for Ghost",
+          "url": "https://www.commoninja.com/plugins/countdown-bar/ghost",
+          "price": "free with a view limit; paid plans unknown",
+          "gap": "Timer only; not connected to Ghost offers or Portal."
+        }
+      ],
+      "keyFeatures": [
+        "Sale window: start, end, tiers, monthly or yearly, and a once or repeating first-period discount",
+        "Reuses and reactivates Ghost offers across windows to stay inside the plan's offer cap, and archives them at the end automatically",
+        "Code Injection snippet that sends the theme's Subscribe links, paywall buttons, data-portal sign-up links and the Portal button to the matching offer during the window",
+        "Sale chooser for the generic sign-up showing each tier's sale price",
+        "Countdown for visitors and free members that disappears at the end",
+        "A one-click link to Ghost's own member filter for anyone who still paid full price"
+      ],
+      "mvpScope": {
+        "features": [
+          "Connect one Ghost site (Admin API key, encrypted)",
+          "One sale window at a time, first-period percentage or fixed discount",
+          "Offer reuse, scheduled open and close",
+          "Routing snippet plus countdown",
+          "Link to the native full-price member filter"
+        ],
+        "outOfScope": [
+          "Forever discounts (Ghost's free tier price cut covers them)",
+          "Discounted upgrades for existing paid members (Outpost covers them)",
+          "Issuing refunds (the publisher refunds in Stripe)",
+          "Overlapping windows, A/B tests, per-member expiring offers",
+          "Email campaigns to readers"
+        ],
+        "buildEstimate": "6 to 8 build days for one person (estimate)"
+      },
+      "techStack": "Static front end; shared Supabase for sign-in and per-app data (sites, encrypted Admin API keys, windows, offer ids); small Node backend on Render that signs Ghost Admin API tokens and calls the offers endpoints directly; a scheduled job every 5 minutes; a vanilla-JS snippet under 5 KB served from the static host.",
+      "pricing": {
+        "model": "Annual flat fee per site, tested against a per-sale price",
+        "pricePoint": "$39 a year per site, or $19 per sale window (to test); first window free",
+        "rationale": "Sales are episodic, one to four a year, so an annual or per-sale price suits better than monthly; $39 sits below Outpost's $50 entry plan so it can be bought alongside Outpost. Nothing yet shows publishers pay for this gap, so the validation test compares the two prices."
+      },
+      "revenueSketch": "Estimate only. Assumptions: discovery through the Ghost Forum Marketplace category and search; 100 paying sites in year one at $39 a year, heavy churn because sales are seasonal; about $3,900 in year one. No market-size figure was verified, and Ghost(Pro) Starter sites cannot use offers at all.",
+      "distribution": "1) Ghost Forum, Marketplace category, whose description reads 'Advertise or request commercial services for Ghost, like apps, jobs, premium themes, hosting or consulting.' (https://forum.ghost.org/categories.json); the guidelines say 'Don't post spam or otherwise vandalize the forum.' and 'Don't cross-post the same thing in multiple topics.' (https://forum.ghost.org/guidelines). Never post in the evidence threads. 2) Ghost integrations directory: rule unknown: check before posting. 3) Search: a how-to article on running a Ghost sale every reader gets, plus a small search-ad test.",
+      "validationTest": {
+        "method": "Landing page ('Run a Ghost sale every new reader actually gets') with a waitlist and two buttons that record clicks without charging: '$39 a year' and '$19 per sale'. Traffic from a $50 search-ad test aimed at New Year, launch and anniversary sales ('ghost offer end date', 'ghost subscription sale', 'ghost new year discount'), since Black Friday query volume has passed, plus at most one post in the Ghost Forum Marketplace category. No contact with, replies to or surveys of the evidence posters, and no posts in the evidence threads.",
+        "successCriteria": "Within 30 days, at least 15 waitlist sign-ups and at least 5 price-button clicks, or a search-ad click-through rate of at least 3% with at least 3 waitlist sign-ups.",
+        "cost": "About $62 ($50 ads, $12 domain) and one build day."
+      },
+      "moat": "Thin. The know-how of routing every Portal entry point across themes and Ghost releases is the only edge; Ghost or Outpost could add auto-apply quickly, and Substack already has it natively.",
+      "compliance": [
+        "A Ghost Admin API key can 'create, access and manage content in Ghost programmatically, outside of Ghost Admin' (https://ghost.org/integrations/custom-integrations/): encrypt at rest, show the publisher how to revoke it, recommend a dedicated custom integration",
+        "Read no member data beyond what the window needs; the full-price list stays in Ghost's own member filter",
+        "Truthful urgency: the countdown must match the real end and the sale must actually end; check consumer-protection rules on fake urgency and reference prices (UK, EU, US FTC) before marketing claims",
+        "A third-party script runs on every page of the publisher's site: keep it small, served from a fixed origin, with no cookies or tracking"
+      ],
+      "risks": [
+        {
+          "risk": "Ghost ships native auto-apply and end dates (requested since 2022; Substack has both).",
+          "mitigation": "Keep the build to about a week, price per year or per sale, validate before building."
+        },
+        {
+          "risk": "Per-plan offer caps (Publisher 15, Business 50) and Starter has no offers.",
+          "mitigation": "Reuse and reactivate offers across windows; test on day 1 whether archived offers count; state the plan requirement on the landing page."
+        },
+        {
+          "risk": "Ghost releases weekly and Portal's offer flow has changed in seven releases since 6.45.0.",
+          "mitigation": "Intercept clicks and Portal hash changes as well as links; test on default themes after each Ghost minor release."
+        },
+        {
+          "risk": "Archiving offers through the Admin API is documented only on pages set aside as untrusted.",
+          "mitigation": "Test on day 1; Outpost archives Ghost offers (release 3.9.6); fallback: the snippet stops routing and the offer is flagged for manual archive."
+        },
+        {
+          "risk": "Thin, seasonal demand: one recent publisher.",
+          "mitigation": "Run the landing-page test first."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 15
+      },
+      "scoreRationale": {
+        "pain": "3: one recent complaint with a concrete cost, refund requests (https://forum.ghost.org/t/64361.json; same poster as 64362); the request recurs from 2022 (https://forum.ghost.org/t/27766.json, https://forum.ghost.org/t/30407.json) and 2024 (https://forum.ghost.org/t/53649.json); no other independent poster since 2026-06-16 (https://forum.ghost.org/search.json?q=offer%20after%3A2026-06-16%20order%3Alatest).",
+        "willingnessToPay": "2: no Outpost plan lists sign-up routing (https://outpost.pub/pricing/) and offer expiry is sold only inside a $50 to $60 a year bundle; no freelancer.com job found.",
+        "reachability": "2: self-serve channels only, the Ghost Forum Marketplace category (https://forum.ghost.org/categories.json) and search; the buyer pool excludes Ghost(Pro) Starter, which has no offers (https://ghost.org/pricing/).",
+        "competitiveGap": "2: Outpost covers expiry, archiving and site-wide discount pop-ups (https://outpost.pub/changelog), Ghost covers the banner (https://ghost.org/help/announcement-bar/) and the full-price list (https://ghost.org/help/member-management/), and the tier price cut covers forever discounts; only routing the theme's own sign-up entry points to a first-period offer on a schedule is unmet.",
+        "feasibility": "3: Publisher caps offers at 15 and Business at 50 (https://ghost.org/pricing/), and Portal's offer flow keeps changing (https://github.com/TryGhost/Ghost/releases?q=offer&expanded=true).",
+        "complianceBurden": "3: the app stores a full-access Admin API key per site (https://ghost.org/integrations/custom-integrations/) and runs a script on every page of each customer's site."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 18 to 15 (willingnessToPay 3 to 2, feasibility 4 to 3, complianceBurden 4 to 3) and re-scoped. The reviewer re-opened all evidence threads, read Outpost's full changelog, pricing and features pages, ghost.org/pricing, Ghost's changelog and GitHub release notes for March to December 2026, and three Ghost help pages, and searched forum.ghost.org since 2026-06-16. The evidence holds but is thin: 64361 and 64362 are one publisher and no other independent poster has raised auto-apply or end dates since June. One 2024 item (48089) was misread: it asked for per-member expiring offers in a drip campaign, which is out of scope, so it was dropped from the evidence; a 2022 request (27766) was added. Ghost has shipped no end date, default offer or sitewide offer. Free native paths the draft missed: the announcement bar (https://ghost.org/help/announcement-bar/) and the member filters 'Paid start date' and 'Offer' (https://ghost.org/help/member-management/), which give the full-price list. Outpost also shows discount offers in site-wide pop-ups on its $60 Voyager plan (release 2.4.2). Ghost(Pro) Starter has no offers or Admin API, Publisher caps offers at 15 and Business at 50 (https://ghost.org/pricing/). The gap left is routing the theme's own Subscribe, paywall and Portal entry points to a first-period offer with automatic start and end; the scope now reuses offers across windows, drops the in-app full-price report in favour of the native filter, and tests a per-sale price. The research had already moved discounted upgrades for existing members out of scope (Outpost covers them) and set aside four Ghost and Outpost documentation pages that carry instructions for automated agents."
+      },
+      "inspiredBy": "https://forum.ghost.org/t/64361.json",
+      "gateGap": {
+        "missing": [
+          "total 15 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3",
+          "only 1 independent evidence item within 180 days (one publisher, two threads)"
+        ],
+        "closedBy": "The landing-page test: 15 waitlist sign-ups and 5 price-button clicks would supply the payment signal; finding a second publisher's dated complaint about full-price sign-ups during a sale would lift the evidence count and pain."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Card Arcade: picture cards that start chosen web games on an old tablet",
+      "slug": "card-arcade",
+      "category": "Creative & Prosumer",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "fun": true,
+      "topic": "Games & Puzzles",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": false,
+        "notes": {
+          "stateful": "The parent's game library, printed cards, per-card and daily limits and per-card usage are saved per account and kiosk device.",
+          "connected": "Games play from MakeCode Arcade share links and TurboWarp embeds of shared Scratch projects, so the product depends on those embeds.",
+          "unattended": "The kiosk runs with no adult present: it enforces limits, returns to the card screen and recovers when a game hangs or tries to navigate away."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Deployable slice: one card plays one game",
+          "delivers": "Parent signs in, pastes one TurboWarp or MakeCode Arcade link and prints one QR picture card (PDF). A kiosk page paired by code scans the card with the camera, plays the game full-screen in a frame, and Exit returns to the 'show a card' screen.",
+          "acceptance": "On an iPad and an Android tablet, scanning the printed card starts the game within 3 seconds, and Exit returns to the card screen."
+        },
+        {
+          "n": 2,
+          "title": "Library, input check and card sheet",
+          "delivers": "MakeCode Arcade share links and TurboWarp embeds (with the gamepad add-on); a backend check of each link (framing allowed, title, thumbnail) and a warning when a game needs a keyboard or gamepad; a sheet of 8 credit-card-size picture cards.",
+          "acceptance": "A link that refuses framing, and a key-driven Scratch game, are both flagged before printing; printed cards measure 85.6 x 54 mm."
+        },
+        {
+          "n": 3,
+          "title": "Per-card and daily limits",
+          "delivers": "Minutes per card and a daily total per kiosk; a visible countdown, a time-up screen, a parent PIN to extend, and a per-card usage log with no child identity.",
+          "acceptance": "A 5-minute card stops at 5:00 within 5 seconds; relaunch is refused once the daily total is spent; the PIN adds time."
+        },
+        {
+          "n": 4,
+          "title": "NFC stickers on Android Chrome",
+          "delivers": "First a proof that Web NFC readings reach the kiosk page while a game frame has focus; then writing each card's link to an NTAG sticker from the parent page and reading it on the kiosk, with camera scanning on iPad.",
+          "acceptance": "On Android Chrome a written sticker starts its game; if readings do not arrive during play, scanning runs only on the card screen and the README says so."
+        },
+        {
+          "n": 5,
+          "title": "Lock-down setup and robustness",
+          "delivers": "Step-by-step setup for iPad Guided Access and Android screen pinning, an installable web app, a cached library for short outages, and a watchdog that reloads the card screen if a game hangs or navigates away.",
+          "acceptance": "Under Guided Access a child changes games by card 10 times without adult help and the limits still hold."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Plain-language help for parents, mobile layout for the parent pages, and kiosk accessibility (large targets, a sound cue on scan, high contrast).",
+          "acceptance": "A non-technical parent sets up 5 cards and a kiosk in under 15 minutes; the kiosk page passes an automated accessibility check."
+        }
+      ],
+      "summary": "A browser kiosk for an old iPad or Android tablet: a young child holds up a printed picture card to start a game the parent chose, including the child's own MakeCode Arcade or Scratch project, plays it full-screen with a time limit on that card, and comes back to the card screen without ever seeing a browser or app menu.",
+      "public": {
+        "summary": "Print a picture card for each game, and your child starts it by holding the card up to an old tablet: no menus, no browser, and a time limit on every card.",
+        "problem": "You want your young child to play a few games you chose, including the ones they made themselves, without handing over a browser, an app store or a console full of everything else. Tablet controls let you lock one app or set a daily total, but your child cannot switch games on their own, and you cannot give each game its own time.",
+        "forWhom": "Parents of children aged about 4 to 10 who have a spare tablet and a handful of games their child plays or built, and who do not want to build hardware.",
+        "benefits": [
+          "Your child picks a game by choosing a card, even before they can read",
+          "Each game stops when its time is up and goes back to the card screen",
+          "Only the games you printed cards for can be played",
+          "Your child's own creations become real cards they can hold and collect",
+          "An old tablet becomes a game box without installing anything"
+        ],
+        "audience": "education"
+      },
+      "problemStatement": "Parents who want young children to start a chosen game themselves, with a time limit per game and nothing else reachable, have no browser-only way to do it on a tablet. Device locks (Guided Access, screen pinning) hold one app but leave switching games to an adult, Android's site timers count per website rather than per game, and free card launchers such as Zaparoo run on retro hobby hardware or a PC, while its tablet app launches only audio, video and images on the device.",
+      "description": "Card Arcade turns an old tablet into a game box that children work with printed picture cards. The parent builds a small library from MakeCode Arcade share links and TurboWarp embeds of shared Scratch projects, sets minutes per card and a daily total, and prints credit-card-size picture cards with QR codes (NFC stickers too on Android Chrome). The kiosk page runs inside iPad Guided Access or Android screen pinning, so the child shows a card, plays full-screen until time is up, and returns to the 'show a card' screen without leaving the lock. Games that need a keyboard are flagged before a card is printed, since a touch-only tablet cannot send key presses; a paired Bluetooth gamepad covers them. No child account is created and no child data is collected.",
+      "targetCustomer": "Parents of children aged about 4 to 10 who have a spare iPad or Android tablet and will not build hardware, and whose children play chosen web games, including their own MakeCode Arcade or Scratch projects.",
+      "buyer": "The parent (consumer purchase, by card).",
+      "whyNow": "A Show HN of a card-started kids' console with time limits drew 397 points and 106 comments on 10 to 12 December 2026, with one commenter calling card-based parental control 'utterly impossible with mainstream tech' (https://hn.algolia.com/api/v1/items/50838363). The free card launcher Zaparoo documents profiles, playtime limits and a Family kiosk mode on hobby platforms, but its app (v2.2.0, 2026-12-10) still cannot launch games on a tablet (https://zaparoo.org/docs/app/).",
+      "founderFit": "He reads CS education research, where Scratch and MakeCode Arcade are the standard tools for children, and ships a web app alone in days.",
+      "problemEvidence": [
+        {
+          "url": "https://hn.algolia.com/api/v1/items/50838363",
+          "source": "Hacker News (Show HN, via Algolia API)",
+          "author": "poster A",
+          "date": "2026-12-10",
+          "kind": "complaint",
+          "summary": "Parent and maker (story author) built a retro console where his children place NFC tokens to log in and pick games, with time limits. His post, as quoted in comments 50863772 and 50866109, names the problem: getting the kids to stop 'requires a master's degree in hostage negotiation' and the 'I just need to find a save point' defence. He confirms an LED ring that dims and an on-screen timer (comment 50863945, 2026-12-12). It is a home build, not a product for sale."
+        },
+        {
+          "url": "https://hn.algolia.com/api/v1/items/50838363",
+          "source": "Hacker News (Show HN, via Algolia API)",
+          "author": "poster B",
+          "date": "2026-12-12",
+          "kind": "complaint",
+          "summary": "Parent who also built a console for his son, answering a commenter who said the Nintendo Switch already has cards, accounts and daily limits: with modern console games 'you have zero control over it' and 'It is also very difficult to build custom games and load it to the console' (comment 50867982)."
+        },
+        {
+          "url": "https://hn.algolia.com/api/v1/items/50838363",
+          "source": "Hacker News (Show HN, via Algolia API)",
+          "author": "poster C",
+          "date": "2026-12-11",
+          "kind": "complaint",
+          "summary": "Commenter designing for kids: 'I really like the physical cards / discs as way to do parental control. Something that seems utterly impossible with mainstream tech.' (comment 50860952)."
+        },
+        {
+          "url": "https://hn.algolia.com/api/v1/items/50838363",
+          "source": "Hacker News (Show HN, via Algolia API)",
+          "author": "poster E",
+          "date": "2026-12-12",
+          "kind": "complaint",
+          "summary": "Parent who plays retro games with his children on a handheld PC: 'it has too many options and they quit the game when the hard part start'. He is considering limiting them to a couple of games (comment 50865277)."
+        },
+        {
+          "url": "https://hn.algolia.com/api/v1/items/50241047",
+          "source": "Hacker News (thread on a toddler tablet, via Algolia API)",
+          "author": "poster H",
+          "date": "2026-10-26",
+          "kind": "complaint",
+          "summary": "Parent or caregiver in a thread on Amazon's toddler tablet ('digital pacifier', story 2026-10-21): calls Apple Screen Time 'half-assed' and Switch controls 'a bit better', and would spend time on a rule system if it were granular enough. About video-channel and app controls on kids' tablets, not games. No replies."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Zaparoo (Core and App)",
+          "url": "https://zaparoo.org/docs/platforms/",
+          "price": "Core and App free and open source; Warp $3.99/month or $29.99/year (https://zaparoo.com/pricing)",
+          "gap": "Card-to-game launches with profiles, daily and session limits and a Family kiosk mode on MiSTer, Batocera, SteamOS, Linux and beta Windows and macOS builds; no Android, iOS or browser platform. The app runs on iPad but launches only audio, video and image tokens on the device and has no kiosk mode yet (https://zaparoo.org/docs/app/). Free and complete for maker parents with a Raspberry Pi or PC."
+        },
+        {
+          "name": "Android Digital Wellbeing site timers",
+          "url": "https://support.google.com/android/answer/9346420?hl=en",
+          "price": "free (built into Android)",
+          "gap": "A daily timer per website in Chrome, per domain (every Scratch game shares one timer), with no cards and no lock."
+        },
+        {
+          "name": "MakeCode Arcade Kiosk",
+          "url": "https://arcade.makecode.com/hardware/kiosk",
+          "price": "unknown (no price on the page; opens in a browser)",
+          "gap": "MakeCode Arcade games only, picked from a joystick carousel, with a read-only lock mode; no time limits and no Scratch games."
+        },
+        {
+          "name": "Apple Guided Access",
+          "url": "https://support.apple.com/en-us/111795",
+          "price": "built into iPadOS",
+          "gap": "Locks the iPad to one app with an optional session limit; the child cannot switch games without the parent's passcode, and there is no per-game limit."
+        },
+        {
+          "name": "Fully Kiosk Browser (Android)",
+          "url": "https://www.fully-kiosk.com/",
+          "price": "PLUS licence 8.90 EUR (10.99 USD) per device, one-time",
+          "gap": "A general kiosk browser that can scan NFC and QR; the parent must build the card-to-game page, library and per-card limits."
+        }
+      ],
+      "keyFeatures": [
+        "Game library from MakeCode Arcade share links and TurboWarp embeds of shared Scratch projects, with a check that each one can play in the kiosk and a warning for key-driven games",
+        "Printable sheet of picture cards with QR codes, and optional NFC stickers on Android Chrome",
+        "Kiosk page that scans a card, plays full-screen and returns to the card screen",
+        "Minutes per card, daily total per kiosk, countdown, time-up screen and a parent PIN to extend",
+        "Setup guides for iPad Guided Access and Android screen pinning"
+      ],
+      "mvpScope": {
+        "features": [
+          "Parent sign-in and a library of MakeCode Arcade and TurboWarp links with a link and input check",
+          "Printable card sheet (PDF) with picture and QR",
+          "Kiosk page paired by code, camera scanning, framed full-screen play, return to card screen",
+          "Per-card minutes, daily total, countdown and PIN extension",
+          "Lock-down setup guides and a watchdog"
+        ],
+        "outOfScope": [
+          "itch.io and arbitrary web links (each framed third party would need its own COPPA inquiry, itch.io forces a launch flow on mobile, and the kiosk cannot see browsing inside the frame)",
+          "Hosting uploaded game files",
+          "Child profiles or child accounts of any kind",
+          "Club and classroom features (rejected classroom arcade candidates cover that ground)",
+          "NFC on iPad or iPhone (Web NFC is Android Chrome only)"
+        ],
+        "buildEstimate": "8 to 10 build days for one person (estimate)"
+      },
+      "techStack": "Static front end; Supabase for parent sign-in and the library, cards, limits and usage per kiosk; camera QR decoding in the browser; Web NFC on Android Chrome; client-side PDF card sheets; a small Render backend for link checks (frame headers) and MakeCode and Scratch title and thumbnail lookups.",
+      "pricing": {
+        "model": "Freemium: free for one kiosk and up to 6 cards; a Family plan unlocks unlimited cards and several kiosks",
+        "pricePoint": "$19 per year (estimate)",
+        "rationale": "A fun purchase for a parent, not a business expense; commenters dislike paying per card (the 'only consumer hate' of Tonies), so cards stay free to print and only the library size is priced."
+      },
+      "revenueSketch": "Estimate only. Assumptions: a playable Show HN demo plus a small search-ad test bring 1,500 free sign-ups in year one and 3% convert to the $19/year plan: about 45 paying families, roughly $855 a year. A hobby-scale fun product, not a business.",
+      "distribution": "1) Show HN with a playable demo kiosk and printable sample cards, not a waitlist: 'Show HN is for something you've made that other people can play with.' and 'Don't post landing pages or fundraisers.' (https://news.ycombinator.com/showhn.html). Do not post in the evidence thread or contact its posters. 2) Search ads on phrases such as 'tonies for games' and 'kids game cards tablet'. 3) MakeCode forum (educators, makers and super users; its FAQ states no promotion rule): rule unknown: check before posting. 4) Scratch discussion forums: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "Publish a free playable demo kiosk with three built-in touch-playable sample games and a printable sample card sheet, plus a 'Family plan, $19/year: notify me' price button and an email waitlist whose form asks which device and whose games. Launch it once as a Show HN and run a $100 search-ad test on 'tonies for games' and 'kids game cards tablet'. Contact nobody, and never post in or reply to the evidence threads.",
+        "successCriteria": "Within 14 days: at least 300 demo sessions where a card is scanned, at least 60 card-sheet downloads, at least 25 price-button clicks or waitlist sign-ups, and at least 10 sign-ups that name a tablet and their own or their child's Scratch or MakeCode games.",
+        "cost": "About $112: $100 in search ads plus about $12 for a domain; hosting on the existing platform."
+      },
+      "moat": "Weak. The parent's library and printed card set make switching tedious, and first-class support for children's own MakeCode and Scratch games in a plain tablet browser is a niche Zaparoo does not serve today; Zaparoo could add a browser kiosk.",
+      "compliance": [
+        "No child accounts and no names, photos or voice of children; the parent holds the account and the kiosk pairs by code.",
+        "The kiosk page is used by children, so treat it as child-directed: under the amended COPPA Rule in force since 2026-04-22 (https://www.govinfo.gov/content/pkg/FR-2025-04-22/html/2025-05904.htm) the service must look into every third party that can collect through it (FTC COPPA FAQ D.9 to D.11, https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions), which is why sources are limited to MakeCode and TurboWarp; no analytics, ads or trackers on the kiosk.",
+        "The per-kiosk usage log tied to a parent account is personal data under the UK Children's Code: a DPIA is needed (https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/services-covered-by-this-code/).",
+        "Scratch embeds work only for shared projects (https://docs.turbowarp.org/embedding) and MakeCode share links are public and copyable (https://arcade.makecode.com/share): tell parents before they share a child's game."
+      ],
+      "risks": [
+        {
+          "risk": "Most Scratch games need a keyboard, and a touch-only tablet cannot send key presses into a framed game.",
+          "mitigation": "Flag key-driven games before printing and support a paired Bluetooth gamepad through TurboWarp's gamepad add-on."
+        },
+        {
+          "risk": "Children may prefer an on-screen menu to cards (a parent who tried Zaparoo said so in the thread).",
+          "mitigation": "The demo measures card scans per session before anything else is built."
+        },
+        {
+          "risk": "Non-maker parents may find a console's own cards, accounts and daily limits enough.",
+          "mitigation": "Position on the child's own games and an old tablet the family already has."
+        },
+        {
+          "risk": "Zaparoo, free and already doing card launches with limits, adds a browser or tablet kiosk.",
+          "mitigation": "Stay tablet-first and focus on children's own MakeCode and Scratch games."
+        },
+        {
+          "risk": "Web NFC readings may not reach the kiosk while a game frame has focus.",
+          "mitigation": "Prove it first in milestone 4; otherwise scan only on the card screen."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 15
+      },
+      "scoreRationale": {
+        "pain": "3: four parents complain in one thread about having 'zero control', card control seeming 'utterly impossible' and too many options (https://hn.algolia.com/api/v1/items/50838363), and one in an October thread about kids' tablet controls (https://hn.algolia.com/api/v1/items/50241047); none asks for web or tablet games specifically.",
+        "willingnessToPay": "2: no payment evidence; commenters dislike paying per card and use cheap NFC stickers (https://hn.algolia.com/api/v1/items/50838363); the freelancer.com 'NFC' search found no job for this (https://www.freelancer.com/api/projects/0.1/projects/all/?query=NFC&limit=15&full_description=true). Not held against a fun idea.",
+        "reachability": "2: Show HN is the one self-serve channel shown to reach these parents, and it requires something people can try (https://news.ycombinator.com/showhn.html).",
+        "competitiveGap": "2: free Zaparoo covers maker parents on a Pi or PC (https://zaparoo.org/docs/play/profiles/); on tablets its app cannot launch games (https://zaparoo.org/docs/app/) and Android site timers work only per domain (https://support.google.com/android/answer/9346420?hl=en).",
+        "feasibility": "3: key-press Scratch games fail on a touch-only tablet (https://www.icompute-uk.com/resources/scratch-on-tablets.html) and need a gamepad (https://docs.turbowarp.org/embedding); itch.io forces a launch flow on mobile (https://itch.io/docs/creators/html5); NFC during play is undocumented (https://developer.chrome.com/docs/capabilities/nfc).",
+        "complianceBurden": "3: a child-directed kiosk must answer for every framed third party under the amended COPPA Rule (https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions), and the UK Children's Code applies to the usage log."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 17 to 15 (feasibility 4 to 3, complianceBurden 4 to 3) and re-scoped to tablet owners, touch- or gamepad-playable MakeCode and TurboWarp games, and vetted sources. The reviewer re-opened the evidence and checked the free paths: no free tool lets a child start chosen web games from cards on a tablet. Zaparoo's platforms are MiSTer, Batocera, SteamOS, Linux and beta Windows and macOS builds, with no Android, iOS or browser platform (https://zaparoo.org/docs/platforms/); its iPad app (v2.2.0, 2026-12-10) launches only audio, video and image tokens on the device and has no kiosk mode; Android's site timers count per domain; MakeCode's Kiosk has no limits. For maker parents with a Pi or PC, free Zaparoo already does the whole job, so the customer left is the tablet owner who will not build hardware. The evidence is thinner than the draft said: seven of nine items came from one Show HN, and four were praise, a question or a teacher's cabinet build rather than complaints, so they were dropped; four complaining posters remain in that thread plus one October comment on kids' tablet controls. Nobody asked for web, Scratch or tablet games. People build and share close things, so the toy rule does not apply. Feasibility: key-press Scratch games fail on a touch-only iPad and a framing page cannot inject keys; itch.io forces a launch flow on mobile; Web NFC while a game frame has focus is unproven. Compliance: the amended COPPA Rule (in force 2026-04-22) makes a child-directed service answer for every third party collecting through it, so itch.io and arbitrary links moved out of scope, and the usage log needs a Children's Code DPIA. The research had already found that two quotes in the gatherer's summary were misread (they were about a 3D printer and parts costs)."
+      },
+      "inspiredBy": "https://hn.algolia.com/api/v1/items/50838363",
+      "gateGap": {
+        "missing": [
+          "total 15 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3 (a fun idea; not held against it)"
+        ],
+        "closedBy": "The demo-kiosk test: 300 card-scan sessions and 10 sign-ups naming a tablet and their child's own games would show the appetite is for this product rather than for the hardware build in the thread; price-button clicks would supply the first payment signal."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Zoom Walk: 400% zoom and reflow evidence per page and state, kept per client",
+      "slug": "zoom-walk",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "wildcard": true,
+      "wildcardReason": "It extends the owner's favourite kind of project, testing web apps the way assistive-technology users meet them (Screen Reader Journeys), to magnification and reflow, and it is a developer tool that runs in CI. It fits his interests in accessibility and developer tools, though a paid product at the same price now covers most of it, so it reads best as an add-on to the published Proof Pack.",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Keeps every run's findings and screenshots per client site, so new, fixed and remaining failures show by deploy.",
+          "connected": "A GitHub Action or CLI in the customer's own pipeline posts each run to the app with a project token.",
+          "unattended": "Runs on every deploy from CI, or on a schedule for public pages, with nobody watching.",
+          "engine": "A layout-check engine measures each page and state at 320 CSS px (400% equivalent) and 640 CSS px (200%) for horizontal scroll, clipping, covering sticky bars and controls that are off-screen or covered.",
+          "shared": "A dated evidence report with a share link that the studio's client or auditor opens without an account."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Deployable slice: one page, one finding",
+          "delivers": "A CLI that loads one URL at 320x256 CSS px with device scale 4 (the W3C's 400% equivalent) and at 1280 px, detects horizontal scrolling, saves a screenshot, and posts the result to a deployed dashboard behind Supabase sign-in.",
+          "acceptance": "Running the CLI against a fixture page with a fixed-width 600 px panel shows one 'horizontal scroll' finding with its screenshot in the deployed app within a minute."
+        },
+        {
+          "n": 2,
+          "title": "The four detectors",
+          "delivers": "Clipped content (text boxes cut by an overflow-hidden ancestor), sticky or fixed bars covering more than a set share of the viewport, controls outside the viewport, and controls covered by another element (hit-test at the control's centre), each outlined on the screenshot.",
+          "acceptance": "On a fixture set of 8 seeded failures (two per detector) and 4 passing pages, all 8 are flagged and none of the 4 passing pages is flagged."
+        },
+        {
+          "n": 3,
+          "title": "Scripted states",
+          "delivers": "A short step list per page (click, press key, wait for selector) that opens dialogs, menus and panels before the checks run; findings and screenshots are kept per state.",
+          "acceptance": "A fixture dialog whose content is cut off at 320 px is flagged only in its 'dialog open' state, and the closed page passes."
+        },
+        {
+          "n": 4,
+          "title": "GitHub Action, clients and history",
+          "delivers": "A GitHub Action wrapping the CLI, client sites as projects with tokens, runs keyed by commit, and new, fixed and remaining failures between runs; a Render cron re-runs public pages for customers without CI.",
+          "acceptance": "Two runs on two commits of a fixture repo show exactly one fixed and one new finding, and the scheduled re-run appears in the history without a manual trigger."
+        },
+        {
+          "n": 5,
+          "title": "Evidence report",
+          "delivers": "A dated HTML report per run (print to PDF) listing pages, states, viewport method, findings with screenshots, and plain wording that it is evidence for 1.4.10 and 1.4.4 review, not a conformance claim; a share link.",
+          "acceptance": "A person without an account opens the share link and sees every page and state with its screenshot; the method line names the viewport sizes and scale used."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "A README for studio owners, the dashboard working at phone width, the app passing its own reflow checks and keyboard use, and a walkthrough test from sign-up to first shared report.",
+          "acceptance": "The dashboard shows no horizontal scroll at 320 CSS px under its own checks, and a first-time user reaches a shared report in under 15 minutes following the README."
+        }
+      ],
+      "summary": "Freelance front-end developers, small agencies and accessibility consultancies must show WCAG 2.2 AA 1.4.10 Reflow, and reflow failures are still found by hand, before or after release: between 30 November and 10 December 2026 testers at four organisations filed 400% zoom or reflow defects (a dialog cut off at 400%, a panel wider than the viewport, text not wrapping at 200%, a footer covering cards). Zoom Walk would run a site's key pages and scripted states at 320 CSS px and 200%, outline each failure on a screenshot, and keep that evidence per client, as screening evidence with its method stated. A paid monitor at the same price (A11y Pulse) and a free linter (renderlint) cover most of the detection and history, so the gap is per-state screenshot evidence with more client sites per dollar; it reads best as an add-on to the published Proof Pack.",
+      "public": {
+        "summary": "Checks your clients' key pages and open dialogs at 400% zoom on every deploy and keeps dated screenshot evidence of each reflow failure and fix, per client.",
+        "problem": "You check zoom and reflow by hand, page by page, and failures still slip through: a dialog cut off at 400%, a footer sitting on top of content, a close button you cannot reach. When an audit or a client asks for proof, you have to redo the checks and take the screenshots again.",
+        "forWhom": "Freelance front-end developers, small web agencies and accessibility consultancies of 1 to 10 people who build, maintain or audit client sites and web apps.",
+        "benefits": [
+          "Reflow failures caught on the deploy that introduced them, not months later in an audit",
+          "Open dialogs, menus and panels checked as well as the plain page",
+          "Dated screenshot evidence for each page and state, ready for an audit report",
+          "A history per client that shows what broke, what was fixed and when",
+          "Less time spent zooming and resizing by hand before each release"
+        ]
+      },
+      "problemStatement": "Small studios that must show WCAG 2.2 AA conformance have no affordable way to check reflow and zoom (1.4.10 at 320 CSS px, 1.4.4 at 200%) automatically on every deploy across the states that break most often, such as open dialogs, flyouts and sticky bars; the checks are done by hand, testing methods give different results, and failures are found late by testers and auditors.",
+      "description": "Zoom Walk is a CLI and GitHub Action, with a small hosted dashboard, that walks a client site's key pages and scripted states (open a dialog, a menu, a flyout) at 320 CSS px with 4x device scale, the width the W3C equates with 400% zoom at 1280 px, and at 640 px for 200%. It flags horizontal scrolling, content clipped by overflow, sticky or fixed bars covering too much of the viewport, and controls that are off-screen or covered, and outlines each on a screenshot. Every run is stored per client and per commit, so the studio sees new, fixed and remaining failures and can share a dated evidence report with the client or auditor. It never claims conformance: the report states the method and says the findings are evidence for review.",
+      "targetCustomer": "Freelance front-end developers, small web agencies and accessibility consultancies of 1 to 10 people who build, maintain or audit client sites and web apps and must show WCAG 2.2 AA conformance, including 1.4.10 Reflow and 1.4.4 Resize Text.",
+      "buyer": "The studio owner or lead developer (for a consultancy, the audit lead), paying from the studio's tools budget and recovering it in maintenance retainers or audit fees.",
+      "whyNow": "Reflow defects found by hand keep arriving at well-run teams: four organisations filed 400% zoom or reflow defects between 30 November and 10 December 2026, two of them on pre-release builds (https://github.com/carbon-design-system/carbon/issues/24360, https://github.com/elastic/kibana/issues/310617, https://github.com/ITS-HCD/nysds/issues/2111, https://github.com/teritorio/clearance-frontend/issues/557). Playwright declined a browser-zoom API in February 2026 because 'zoom and scale are not the same' (https://github.com/microsoft/playwright/issues/39278), and Accessibility Insights' Reflow step is still manual and being revised (https://github.com/microsoft/accessibility-insights-web/pull/7816). Meanwhile tools arrived fast: a free MIT rendered-UI linter gained 849 stars after 2026-10-25, and A11y Pulse sells per-client monitoring with a 320 px check at $19 and $49 a month.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://github.com/carbon-design-system/carbon/issues/24360",
+          "source": "GitHub issue, carbon-design-system/carbon",
+          "author": "poster A",
+          "date": "2026-12-04",
+          "kind": "complaint",
+          "summary": "Defect report, not a complaint about tools: an accessibility tester (audit-style template; internal or external not stated) reports the Tearsheet dialog is not responsive at 400% zoom and content is cut off, against 1.4.10 Reflow; found by zooming by hand (step 3: 'Zoom in the component to 400%'). Open, Backlog, severity Critical set by automation; no human replies or fix."
+        },
+        {
+          "url": "https://github.com/elastic/kibana/issues/310617",
+          "source": "GitHub issue, elastic/kibana",
+          "author": "poster B",
+          "date": "2026-12-10",
+          "kind": "complaint",
+          "summary": "Defect report, not a complaint about tools: an accessibility tester for the product reports, on a 9.7.0-SNAPSHOT (pre-release) build, the ES|QL editor's recent-queries panel is wider than the viewport at 400% browser zoom (about 320 CSS px), the search field is cut off and the close button is not visible (1.4.10, labelled WCAG AA). Manual browser zoom; no tool named. Open, Backlog, no fix. The same account filed https://github.com/elastic/kibana/issues/309499 and https://github.com/elastic/kibana/issues/309349 on 2026-12-04 (Maps panels shown through a thin strip; Lens legend flyout hidden behind the header, both at 400%); counted as one poster."
+        },
+        {
+          "url": "https://github.com/ITS-HCD/nysds/issues/2111",
+          "source": "GitHub issue, ITS-HCD/nysds",
+          "author": "poster C",
+          "date": "2026-12-01",
+          "kind": "complaint",
+          "summary": "Defect report, not a complaint about tools: an accessibility tester on the design-system team ('a11y team' label) reports, on a pull-request preview build, major reflow at 200% and text in the 'On this page' menu not wrapping (no criterion cited; 1.4.4 and 1.4.10 by inference), with screenshots and video. A contributor changed a flex layout; on 2026-12-09 the tester re-checked by hand and reported it 'Some what fixed', with residual reflow."
+        },
+        {
+          "url": "https://github.com/teritorio/clearance-frontend/issues/557",
+          "source": "GitHub issue, teritorio/clearance-frontend",
+          "author": "poster D",
+          "date": "2026-11-30",
+          "kind": "complaint",
+          "summary": "Defect report, not a complaint about tools: a developer on the product team files items from a university's WCAG 2.2 AA quickscan (November 2026): at 1280 CSS px and 400% zoom the footer overlaps project cards, and at 320 CSS px content overflows or is clipped (1.4.10). The acceptance criteria name the breakpoints to re-test (320, 375, and 1280 at 400%). Open, no comments."
+        },
+        {
+          "url": "https://lists.w3.org/Archives/Public/w3c-wai-ig/2026JanMar/0053.html",
+          "source": "W3C WAI Interest Group mailing list",
+          "author": "poster E",
+          "date": "2026-03-19",
+          "kind": "complaint",
+          "summary": "An accessibility practitioner (organisation not stated on the page) writes that 'different groups test 1.4.10 Reflow using different methods' (1280 px at 400% versus a 320 px viewport) and 'the results are different', and asks which method catches more. A complaint that the test is contested, not that it is slow; older than 180 days. The poster also writes: 'What may create issues with a loss of content using option 1 are not issues when testing using option 2' (option 1 is 1280 px at 400% zoom; option 2 a 320 px viewport), so emulation at 320 px can miss what testers find."
+        },
+        {
+          "url": "https://github.com/microsoft/accessibility-insights-web/pull/7816",
+          "source": "GitHub pull request, microsoft/accessibility-insights-web",
+          "author": "poster F",
+          "date": "2026-09-20",
+          "kind": "complaint",
+          "summary": "A contributor (external, by inference) revises the Reflow how-to-test steps of Accessibility Insights' assessment because 'Old steps framed 320x256 as a full UI layout requirement' (linked issue #7712: 'Reflow \"How to test\" instructions inaccurate'). Shows the Reflow step is manual and its method still unsettled; open, no reviews."
+        },
+        {
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow",
+          "source": "W3C, Understanding SC 1.4.10 Reflow",
+          "author": "W3C (publisher)",
+          "date": "unknown",
+          "kind": "mandate",
+          "summary": "WCAG 2.2 AA requires content without loss of information or functionality, and without two-dimensional scrolling, at a width equivalent to 320 CSS px; Note 1: '320 CSS pixels is equivalent to a starting viewport width of 1280 CSS pixels wide at 400% zoom.' Two-dimensional content (maps, data tables, video) is excepted; the only test rule listed is 'Meta viewport allows for zoom'."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "A11y Pulse",
+          "url": "https://a11ypulse.com/pricing/",
+          "price": "Starter $19/month (1 site, 50 pages), Growth $49/month (5 sites, 200 pages), Comprehensive $159, Scale $499; 20% less billed annually; no free plan; one-month trial",
+          "gap": "Daily monitoring, history against a baseline, white-label PDF reports, pull-request checks on preview deployments and login testing, with a 320 px reflow check and a 200% resize-text audit for clipped or overlapping text (https://github.com/A11y-Pulse/audits); screenshots, sticky-bar and covered-control detection and per-state reflow evidence are not stated."
+        },
+        {
+          "name": "renderlint",
+          "url": "https://api.github.com/search/repositories?q=renderlint+in:name&per_page=5",
+          "price": "free (MIT, from GitHub's repository metadata)",
+          "gap": "Created 2026-10-25, 849 stars; describes itself as linting 'the rendered UI: catches overflowing text, low contrast, overlaps, broken responsive layouts', built for coding agents. Its project page carries prompts for agents and was set aside, so its viewports, screenshots, states and CI support are unverified; no history or client report is claimed."
+        },
+        {
+          "name": "BrowserStack Accessibility (Spectra rule reflow-4x-zoom-scroll)",
+          "url": "https://www.browserstack.com/docs/accessibility/rules/a11y-engine/reflow-4x-zoom-scroll",
+          "price": "Test & Monitor printed as '1099/month' billed annually (currency shown only on breakdown lines, '5 users: $300', '500 pages: $1039'); free accessibility plan not shown on the fetched pricing page (https://www.browserstack.com/pricing?product=accessibility-testing)",
+          "gap": "Has an automated 400% reflow rule (severity Serious), but its detection logic and which product runs it are not documented on the rule page, and the price is set for enterprise teams, not a 1 to 10 person studio."
+        },
+        {
+          "name": "TestMu AI (formerly LambdaTest) Accessibility DevTools, Responsiveness assisted test",
+          "url": "https://www.testmuai.com/support/docs/accessibility-guided-test-responsiveness/",
+          "price": "Accessibility plan $159/month billed annually; free plan $0 with 25 scans for life; 'Unlimited Manual Accessibility DevTools Tests' listed in plans from $15/month billed annually (https://www.testmuai.com/pricing/); which plan includes the assisted test: unknown",
+          "gap": "Closest match: emulates 200% at 640 px and 400% at 320 px, detects horizontal scrolling, clipping and overlap from measurements, and screenshots each state. But a tester runs it by hand page by page in the extension and confirms each finding; the page names no CI run, scripted states, deploy history or per-client evidence."
+        },
+        {
+          "name": "Polypane",
+          "url": "https://polypane.app/pricing/",
+          "price": "USD 9 to 16 per month (the fetched page's structured data: lowPrice 9, highPrice 16, 5 offers; plan-by-plan amounts not printed in the static page); 14-day free trial",
+          "gap": "A paid desktop browser: you make a 1280 px pane, zoom to 400% and read horizontal-overflow warnings (https://polypane.app/docs/accessibility-overview/). Manual, no clipping or overlap detection stated, no CI or per-client history."
+        },
+        {
+          "name": "Accessibility Insights for Web (assessment)",
+          "url": "https://github.com/microsoft/accessibility-insights-web/pull/7816",
+          "price": "free (per its getting-started page as cited by the Proof Pack idea; not re-fetched)",
+          "gap": "The Reflow requirement is a manual how-to-test step, and its wording is still being revised."
+        },
+        {
+          "name": "axe-core and axe DevTools",
+          "url": "https://www.deque.com/blog/intelligent-automation-and-the-new-era-of-guided-testing/",
+          "price": "unknown (not read on a fetched pricing page)",
+          "gap": "axe-core has no reflow rule (the 2023 question https://github.com/dequelabs/axe-core/issues/3853 was closed); the five automated Intelligent Guided Tests of 21 September 2026 cover keyboard, interactive elements, modal dialogs, images and structure, not reflow or zoom."
+        },
+        {
+          "name": "Siteimprove Alfa (open source) rule SIA-R83",
+          "url": "https://api.github.com/repos/Siteimprove/alfa",
+          "price": "unknown (MIT-licensed open-source engine; Siteimprove platform price not read)",
+          "gap": "Checks text clipped by overflow when resized (1.4.4), not 400% reflow, covering sticky bars or unreachable controls, and produces no per-client evidence."
+        },
+        {
+          "name": "Acquia Optimize",
+          "url": "https://docs.acquia.com/acquia-optimize/accessibility/1-4-10-reflow/scrolling-more-one-direction-not-necessary-small-displays-and-zoomed-content",
+          "price": "unknown",
+          "gap": "Its 1.4.10 item is a manual review with steps, not an automated detection."
+        },
+        {
+          "name": "ARC Toolkit",
+          "url": "https://vispero.com/accessibility-audit-vpat-testing/arc/",
+          "price": "unknown (the vendor page calls it 'a free browser extension'; no price table read)",
+          "gap": "Tests one page at a time; the vendor page does not mention reflow or zoom."
+        },
+        {
+          "name": "Sa11y",
+          "url": "https://sa11y.netlify.app/",
+          "price": "unknown (the page says '100% free and open source'; no price table)",
+          "gap": "In-page checker of over 80 checks; reflow and zoom checks are not stated."
+        },
+        {
+          "name": "Free Playwright reflow checkers on GitHub, and do-it-yourself probes",
+          "url": "https://api.github.com/search/repositories?q=reflow+wcag&sort=updated&order=desc&per_page=20",
+          "price": "unknown (MIT-licensed repositories; no price)",
+          "gap": "About a dozen personal repositories created in 2026 (0 to 4 stars), several of them coding-agent skills, check 320 px reflow and some overflow or overlap; one created 2026-12-11 describes a one-command check at desktop, 200% zoom and 320 px reflow (URL not logged: it carries an account name). None claims history per client. A studio's own coding agent can write a 320 px probe; it then maintains it alone."
+        }
+      ],
+      "keyFeatures": [
+        "Checks at 320 CSS px with 4x device scale (the W3C's 400% equivalent) and 640 px at 2x (200%), with the method printed on every report",
+        "Four detectors: horizontal scroll, clipped content, sticky or fixed bars covering too much of the viewport, controls off-screen or covered",
+        "Scripted states per page (open a dialog, menu, flyout) with findings and screenshots per state",
+        "Runs in the studio's CI as a GitHub Action or CLI on every deploy; scheduled re-runs for public pages",
+        "Per-client history by commit: new, fixed and remaining",
+        "Dated evidence report with outlined screenshots and a share link for the client or auditor",
+        "Exception tags for content WCAG excepts (maps, data tables, video) so they stop recurring"
+      ],
+      "mvpScope": {
+        "features": [
+          "CLI and GitHub Action (Playwright, Chromium)",
+          "Up to 25 pages and 5 scripted states per page per client site",
+          "The four detectors with outlined screenshots",
+          "Per-client dashboard with run history and new, fixed and remaining",
+          "Dated HTML evidence report (print to PDF) with a share link"
+        ],
+        "outOfScope": [
+          "Real-device and real browser-zoom runs",
+          "Screen-reader, keyboard and contrast checks (other tools cover them)",
+          "Text spacing (1.4.12) in the first version",
+          "Automatic code fixes",
+          "Any conformance badge or claim",
+          "Hosted crawls of a domain the customer has not verified"
+        ],
+        "buildEstimate": "about 2 to 3 weeks for one person"
+      },
+      "techStack": "Static front end for the dashboard and shared reports; shared Supabase for sign-in, clients, runs and findings, with Storage for screenshots; a Node CLI and GitHub Action using Playwright with Chromium (desktop device type, classic scrollbars); a small Render backend for the ingest API and report rendering; a Render cron job for scheduled re-runs of public pages.",
+      "pricing": {
+        "model": "Monthly subscription per studio, priced by number of client sites; the CLI's local report stays free",
+        "pricePoint": "Free: 1 site, local reports only. Solo: $19/month for 3 client sites with history and shared reports. Studio: $49/month for 15 client sites.",
+        "rationale": "A11y Pulse already includes a reflow check at $19 (1 site) and $49 (5 sites) a month (https://a11ypulse.com/pricing/), so the difference has to be client sites per dollar (3 sites at $19, 15 at $49) and per-state screenshot evidence; Polypane's USD 9 to 16 is manual. These are proposals to test, not observed prices."
+      },
+      "revenueSketch": "Estimate, not a forecast. Assumptions: the free CLI reaches 1,000 developers in 12 months through GitHub Marketplace and search; 4% convert; the paid mix is 70% Solo ($19) and 30% Studio ($49), an average of about $28/month. That gives 40 paying studios and about $1,100 MRR at month 12. Running cost: about $25/month for a 1 CPU, 2 GB Render service plus cron compute at $0.00058 per minute (a 120-screenshot run of about 6 minutes costs about $0.0035), with most runs in the customers' own CI at no cost to the app.",
+      "distribution": "1) GitHub Marketplace listing of the free Action: 'The action must be in a public repository' and 'You must accept the terms of service to publish actions in GitHub Marketplace' (https://docs.github.com/en/actions/sharing-automations/creating-actions/publishing-actions-in-github-marketplace); whether an action may upsell a paid service: rule unknown: check before posting. 2) Show HN, only once the CLI can be tried without sign-up: 'Don't post landing pages or fundraisers' and 'Please make it easy for users to try your thing out' (https://news.ycombinator.com/showhn.html). 3) A public write-up on emulating 400% zoom in a headless browser, for search. 4) Not channels: the W3C WAI Interest Group list ('No soliciting. ... You may not advertise products or services.', https://www.w3.org/WAI/about/groups/waiig/) and the WebAIM list (decommissioned in August 2025, https://webaim.org/discussion/). 5) npm and the Web Accessibility Slack: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "No outreach. Publish the free CLI and GitHub Action (detectors 1 and 2 only, local report) to npm and GitHub Marketplace, and a landing page that shows a sample evidence report, names the alternatives (free linters; A11y Pulse at $19) and asks 'what do you use now?', with a waitlist and a 'Studio, $49/month' price button. Run a $100 search-ad test on queries such as 'automated reflow testing', '400% zoom test tool' and 'WCAG 1.4.10 automated'. Count Marketplace installs and npm downloads. Never contact, reply to or survey the posters of the evidence, and never post in their threads.",
+        "successCriteria": "Within 30 days: at least 15 waitlist sign-ups from business email domains, at least 5 clicks on the paid price button, an ad click-through rate of at least 2%, and at least 40 Action installs or 100 weekly npm downloads. Fewer than 5 sign-ups and under 1% click-through ends the idea.",
+        "cost": "$100 in search ads, about $12 for a domain, and about 2 build days for the free CLI slice and the landing page"
+      },
+      "moat": "Thin. Free MIT linters already do the detection and A11y Pulse sells the history and reports; what holds is a per-client archive of per-state screenshot evidence and a library of ready scripted states for common UI kits' dialogs and flyouts.",
+      "compliance": [
+        "No certification exists for WCAG conformance; the report must say its findings are evidence for review and never claim a site conforms (the W3C notes that failing at those sizes on one device does not by itself decide pass or fail).",
+        "Screenshots: public pages by default; states behind sign-in run only in the customer's own CI, with screenshot retention limits (for example 90 days) and deletion on request, since they may show the client's users' data.",
+        "For EU client sites, the app acts as a processor for the studio: offer a data processing agreement.",
+        "Hosted scheduled runs only on domains the customer has verified (DNS record or file), so the service never scans third-party sites.",
+        "GitHub Marketplace Developer Agreement for the listed Action."
+      ],
+      "risks": [
+        {
+          "risk": "TestMu or BrowserStack bring their reflow checks into cheap CI plans.",
+          "mitigation": "Compete on scripted states, per-client history and evidence reports for small studios, priced per client site, with full export so customers are not locked in."
+        },
+        {
+          "risk": "Emulation differs from real browser zoom (Playwright's maintainers: 'zoom and scale are not the same'), causing missed failures or false flags.",
+          "mitigation": "Use the W3C's stated equivalence (320 CSS px), print the method on every report, check the detectors against manual 400% zoom on a fixture set before launch, and mark borderline findings 'needs review'."
+        },
+        {
+          "risk": "False flags on content WCAG excepts (maps, data tables, carousels, video).",
+          "mitigation": "Exception tags by selector that persist per client, and no failure for elements inside tagged regions."
+        },
+        {
+          "risk": "Studios let their coding agents write a 320 px probe for free.",
+          "mitigation": "Keep the CLI free and make the paid product the history, the shared evidence and scheduled runs that a one-off script lacks."
+        },
+        {
+          "risk": "The evidence comes from large organisations' testers, not small studios, and none is a complaint about tools.",
+          "mitigation": "Run the no-outreach validation test before building beyond milestone 1, and stop if small-studio sign-ups do not come."
+        },
+        {
+          "risk": "A11y Pulse adds screenshots or per-state reflow evidence, or the free linters add history.",
+          "mitigation": "Keep the build to the evidence report and per-client archive; import findings from free detectors rather than compete on detection."
+        },
+        {
+          "risk": "Auditors may not accept emulated evidence: practitioners on WAI-IG recommend real 400% zoom.",
+          "mitigation": "Print the method on every report, word findings as screening evidence, and calibrate against manual zoom on a fixture set."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 1,
+        "feasibility": 4,
+        "complianceBurden": 5,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "2: none of the four defect reports comes from a small studio or describes a testing burden, two were caught on pre-release builds by in-house testers (https://github.com/elastic/kibana/issues/310617, https://github.com/ITS-HCD/nysds/issues/2111), and the one practitioner complaint is from March 2026 (https://lists.w3.org/Archives/Public/w3c-wai-ig/2026JanMar/0053.html).",
+        "willingnessToPay": "3: paid plans that include a reflow check exist at this price: A11y Pulse at $19 and $49 a month (https://a11ypulse.com/pricing/) and Polypane at USD 9 to 16 (https://polypane.app/pricing/); no paid job found.",
+        "reachability": "2: self-serve only, through GitHub Marketplace and search (https://docs.github.com/en/actions/sharing-automations/creating-actions/publishing-actions-in-github-marketplace); a free linter already holds the GitHub and coding-agent channel (https://api.github.com/search/repositories?q=renderlint+in:name&per_page=5).",
+        "competitiveGap": "1: A11y Pulse already sells per-client history, white-label reports and PR checks with a 320 px reflow check at the same prices (https://a11ypulse.com/pricing/), and a free MIT linter covers overflow and overlap detection (https://api.github.com/search/repositories?q=renderlint+in:name&per_page=5); only per-state screenshot evidence at a stated 400% method, kept per client, is left.",
+        "feasibility": "4: Playwright at 320 CSS px fits a 2 to 3 week build on a small Render backend (https://render.com/pricing), but matching testers' 400% zoom needs desktop device type, scrollbar and viewport-height handling (https://lists.w3.org/Archives/Public/w3c-wai-ig/2026JanMar/0059.html) and there is no zoom API (https://github.com/microsoft/playwright/issues/39278).",
+        "complianceBurden": "5: a public standard with no certification (https://www.w3.org/WAI/WCAG22/Understanding/reflow); public pages by default, signed-in states only in the customer's own CI."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review: rescored 19 to 17 (pain 3 to 2, competitiveGap 2 to 1). All four defect reports were re-opened and match: all are open with no fix, none comes from a small studio, none describes a testing burden, and two were caught on pre-release builds (Kibana 9.7.0-SNAPSHOT; a NYSDS pull-request preview), so in-house manual QA caught them before release. The only practitioner complaint (WAI-IG, 2026-03-19) is 269 days old and cuts against the method: testing at 1280 px and 400% zoom finds content loss a 320 px viewport does not, and replies recommend real zoom over emulation, naming scrollbar width, layout switched by device type and short viewports (https://lists.w3.org/Archives/Public/w3c-wai-ig/2026JanMar/0059.html). No free tool does the whole job, but the research missed A11y Pulse (https://a11ypulse.com/pricing/), which sells agencies daily scans, history against a baseline, white-label PDFs, PR checks and login testing with a 320 px reflow check, at $19 and $49 a month, and renderlint, a free MIT rendered-UI linter with 849 stars since 2026-10-25 whose project page was set aside for carrying prompts to coding agents. Under the wildcard rule a paid product at the same price plus a free partial tool is a rescore, not a kill. The gap left is outlined screenshot evidence per page and per scripted state at a stated method, kept per client, with more client sites per dollar (15 against 5 at $49). Not a duplicate of Proof Pack (2026-12-02), which is per-job before-and-after axe evidence and lists the high-zoom classifier and monitoring as out of scope, but it reads best as a Proof Pack add-on. Scope changes: desktop device type, classic scrollbar width, covering sticky bars reported as 'needs review' rather than failures, and 4x scale presented as sharp screenshots, not as reproducing 400% zoom."
+      },
+      "inspiredBy": "https://github.com/elastic/kibana/issues/310617",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4 (defect reports from large organisations' testers, not complaints from small studios)",
+          "the only practitioner complaint is older than 180 days; the recent items are defect reports"
+        ],
+        "closedBy": "The free CLI and landing-page test: 15 waitlist sign-ups from business domains, 5 paid-button clicks and 40 Action installs within 30 days, with answers to 'what do you use now?' that do not name A11y Pulse, would show small studios want per-state evidence; a dated complaint from a studio about manual reflow checks would lift pain."
+      }
+    }
+  ],
+  "runNotes": {
+    "weekday": "Sunday",
+    "domainLens": "Makers, creators and freelancers who sell: craft and online shops, studios, photographers, tutors, consultants",
+    "focusSources": [
+      "A12 Ask HN and HN comments",
+      "B12 Paid app marketplaces",
+      "C10 Change events: shutdowns, price rises, removed free tiers"
+    ],
+    "searches": [
+      "A12 HN Algolia comments since 2026-10-14: 'freelance invoicing clients', 'etsy fees sellers', 'etsy', 'invoices', 'photographer clients', 'gumroad' (1 usable complaint)",
+      "A12 HN Algolia: 'accessible PDF', 'screen reader testing', 'AGENTS.md', 'wish there was accessibility', 'my students game', 'wish there was game', 'Advent of Code leaderboard', 'low vision', 'magnifier', Show HN games since 2026-10-14, Ask HN teach",
+      "A12 HN Algolia: 'Shutterstock' comments, 'shutting down' stories since 2026-11-01, 'NFC kids', 'NFC games', 'kids games parental', 'kids kiosk', 'kids launcher', 'scratch games kids', 'tonies', 'stripe invoice fee wire', 'chargeback', 'payment hold'",
+      "A20 App Store lookups: honeybook, pixieset, music lessons studio manager, etsy seller, tutorbird, wave invoicing, my music staff, dubsado, big cartel, stan creator store, acuity scheduling, patreon, freshbooks, kajabi (6 usable review feeds)",
+      "A13 Discourse search.json: talk.folksy.com (orders, spreadsheet, lost parcel, customs US), community.glowforge.com (customers, etsy, selling), forum.ghost.org (members, manually, stripe, tax, course, offer, discount, countdown, sale, offers limit), forum.bambulab.com (selling, spreadsheet, license, etsy, my customers), forum.lightburnsoftware.com, community.carbide3d.com, meet.ribblr.com, forum.makecode.com (kiosk), forum.snap.berkeley.edu, intfiction.org, forum.cursor.com, forum.posit.co, discuss.openedx.org",
+      "A13 community.shopify.com search.json: handmade, label price adjustment, duties adjustment, app price increase, app shutting down, artist commission, makers, craft fair, DMCC subscription, wholesale reorder reminder, stockists reorder, faire, faire sync",
+      "A13 Square Seller Community LiQL: commission, makers, consignment, fairs, website, domain, subscription, 192, custom domain, Weebly, Plus, Volume (What's New posts)",
+      "A16 vendor boards (WebSearch): site:canny.io music teacher studio invoicing; Pixieset/ShootProof/Pic-Time feature board; HoneyBook/Dubsado/Moxie board; Podia/Kajabi/Teachable/Thinkific/Gumroad/Lemon Squeezy/Printify/Printful on canny.io; Kit board; Etsy/craft boards on productboard, canny, uservoice; photographer tools on canny; featurebase, nolt, featureupvote; Ko-fi, VGen, Gumroad, Payhip boards; productideas.xero.com 'etsy' (0 usable)",
+      "B12 Shopify App Store (WebSearch site:apps.shopify.com): made to order, wholesale line sheets, class booking, fine-art print on demand, digital downloads stamping, Faire sync, shipping label adjustment, wholesale reorder, Faire integration",
+      "B11 freelancer.com API: etsy, consignment, wholesale spreadsheet, photographer, inventory handmade, tutoring scheduling, squarespace, jewelry, honeybook, patreon, kajabi, stockists, boutiques, candle, pottery, reconcile shopify, faire, reorders, stockist, square website, weebly, microstock, processing fees, overcharges, chargeback, NFC, reflow, ghost, Ghost CMS offer",
+      "Spend pass (main session, freelancer.com all since 2026-09-14): 'stripe fees', 'shipping audit', 'shutterstock', 'square online', 'WCAG' (no matching paid job)",
+      "C10 change events (WebSearch): shutting down December 2026; price increase 2027 for HoneyBook, Dubsado, Pixieset, ShootProof, Kajabi, Teachable; free plan ending 2026; sunsetting 2027; Etsy terms 2026-12-16; Faire, Amazon Handmade, Printful, Printify fees 2027; alternative to shutting down; Gumroad, Teachable, Thinkific, Podia, Kajabi, Substack 2027; Vevo wind-down; Shopify, Square, PayPal, Stripe January 2027; tutor platform commission; Redbubble, TeePublic, Society6; SmugMug, Flickr, Zenfolio; Shutterstock, Envato, Adobe Stock 2027; Getty Chapter 11; Square Online and Big Cartel free plans; Squarespace price increase; Skool, Circle, Mighty Networks; Acuity, Calendly, Setmore prices",
+      "C5 Federal Register API: cosmetic fragrance allergen, CPSC eFiling, TPSO 1099-K, 'Entry Type 13', 'negative option'; gov.uk subscription contracts regime and guidance; EU ECGT directive",
+      "C8 trade news: EcommerceBytes December 2026, PetaPixel and Fstoppers shutdowns, Craft Industry Alliance, Valve Steam review backlog, AP CSP redesign",
+      "A19 GitHub search API: 'reflow' '400%' issues, 'alt text' slides, quarto-cli accessibility, reflow wcag repositories, reflow accessibility playwright repositories, renderlint",
+      "A18 Stack Exchange API: tex accessibility, tex ltx-talk, ux reflow; A5 cseducators 'tool'",
+      "Owner's interests and fun (WebSearch): faculty course materials remediation deadline, AP CSP redesign, audio description lecture videos, board game cafe software, club game night app, Gimkit/Blooket/Kahoot pricing, game jam AI entries disqualification, automated 1.4.10 reflow tool, Valve Steam review backlog, coding tutor shared editor, thesis alt-text requirement",
+      "Watchlist re-research (Partner Cash Ledger): rental co-owner cash ledger forum; partner cash or capital ledger app (no owner complaint; free templates)"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://documentation.outpost.pub/features/promotions.md",
+        "reason": "contains instructions (an agent block telling automated tools to fetch other files)"
+      },
+      {
+        "url": "https://docs.ghost.org/admin-api/offers/overview",
+        "reason": "contains instructions (an agent block)"
+      },
+      {
+        "url": "https://docs.ghost.org/admin-api/offers/updating-an-offer",
+        "reason": "contains instructions (an agent block)"
+      },
+      {
+        "url": "https://docs.runalloy.com/connectors/Faire.md",
+        "reason": "contains instructions (front matter telling the reader to fetch another index)"
+      },
+      {
+        "url": "https://cyberstock.lol/",
+        "reason": "contains instructions (prefilled prompts telling AI assistants to summarise the product)"
+      },
+      {
+        "url": "https://github.com/LooporaData/claude-wcag-audit",
+        "reason": "contains instructions (install commands and an example prompt for a coding agent)"
+      },
+      {
+        "url": "https://renderlint.yitec.net",
+        "reason": "contains instructions (prompts to paste into a coding agent)"
+      },
+      {
+        "url": "https://registry.npmjs.org/a11y-loop",
+        "reason": "contains instructions (a section and commands addressed to agents)"
+      },
+      {
+        "url": "https://hn.algolia.com/api/v1/items/50843712",
+        "reason": "contains instructions (comments quote injected agent instructions)"
+      },
+      {
+        "url": "https://www.faire.com/support/articles/37897774813211",
+        "reason": "HTTP 403 from the site; Faire's product content sync setting known from a search snippet only"
+      },
+      {
+        "url": "https://www.faire.com/support/articles/37632363832091",
+        "reason": "HTTP 403 from the site; brand API keys emailed to partners known from a search snippet only"
+      },
+      {
+        "url": "https://developers.faire.com/docs",
+        "reason": "HTTP 403 from the site; Faire's API terms unread"
+      },
+      {
+        "url": "https://support.waveapps.com/hc/en-us/articles/42238440447764-Frequently-asked-questions-about-the-new-online-payments-experience",
+        "reason": "HTTP 403 from the site"
+      },
+      {
+        "url": "https://www.faire.com/blog/for-brands/getting-the-most-out-of-email-automations",
+        "reason": "HTTP 403 from the site; Faire's reorder check-ins unverified"
+      },
+      {
+        "url": "https://community.shopify.com/t/301671",
+        "reason": "seen only in a search blurb (a developer building a label-adjustment tool)"
+      },
+      {
+        "url": "https://community.shopify.com/t/717655",
+        "reason": "seen only in a search blurb (ParcelGap prototype pitch); later read by a researcher as a competitor"
+      },
+      {
+        "url": "https://www.photoworkout.com/shutterstock-royalty-cut-2027/",
+        "reason": "secondary source; its Depositphotos claim is second-hand"
+      },
+      {
+        "url": "https://community.squareup.com/t5/Orientation-Etiquette/Community-Etiquette-Guidelines/td-p/40441",
+        "reason": "empty to WebFetch and HTTP 202 with no body to the helper; the community's promotion rule could not be read this run"
+      },
+      {
+        "url": "https://scratch.mit.edu/terms_of_use",
+        "reason": "HTTP 429 from the site"
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Adjustment Watch for Shopify Shipping labels",
+        "total": 17,
+        "reason": "Research ended it: Plainwharf Shipping Auditor (free since 2026-10-21) lists every Shopify Shipping label adjustment, Shipping Adjustment Checker ($19 once) writes dispute PDFs, TrackVerity ($29 a month since 2026-11-05) tracks causes, deadlines and packing evidence (https://apps.shopify.com/shipping-auditor, https://apps.shopify.com/trackverity)."
+      },
+      {
+        "title": "Hold-Ready Job File for small service sellers paid through Wave or Square invoices",
+        "total": 17,
+        "reason": "Research ended it: the reviewers who had contracts and receipts were still held or lost, so the evidence does not show a missing-proof problem, and Square Projects, Contracts and dispute upload and Stripe Smart Disputes already do the job natively (https://squareup.com/help/us/en/article/7677-create-projects-with-square-invoices-plus, https://docs.stripe.com/disputes/smart-disputes)."
+      },
+      {
+        "title": "Invoice Fee Check for freelancers on Square Invoices, Stripe and FreshBooks",
+        "total": 17,
+        "reason": "Research ended it: Stripe's free All fees report itemises fees per invoice (https://docs.stripe.com/reports/all-fees), a free Stripe Fee Auditor exists, and the fixes are one-time settings (free ACH into Square Checking, invoice surcharging), so no recurring value; no paid job found."
+      },
+      {
+        "title": "Stockist Reorder Desk for maker brands selling wholesale direct",
+        "total": 16,
+        "reason": "Research ended it: Reorder Nudge (launched 2026-11-11, free to $39 a month) learns each Shopify B2B account's reorder cycle and lists overdue stockists (https://apps.shopify.com/reorder-nudge); two of three freelancer jobs were prospecting, not reorders; no complaint found."
+      },
+      {
+        "title": "2027 Agency Split Planner for microstock contributors",
+        "total": 15,
+        "reason": "Research ended it: Stock Performer (from 9 euros a month, https://www.stockperformer.com/pricing) already analyses per-file sales across 15 agencies, StockSubmitter's free plan writes metadata, and Shutterstock's 2027 cut is one ratio per tier; no contributor names the planning problem."
+      },
+      {
+        "title": "Own-Domain Shop Page for Square sellers",
+        "total": 13,
+        "reason": "Review kill: Square's Developer Terms (updated 2026-10-27) section 2(b) bar a service that functions substantially the same as any Square service and 2(c) one that helps sellers migrate off Square (https://squareup.com/us/en/legal/general/developers); the version that stays clear is free (Square Online Free plus a registrar redirect); one affected seller."
+      },
+      {
+        "title": "Partner Cash Ledger for small room-rental operators (watchlist, re-researched)",
+        "total": 18,
+        "reason": "Leaves the watchlist: two re-research searches found no dated owner complaint, and a free Taskade Partner Capital Ledger template (2026-11-15) covers the profit split; below the watchlist line of 19."
+      },
+      {
+        "title": "Contest Ledger: AI-use declarations and process evidence for game jams and homebrew awards",
+        "total": 18,
+        "reason": "Not researched: the wildcard's first choice survived its review; volunteer organisers with no payment evidence (https://hn.algolia.com/api/v1/items/50673688)."
+      },
+      {
+        "title": "Discounted Upgrades for annual Ghost members",
+        "total": 17,
+        "reason": "Not researched: Outpost already sends existing subscribers an offer link that changes their plan (https://forum.ghost.org/t/64438.json)."
+      },
+      {
+        "title": "Processor Lifeboat: nightly backup of Square customers and invoices",
+        "total": 17,
+        "reason": "Not researched: only one poster names backup, and manual exports and Skyvia's scheduled Square exports cover it (https://itunes.apple.com/us/rss/customerreviews/page=1/id=1405254630/sortby=mostrecent/json)."
+      },
+      {
+        "title": "Batch engraving mockups for personalised-gift Etsy shops",
+        "total": 17,
+        "reason": "Not researched: a single paid job (https://www.freelancer.com/projects/etsy/Etsy-Listings-Mockup-Creation-Assistant), and bulk text-swap mockups are a standard feature of paid design tools."
+      },
+      {
+        "title": "Street Game Atlas (fun)",
+        "total": 17,
+        "reason": "Not chosen as the fun idea: player appetite only, no organiser request, like the rejected Heritage Language Game Night (https://hn.algolia.com/api/v1/items/50414117)."
+      },
+      {
+        "title": "Treaty-Rate DDP shipping for Canadian makers",
+        "total": 16,
+        "reason": "Not researched: one merchant (https://community.shopify.com/t/732429.json), Shopify's written advice to turn the setting off stops new losses, and a customs-origin engine is beyond one person's support load."
+      },
+      {
+        "title": "Steam Review Pre-flight for indie studios",
+        "total": 16,
+        "reason": "Not researched: Valve published its own pre-submission rules (https://www.videogameschronicle.com/news/steam-says-its-running-behind-when-reviewing-pre-release-games-because-of-how-many-re-reviews-it-has-to-do/) and a web app cannot test the build."
+      },
+      {
+        "title": "Making-of Replay Jam (fun)",
+        "total": 16,
+        "reason": "Not chosen: shares Contest Ledger's evidence, no payment, and free jam hosting covers sharing."
+      },
+      {
+        "title": "Shop Campaigns discount overlap blocker",
+        "total": 16,
+        "reason": "Not researched: one merchant outside the lens, replies heavy with new accounts (https://community.shopify.com/t/729211.json)."
+      },
+      {
+        "title": "Vevo Close-Out Tracker for small labels",
+        "total": 15,
+        "reason": "Not researched: Content Manager data is partner-only, YouTube migrates single-owner videos itself, and it is a one-time job (https://support.google.com/youtube/answer/18983629?hl=en-GB&ref_topic=6331384&googsrc=ai-uk)."
+      },
+      {
+        "title": "Move-out kit for Anything app owners",
+        "total": 15,
+        "reason": "Not researched: Anything supplies a free Replit import (https://www.anything.com/docs/closure), and the mechanic repeats the published Move-Out Check for Lovable Apps."
+      },
+      {
+        "title": "Sale and Inquiry Alert Relay for solo sellers",
+        "total": 14,
+        "reason": "Not researched: repeats rejected relay ideas and the platforms offer no APIs (https://itunes.apple.com/us/rss/customerreviews/page=1/id=6469647424/sortby=mostrecent/json)."
+      },
+      {
+        "title": "Kajabi site merge",
+        "total": 14,
+        "reason": "Rejection rule: a one-off consulting and migration service, not a product (https://www.freelancer.com/projects/kajabi/Kajabi-Site-Migration-Cleanup-40861415)."
+      },
+      {
+        "title": "AI Create Project kit for AP CSP teachers",
+        "total": 13,
+        "reason": "Rejection rule: the buyer is the school district (institutional procurement), with minors as users (https://apcentral.collegeboard.org/courses/ap-computer-science-principles/redesign)."
+      }
+    ],
+    "watchlist": [],
+    "caveats": "No candidate reached the gate of 22; all three regular ideas and the wildcard ship provisional, and the best total after review is 17 (the wildcard). Twenty-five candidates were scored (24 new plus the watchlist entry); two failed a rejection rule. Ten were researched: five ended in research on cheap or free products found by name (Adjustment Watch on Plainwharf, TrackVerity and a $19 checker; Stockist Reorder Desk on Reorder Nudge, launched 2026-11-11; Invoice Fee Check on Stripe's free fee reports; Agency Split Planner on Stock Performer; Hold-Ready Job File on Square's native Projects and Stripe Smart Disputes). Five were reviewed: four regular-list reviews (Sale Window rescored 18 to 15, Faire Sync Preview 18 to 16, Card Arcade 17 to 15, Own-Domain Shop Page killed on Square's Developer Terms) and one wildcard review (Zoom Walk, 19 to 17). Selection: Faire Sync Preview (16) and Sale Window (15) are the regular ideas, and the fun idea Card Arcade (15) is the third; review stopped at three survivors after four regular-list reviews, so Partner Cash Ledger (18) and Contest Ledger (18) were not researched. Constraint not met: no Weekend MVP among the selected ideas; every researched candidate came back as a Multi-week build and none was relabelled to satisfy the rule. The watchlist is empty: no unshipped candidate stayed at 19 or above after research, and Partner Cash Ledger left it at 18. Wildcard: n=4, Zoom Walk (provisional, 17 after one wildcard review), chosen for testing with assistive technology and developer tooling; its recent evidence is defect reports from large organisations' testers, not complaints from small studios, and a paid monitor at the same price (A11y Pulse) was found by the reviewer. Sunday's focus sources: A12 (HN Algolia) gave the fun idea's thread and one invoicing complaint, low-yield for the seventh Sunday on this lens; A20 App Store review feeds gave the freshest seller complaints (Square Invoices, Wave, FreshBooks) but are flaky (header-only answers); B12 Shopify App Store review pages, read through the fetch helper, gave the Faire idea; C10 gave the Shutterstock 2027 cut, Vevo's close-out, Anything's closure and Square's website plan change, none of which survived. Untrusted input: ten pages were set aside as containing instructions, among them docs.ghost.org and documentation.outpost.pub pages that address automated agents."
+  }
+}

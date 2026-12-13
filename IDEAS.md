@@ -768,3 +768,7 @@
 | 2026-12-12 | Shop Booking Page for Booth-Rent Salons and Barbershops on Square | Small Business Ops | Multi-week | 16 | provisional |  |
 | 2026-12-12 | NSW Levy Run for Self-Managed Strata Schemes in Xero | Micro-SaaS | Multi-week | 13 | provisional |  |
 | 2026-12-12 | Scrambled-Text Check: find PDF pages that look right but read wrong | Accessibility & Compliance | Multi-week | 16 | provisional, wildcard |  |
+| 2026-12-13 | Faire Sync Preview and Drift Check for Shopify Makers | Small Business Ops | Multi-week | 16 | provisional |  |
+| 2026-12-13 | Sale Window for Ghost: every Subscribe button sells the sale price, and the sale ends on time | Creative & Prosumer | Multi-week | 15 | provisional |  |
+| 2026-12-13 | Card Arcade: picture cards that start chosen web games on an old tablet | Creative & Prosumer | Multi-week | 15 | provisional |  |
+| 2026-12-13 | Zoom Walk: 400% zoom and reflow evidence per page and state, kept per client | Accessibility & Compliance | Multi-week | 17 | provisional, wildcard |  |
