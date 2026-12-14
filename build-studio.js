@@ -7,8 +7,9 @@
 //   topics/<slug>/index.html one page per topic: its apps, then its ideas
 //   apps-data.js           the apps, for the topic map (web/next-up.html)
 //   sitemap.xml, robots.txt every indexable public page (not the idea pages,
-//                          which carry noindex since 2026-12-05), and where
-//                          the sitemap is
+//                          which carry noindex since 2026-12-05), each app's
+//                          own live address on hintwise.org (since
+//                          2026-12-14), and where the sitemap is
 //   contact/, privacy/, terms/  from site-info.js (since 2026-12-05)
 // plus the shared navigation and footer that build.js also puts into the
 // ideas pages (web/next-up.html, browse.html, topics.html). The menu calls
@@ -966,6 +967,14 @@ function writeInfoPages(dist, apps) {
 // and each app, Next up (the topic map), browse, topics and each topic, each
 // idea until 5 Dec 2026 (now noindex, see sitemapPaths). Never the owner's notes (/notes/, behind a password and noindex),
 // which robots.txt does not name either.
+//
+// Since 14 Dec 2026 it also names each listed app's own live address
+// (https://<app>.hintwise.org/): Search Console found them with "No referring
+// sitemaps detected" and left some unindexed. The owner's Search Console
+// property covers hintwise.org and its subdomains, so a sitemap here may name
+// them; an app on another domain (digital-student-assistant.com,
+// mychessmaster.net) may not, and is left out. No <lastmod>: the data holds
+// only the date an app was first built, not when it last changed.
 
 function sitemapPaths(apps, ideas, structure) {
   const paths = ['/', '/apps/', ...apps.map((a) => `/apps/${a.slug}/`), '/next-up.html', '/browse.html', '/topics.html'];
@@ -975,8 +984,26 @@ function sitemapPaths(apps, ideas, structure) {
   return paths;
 }
 
-function writeSitemap(dist, paths) {
-  const urls = paths.map((p) => `  <url><loc>${esc(SITE + p)}</loc></url>`).join('\n');
+const SITE_HOST = new URL(SITE).hostname;
+
+// The root address of each listed app (the apps that have a page under
+// /apps/), once each, in the Apps page's order: https only, on a subdomain
+// of hintwise.org (never Studio itself, which the paths above cover).
+function sitemapAppUrls(apps) {
+  const out = [];
+  for (const a of apps) {
+    let u;
+    try { u = new URL(hintwiseLinks(a.url)); } catch { continue; }
+    if (u.protocol !== 'https:' || !u.hostname.endsWith(`.${SITE_HOST}`)) continue;
+    const root = `${u.origin}/`;
+    if (!out.includes(root)) out.push(root);
+  }
+  return out;
+}
+
+function writeSitemap(dist, paths, appUrls = []) {
+  const locs = [...new Set([...paths.map((p) => SITE + p), ...appUrls])];
+  const urls = locs.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join('\n');
   fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls}
@@ -988,7 +1015,7 @@ Allow: /
 
 Sitemap: ${SITE}/sitemap.xml
 `);
-  return paths.length;
+  return locs.length;
 }
 
 // ---- Entry points -------------------------------------------------------------
@@ -1079,13 +1106,14 @@ function buildStudio({ root, dist, ideas, structure }) {
   const ideaPages = writeIdeaPages(dist, ideas, apps, structure || {});
   writeInfoPages(dist, apps);
   const topicPages = writeTopicPages(dist, ideas, apps, structure || {}, studio);
-  const mapped = writeSitemap(dist, sitemapPaths(apps, ideas, structure));
+  const appUrls = sitemapAppUrls(apps);
+  const mapped = writeSitemap(dist, sitemapPaths(apps, ideas, structure), appUrls);
   const missing = apps.filter((a) => !a.image).map((a) => a.slug);
   const noThumb = apps.filter((a) => a.image && !a.thumb).map((a) => a.slug);
-  console.log(`  Studio: home, apps page and ${apps.length} app pages (${(studio.featured || []).length} featured, ${guides.size} with a guide, ${guideWords} guide words), ${ideaPages} idea pages, ${topicPages} topic pages; sitemap.xml with ${mapped} pages`);
+  console.log(`  Studio: home, apps page and ${apps.length} app pages (${(studio.featured || []).length} featured, ${guides.size} with a guide, ${guideWords} guide words), ${ideaPages} idea pages, ${topicPages} topic pages; sitemap.xml with ${mapped} addresses (${appUrls.length} of them the apps' own)`);
   if (missing.length) console.log(`    no image for ${missing.join(', ')}; run node scripts/studio_media.js <claude-built-apps>`);
   if (noThumb.length) console.log(`    no small image for ${noThumb.join(', ')} (the full one is used); run python3 scripts/studio_thumbs.py`);
   return apps;
 }
 
-module.exports = { buildStudio, fillShell, hintwiseLinks, splitNotes, loadStudio, slugOf, appBlurbs, SITE, APP_FOR };
+module.exports = { buildStudio, fillShell, hintwiseLinks, sitemapAppUrls, splitNotes, loadStudio, slugOf, appBlurbs, SITE, APP_FOR };

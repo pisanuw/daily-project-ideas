@@ -686,16 +686,39 @@ console.log(`${navOk ? 'PASS' : 'FAIL'}  menu says Ideas (at /next-up.html) on $
 
 // sitemap.xml names every indexable public page once, each one a file in dist/, and
 // never the owner's notes; robots.txt points at it and does not name them.
+// Since 14 Dec 2026 it also names each app's own live root address
+// (https://<app>.hintwise.org/), once, for every app on the Apps page whose
+// address is https on a hintwise.org subdomain, and no other off-site address.
 const siteProblems = [];
 const sitemap = fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8');
-const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, '&'));
-if (!/^<\?xml version="1.0" encoding="UTF-8"\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/.test(sitemap)) siteProblems.push('not a sitemap');
+// Valid XML in the shape the sitemap protocol asks for: the declaration, one
+// urlset in the protocol's namespace, and only <url><loc>...</loc></url>
+// entries whose text has every &, <, >, " and ' escaped.
+const XML_TEXT = String.raw`(?:[^<>&"']|&(?:amp|lt|gt|quot|apos|#39);)+`;
+const SITEMAP_SHAPE = new RegExp(String.raw`^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset xmlns="http://www\.sitemaps\.org/schemas/sitemap/0\.9">\n(?:  <url><loc>${XML_TEXT}</loc></url>\n)*</urlset>\n$`);
+if (!SITEMAP_SHAPE.test(sitemap)) siteProblems.push('not a well-formed sitemap');
+const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&'));
+if (locs.length > 50000 || Buffer.byteLength(sitemap) > 50 * 1024 * 1024) siteProblems.push('over the protocol limits (50,000 addresses, 50 MB)');
+for (const u of locs) {
+  try { if (new URL(u).href !== u) siteProblems.push(`not a normalised address: ${u}`); } catch { siteProblems.push(`not an address: ${u}`); }
+}
+const wantAppLocs = [...new Set(apps.apps.map((a) => {
+  try {
+    const u = new URL(a.url);
+    return u.protocol === 'https:' && u.hostname.endsWith('.hintwise.org') ? `${u.origin}/` : null;
+  } catch { return null; }
+}).filter(Boolean))];
+const appLocs = locs.filter((u) => !u.startsWith('https://hintwise.org/'));
+for (const u of wantAppLocs) if (!appLocs.includes(u)) siteProblems.push(`no live address for ${u}`);
+for (const u of appLocs) if (!wantAppLocs.includes(u)) siteProblems.push(`off-site ${u}`);
+if (!locs.includes('https://code-review-gauntlet.hintwise.org/')) siteProblems.push('no https://code-review-gauntlet.hintwise.org/');
+const pageLocs = locs.filter((u) => u.startsWith('https://hintwise.org/'));
 const fileOf = (u) => {
   const p = decodeURIComponent(u.replace('https://hintwise.org', ''));
   return path.join(DIST, p.endsWith('/') ? `${p}index.html` : p);
 };
-for (const u of locs) {
-  if (!u.startsWith('https://hintwise.org/')) siteProblems.push(`off-site ${u}`);
+for (const u of pageLocs) {
   if (/\/notes(\/|$)/.test(u)) siteProblems.push(`names the notes: ${u}`);
   if (!fs.existsSync(fileOf(u))) siteProblems.push(`no page for ${u}`);
 }
@@ -704,7 +727,7 @@ if (new Set(locs).size !== locs.length) siteProblems.push('a page twice');
 // 5 Dec 2026); a page marked noindex must not be in it, every other must.
 const publicPages = htmlFiles.filter((f) => !path.relative(DIST, f).startsWith('notes'));
 const isNoindex = (f) => /<meta name="robots" content="[^"]*noindex/.test(fs.readFileSync(f, 'utf8'));
-const mappedFiles = new Set(locs.map(fileOf));
+const mappedFiles = new Set(pageLocs.map(fileOf));
 for (const f of publicPages) {
   const rel = path.relative(DIST, f);
   const hidden = isNoindex(f);
@@ -714,13 +737,13 @@ for (const f of publicPages) {
 }
 for (const p of ['about', 'contact', 'privacy', 'terms']) if (!fs.existsSync(path.join(DIST, p, 'index.html'))) siteProblems.push(`no /${p}/ page`);
 const wantPages = 1 + 1 + apps.apps.length + 3 + built.topics.length + 4;
-if (locs.length !== wantPages) siteProblems.push(`${locs.length} pages, expected ${wantPages}`);
+if (pageLocs.length !== wantPages) siteProblems.push(`${pageLocs.length} pages, expected ${wantPages}`);
 const robots = fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8');
 if (!/^Sitemap: https:\/\/hintwise\.org\/sitemap\.xml$/m.test(robots)) siteProblems.push('robots.txt has no Sitemap line');
 if (/notes/i.test(robots) || /^Disallow: \/$/m.test(robots)) siteProblems.push('robots.txt names the notes or blocks the site');
 const siteOk = siteProblems.length === 0;
 if (!siteOk) failures += 1;
-console.log(`${siteOk ? 'PASS' : 'FAIL'}  sitemap.xml: ${locs.length} pages (${publicPages.length} public HTML files), robots.txt points at it, ${siteProblems.length} problems` +
+console.log(`${siteOk ? 'PASS' : 'FAIL'}  sitemap.xml: well-formed, ${pageLocs.length} pages (${publicPages.length} public HTML files) and ${appLocs.length} apps' live addresses, robots.txt points at it, ${siteProblems.length} problems` +
   (siteProblems.length ? `: ${siteProblems.slice(0, 4).join('; ')}` : ''));
 
 // Sizes are scope words on public pages, never a duration (owner's default,
