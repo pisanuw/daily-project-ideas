@@ -849,3 +849,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-12 [code] Brick by Constraint Studio image and thumb retaken from the app's new docs/home-result-1280.png, with the owner's layout (CR-4 and CR-5)
 
 2026-12-13 [doc] Created ideas/2026-12-13.json (schemaVersion 3, 4 ideas): Faire Sync Preview (16, prov.), Ghost Sale Window (15, prov.), Card Arcade (15, prov., fun), Zoom Walk (17, prov., wildcard)
+
+2026-12-14 [doc] Created ideas/2026-12-14.json (schemaVersion 3, 5 ideas): Exempt Match (18, prov.), Lot Log (16, prov.), EET Bridge (16, prov.), ID Drill (17, prov.), Easy Read (13, prov., wildcard)

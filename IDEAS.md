@@ -772,3 +772,8 @@
 | 2026-12-13 | Sale Window for Ghost: every Subscribe button sells the sale price, and the sale ends on time | Creative & Prosumer | Multi-week | 15 | provisional |  |
 | 2026-12-13 | Card Arcade: picture cards that start chosen web games on an old tablet | Creative & Prosumer | Multi-week | 15 | provisional |  |
 | 2026-12-13 | Zoom Walk: 400% zoom and reflow evidence per page and state, kept per client | Accessibility & Compliance | Multi-week | 17 | provisional, wildcard |  |
+| 2026-12-14 | Exempt Order Match: Shopify's exempt and non-taxable orders checked against TaxJar before AutoFile | Small Business Ops | Multi-week | 18 | provisional |  |
+| 2026-12-14 | Injectable Lot Log for Boulevard Med Spas | Accessibility & Compliance | Multi-week | 16 | provisional |  |
+| 2026-12-14 | EET 2.0 Bridge for Stripe Terminal Sellers in Czechia | Micro-SaaS | Multi-week | 16 | provisional |  |
+| 2026-12-14 | Born-Before Drill: an ID-check practice game for UK shop staff | Small Business Ops | Multi-week | 17 | provisional |  |
+| 2026-12-14 | Easy Read Revision Desk: keep Easy Read versions in step with their changing originals | Accessibility & Compliance | Multi-week | 13 | provisional, wildcard |  |

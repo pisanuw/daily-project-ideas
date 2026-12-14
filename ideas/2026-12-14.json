@@ -1,0 +1,1956 @@
+{
+  "date": "2026-12-14",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Exempt Order Match: Shopify's exempt and non-taxable orders checked against TaxJar before AutoFile",
+      "slug": "exempt-order-match-taxjar-shopify",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "topic": "Tax & Compliance",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps a monthly snapshot of both sides (Shopify orders and the filer's records) and every difference report, read-only, after the filer is cancelled.",
+          "connected": "Reads Shopify orders, customers (tax-exempt flag), products (taxable flag) and shop currency through the Admin API, and the filer's records from its CSV export or API (TaxJar v2 on Professional, Kintsugi filings and transactions).",
+          "unattended": "A scheduled job runs the cross-check a set number of days before each state's due date and emails the difference report and the fix list.",
+          "engine": "A matching engine joins Shopify orders to filer transactions by order, state and period and tags each difference with a cause: exempt customer not marked, product non-taxable in Shopify but taxable in the filer, non-USD amounts, order missing from the import, refund missing or doubled."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One-state, one-month cross-check from uploads",
+          "delivers": "A deployed page with sign-in where a merchant uploads Shopify order, customer and product exports plus the filer's transaction export for one month; the app matches orders, shows per-state totals on both sides and lists the orders behind each difference with a cause tag, and downloads a fix list CSV.",
+          "acceptance": "On a seeded test month with five planted differences (two exempt customers, one non-taxable product, one missing order, one refund), all five are listed with the right cause and the state totals reconcile to the cent; the page is live at its URL."
+        },
+        {
+          "n": 2,
+          "title": "Shopify connection",
+          "delivers": "OAuth install on a development store; nightly sync of orders with tax lines, customer tax-exempt flags, product and variant taxable flags, shop and presentment currency, refunds; only the fields the check needs are stored.",
+          "acceptance": "A development store with 200 test orders across three states syncs; order counts and tax totals per state match the Shopify admin; customer names and emails are not stored."
+        },
+        {
+          "n": 3,
+          "title": "Filer side: TaxJar first, then Kintsugi and CSV for others",
+          "delivers": "TaxJar transaction CSV import and, for Professional accounts, the TaxJar v2 API (customers with exemption_type, orders by date range); Kintsugi filings and transactions by API key; a column-mapping screen for any other filer's CSV (TaxCloud, Numeral, Zamp).",
+          "acceptance": "The same test month gives identical differences from the TaxJar CSV path and the API path; a Kintsugi filing's taxable sales and tax collected are compared with Shopify's per state; a TaxCloud-style CSV maps in under five minutes."
+        },
+        {
+          "n": 4,
+          "title": "AutoFile calendar and the pre-lock check",
+          "delivers": "The merchant enters states and filing frequency; a scheduled job runs a few days before TaxJar's AutoFile processing starts (the 1st of the month a return is due) and before its exemption cut-off, lists the Shopify-exempt and non-taxable orders still unmarked in TaxJar, compares totals when TaxJar data is present, and emails the bulk-mark list (or a reminder to upload the TaxJar export).",
+          "acceptance": "In staging, a monthly and a quarterly state each trigger one email on the right day before the AutoFile lock with the right orders; a period with no unmarked orders sends a short all-clear."
+        },
+        {
+          "n": 5,
+          "title": "One-off export and other filers by CSV",
+          "delivers": "A free export of both sides for any closed period (CSV and PDF) for merchants about to cancel a filer; a column-mapping screen so TaxCloud, Kintsugi, Numeral or Zamp exports can be compared the same way; uninstall and Shopify's redact requests delete everything.",
+          "acceptance": "A merchant downloads both sides for the last 12 months in one file; a TaxCloud-style CSV maps in under five minutes; a redact request leaves no rows for the shop."
+        },
+        {
+          "n": 6,
+          "title": "Polish and walkthrough",
+          "delivers": "Business-owner README and in-app help in plain words, mobile layout, accessibility pass (keyboard, screen reader labels, contrast), and a walkthrough test on a fresh development store from install to first fix list.",
+          "acceptance": "A tester with no briefing installs, connects, uploads a filer export and downloads a fix list in under 15 minutes on a phone and a laptop; no blocking accessibility issue remains."
+        }
+      ],
+      "summary": "Before TaxJar's AutoFile locks each return, lists the untaxed Shopify orders that Shopify itself marks exempt (customer) or non-taxable (product) but TaxJar still counts as taxable, flags non-USD store amounts, compares per-state totals, and gives a bulk-mark list; other filers by CSV later.",
+      "public": {
+        "summary": "Before your filing service files, see which orders your store marked tax-exempt or non-taxable that the service is still about to tax, and fix them in one go.",
+        "problem": "You pay a filing service to file your sales-tax returns, but it does not know which of your customers are tax-exempt or which products are non-taxable in your store, so it can file tax you never collected. Its own screen lists every untaxed order, and you have to work out by hand which ones should be exempt before it locks the return. Miss a few and you amend returns or pay out of pocket.",
+        "forWhom": "Owners and bookkeepers of small online stores that pay a filing service to file their US sales-tax returns, especially stores with wholesale or tax-exempt buyers, non-taxable products, or a store currency other than US dollars.",
+        "benefits": [
+          "See, before the return locks, which untaxed orders your store already marks exempt or non-taxable.",
+          "Get one list to mark exempt in your filing service, instead of checking order by order.",
+          "Avoid paying tax you never collected and the cost of amending returns afterwards.",
+          "Spot orders in another currency before they are filed as US dollars.",
+          "Save a copy of both sides before you ever cancel the filing service."
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Small Shopify merchants who pay an automated filer (TaxJar, TaxCloud and others) cannot easily tell whether the filer's numbers match what Shopify charged. TaxJar's Shopify integration does not receive customer exemptions (its help lists Shopify among integrations that do not support them), and AutoFile files from the Expected Sales Tax Due report, which treats every untaxed order as taxable unless the merchant marks it by hand; merchants also report non-taxable product flags not carrying over and a non-USD store currency read as dollars. The merchant learns of the drift from a state audit, a seven-figure erroneous filing or an amendment, and when they cancel the filer they lose access to its reports immediately. TaxJar's own 'presumed exempt' view and bulk Mark exempt show every untaxed order, but TaxJar cannot tell which of them Shopify itself marks exempt or non-taxable, so the merchant must cross-check by hand before AutoFile locks.",
+      "description": "Exempt Order Match connects to a Shopify store and reads the merchant's TaxJar transactions (CSV export on any plan, or the API on Professional). Before AutoFile processing starts on the 1st of the month a return is due, and before TaxJar's cut-off for marking exemptions, it lists the untaxed orders Shopify marks as exempt customers or non-taxable products that are still unmarked in TaxJar, flags orders in a non-USD store currency, compares the two sides' gross, taxable and tax totals per state, and tags each difference with its cause. The merchant gets an email with the list to bulk-mark in TaxJar. A free one-off export saves both sides before a merchant cancels a filer. Other filers (TaxCloud, Kintsugi, Numeral, Zamp) come later by CSV. It does not calculate tax, file returns or give tax advice.",
+      "targetCustomer": "Small Shopify merchants (1 to 20 people) with US sales-tax registrations, US-based or abroad, who pay TaxJar, TaxCloud, Kintsugi, Numeral, Zamp or another automated filer, especially those with tax-exempt or wholesale buyers, non-taxable products, or a non-USD store currency; and merchants about to switch filers when Shopify's automated filing ends.",
+      "buyer": "The store owner, or the outside bookkeeper who reconciles the store's books, paying monthly through the Shopify App Store.",
+      "whyNow": "The gap is old (a TaxJar review last edited 2021-01-29 already reports exempt orders ignored, https://apps.shopify.com/reviews/690607) and still open in 2026: reviews from January to April 2026 name exemptions, taxability and currency, and TaxJar's help still lists Shopify among integrations without customer-exemption support (https://support.taxjar.com/article/1168-which-taxjar-integrations-support-customer-exemptions). TaxJar's Shopify listing now starts at $39 a month (https://apps.shopify.com/taxjar). Shopify's own automated filing covers only sales through 2026-12-31, and the filing partners it names are Numeral and Zamp, not TaxJar (https://help.shopify.com/en/manual/taxes/shopify-tax/automated-filing/filing-partners), so the January 2027 switch is a second, separate market for a CSV mode, not proof that the TaxJar gap grows.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://apps.shopify.com/reviews/2418738",
+          "source": "Shopify App Store review of TaxJar Sales Tax Automation (1 star)",
+          "author": "poster A",
+          "date": "2026-11-04",
+          "kind": "complaint",
+          "summary": "US merchant, over 7 years on TaxJar, is being audited by the Florida Department of Revenue because TaxJar had been filing its returns incorrectly; TaxJar said it was aware of the limitation and that a fix was still being developed; the merchant was never told beforehand. The review does not name the limitation. TaxJar's reply (2026-11-05) offers to help by email; no fix is posted. None of the three reviews within 180 days names the cause (review, 2026-12-14)."
+        },
+        {
+          "url": "https://apps.shopify.com/reviews/2455659",
+          "source": "Shopify App Store review of TaxJar Sales Tax Automation (1 star)",
+          "author": "poster B",
+          "date": "2026-12-08",
+          "kind": "complaint",
+          "summary": "US small business owner, almost 8 years on TaxJar, cancelled after prices more than doubled and was immediately locked out of the account and its sales-tax information although paid through December 31; no response to attempts to resolve. TaxJar's reply (2026-12-09) asks for an email; no resolution posted. Evidence for the cancellation and records need only, not for drift."
+        },
+        {
+          "url": "https://apps.shopify.com/taxjar/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+          "source": "Shopify App Store review of TaxJar (review 2317193, 1 star)",
+          "author": "poster C",
+          "date": "2026-08-10",
+          "kind": "complaint",
+          "summary": "US merchant, 9 months on TaxJar, says TaxJar filed and paid a seven-figure erroneous tax filing, with non-existent support. The cause is not named, and the size suggests a business larger than the target customer. No developer reply shown. A larger business than the target customer, and no cause given."
+        },
+        {
+          "url": "https://apps.shopify.com/taxjar/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+          "source": "Shopify App Store review of TaxJar (review 2157793, 1 star)",
+          "author": "poster D",
+          "date": "2026-04-10",
+          "kind": "complaint",
+          "summary": "US merchant, over 6 years on TaxJar: customers marked exempt in the store are ignored and TaxJar files without the exemption, so the merchant must file amendments with each state and loses money. TaxJar's reply (2026-05-07) apologizes; no fix posted."
+        },
+        {
+          "url": "https://apps.shopify.com/taxjar/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+          "source": "Shopify App Store review of TaxJar (review 2147239, 1 star)",
+          "author": "poster E",
+          "date": "2026-04-03",
+          "kind": "complaint",
+          "summary": "US merchant, about 1 year on TaxJar: TaxJar filed incorrect sales and use tax with New Jersey; taxable and non-taxable items in Shopify do not line up with TaxJar, so every sale must be re-categorized; paid tax out of pocket on non-taxable items; price doubled from $19 to $39 a month. TaxJar's reply (2026-05-07) apologizes; no fix posted."
+        },
+        {
+          "url": "https://apps.shopify.com/taxjar/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+          "source": "Shopify App Store review of TaxJar (review 2033735, 1 star)",
+          "author": "poster F",
+          "date": "2026-01-12",
+          "kind": "complaint",
+          "summary": "UK-based merchant with a non-USD base currency, 2 months on TaxJar: the Shopify connection assumes USD, making the filing completely wrong; support said it was not on the roadmap; the merchant now does manual imports. TaxJar's reply (2026-02-20) says it will see whether it can prioritize this."
+        },
+        {
+          "url": "https://apps.shopify.com/taxcloud-sales-tax-automation/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+          "source": "Shopify App Store review of TaxCloud Sales Tax Automation (review 2173159, 1 star)",
+          "author": "poster G",
+          "date": "2026-04-22",
+          "kind": "complaint",
+          "summary": "Netherlands-based merchant, about 1 month on TaxCloud: TaxCloud could not fully synchronize previous months' revenue and sales tax, and significant discrepancies remained despite multiple support attempts. No developer reply shown. An onboarding import of past months, one month in, not recurring drift."
+        },
+        {
+          "url": "https://apps.shopify.com/taxjar",
+          "source": "Shopify App Store listing for TaxJar Sales Tax Automation (publisher TaxJar)",
+          "author": "unknown",
+          "date": "2026-12-14",
+          "kind": "spend",
+          "summary": "Undated listing read on 2026-12-14: Starter $39 a month (up to 200 orders, 2 free AutoFiles a year), Professional $99 a month (4 free AutoFiles); rated 2.2 from 77 reviews, 28 of them 1 star and 3 of them 2 stars, the newest naming wrong filings. Merchants pay for the filer whose numbers this product checks."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/?projects[]=36598926&projects[]=40427362&full_description=true",
+          "source": "Freelancer.com job 36598926, \"TaxJar Expert\" (closed, expired, 6 bids)",
+          "author": "poster H",
+          "date": "2023-05-17",
+          "kind": "spend",
+          "summary": "A US online shop reported incorrect sales tax through TaxJar and could not find the cause; hourly job (EUR 36 minimum) to find the error, correct what was reported and fix the cause. The exact task, but old (outside 180 days)."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/?projects[]=36598926&projects[]=40427362&full_description=true",
+          "source": "Freelancer.com job 40427362, \"Small Business Sales Tax Filing\" (closed, expired, 44 bids)",
+          "author": "poster I",
+          "date": "2026-05-08",
+          "kind": "spend",
+          "summary": "Small business owner offers USD 250 to 750 fixed for a preparer to reconcile monthly sales records, file state and local returns, flag discrepancies and keep audit-ready workpapers (TaxJar or Avalara familiarity a plus). A filing service, related to but not the same as checking a paid filer. Related work, not the task."
+        },
+        {
+          "url": "https://apps.shopify.com/reviews/690607",
+          "source": "Shopify App Store review of TaxJar Sales Tax Automation (1 star)",
+          "author": "poster J",
+          "date": "2021-01-29",
+          "kind": "complaint",
+          "summary": "US merchant (review last edited 2021-01-29, outside 180 days): exempt orders are ignored by TaxJar and must be marked by hand. Shows how long the gap has lasted."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "TaxJar's own reports (Expected Sales Tax Due, Actual Sales Tax Collected, State and Jurisdiction Reconciliation Reports)",
+          "url": "https://support.taxjar.com/article/1026-reconciliation-reports",
+          "price": "Included with TaxJar: Starter $39 a month, Professional $99 a month (https://www.taxjar.com/pricing); which plan has the reconciliation reports: unknown",
+          "gap": "Compares tax collected with tax TaxJar expects per jurisdiction, monthly; it does not compare against Shopify's orders or say why an order differs. TaxJar's help says the Shopify integration does not receive exemption information (https://support.taxjar.com/article/1067-shopify-categorizing-tax-exempt-products-and-classifying-tax-exempt-transactions; https://support.taxjar.com/article/1168-which-taxjar-integrations-support-customer-exemptions) and that AutoFile files from the Expected report, treating untaxed sales as taxable unless the merchant marks each exempt order (https://support.taxjar.com/article/468-which-report-is-used-for-autofile-actual-or-expected). Reports vanish on cancelling (https://support.taxjar.com/article/151-cancel-your-taxjar-account)."
+        },
+        {
+          "name": "TaxEqual: Sales Tax Automation (Shopify app, launched 2026-10-02)",
+          "url": "https://apps.shopify.com/taxequal-sales-tax",
+          "price": "Free for 1 state; Starter $19 a month (5 states, exports, filing history, historical import); Pro $49 a month (unlimited states); historical import $5 per import",
+          "gap": "Reports tax as Shopify charged it by state and locality, with the supporting orders, nexus alerts and due-date reminders, but never reads a filer's records; the listing does not mention TaxJar, TaxCloud or Avalara. It covers the Shopify side of the cross-check, not the comparison or the filer-side archive."
+        },
+        {
+          "name": "TaxLocus (Shopify app, launched 2026-06-15)",
+          "url": "https://apps.shopify.com/taxlocus",
+          "price": "Free up to 50 orders a month; Indie $29 a month; Pro $99 a month; Scale $499 a month",
+          "gap": "Nexus tracking and state-return worksheets from Shopify orders; no filer comparison or filer data import."
+        },
+        {
+          "name": "Shopify's United States sales tax report (native)",
+          "url": "https://changelog.shopify.com/posts/enhanced-sales-tax-reports-now-available-for-monthly-filers",
+          "price": "Free for stores on Shopify Tax",
+          "gap": "Gross and taxable sales by county, city and special jurisdiction for Shopify Tax users (2023 post); a merchant can compare it with the filer's report by hand, but it reads no filer data and the post says nothing about exemptions or order-level detail."
+        },
+        {
+          "name": "Zapier template: update a TaxJar customer when a Shopify account is enabled",
+          "url": "https://zapier.com/templates/details/cf7bb088c2f62a51a6b178fc538ff498379908d6e5f170a2d6167ca1250e9037",
+          "price": "unknown (not fetched)",
+          "gap": "Syncs customers, not orders; TaxJar's help says that for integrations without exemption support, including Shopify, each exempt order still has to be marked by hand. Seen only in a search result."
+        },
+        {
+          "name": "Sidr Sales Tax Automation (another filer)",
+          "url": "https://apps.shopify.com/sidr-tax",
+          "price": "Free install; $50 per filing (shown down from $60, offer to 2026-12-31); $150 per registration",
+          "gap": "A filer, not a check of another filer; the listing names historical liabilities analysis but not comparing another filer's returns with Shopify."
+        },
+        {
+          "name": "TaxJar's untaxed-transaction review ('presumed exempt', the 'no sales tax was collected' filter, bulk Mark exempt, the lock-date email)",
+          "url": "https://support.taxjar.com/article/199-untaxed-exempt-and-wholesale-transactions-in-autofile",
+          "price": "Included with TaxJar Starter, $39 a month",
+          "gap": "Lists every untaxed order and lets the merchant mark them exempt in bulk, but does not know which ones Shopify marks exempt or non-taxable, and does not handle a non-USD store currency."
+        },
+        {
+          "name": "TaxJar Transaction Insights",
+          "url": "https://support.taxjar.com/article/674-what-is-the-transaction-insights-tab",
+          "price": "TaxJar Professional, $99 a month",
+          "gap": "Groups no-tax, under-collected and over-collected transactions for marking, but without Shopify's exempt flags."
+        },
+        {
+          "name": "Stripe Tax for Shopify (switching filer)",
+          "url": "https://apps.shopify.com/stripe-tax",
+          "price": "Free to install (launched 2026-03-23); filing needs Stripe Tax Complete from $90 a month (https://stripe.com/tax/pricing)",
+          "gap": "Keeps Shopify customer exemptions (https://docs.stripe.com/use-stripe-apps/shopify), so a merchant who switches avoids the gap for this filer; it checks nothing for merchants who stay on TaxJar or others."
+        }
+      ],
+      "keyFeatures": [
+        "List of untaxed Shopify orders that Shopify marks exempt (customer) or non-taxable (product) but that are still unmarked in TaxJar, per state and period",
+        "A bulk-mark list (CSV) for TaxJar's Mark exempt, keyed to TaxJar's AutoFile lock date, not the state due date",
+        "Non-USD store amounts flagged before they are filed as dollars",
+        "State-by-state comparison of gross, taxable and tax totals between Shopify and TaxJar, with the orders behind each difference",
+        "Cause tags: exempt customer not marked, taxability mismatch, non-USD amounts, order missing from the filer, refund missing or doubled",
+        "A free one-off export of both sides before cancelling a filer",
+        "Other filers (TaxCloud, Kintsugi, Numeral, Zamp) by CSV mapping, later"
+      ],
+      "mvpScope": {
+        "features": [
+          "Shopify OAuth install and nightly sync of orders, tax lines, customer tax-exempt flags, product taxable flags, currency and refunds (state-level only, to avoid zip codes if Shopify agrees)",
+          "TaxJar transaction CSV upload and matching by order and state",
+          "List of Shopify-exempt and non-taxable orders still unmarked in TaxJar, per-state totals comparison and cause tags",
+          "Bulk-mark CSV and emailed report before TaxJar's AutoFile lock, from a filing calendar",
+          "Free one-off export of both sides"
+        ],
+        "outOfScope": [
+          "Calculating tax, filing or amending returns",
+          "Writing corrections into the filer (later, through the TaxJar API on Professional)",
+          "Collecting or storing exemption certificates",
+          "Avalara and non-US taxes",
+          "Channels other than Shopify"
+        ],
+        "buildEstimate": "About 10 to 13 build days (reviewer's estimate); Shopify's approval of read_all_orders for quarterly and semi-annual filers and its protected-customer-data review add calendar time of unknown length."
+      },
+      "techStack": "Static front end on the HintWise platform (embedded Shopify admin page plus a stand-alone page for uploads and reports); Shared Supabase: sign-in, Postgres with row-level security per shop, storage for archived monthly snapshots; Small backend on Render: Shopify OAuth, Admin GraphQL API, mandatory webhooks, TaxJar v2 REST, Kintsugi API, CSV parsing and matching; Scheduled job for nightly sync and pre-filing checks; Platform email for difference reports and reminders.",
+      "pricing": {
+        "model": "Monthly subscription per Shopify store, billed through Shopify, with a free tier",
+        "pricePoint": "Free: one state, CSV upload, current period, one-off export. Match: $12 a month (all states, scheduled pre-lock checks). Plus: $29 a month (TaxJar API, several stores, bookkeeper access).",
+        "rationale": "Well under the TaxJar Starter plan it checks ($39 a month, https://apps.shopify.com/taxjar) and under TaxJar Professional's $99 Transaction Insights (https://support.taxjar.com/article/674-what-is-the-transaction-insights-tab); one avoided amendment or overpayment on non-taxable sales pays for a year. The reviewer found that unhappy merchants cancel rather than buy a check, so the price must be low and the free tier real."
+      },
+      "revenueSketch": "Estimate only. Assumptions: 150 paying stores after 12 months from the App Store and search ads, average $24 a month, about 5% monthly churn replaced by new installs; gives about $3,600 a month (about $43,000 a year) before Shopify's revenue share (terms not verified this run) and hosting. The paying base is bounded by Shopify stores on paid filers; TaxJar's Shopify listing has 77 reviews, and installs are not published.",
+      "distribution": "1) Shopify App Store listing in the Taxes category, found by merchants searching the filer's name, 'sales tax report' or 'exempt orders' (self-serve). Rule: Marketplace listing, not a community; listing rules not quoted this run: check the App Store requirements before submitting. 2) Small search-ad test (Google) on problem phrases such as 'TaxJar exempt orders', 'TaxJar wrong filing', 'sales tax audit Shopify'. Rule: Not a community. Do not use filer trademarks in ad text; use them only as keywords where the ad network allows. 3) Shopify Community, Ask and Offer board only. Rule: The guidelines list as spam 'Promoting products, services, websites, or blogs outside the Ask and Offer board' and say 'App recommendations are allowed only on the Ask and Offer board. This applies to all apps, whether you own them, are affiliated with them, or have no connection to them'; offers must 'Clearly disclose any ownership, employment, affiliate, or other commercial relationship' (https://community.shopify.com/faq). Research or survey posts: rule unknown: check before posting. 4) r/shopify and r/smallbusiness. Rule: rule unknown: check before posting 5) Bookkeepers who serve Shopify stores (a bookkeeper plan with several stores). Rule: No community named; rule unknown: check before posting in any bookkeeper forum.",
+      "validationTest": {
+        "method": "No outreach. A landing page states the problem ('Is your filer about to file what your store charged?'), shows a sample difference report from a demo store, and offers a price button ('Start at $12 a month') that leads to a waitlist. Traffic comes only from a two-week search-ad test on problem phrases (filer name plus 'exempt orders', 'wrong filing', 'mismatch'; 'TaxJar presumed exempt'; 'TaxJar mark exempt'; 'sales tax audit Shopify'). In parallel, count new 1- and 2-star reviews on the TaxJar and TaxCloud Shopify listings that name wrong filings, sync discrepancies or lost records. Nobody whose post is evidence is contacted, and nothing is posted in any evidence thread.",
+        "successCriteria": "At least 15 waitlist sign-ups and at least 5 price-button clicks from no more than 400 ad visitors in 14 days (about 4% sign-up), and at least 3 new qualifying filer reviews in the 60 days after the test starts.",
+        "cost": "About $150 in search ads, a $12 domain, and one build day for the page."
+      },
+      "moat": "Modest. Matching rules (exempt customers, product taxability, currency, refunds, marketplace orders) built up from real stores and filers, and a filer side that TaxJar itself has little reason to build: showing where its own numbers disagree with the store.",
+      "compliance": [
+        "Not tax advice: the app does not calculate tax, file or amend returns; it shows differences and the orders behind them, worded as 'difference found', never 'you owe', with a clear disclaimer.",
+        "Shopify protected customer data: orders and refunds are protected data, and placing orders by state needs shipping address fields (Level 2, which includes zip codes), so the app must minimize data, encrypt at rest and in transit, limit retention, keep access logs and have an incident response policy (https://shopify.dev/docs/apps/launch/protected-customer-data). Store only order id, state, zip, amounts, tax lines and flags, not names or emails.",
+        "Archive retention: Shopify says personal data must not be kept longer than necessary and that long retention makes a data protection review more likely; state the purpose (records for audits), let the merchant set retention, and delete on uninstall and on Shopify's redact requests.",
+        "Filer credentials (TaxJar and Kintsugi API keys) stored encrypted and used read-only; check TaxJar's API terms for third-party apps (TaxJar updated its terms and added a Data Processing Agreement in 2026, https://support.taxjar.com/article/1216-update-to-taxjar-terms-of-service).",
+        "Trademarks: name filers only to describe compatibility; no logos, and no filer marks in ad text.",
+        "Exemption certificates are out of scope, so customers' tax IDs are not collected."
+      ],
+      "risks": [
+        {
+          "risk": "TaxJar fixes the Shopify exemption and taxability sync (it told one reviewer a fix was in development), removing the main cause.",
+          "mitigation": "Support several filers (Kintsugi, TaxCloud, Numeral, Zamp by CSV), keep the currency, missing-order and refund checks, and sell the archive, which no filer offers after cancelling."
+        },
+        {
+          "risk": "Merchants switch to a filer that preserves Shopify exemptions (Stripe Tax for Shopify) instead of adding a check.",
+          "mitigation": "Accept Stripe Tax's itemized export as another filer side; taxability mapping and missing-order checks still apply."
+        },
+        {
+          "risk": "Filer data is hard to reach: TaxJar's API is clearly included only on Professional, its docs do not say whether Shopify-imported orders can be listed (the provider parameter defaults to 'api'), and TaxCloud's v3 API has no list-orders endpoint.",
+          "mitigation": "Make CSV upload the baseline for every filer; use APIs where they work (Kintsugi exposes filings with taxable sales and tax collected, and transactions by filing)."
+        },
+        {
+          "risk": "A missed difference gives false reassurance before an audit.",
+          "mitigation": "Show both sides' raw totals and every unmatched order, never a bare 'all clear'; disclaimer; let the merchant download the evidence."
+        },
+        {
+          "risk": "Price fatigue: merchants angry about the filer's price rise may not add another subscription.",
+          "mitigation": "Free one-state tier and a $19 price; lead with avoided amendments and overpayments."
+        },
+        {
+          "risk": "Shopify app review and the Level 2 protected data request delay launch.",
+          "mitigation": "Ship milestone 1 as a stand-alone upload tool first; store the minimum fields; prepare the privacy policy and data protection answers before submitting."
+        },
+        {
+          "risk": "TaxJar's own untaxed list is enough for merchants with only a few wholesale or exempt buyers.",
+          "mitigation": "Target stores with many exempt buyers or non-taxable products, and say so on the landing page."
+        },
+        {
+          "risk": "Stripe steers TaxJar's Shopify users to the Stripe Tax app, which keeps exemptions.",
+          "mitigation": "Support other filers by CSV; the currency and missing-order checks still apply."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "4: the complaints describe amendments, tax paid out of pocket and a state audit (reviews 2157793 and 2147239 on https://apps.shopify.com/taxjar/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest; https://apps.shopify.com/reviews/2418738), and TaxJar's help confirms the Shopify integration passes no exemptions (https://support.taxjar.com/article/1168-which-taxjar-integrations-support-customer-exemptions); not higher, because the reviews that name the cause are 8 to 11 months old and the recent ones name none.",
+        "willingnessToPay": "3: TaxJar Professional's Transaction Insights is a paid plan for this task (https://support.taxjar.com/article/674-what-is-the-transaction-insights-tab), but unhappy merchants cancelled or worked around TaxJar rather than buying a check, and nobody has built a paid fix for a gap open since 2021 (https://apps.shopify.com/reviews/690607).",
+        "reachability": "3: self-serve through the Shopify App Store, where the evidence itself sits (https://apps.shopify.com/taxjar), plus the Shopify Community Ask and Offer board under its rules (https://community.shopify.com/faq); no network advantage.",
+        "competitiveGap": "2: TaxJar's free 'presumed exempt' view, untaxed-transaction filter and bulk Mark exempt cover the lead job of listing untaxed orders (https://support.taxjar.com/article/199-untaxed-exempt-and-wholesale-transactions-in-autofile), Professional adds Transaction Insights (https://www.taxjar.com/pricing), and Stripe Tax keeps exemptions for switchers (https://apps.shopify.com/stripe-tax); only the Shopify cross-reference, currency handling and other filers are left.",
+        "feasibility": "3: TaxJar's CSV export is open on all plans (https://support.taxjar.com/article/24-can-i-export-my-transactions), but apps see only 60 days of orders unless Shopify approves read_all_orders (https://shopify.dev/docs/api/usage/access-scopes), and the build runs to about 10 to 13 days.",
+        "complianceBurden": "3: no filing or tax advice, but zip codes are Level 2 protected customer data (https://shopify.dev/docs/apps/launch/protected-customer-data); matching at state level may avoid them, to be confirmed with Shopify."
+      },
+      "inspiredBy": "https://apps.shopify.com/reviews/2418738",
+      "confidence": "provisional",
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer re-read the TaxJar and TaxCloud low-star review pages and review 2418738: the seven posters are distinct stores and none is a vendor, but none of the three reviews within 180 days names the cause (the Florida audit review says only 'the limitation'; 2317193 is a larger business with no cause; 2455659 is about being locked out after cancelling), while the reviews that name exemptions, taxability or currency date from January to April 2026, and the exemption gap goes back to a review last edited 2021-01-29. TaxJar's free native path covers the draft's lead feature: each state's Actual report shows untaxed sales as 'presumed exempt', a filter lists them, they can be marked exempt in bulk, an email gives the AutoFile lock date, and Professional ($99) adds Transaction Insights and an archive (https://support.taxjar.com/article/199-untaxed-exempt-and-wholesale-transactions-in-autofile, https://support.taxjar.com/article/674-what-is-the-transaction-insights-tab). What TaxJar cannot do is say which untaxed orders Shopify itself marks exempt or non-taxable, handle a non-USD store currency, or compare totals with Shopify. No 2026 fix and no competing app (48 newest Taxes listings, community posts since 2026-09-15) were found; Stripe Tax for Shopify (2026-03-23) keeps exemptions for switchers. The archive is mostly a one-off need. Apps see 60 days of orders without read_all_orders. Rescored 20 to 18: competitiveGap 3 to 2, willingnessToPay 4 to 3. Re-scoped to matching Shopify's exempt and non-taxable flags and currency against TaxJar's unmarked untaxed transactions before the AutoFile lock, with the archive reduced to a free one-off export, a lower price, and one older complaint added."
+      },
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22"
+        ],
+        "closedBy": "The search-ad test: 15 waitlist sign-ups and 5 price-button presses from no more than 400 visitors on phrases such as 'TaxJar presumed exempt' and 'TaxJar mark exempt' would show that merchants want a Shopify-aware check rather than TaxJar's own untaxed list, which would support a higher willingnessToPay and competitiveGap; new dated filer reviews that name exemptions would refresh the pain evidence."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Injectable Lot Log for Boulevard Med Spas",
+      "slug": "injectable-lot-log-for-boulevard-med-spas",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "topic": "Tax & Compliance",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Keeps each practice's lot ledger (receipts, uses, waste, remaining units per lot) and its recall history, and the team returns to it every treatment day.",
+          "unattended": "A daily scheduled job emails lots nearing expiry and per-lot variances, with no client details in the email.",
+          "engine": "A GS1 element-string parser turns a scanned DataMatrix into GTIN, lot, expiry and serial; uses deduct units first-expired-first-out; a per-lot reconciliation compares units bought with units logged and wasted and flags variance; the recall query lists every client code, date and provider for a lot.",
+          "shared": "Injectors log uses at the cart, and the owner or medical director reads the recall, reconciliation, waste and audit reports."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Receive stock by scanning",
+          "delivers": "A deployed app with sign-in, a practice with one or more locations, and stock receiving: the phone camera reads a GS1 DataMatrix on a product box and fills GTIN, lot, expiry and serial, with a typed fallback; an on-hand list by product and lot.",
+          "acceptance": "Scanning a test DataMatrix encoding (01) GTIN, (17) expiry, (10) lot and (21) serial fills the four fields correctly; a typed entry saves the same record; a second practice's account cannot see the first practice's lots (row-level security test passes)."
+        },
+        {
+          "n": 2,
+          "title": "Use log and recall lookup",
+          "delivers": "Log a use against a lot: units, provider, treatment date and a client code the app generates (no names, no birth dates). Units deduct from the lot, and a recall screen answers 'who received lot X' with client codes, dates and providers, exportable as CSV.",
+          "acceptance": "Logging 20 units from a 100-unit lot leaves 80; the recall query for that lot returns exactly the logged uses; the CSV opens in a spreadsheet with one row per use; the app refuses a use from an expired lot unless an override reason is typed."
+        },
+        {
+          "n": 3,
+          "title": "Expiry alerts and reconciliation",
+          "delivers": "A daily scheduled job that emails lots expiring within 30 and 60 days and a per-lot reconciliation of units received against units logged plus recorded waste, with variances flagged; first-expired-first-out hints when choosing a lot.",
+          "acceptance": "A seeded lot expiring in 25 days appears in the next digest; a lot with 100 units received and 90 logged shows a 10-unit variance until waste is recorded; the email contains product, lot and counts only, never a client code."
+        },
+        {
+          "n": 4,
+          "title": "Waste log and inspector export",
+          "delivers": "Record waste with a witness per lot, and export each lot's receipts, uses, waste and reconciliation as PDF and CSV in the shape of the Holland & Knight checklist.",
+          "acceptance": "A seeded lot with two receipts, ten uses and one witnessed waste exports a PDF and CSV whose totals reconcile to the unit; the export lists no client names."
+        },
+        {
+          "n": 5,
+          "title": "Polish and hand-over",
+          "delivers": "A business-owner README (setup, the Zap, the data the app keeps and refuses, the BAA and hosting note), a mobile layout for the treatment cart, an accessibility pass, and a walkthrough test with a synthetic practice from first scan to recall export.",
+          "acceptance": "A non-developer follows the README from sign-up to a recall CSV with no help; the scan, log and recall screens work at 360 px width; keyboard-only and screen-reader checks pass on those screens; the walkthrough script runs clean on synthetic data."
+        }
+      ],
+      "summary": "A lot ledger for small med spas on Boulevard: scan an injectable box to capture GTIN, lot and expiry, log each use against a code the app generates, answer 'who received lot X' for a recall, reconcile units bought against units given and wasted, and export a per-lot record for an inspector. Boulevard cannot track product expiry or lot numbers, and its 112-vote lot idea has been Waitlisted since February 2025.",
+      "public": {
+        "summary": "A lot log that sits beside your Boulevard account: scan each injectable box, log every use, and find who received a lot in seconds.",
+        "problem": "Your booking system has no place for injectable lot numbers or expiry dates, so you write them into charts and again into a spreadsheet, and a recall means paging through months of notes. An inspector who asks whether what you gave matches what you bought gets a pile of paper.",
+        "forWhom": "Owners, practice managers and injectors at med spas and aesthetic practices with one to three locations that book on Boulevard.",
+        "benefits": [
+          "Answer 'who received this lot?' in seconds when a recall or an adverse event arrives",
+          "Keep expired product out of the treatment room with alerts before each lot expires",
+          "Show an inspector that units bought match units given and wasted, lot by lot",
+          "Log each use at the treatment cart by scanning the box",
+          "Hand over a clean per-lot record whenever it is asked for"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Small med spas on Boulevard must be able to trace every injectable lot to the clients who received it and prove that what they administered matches what they bought, but Boulevard cannot track product expiry or lot numbers. Staff keep duplicate lot records by hand, and a recall, an adverse-event report or an inspection means reconstructing them from chart notes.",
+      "description": "A web app that runs beside Boulevard rather than inside it. Injectors scan the GS1 DataMatrix on a product box to receive stock and to log each use against a client code the app generates (never a Boulevard ID), so names and birth dates stay in Boulevard. The app answers recall questions at once, reconciles units bought against units logged and wasted per lot, emails a daily digest of expiring lots and variances with no client details, and exports a per-lot record of receipts, uses, witnessed waste and reconciliation as PDF and CSV for an inspector. The lot still goes into the Boulevard chart, so one second entry remains.",
+      "targetCustomer": "Med spas and aesthetic practices with one to three locations that run on Boulevard and administer neurotoxins and fillers, especially those whose staff already keep a second lot log by hand.",
+      "buyer": "The practice owner or practice manager, often a nurse practitioner or physician who co-owns the practice; the medical director signs off on the process.",
+      "whyNow": "In April 2026 the FDA sent its first DSCSA warning letter to a dispenser, a Texas med spa whose records showed more Botox administered than bought and which held an unlabeled vial (https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/pure-indulgence-aesthetics-723267-04012026); Indiana med spas must register from 1 January 2027 and report serious adverse events, and the same August 2026 alert recommends lot records reconciled against purchasing records (https://hklaw.com/en/insights/publications/2026/08/medical-spa-compliance-under-the-microscope). Boulevard's changelog from March to December 2026 shows no lot or expiry feature (https://changelog.joinblvd.com/), while the lot idea stays Waitlisted.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/49099157-inventory-tracking-enhancement-lot-numbers-and-ex",
+          "source": "Boulevard Ideas Hub (UserVoice)",
+          "author": "poster A",
+          "date": "2026-10-29",
+          "kind": "complaint",
+          "summary": "A nurse practitioner and co-owner of a medical aesthetics practice, commenting on 'Inventory Tracking Enhancement: Lot Numbers and Expiration Dates' (posted 2024-11-15, 112 votes, Waitlisted since 2025-02-07): lot tracking tied to treatment records is a safety, compliance and recall issue, the practice keeps duplicate records today, and it wants expiry alerts, deduction by amount given and lot traceability in charts. No Boulevard reply on the page."
+        },
+        {
+          "url": "https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/49099157-inventory-tracking-enhancement-lot-numbers-and-ex",
+          "source": "Boulevard Ideas Hub (UserVoice)",
+          "author": "poster B",
+          "date": "2026-10-15",
+          "kind": "complaint",
+          "summary": "Med spa staff or owner, role not stated, on the same idea (2026-10-15): asks why it is still waitlisted; says it is essential for med spas stocking fillers and toxins and 'a legal issue for us'."
+        },
+        {
+          "url": "https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/51793512-ability-to-create-patient-client-id-numbers-for-pr",
+          "source": "Boulevard Ideas Hub (UserVoice)",
+          "author": "poster C",
+          "date": "2026-10-13",
+          "kind": "complaint",
+          "summary": "A practice that tracks lot numbers and expiry dates used on clients asks for either a lot log inside Boulevard or client ID numbers so it can keep the log outside Boulevard without exposing PHI. 2 votes, no comments, no reply."
+        },
+        {
+          "url": "https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/49099157-inventory-tracking-enhancement-lot-numbers-and-ex",
+          "source": "Boulevard Ideas Hub (UserVoice)",
+          "author": "poster D",
+          "date": "2026-06-08",
+          "kind": "complaint",
+          "summary": "A medical spa commenting on the same lot idea calls lot tracking 'crucial to our business as a medical spa' and asks why it is still waitlisted; no staff or vendor badge."
+        },
+        {
+          "url": "https://hklaw.com/en/insights/publications/2026/08/medical-spa-compliance-under-the-microscope",
+          "source": "Holland & Knight alert",
+          "author": "unknown",
+          "date": "2026-08-05",
+          "kind": "mandate",
+          "summary": "Indiana SEA 282 (effective 2026-07-01): med spas register with the Medical Licensing Board from 2027-01-01, name a responsible practitioner and report serious adverse events. Rhode Island requires a medical director and written protocols on site; New York cited 87 of more than 200 inspected med spas. The alert's checklist recommends lot-tracking records (lot numbers, expiry dates) reconciled against purchasing records."
+        },
+        {
+          "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/pure-indulgence-aesthetics-723267-04012026",
+          "source": "FDA warning letter 723267",
+          "author": "unknown",
+          "date": "2026-04-01",
+          "kind": "mandate",
+          "summary": "FDA's warning letter to a Texas med spa under the DSCSA: patient treatment records showed more Botox administered than bought from the manufacturer, an unlabeled vial had no product identifier, and the response to the inspection lacked policies, trading-partner checks and adverse-event review."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Boulevard (native)",
+          "url": "https://www.joinblvd.com/medical-spa-software",
+          "price": "Aesthetics Essentials $179/month for 1 location; Premier $328/month per location; Prestige $374/month per location (fall pricing); Enterprise not shown",
+          "gap": "Its help says 'Expiration dates cannot be tracked or added to products' (https://support.boulevard.io/en/articles/5941416-products-and-inventory) and the lot idea is Waitlisted; forms (not charts) can be set to expire after a number of months, a partial workaround for exam renewal with no due list or booking flag (https://support.boulevard.io/en/articles/6989798-forms-and-charts-building-forms-and-charts); chart sign-off has bulk approval and a random-sample shuffle but no percentage rule or audit report (https://support.boulevard.io/en/articles/8681202-sign-off-on-completed-forms-and-charts). The Admin API is Enterprise only (https://joinblvd.com/products/api). Boulevard's Zapier integration needs Premier, Prestige or Enterprise (https://support.boulevard.io/en/articles/5941545-zapier-integration)."
+        },
+        {
+          "name": "Stcki",
+          "url": "https://stcki.com/pricing",
+          "price": "$299/month for the first location plus $500 setup; $149/month plus $500 setup per additional location; Practice Manager $1,499/month plus $3,500 setup",
+          "gap": "The closest match: an EMR-agnostic inventory app that 'sits next to' Boulevard, tracks by location, room, lot and provider, alerts on expiry, keeps only a patient reference per product used, and says it signs a BAA (https://stcki.com). Its pages do not mention scanning, recall lookup or good faith exams; App Store listing shows one rating (https://apps.apple.com/us/app/stcki/id6758275904). About four times the price proposed here, plus setup. Its App Store listing says it receives inventory with lot numbers and expiry dates and logs patient usage by provider (https://apps.apple.com/us/app/stcki/id6758275904), so recall by lot is implied; the gap left is price and scanning."
+        },
+        {
+          "name": "Aesthetic Record",
+          "url": "https://www.aestheticrecord.com/pricing",
+          "price": "$15 or $19 per user per month plus a $399 setup fee",
+          "gap": "Lot number and expiry traceability added to each procedure (https://learn.aestheticrecord.com/en/articles/9247099-add-traceability-information-to-a-procedure), but only by moving booking, charting and payments off Boulevard. It also shows GFE status icons with a configurable expiry (https://learn.aestheticrecord.com/en/articles/14891707-understanding-and-managing-gfe-status-indicators); using it means leaving Boulevard."
+        },
+        {
+          "name": "Moxie Suite",
+          "url": "https://www.joinmoxie.com",
+          "price": "unknown (its FAQ says smaller practices pay a percentage of revenue)",
+          "gap": "Lot-level traceability, GFE adherence flags and medical director chart approval in one EMR, bundled with advisory and buying services; a full switch from Boulevard."
+        },
+        {
+          "name": "Zenoti injectable tracking",
+          "url": "https://www.zenoti.com/medical-spa-software/injectable-tracking",
+          "price": "unknown (not shown on the page)",
+          "gap": "Logs each vial's lot and expiry, expiry alerts, first-expired-first-out and recall search by lot; a full platform switch."
+        },
+        {
+          "name": "Pabau",
+          "url": "https://pabau.com/pricing/",
+          "price": "Solo plan from $104/month per location (US); other plans not shown",
+          "gap": "The pricing page lists stock levels and movement tracking but not batch or expiry; a full EMR switch."
+        },
+        {
+          "name": "OptiMantra",
+          "url": "https://optimantra.com/pricing",
+          "price": "$99/month for the first practitioner; $49/month per additional practitioner",
+          "gap": "The pricing page does not mention lot or expiry tracking, chart co-signing or exams; a full EMR switch."
+        },
+        {
+          "name": "MedSpa Standards injectable inventory log template",
+          "url": "https://medspastandards.com/blog/med-spa-injectable-inventory-log-template",
+          "price": "free",
+          "gap": "A manual log (receiving, use by chart ID and lot, waste, monthly reconciliation, recall-by-lot procedure) published 2026-12-07: the workaround complainants already keep, with no scanning, alerts or instant recall."
+        },
+        {
+          "name": "GlossGenius Practice Essentials",
+          "url": "https://glossgenius.com/pricing",
+          "price": "$148 a month billed annually, or $168 monthly",
+          "gap": "Charting, medical-director sign-off and barcode inventory, but its pricing page shows no lot tracking; a switch from Boulevard."
+        },
+        {
+          "name": "Sortly",
+          "url": "https://help.sortly.com/hc/en-us/articles/29358222023195-What-is-a-Unique-Item",
+          "price": "free for up to 100 unique items",
+          "gap": "General inventory with no patient use log or recall by client."
+        }
+      ],
+      "keyFeatures": [
+        "Scan a GS1 DataMatrix to receive stock (GTIN, lot, expiry, serial), with typed entry as a fallback",
+        "Log each use against an app-generated client code, deducting units first-expired-first-out",
+        "Recall lookup: every client code, date and provider for a lot, with CSV export",
+        "Per-lot reconciliation of units bought against units logged and witnessed waste, with variance flags",
+        "Daily email digest of lots nearing expiry and variances, with no client details",
+        "Inspector export per lot (receipts, uses, waste, reconciliation) as PDF and CSV",
+        "Roles for owner, medical director and injector, with an audit trail of every entry"
+      ],
+      "mvpScope": {
+        "features": [
+          "Practice, locations and roles",
+          "Stock receiving by DataMatrix scan or typed entry",
+          "Use log against an app-generated client code",
+          "Recall lookup and CSV export",
+          "Expiry alerts and per-lot reconciliation in a daily digest",
+          "Waste log with witness and per-lot inspector export"
+        ],
+        "outOfScope": [
+          "The Zapier to-log queue and tags: Zapier signs no BAA (https://zapier.com/blog/is-zapier-hipaa-compliant/) and Boulevard's Zapier needs Premier or above (https://support.boulevard.io/en/articles/5941545-zapier-integration)",
+          "A good faith exam due list: Boulevard's One Time Only forms already expire and Aesthetic Record shows GFE status natively",
+          "Medical director percentage chart sampling (Boulevard has bulk sign-off and a random-sample shuffle)",
+          "Client names, birth dates, photos or clinical notes",
+          "Boulevard's Admin API (Enterprise only)",
+          "Submitting adverse-event reports to FDA or manufacturers",
+          "Vagaro, Mangomint and Square Appointments (later)"
+        ],
+        "buildEstimate": "About two weeks for one person across five milestones on synthetic data; signing a BAA and moving to a HIPAA-eligible host come before any real client data."
+      },
+      "techStack": "Static front end with in-browser DataMatrix decoding (zxing-js), Supabase for sign-in and per-practice Postgres with row-level security, a scheduled job for the daily digest, and platform email. Real client codes and treatment dates need a BAA-covered host outside the shared HintWise project (Supabase offers HIPAA only as a paid add-on on Team, from $599 a month, https://supabase.com/pricing); build and demo on synthetic data until then. No Zapier: it signs no BAA.",
+      "pricing": {
+        "model": "Monthly subscription per location, 14-day trial, BAA included, cancel any time",
+        "pricePoint": "$79 per location per month",
+        "rationale": "Well below Stcki's $299/month plus $500 setup for the lot job beside Boulevard (https://stcki.com/pricing) and under half of Boulevard's $179 Essentials plan (https://www.joinblvd.com/medical-spa-software); about ten paying locations cover the HIPAA hosting floor (https://supabase.com/pricing)."
+      },
+      "revenueSketch": "Estimate only: 30 practices averaging 1.5 locations at $79 is about $3,550 a month, against a hosting floor of at least $599 a month for a HIPAA-enabled Supabase project before its add-on fee. Assumptions: Boulevard's number of med spa customers is unknown; the 112 voters on the lot idea are the only visible pool; search ads are the only paid channel; churn rises if Boulevard ships lot tracking.",
+      "distribution": "1) Search ads and a plain guide page ('Lot numbers and recalls on Boulevard') on queries such as 'boulevard lot number tracking', 'botox lot number log' and 'med spa lot tracking app'; ads state compatibility only and no affiliation with Boulevard. This is the self-serve channel. 2) Boulevard's integrations directory: it invites visitors to 'Sign up to be a partner' but states no listing requirements (https://www.joinblvd.com/integrations): rule unknown: check before posting. 3) AmSpa Connect is not a channel for this: 'Only AmSpa members are eligible to join', 'Vendors aren't allowed in' and members should 'not sell their own products'; it says nothing on research posts (https://connect.americanmedspa.org/participate/forum-rules198). 4) Med spa owner Facebook groups and paid Skool communities such as MedSpa Launch Lab: rule unknown: check before posting. 5) Reddit med spa communities: rule unknown: check before posting. Never in the Boulevard Ideas Hub or any other evidence thread.",
+      "validationTest": {
+        "method": "A landing page showing a sample recall lookup and a sample reconciliation, with a price button 'Start a 14-day trial, $79 per location per month' that records the click and then offers a waitlist with no charge, asking which booking system and which Boulevard plan the practice uses. Traffic comes only from a 21-day search-ad test on lot-tracking and recall queries; ads state compatibility only and no affiliation with Boulevard. No outreach: nobody is contacted, messaged, interviewed or surveyed, and nothing is posted in an evidence thread or community.",
+        "successCriteria": "At least 100 ad clicks at under $4 each, at least 6% of visitors pressing the price button, and at least 10 waitlist sign-ups that name Boulevard as their booking system.",
+        "cost": "About $400 in search ads plus a domain (about $12); no build beyond the landing page."
+      },
+      "moat": "Thin. Each practice's lot and recall history builds switching cost, and a curated GTIN library for neurotoxins and fillers makes scanning work on day one; nothing stops Boulevard or an EMR from shipping the same records.",
+      "compliance": [
+        "HIPAA: if the practice is a covered entity, the app is a business associate and needs a BAA, a HIPAA-eligible host and access logging; client codes reduce exposure but do not make the records de-identified, because Safe Harbor requires removing all elements of dates except year directly related to an individual (https://www.law.cornell.edu/cfr/text/45/164.514), and a code reused elsewhere, such as Boulevard's own client ID, fails the rule that the code is not used or disclosed for any other purpose",
+        "Many cash-only med spas may not be HIPAA covered entities, but state privacy and consumer-protection laws still apply (https://www.stevenslee.com/health-law-observer-blog/is-a-cash-only-medical-practice-subject-to-hipaa/); offer a BAA to every practice, as Stcki says it does",
+        "Never route PHI through Zapier: it is not HIPAA compliant and signs no BAA (https://zapier.com/blog/is-zapier-hipaa-compliant/).",
+        "DSCSA and state rules: the app records product identifiers and uses; it does not make a practice compliant with DSCSA transaction-information or authorized-trading-partner duties, and it gives no legal advice",
+        "Records retention: keep lot and use records for the period the practice's state requires; export on cancellation",
+        "Trademarks: describe compatibility with Boulevard only; no logo and no claim of partnership",
+        "For counsel, not scored: storing only lot, units, provider, an app-generated code and the treatment year (no day or month, no Boulevard IDs) might meet Safe Harbor under 45 CFR 164.514 (https://www.law.cornell.edu/cfr/text/45/164.514) and avoid the BAA host; the reviewer did not rely on it."
+      ],
+      "risks": [
+        {
+          "risk": "Boulevard ships lot and expiry tracking (112 votes, Waitlisted).",
+          "mitigation": "Keep the exam due list, reconciliation and recall exports as reasons to stay; month-to-month billing; plan Vagaro, Mangomint and Square Appointments next."
+        },
+        {
+          "risk": "The HIPAA hosting floor (Supabase Team from $599/month plus add-on) exceeds early revenue.",
+          "mitigation": "Run the validation test first; move to a BAA host only after ten paid commitments; keep the demo on synthetic data."
+        },
+        {
+          "risk": "Staff will not log in a second app on busy days.",
+          "mitigation": "One scan per use at the cart, and a printed lot label the injector can copy into the Boulevard chart."
+        },
+        {
+          "risk": "Not every box carries a readable 2D code (fillers are devices with their own barcodes).",
+          "mitigation": "Typed entry, a GTIN library, and parsing of linear GS1 codes where present."
+        },
+        {
+          "risk": "Buyers are hard to reach: the main owner forum bars vendors.",
+          "mitigation": "Search ads and a guide page only; no posts in communities whose rules are unknown."
+        },
+        {
+          "risk": "Stcki or an EMR undercuts on price or adds scanning.",
+          "mitigation": "Stay well under Stcki's $299 a month with no setup fee, and make scanning the core."
+        },
+        {
+          "risk": "Practices switch to a cheaper EMR with native lots (Aesthetic Record, three users about $45 a month plus $399 setup).",
+          "mitigation": "Target practices tied to Boulevard for booking and payments; export everything so leaving is easy."
+        },
+        {
+          "risk": "The app still leaves a second entry beside the chart.",
+          "mitigation": "Make the scan at the cart faster than typing, and print the lot on a label the injector can paste or copy into the chart."
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 2,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "4: two complaints within 90 days on the 112-vote lot idea, one describing separate inventory records and duplicate documentation, plus a client-ID request (https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/49099157-inventory-tracking-enhancement-lot-numbers-and-ex, https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/51793512-ability-to-create-patient-client-id-numbers-for-pr).",
+        "willingnessToPay": "3: one paid plan for this job beside Boulevard, Stcki at $299 a month plus $500 setup (https://stcki.com/pricing), with one App Store rating (https://apps.apple.com/us/app/stcki/id6758275904).",
+        "reachability": "2: search ads only; the main owner forum bars vendors (https://connect.americanmedspa.org/participate/forum-rules198).",
+        "competitiveGap": "2: Stcki already does lots, expiry, patient use and reconciliation beside Boulevard at about four times the price (https://apps.apple.com/us/app/stcki/id6758275904), Aesthetic Record does lots for $15 a user plus $399 by switching (https://www.aestheticrecord.com/pricing), and a free manual template exists (https://medspastandards.com/blog/med-spa-injectable-inventory-log-template); the gap is a scan-and-recall ledger under $100 with no setup fee.",
+        "feasibility": "3: about two weeks without the Zapier and exam milestones, but real data needs a BAA host outside the shared project (https://supabase.com/pricing).",
+        "complianceBurden": "2: a BAA, HIPAA hosting and an audit log remain, since use dates tied to a code stay identifiers under Safe Harbor (https://www.law.cornell.edu/cfr/text/45/164.514); Zapier cannot carry the data (https://zapier.com/blog/is-zapier-hipaa-compliant/)."
+      },
+      "inspiredBy": "https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/49099157-inventory-tracking-enhancement-lot-numbers-and-ex",
+      "confidence": "provisional",
+      "review": {
+        "verdict": "rescored",
+        "findings": "Research had already rescored the idea 18 to 16 (Stcki keeps lots beside any EMR at $299 a month; client-linked lots are PHI) and dropped chart-review sampling. The reviewer re-opened the four Boulevard Ideas Hub pages: the lot idea still has 112 votes, Waitlisted since 2025-02-07, no Boulevard reply, four 2026 comments with two within 90 days and no badges, and Boulevard's changelog shows no lot or expiry feature. The Boulevard link fails as drafted: Zapier needs Premier, Prestige or Enterprise (not the $179 Essentials plan that fits the target, https://support.boulevard.io/en/articles/5941545-zapier-integration), and Zapier is not HIPAA compliant and signs no BAA (https://zapier.com/blog/is-zapier-hipaa-compliant/). The GFE list repeats Boulevard's expiring One Time Only forms and Aesthetic Record's GFE indicators. Stcki's listing confirms lots, expiry and patient usage by provider; Aesthetic Record adds a $399 setup fee; GlossGenius shows no lot tracking; MedSpa Standards published a free injectable log template on 2026-12-07; Sortly's free plan has no patient log; no launch in the last two months does the job. Total unchanged at 16; re-scoped to the lot ledger alone (Zapier queue and GFE list removed, waste log and inspector export added, connected set to false). Two pages (Zapier's Boulevard integrations page and a Keragon page) carried instructions to automated agents and were set aside."
+      },
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22"
+        ],
+        "closedBy": "The search-ad test: 10 waitlist sign-ups that name Boulevard and a 6% price-button rate from at least 100 clicks would show practices will pay a third of Stcki's price for a scan-and-recall ledger, which would lift willingnessToPay and competitiveGap; finding a HIPAA-eligible host under the platform would lift feasibility and complianceBurden."
+      }
+    },
+    {
+      "n": 3,
+      "title": "EET 2.0 Bridge for Stripe Terminal Sellers in Czechia",
+      "slug": "eet-bridge-stripe-terminal-czechia",
+      "category": "Micro-SaaS",
+      "complexity": "Multi-week",
+      "topic": "Tax & Compliance",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps per-reader sequence numbers, each sale's EET acknowledgement code (POK) and status, the seller's registration units and an encrypted signing certificate per business.",
+          "connected": "Receives the seller's Stripe card-present payment events and sends signed SOAP messages to the Financial Administration's EET 2.0 service.",
+          "unattended": "Reports each card sale with no action from the seller, retries failed sends within the 48-hour window, and emails before the certificate expires."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One Stripe sale reaches the EET Playground",
+          "delivers": "Deployed slice: sign-in, upload of a test cash-register certificate (.p12 and password) and a registration-unit number, a Stripe test-mode webhook for a card-present payment, a backend that signs and sends the sale to the EET 2.0 Playground, and a sale log that shows the returned code.",
+          "acceptance": "A Stripe test Terminal payment appears in the deployed sale log with a Playground POK within 10 seconds; a card-not-present (online) test payment is ignored."
+        },
+        {
+          "n": 2,
+          "title": "Locations, readers and sequence numbers",
+          "delivers": "Stripe connection by OAuth or a restricted key; mapping of each Stripe Terminal location to an EET registration unit and each reader or Tap to Pay device to a PoS ID; per-reader sequence numbers; refunds sent as negative sales.",
+          "acceptance": "Two readers at two locations produce unique (unit, PoS ID, sequence number) sets; a refund in Stripe produces a negative EET record linked to the original sale."
+        },
+        {
+          "n": 3,
+          "title": "Retries inside the 48-hour window",
+          "delivers": "A send queue with idempotency on the Stripe event id, resends flagged as repeat sends (prvni_zaslani false), an alarm email when any sale is 24 hours unsent, and a daily summary email.",
+          "acceptance": "With the EET endpoint blocked for two hours, every sale is sent after restore with the repeat flag and no duplicates; the alarm email fires in a test where a sale stays unsent for 24 hours."
+        },
+        {
+          "n": 4,
+          "title": "Cash and other contact payments, and going live",
+          "delivers": "A phone-friendly quick-entry screen for cash or on-site QR sales on the same unit, a verification-mode check of the production setup, and the switch from Playground to production.",
+          "acceptance": "A cash sale typed on a phone receives a Playground POK; verification mode on production returns code 0 and records no sale."
+        },
+        {
+          "n": 5,
+          "title": "Certificate lifecycle and records",
+          "delivers": "Reminders 30, 7 and 1 days before the one-year certificate expires, certificate replacement without losing sequence numbers, and a monthly CSV export of the sale log with POK codes.",
+          "acceptance": "A test certificate set to expire triggers all three reminder emails; the CSV for a month matches the sale log row for row."
+        },
+        {
+          "n": 6,
+          "title": "Polish for business owners",
+          "delivers": "A Czech-language business-owner README and setup walkthrough (DIS+ activation, registration unit, certificate, Stripe connection), mobile layout, an accessibility pass, and a walkthrough test with a non-developer.",
+          "acceptance": "A non-developer completes setup from the README alone in under 20 minutes; an automated accessibility check reports no serious or critical issues on every screen."
+        }
+      ],
+      "summary": "A small service that listens to a Czech seller's Stripe Terminal and Tap to Pay card payments and reports each one to EET 2.0 automatically, with a quick screen for the occasional cash sale, retries within the 48-hour window and certificate-expiry reminders, for sellers whose card reader is not part of an EET-ready till.",
+      "public": {
+        "summary": "Your in-person card sales reported to the Czech sales-recording system the moment they happen, without typing them in a second time.",
+        "problem": "From 1 January 2027 every payment you take in person in Czechia, card payments included, must be reported to the Financial Administration as it happens. If your card reader is linked to your online shop rather than to an EET-ready till, the free state app means typing every card sale in again by hand, and the other route is buying a new till or switching payment provider. Miss a sale and the fine can be large.",
+        "forWhom": "Czech sole traders and small companies that run their own Stripe account and take in-person card payments on Stripe Terminal readers or Tap to Pay, usually beside an online shop, and do not use a till that already reports to EET 2.0.",
+        "benefits": [
+          "Every in-person card sale is reported automatically, with its confirmation code saved.",
+          "No second entry of sales and no extra till to buy.",
+          "Sales that could not be sent are retried and you are warned well before the deadline.",
+          "Your reporting certificate is renewed before it expires, with a warning if it cannot be.",
+          "A monthly record of every reported sale, ready for your accountant."
+        ]
+      },
+      "problemStatement": "EET 2.0 (Act No. 180/2026 Coll.) requires every contact payment, card included, to be reported online at the time of payment from 2027-01-01, with a 48-hour allowance only for technical outages. Sellers who take card payments on Stripe Terminal or Tap to Pay outside a Czech EET-ready till have no product that reads those payments: OpenFiskal reports only payments taken on a Shopify POS register, SumUp covers only its own readers, and the free MOJE eet web app has manual entry only, so they must enter each sale twice, buy a till or switch provider.",
+      "description": "EET Bridge connects to the seller's Stripe account and listens for card-present payments. Each payment is signed with the seller's own cash-register certificate and sent to EET 2.0 with the right registration unit, PoS ID and sequence number, taken from a mapping of Stripe locations and readers. Failed sends are queued and retried as repeat sends inside the 48-hour window, refunds go as negative sales, and a phone screen covers the occasional cash sale. The seller gets a sale log with every confirmation code, a monthly export and reminders before the one-year certificate expires.",
+      "targetCustomer": "Czech sole traders and small companies (1 to 10 people) who own their Stripe account (they log in to the Stripe Dashboard) and take in-person card payments on Stripe Terminal readers tied to Shopify (not Shopify POS) or to their own integration, or on Dashboard Tap to Pay, and are not on WooCommerce (a free plugin covers it) or an EET-ready till. Fakturoid users have a do-it-yourself route.",
+      "buyer": "The owner or sole trader, paying monthly by card; sometimes recommended by their accountant.",
+      "whyNow": "Regular operation of EET 2.0 starts on 2027-01-01 with a January pilot (https://eet.gov.cz/cs/o-eet/jaky-je-harmonogram-eet-2-0), and card payments taken in person are covered (https://mf.gov.cz/assets/attachments/2026-09-09_Brozura-EET-2-0-jednoduse-moderne-a-prehledne.pdf). The free MOJE eet app launched on 2026-12-01 with manual entry only (https://mf.gov.cz/cs/ministerstvo/media/tiskove-zpravy/2026/nejmensim-podnikatelum-k-eet-2-0-postaci-mobil-tab-65994). Vendors are covering their own platforms (OpenFiskal for Shopify POS, SumUp for its readers, Fakturoid for invoices, Base for its order system), and Stripe's Czech Terminal documentation says nothing about EET (https://docs.stripe.com/terminal/payments/regional.md?integration-country=CZ).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.shopify.com/t/717635.json",
+          "source": "Shopify Community (post 2)",
+          "author": "poster B",
+          "date": "2026-12-10",
+          "kind": "complaint",
+          "summary": "A merchant with a Shopify online store who takes in-person payments on Stripe Terminal, synced to Shopify orders through a third-party Stripe integration, asks the fiscal-app vendor whether those payments can be reported to EET 2.0 automatically without buying an additional cash register, and whether Shopify POS is required. No reply as of 2026-12-14. Different account from post 1. It is a question to the vendor in the vendor's own thread, not a complaint about a product, and it is the only such voice found (review, 2026-12-14)."
+        },
+        {
+          "url": "https://community.shopify.com/t/717635.json",
+          "source": "Shopify Community (post 1)",
+          "author": "poster A",
+          "date": "2026-11-17",
+          "kind": "mandate",
+          "summary": "Staff of a fiscal-compliance app vendor (disclosed in the post; mandate context only, not a complaint): EET 2.0 covers in-person payments whatever the method, card included; offline sales must be sent within 48 hours; no receipt required by the EET law; the certificate is generated free in the CA EET portal. One option listed for Shopify POS users is running MOJE eet beside the POS and ringing up each sale twice."
+        },
+        {
+          "url": "https://mf.gov.cz/assets/attachments/2026-09-09_Brozura-EET-2-0-jednoduse-moderne-a-prehledne.pdf",
+          "source": "Ministry of Finance brochure",
+          "author": "unknown",
+          "date": "2026-09-09",
+          "kind": "mandate",
+          "summary": "Publisher: Czech Ministry of Finance. Contact payments by card and QR are recorded; data sent are business ID, premises, device, sequence number, date and time, and total; no receipt obligation; an open technical solution (till, phone, computer); data may be sent late only after temporary technical problems, at the latest within 48 hours; EET OFF for flat-tax band 1 (income up to CZK 1M) at CZK 1,500 a month (CZK 1,400 surcharge); a sole-trader tax credit of up to CZK 5,000."
+        },
+        {
+          "url": "https://app.fs.gov.cz/dotazy-verejnosti/Content/UserFiles/Attachments/4265-O-EET2.0_DOTAZY.pdf",
+          "source": "General Financial Directorate FAQ",
+          "author": "unknown",
+          "date": "2026-05-05",
+          "kind": "mandate",
+          "summary": "Publisher: General Financial Directorate. Any device can serve as the till if it is online, sends the sale and receives the confirmation; certificates are free, bound to the taxpayer's EIC, unlimited in number, and valid for one year; installation into a till is the software supplier's job."
+        },
+        {
+          "url": "https://eet.gov.cz/assets/cs/cmsmedia/pro-vyvojare/EET_popis_rozhrani_v1.2a_EN.pdf",
+          "source": "EET 2.0 data interface description v1.2a",
+          "author": "unknown",
+          "date": "2026-10-02",
+          "kind": "mandate",
+          "summary": "Publisher: Financial Administration (GFR). Sales are sent as SOAP 1.1 messages over HTTPS, signed with WS-Security using the taxpayer's point-of-sale certificate; a non-production Playground for developers; a verification mode; a repeat-send flag; (EIC, unit, PoS ID, sequence number, time) must be unique. No certification of software is described."
+        },
+        {
+          "url": "https://eet.gov.cz/cs/zacinam-s-eet/webova-aplikace-moje-eet",
+          "source": "eet.gov.cz, MOJE eet page",
+          "author": "unknown",
+          "date": "undated (read 2026-12-14)",
+          "kind": "mandate",
+          "summary": "Publisher: Financial Administration. The free MOJE eet web app records a sale by typing items or picking them from a catalogue of up to 42 items, for up to 2 registration units and 4 staff; no file import, card-terminal connection or API is mentioned."
+        },
+        {
+          "url": "https://www.podnikatel.cz/clanky/kdyz-zakaznik-zaplati-za-dvermi-podnikatele-na-sitich-resi-zmatky-a-vyjimky-v-eet/",
+          "source": "Podnikatel.cz",
+          "author": "unknown",
+          "date": "2026-11-04",
+          "kind": "mandate",
+          "summary": "Publisher: Podnikatel.cz. Small businesses on social media are confused about which payments to record; a tax adviser quoted in the article says the fine for unrecorded sales can reach CZK 500,000. No card-only or Stripe seller is quoted."
+        },
+        {
+          "url": "https://www.openfiskal.com/cs-cz/shopify",
+          "source": "OpenFiskal pricing page",
+          "author": "unknown",
+          "date": "undated (read 2026-12-14; offer valid to 2027-01-31)",
+          "kind": "spend",
+          "summary": "Publisher: OpenFiskal. Czech sellers are offered paid EET 2.0 reporting for Shopify POS at CZK 249 a register a month billed annually (regular CZK 369), free until 2027-01-01; the Shopify App Store listing shows 60 reviews, all 5 stars (https://apps.shopify.com/openfiskal). It covers only payments taken on a Shopify POS register."
+        },
+        {
+          "url": "https://www.fakturoid.cz/blog/2026/12/08/eet-2-ve-fakturoidu",
+          "source": "Fakturoid blog",
+          "author": "unknown",
+          "date": "2026-12-08",
+          "kind": "spend",
+          "summary": "Publisher: Fakturoid. EET 2.0 reporting of invoices paid in person is sold in paid plans; the 'Na lehko' plan at CZK 182 a month incl. VAT billed annually is presented as enough. Invoices only; no card terminal or Stripe connection."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "OpenFiskal for Shopify POS",
+          "url": "https://www.openfiskal.com/cs-cz/shopify",
+          "price": "CZK 249 a register a month billed annually (CZK 2,988 a year; regular CZK 369); free until 2027-01-01",
+          "gap": "Reports only payments taken on a Shopify POS register; an order marked as paid in the Shopify admin is not reported (https://help.openfiskal.com/en/article/how-eet-20-reporting-works-with-shopify-pos-bkw6zm/, updated 2026-11-19). Stripe Terminal payments synced from a third-party integration are not covered, and the merchant's question to the vendor is unanswered."
+        },
+        {
+          "name": "MOJE eet (Financial Administration)",
+          "url": "https://eet.gov.cz/cs/zacinam-s-eet/webova-aplikace-moje-eet",
+          "price": "free",
+          "gap": "Manual entry only (catalogue of up to 42 items, 2 units, 4 staff); no import, terminal connection or API, so each card sale is typed twice."
+        },
+        {
+          "name": "SumUp POS, Terminal and Business app",
+          "url": "https://www.sumup.com/cs-cz/eet-2-0/",
+          "price": "The SumUp Business app is free and offers Tap to Pay in Czechia; the per-transaction fee was seen only in a search snippet",
+          "gap": "EET 2.0 support is promised in the future tense with no date, and only for SumUp's own readers and apps; a Stripe seller must switch provider."
+        },
+        {
+          "name": "Fakturoid (invoices, API with eet flag)",
+          "url": "https://www.fakturoid.cz/cenik",
+          "price": "CZK 199 a month incl. VAT (CZK 182 billed annually) for 'Na lehko', the cheapest plan with EET 2.0; free plan has no EET",
+          "gap": "Reports invoices paid in person, entered by hand or created by a developer through API v3 with eet: true (https://www.fakturoid.cz/podpora/automatizace/eet-pro-vyvojare); one invoice per sale and no ready connector to Stripe Terminal."
+        },
+        {
+          "name": "Fakturoid app for Shopify (Digismoothie)",
+          "url": "https://www.digismoothie.com/apps/fakturoid",
+          "price": "USD 19.99 a month (English page; the Czech page showed CZK 399)",
+          "gap": "Creates Fakturoid invoices from Shopify orders and claims 'Automatic EET (Czech e-sales) recording' through a Fakturoid plan with EET; it does not mention EET 2.0 or picking orders by payment gateway, and has no Stripe Terminal connection."
+        },
+        {
+          "name": "Base EET 2.0 add-on",
+          "url": "https://base.com/cs-CZ/blog/eet-2-0-automaticka-evidence-trzeb/",
+          "price": "unknown (contact the implementation team)",
+          "gap": "Announced 2026-12-08 for sellers already running orders in Base: reports when an order is moved to a set status or a driver taps a tile; no terminal or Stripe connection named."
+        },
+        {
+          "name": "Open-source EET 2.0 gateways, libraries and free till apps",
+          "url": "https://api.github.com/search/repositories?q=eet2+OR+%22eet+2.0%22+OR+eet-2&sort=updated&per_page=30",
+          "price": "free",
+          "gap": "Libraries in TypeScript (an MIT-licensed gateway), .NET, Java, PHP and Go, two WooCommerce plugins for in-person paid orders, and free phone till apps, all created 2026-07 to 2026-12; developer tools or manual tills, none reads Stripe payments."
+        },
+        {
+          "name": "EET OFF regime",
+          "url": "https://mf.gov.cz/assets/attachments/2026-09-09_Brozura-EET-2-0-jednoduse-moderne-a-prehledne.pdf",
+          "price": "CZK 1,400 a month surcharge on the flat tax",
+          "gap": "Only for band-1 flat-tax sole traders with income up to CZK 1M, chosen for a whole year; far dearer than a bridge."
+        },
+        {
+          "name": "Odoo EET 2.0 module (l10n_cz_eet2)",
+          "url": "https://apps.odoo.com/apps/modules/18.0/l10n_cz_eet2",
+          "price": "unknown (page answered HTTP 403)",
+          "gap": "Only for businesses running Odoo."
+        },
+        {
+          "name": "Open-source EET 2.0 plugin for WooCommerce (GPL-2.0)",
+          "url": "https://api.github.com/search/repositories?q=woocommerce+eet&sort=updated&per_page=30",
+          "price": "free",
+          "gap": "WooCommerce only (created 2026-12-04): reports orders paid with methods the seller chooses, retries and sends refunds as negative sales, but sends when an order reaches a status or an admin presses a button, not at the moment of payment, and has no Stripe connection of its own. The repository URL carries its owner's handle, so only the search URL is cited."
+        },
+        {
+          "name": "Fakturoid API with Make or Pipedream (do-it-yourself Stripe to Fakturoid)",
+          "url": "https://www.fakturoid.cz/podpora/automatizace/eet-pro-vyvojare",
+          "price": "CZK 182 a month (Na lehko, billed annually) plus a Make plan (price unknown)",
+          "gap": "Fakturoid signs, sends and retries every invoice saved with eet: true, and Make has Stripe triggers and a Fakturoid API module (https://apps.make.com/fakturoid.md), but the seller must set it up, every sale becomes an invoice and card-present payments must be filtered."
+        }
+      ],
+      "keyFeatures": [
+        "Connect a Stripe account and report only card-present payments (Terminal readers and Tap to Pay); online payments are ignored.",
+        "Map Stripe Terminal locations to EET registration units and readers to PoS IDs, with per-reader sequence numbers.",
+        "Sign each sale with the seller's own certificate and send it to EET 2.0; store the confirmation code (POK) with the sale.",
+        "Queue and retry failed sends as repeat sends within 48 hours, with an alarm email at 24 hours.",
+        "Refunds sent as negative sales.",
+        "A phone-friendly quick-entry screen for cash or on-site QR sales.",
+        "Automatic certificate renewal where the Financial Administration's interface allows it (unverified), with a warning and safe replacement otherwise.",
+        "Sale log, daily summary email and monthly CSV export for the accountant.",
+        "Czech-language setup guide from DIS+ activation to the first reported sale."
+      ],
+      "mvpScope": {
+        "features": [
+          "Sign-in and one business per account",
+          "Certificate upload, encrypted at rest",
+          "Stripe connection, card-present webhooks, location and reader mapping",
+          "Signed SOAP sending to Playground and production, verification mode",
+          "Per-reader sequence numbers, retry queue with repeat flag, 24-hour alarm",
+          "Refunds as negative sales",
+          "Quick cash-sale screen",
+          "Sale log, monthly CSV, certificate-expiry reminders"
+        ],
+        "outOfScope": [
+          "Printed or emailed receipts (not required by the EET law; consumer-protection receipts stay with the seller's own tools)",
+          "Card readers from other providers (SumUp, Revolut, bank terminals)",
+          "Item catalogues, stock or a full till",
+          "Accounting exports beyond CSV",
+          "Multi-business accounts for accountants",
+          "Stripe Connect platforms reporting for many merchants"
+        ],
+        "buildEstimate": "About 10 to 14 build days for one person: the WS-Security signing and certificate handling, Playground testing and the retry queue take longer than the Stripe side."
+      },
+      "techStack": "Static front end (Czech UI, mobile first); Shared Supabase: sign-in, per-business Postgres tables for units, readers, sequence counters and the sale log, and encrypted storage for certificates and passwords; Small Node backend on Render (EU region): Stripe webhook endpoint with signature check, SOAP 1.1 client with WS-Security signing (xml-crypto or the MIT-licensed open-source EET 2.0 gateway), send queue; Scheduled job: retries, 24-hour alarms, daily summaries, certificate-expiry reminders; Transactional email for alarms and reminders; No LLM.",
+      "pricing": {
+        "model": "Monthly subscription per business, card payment, cancel any time",
+        "pricePoint": "CZK 149 a month including two readers, CZK 49 a month for each further reader; CZK 1,490 a year",
+        "rationale": "Below OpenFiskal's CZK 249 a register for Shopify POS and Fakturoid's CZK 199 EET plan, far below the CZK 1,400 a month EET OFF surcharge, and the sole-trader tax credit of up to CZK 5,000 covers more than two years. Low enough to beat buying a till or switching provider."
+      },
+      "revenueSketch": "Estimate only. Assumptions: the number of Czech businesses taking card payments on Stripe Terminal or Stripe Tap to Pay outside an EET-ready till is unknown and probably small; assume 200 to 600 reachable, of whom 10% subscribe in the first year. That gives 20 to 60 businesses at CZK 149, about CZK 3,000 to 9,000 a month (roughly USD 130 to 390). A side income at best unless the bridge extends to other readers with APIs or to Stripe Connect platforms.",
+      "distribution": "1) Czech search ads (Google Ads and Seznam Sklik) on Stripe-specific EET terms, pointing to a Czech landing page. Rule: No community rule applies; standard ad policies. 2) Shopify Community, Ask and Offer board only (never the evidence thread t/717635). Rule: The guidelines list as spam 'Promoting products, services, websites, or blogs outside the Ask and Offer board' and 'Recommending or promoting apps outside the Ask and Offer board, even when an app is relevant to the question' (https://community.shopify.com/guidelines). 3) Stripe App Marketplace listing. Rule: rule unknown: check before posting (Stripe's app review and listing rules). 4) Podnikatel.cz Business Center discussions. Rule: rule unknown: check before posting. 5) Czech accountants and bookkeepers who set up EET for clients (content and a referral page, no cold outreach). Rule: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A Czech landing page ('EET 2.0 pro Stripe Terminal a Tap to Pay') with a waitlist form that asks whether the seller logs in to their own Stripe Dashboard, which card reader they use, which store they use (Shopify, WooCommerce, other) and whether they use Fakturoid, and a 'Předplatit za 149 Kč měsíčně' button that leads to a 'not yet available, join the waitlist' note. Drive traffic for 14 days with Google Ads and Sklik on Stripe-specific Czech terms (for example 'EET Stripe', 'EET 2.0 Stripe Terminal', 'EET Tap to Pay'), and check the keyword planners' monthly search volume for those terms first. One post on the Shopify Community Ask and Offer board. No contact with the evidence posters and no post in the evidence thread.",
+        "successCriteria": "At least 12 waitlist sign-ups within 14 days from sellers who own their Stripe account, take payments on Terminal readers or Dashboard Tap to Pay and are not on WooCommerce, and at least 4 clicks on the price button; stop if fewer than 5 such sign-ups, or if the planners show under 50 monthly searches for all Stripe-specific EET terms combined.",
+        "cost": "About CZK 3,000 in ads plus a domain (about CZK 300); no build needed. Start it now, before 2027-01-01."
+      },
+      "moat": "Weak. A Czech-language setup path from DIS+ to the first reported sale, the Stripe location-to-unit mapping, and a trusted log of confirmation codes. Any POS vendor, OpenFiskal's platform product or Stripe itself could add the same feature, and free open-source EET 2.0 gateways let a developer build it.",
+      "compliance": [
+        "Act No. 180/2026 Coll. on sales recording: each contact payment must be sent at the time of payment, late only after a temporary technical problem and within 48 hours; a tax adviser quoted by Podnikatel.cz puts the fine for unrecorded sales at up to CZK 500,000. The seller stays the responsible taxpayer; terms of service must say so and limit liability.",
+        "Certificate custody: the service holds each seller's signing certificate and its password; encrypt at rest, restrict access, log use, and explain how to revoke a certificate in DIS+ (revocation is immediate).",
+        "Confirm with the Financial Administration's guidance or helpline that a server reporting from payment webhooks counts as the till and as sending 'at the time of payment' before launch.",
+        "Receipts: the EET law requires none, but consumer-protection or VAT rules may; the product must say it does not issue receipts.",
+        "GDPR: little personal data (sole trader identity, EIC, sale amounts, no customer data); host in the EU and sign processor agreements.",
+        "Stripe's terms for apps and OAuth access; read only payment events needed.",
+        "Legal risk that the Constitutional Court again removes card payments from EET, as it did in 2017 for the first EET."
+      ],
+      "risks": [
+        {
+          "risk": "The market is tiny: no count of Czech Stripe Terminal users exists; Dashboard Tap to Pay is generally available in Czechia (https://docs.stripe.com/no-code/in-person), but those sellers have no hardware lock-in and can move to SumUp's free app.",
+          "mitigation": "Run the ad and keyword test before building; widen later to other readers with APIs or to Stripe Connect platforms that serve Czech merchants."
+        },
+        {
+          "risk": "Close substitutes: switching to SumUp or to Shopify POS with OpenFiskal, typing sales into the free MOJE eet app, or a developer wiring Stripe to Fakturoid's API or an open-source gateway.",
+          "mitigation": "Target sellers tied to Stripe by their online store; price below the switch cost; make setup take minutes."
+        },
+        {
+          "risk": "Stripe, OpenFiskal's platform product or the seller's Stripe POS app adds EET 2.0 itself.",
+          "mitigation": "Month-to-month pricing and a small build, so a pivot or shutdown costs little."
+        },
+        {
+          "risk": "A missed or late report exposes the seller to fines and the service to blame.",
+          "mitigation": "Idempotent queue, repeat sends, 24-hour alarm emails, a visible status per sale, and clear terms."
+        },
+        {
+          "risk": "A leak of stored signing certificates.",
+          "mitigation": "Encryption at rest, separate key storage, least-privilege backend, and a documented revoke-and-replace flow."
+        },
+        {
+          "risk": "The Constitutional Court removes card payments from EET again (Podnikatel.cz commentary, 2026-07-15).",
+          "mitigation": "Keep the cash screen; month-to-month billing; no long contracts."
+        },
+        {
+          "risk": "Only one merchant has voiced the need.",
+          "mitigation": "Treat the validation test as the go or no-go gate."
+        },
+        {
+          "risk": "The product launches after 2027-01-01, when sellers have already chosen a workaround.",
+          "mitigation": "Run the validation test before 2027-01-01 and build only if it passes; a month-to-month price makes switching later easy."
+        },
+        {
+          "risk": "Sellers whose Stripe account belongs to a Stripe-based platform (a salon or booking app) probably cannot authorise a third-party app (unverified; check the Stripe Connect docs).",
+          "mitigation": "Ask on the waitlist whether the seller logs in to their own Stripe Dashboard, and count only those who do."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "3: a legal duty with fines up to CZK 500,000 for every in-person card sale from 2027-01-01 (https://www.podnikatel.cz/clanky/kdyz-zakaznik-zaplati-za-dvermi-podnikatele-na-sitich-resi-zmatky-a-vyjimky-v-eet/), but the only merchant item is one unanswered question (https://community.shopify.com/t/717635.json, post 2).",
+        "willingnessToPay": "3: paid EET 2.0 apps and plans exist for neighbouring setups, OpenFiskal at CZK 249 a register with 60 five-star reviews (https://www.openfiskal.com/cs-cz/shopify, https://apps.shopify.com/openfiskal) and Fakturoid's EET plan (https://www.fakturoid.cz/blog/2026/12/08/eet-2-ve-fakturoidu); no paid job on freelancer.com (https://www.freelancer.com/api/projects/0.1/projects/all/?query=EET&limit=15&full_description=true).",
+        "reachability": "2: self-serve channel is Czech search ads plus the Shopify Community Ask and Offer board (https://community.shopify.com/guidelines); no Czech community with a known promotion rule, and the Stripe Terminal base in Czechia is unmeasured (https://docs.stripe.com/terminal/payments/collect-card-payment/supported-card-brands).",
+        "competitiveGap": "2: nothing reads Stripe card-present payments for EET 2.0 (https://api.github.com/search/repositories?q=eet+stripe&sort=updated&per_page=30 returns none), but a free WooCommerce plugin covers WooCommerce sellers (https://api.github.com/search/repositories?q=woocommerce+eet&sort=updated&per_page=30), Fakturoid's API with eet: true plus Make is a cheap do-it-yourself route (https://www.fakturoid.cz/podpora/automatizace/eet-pro-vyvojare), and Tap to Pay sellers can move to SumUp's free app (https://www.sumup.com/cs-cz/eet-2-0/).",
+        "feasibility": "3: an open SOAP/WS-Security interface with a Playground and no software certification (https://eet.gov.cz/assets/cs/cmsmedia/pro-vyvojare/EET_popis_rozhrani_v1.2a_EN.pdf), plus Stripe webhooks, fits the platform, but signing, certificate custody and retries push it past 7 build days.",
+        "complianceBurden": "3: minimal personal data and no certification of the software, but the service holds each seller's signing certificate (one-year validity, bound to the EIC: https://app.fs.gov.cz/dotazy-verejnosti/Content/UserFiles/Attachments/4265-O-EET2.0_DOTAZY.pdf) and a missed report risks the seller's fine."
+      },
+      "inspiredBy": "https://community.shopify.com/t/717635.json",
+      "smallBusiness": true,
+      "confidence": "provisional",
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer re-opened the Shopify thread: post 1 is a fiscal-app vendor's staff introducing EET 2.0 for Shopify POS; post 2 (2026-12-10), from a different account, is a merchant whose Stripe Terminal payments sync to Shopify asking whether they can be reported without an extra till, with no reply. It is a question, not a complaint, and the only such voice: a Shopify Community search for EET returns only this thread, and the Podnikatel.cz article names no Stripe seller. No ready product reads Stripe card-present payments (GitHub search for EET and Stripe returns none; no Stripe App Marketplace listing found; OpenFiskal Platform lists no Czech regime). But free or cheap paths now cover parts of the market: a free GPL WooCommerce EET 2.0 plugin created 2026-12-04, Fakturoid's API with eet: true plus Make's Stripe triggers, and SumUp's free app for Tap to Pay sellers; Dashboard Tap to Pay is generally available in Czechia, correcting the draft. MOJE eet renews certificates automatically, so reminders do not set the product apart; holding certificates is standard (Fakturoid does). The January pilot is already standard recording, so the bridge cannot ship before February. Rescored 17 to 16 (competitiveGap 3 to 2). Re-scoped to sellers who own their Stripe account and use Terminal readers tied to Shopify or their own integration, or Dashboard Tap to Pay, excluding WooCommerce stores; two competitors added and two corrected; the test starts before 2027-01-01."
+      },
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 3 is below 4"
+        ],
+        "closedBy": "The Czech search-ad and waitlist test before 2027-01-01: 12 sign-ups from sellers who own their Stripe account and use Terminal readers or Tap to Pay outside WooCommerce, with 4 price clicks, would show the segment exists and pays; independent public complaints from such sellers (the one item is a question) would lift pain."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Born-Before Drill: an ID-check practice game for UK shop staff",
+      "slug": "born-before-drill",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "topic": "Games & Puzzles",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Every shift is saved per staff member as a dated training record that the owner can print later.",
+          "unattended": "A scheduled job emails the owner when a staff member is overdue for a refresher shift or the rule content changes.",
+          "engine": "A rule engine generates invented customers and IDs around the 1 January 2009 cutoff, the 18+ rules and proxy-buying cues, and grades each decision with the rule that applies.",
+          "shared": "The owner and each staff member share one shop account: staff play under their own PIN profile and the owner sees everyone's records."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One playable shift, saved",
+          "delivers": "A deployed static page with one five-customer shift (tobacco born-before rule plus the 18+ rule for vapes and alcohol), feedback naming the rule after each decision, and the shift result saved to Supabase under one shop and one staff PIN.",
+          "acceptance": "A staff member plays a shift on a phone and the owner, signed in, sees a dated row with the score and the rules missed."
+        },
+        {
+          "n": 2,
+          "title": "Rule engine and invented-ID generator",
+          "delivers": "Rules per UK nation (tobacco cutoff, 18+ for vapes, nicotine and alcohol, the shop's Challenge 25 or Think 25 policy, proxy-buying cues), a deterministic generator of stylised invented IDs (dates either side of 1 January 2009, expired cards, mismatched photos), and a 'which rule did you use' step.",
+          "acceptance": "200 generated scenarios pass a unit test against an answer key; every rule card cites the GOV.UK or gov.scot page it comes from and shows a review date; no generated card reproduces a real document layout."
+        },
+        {
+          "n": 3,
+          "title": "Owner console and printable record",
+          "delivers": "Owner sign-in, staff profiles with PINs (no staff email needed), per-staff history, and a one-page printable training record per staff member with dates, scores, rule-content version and a signature line.",
+          "acceptance": "An owner adds three staff, each plays a shift, and the owner prints three records that show the right dates and rule version."
+        },
+        {
+          "n": 4,
+          "title": "Refresher reminders",
+          "delivers": "The owner sets a refresher cadence; a scheduled job emails the owner a list of staff who are overdue, and a banner asks everyone to replay when the rule content version changes.",
+          "acceptance": "A test shop with one overdue staff member gets exactly one email per run; rerunning the job sends no duplicate."
+        },
+        {
+          "n": 5,
+          "title": "Make it a game",
+          "delivers": "Shift ratings, streaks and harder levels (a customer born on 1 January 2009, one born on 31 December 2008, an 18-year-old in 2027 who may buy a vape but never cigarettes, a proxy buyer waiting outside).",
+          "acceptance": "Three playtesters each finish three shifts unaided; the median shift takes five minutes or less."
+        },
+        {
+          "n": 6,
+          "title": "Polish for shop owners",
+          "delivers": "A business-owner README (set up in ten minutes; what the record shows and what it does not prove), mobile layout, accessibility to WCAG 2.2 AA (keyboard play, contrast, screen-reader text for every ID field), and a walkthrough test from sign-up to printed record.",
+          "acceptance": "A non-developer completes the walkthrough without help; an automated accessibility scan reports no violations."
+        }
+      ],
+      "summary": "A free five-minute practice game for staff of independent UK convenience stores, newsagents, off-licences and vape shops: invented customers show invented IDs, and staff apply the born-before tobacco rule (from 1 January 2027), the 18+ rule for vapes and alcohol and proxy-buying cues, naming the rule they used. Each shift goes into a simple per-staff practice log that sits beside the shop's course or council toolkit.",
+      "public": {
+        "summary": "A free five-minute practice game that teaches shop staff the new born-before tobacco rule, with a simple practice log for each person.",
+        "problem": "From 1 January 2027 you must refuse tobacco to anyone born on or after 1 January 2009, even when they are 18 or older and can still buy a vape or a beer. Your staff have spent years asking 'are they 18?', and one wrong sale can bring a £200 penalty. You are told to train your team and keep records of that training, but most courses still teach only the old rule and give staff no practice at reading dates.",
+        "forWhom": "Owners of independent convenience stores, newsagents, off-licences, tobacconists and vape shops in the UK with 1 to 10 staff.",
+        "benefits": [
+          "Staff practise the new born-before rule on made-up customers before they face a real one.",
+          "Each person learns which rule applies to tobacco, vapes and alcohol, and why.",
+          "A simple practice log for every staff member that sits beside your existing training records.",
+          "Reminders tell you when someone is due a refresher.",
+          "Five-minute shifts fit into a quiet moment behind the counter."
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "From 1 January 2027, staff at UK tobacco retailers must refuse tobacco, herbal smoking products and cigarette papers to anyone born on or after 1 January 2009 (Tobacco and Vapes Act 2026), while vapes, nicotine products and alcohol stay at 18+; a customer born in 2009 who turns 18 can buy a vape but never cigarettes. Fixed penalties of £200 (England, Wales, Scotland) apply since 29 October 2026, three offences in two years can bring a restricted sales or premises order, and the CTSI and DHSC retailer guidance says to train staff and keep records of staff training. Cheap training already exists: the No Proof of Age No Sale toolkit gives small shops yearly age-restricted-sales training with owner and supervisor reports for £32 plus VAT, free in ten council areas (https://www.proofofage.org.uk/), but neither it nor the free and paid Challenge 25 courses read this run mentions the 2009 cutoff or lets staff practise reading dates on IDs.",
+      "description": "Born-Before Drill is a browser game that staff play on the shop's phone or tablet in five-minute shifts. Invented customers present stylised invented IDs (never copies of real document designs) and ask for tobacco, vapes or alcohol; staff decide to sell, refuse or ask for ID, then name the rule they used, and the game explains each answer. Levels cover the born-before cutoff, the 18+ rule, the shop's Challenge 25 policy, expired or mismatched IDs and proxy-buying cues. Every shift goes into a simple per-staff practice log the owner can print beside the shop's course or council toolkit records, and a reminder tells the owner who is due a refresher. The cards are invented, so the game trains reading the date and choosing the rule, not spotting fake documents.",
+      "targetCustomer": "Independent UK convenience stores, newsagents, off-licences, tobacconists and vape shops with 1 to 10 staff, especially those whose till has no date-of-birth prompt.",
+      "buyer": "The shop owner or manager, who sets it up and pays; staff play it.",
+      "whyNow": "The born-before rule starts on 1 January 2027 and replaces the under-18 rule for tobacco only (CTSI and DHSC guidance, October 2026); fixed penalties started on 29 October 2026; GOV.UK guidance (11 August 2026) says the regulations setting out which steps give a due-diligence defence are yet to be debated, so a record of reasonable steps matters; and from 2027 the first 2009-born customers turn 18, so the old 'are they 18' habit gives the wrong answer for tobacco every year from now on. Everyone born in 2009 or later is under 25 until 2034, so a Challenge 25 policy already triggers the check; the lasting point is the split in which an 18-year-old may buy a vape or alcohol but never tobacco, a case that grows every year from 2027.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.businesscompanion.info/sites/default/files/T%26V-Act-Fixed-Penalty-Notices-(FPNs)-for-tobacco-vapes-and-nicotine-products-Oct-2026.pdf.pdf",
+          "source": "Business Companion (CTSI and DHSC retailer guidance, PDF)",
+          "author": "unknown",
+          "date": "2026-10-20",
+          "kind": "mandate",
+          "summary": "Two-page guidance by the Chartered Trading Standards Institute and the Department of Health and Social Care (PDF created 2026-10-20, modified 2026-10-30). FPNs from 29 October 2026: £200 in England and Wales (£100 if paid within 14 days), £200 in Scotland, up to £250 in Northern Ireland; from 1 January 2027 tobacco may not be sold to anyone born on or after 1 January 2009, which 'replaces the traditional under-18 age restriction for tobacco products'; three relevant offences within two years may lead to Restricted Sales or Premises Orders of up to 12 months (England and Wales). 'What retailers should do now' lists 'Train staff on age-restricted sales requirements' and 'Keep records of staff training and age-verification procedures'."
+        },
+        {
+          "url": "https://www.gov.uk/government/news/tobacco-and-vapes-bill-becomes-law",
+          "source": "GOV.UK news (Department of Health and Social Care)",
+          "author": "unknown",
+          "date": "2026-04-29",
+          "kind": "mandate",
+          "summary": "Royal Assent on 29 April 2026; the law makes it illegal to sell tobacco to anyone born on or after 1 January 2009 and allows a retail licensing scheme. It does not give the start date, fines, or anything on staff training or ID checks."
+        },
+        {
+          "url": "https://www.gov.uk/guidance/selling-tobacco-herbal-smoking-products-and-cigarette-papers",
+          "source": "GOV.UK guidance",
+          "author": "unknown",
+          "date": "2026-08-11",
+          "kind": "mandate",
+          "summary": "Published 11 August 2026. Retailers 'will only need to establish whether the customer's date of birth is before 1 January 2009'; staff 'should be trained to identify situations' of proxy purchasing; there is a defence for retailers who 'took all reasonable steps', and regulations setting out those steps in England, Wales and Northern Ireland are yet to be debated. In Scotland tobacco retailers must operate an age verification policy. It links printable age-of-sale notices but no staff training course."
+        },
+        {
+          "url": "https://retailtimes.co.uk/january-1st-tobacco-ban-what-retailers-need-to-know/",
+          "source": "Retail Times (comment piece)",
+          "author": "unknown",
+          "date": "2026-12-11",
+          "kind": "mandate",
+          "summary": "Comment by an external-affairs spokesperson for an online nicotine-pouch retailer (an industry voice, not a shop owner): 'Retailers should review their age-verification policies, staff training and till prompts ahead of the changes', staff must check customers 'were born before 1st January 2009, rather than checking that the person is over the traditional minimum age of sale of 18', and 'Policies such as Challenge 25 may no longer be sufficient'. Read through the fetch helper after WebFetch returned a bot-check page. The Challenge 25 concern is about later years: 'as time moves on … as customers born after 2009 get older'."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=50457230",
+          "source": "Hacker News (Show HN)",
+          "author": "poster A",
+          "date": "2026-11-11",
+          "kind": "complaint",
+          "summary": "Appetite for the mechanic, not for this product: a developer (poster A, promoting their own game) posted 'Show HN: I recreated Papers Please but you're deciding which YC startups to fund', a browser game where the player inspects founders' papers and stamps a decision; 250 points and 98 comments, comments dated 24 to 32 days before 2026-12-14. Reception mixed (fun and well made; also small text, clumsy navigation, no clear loop); one commenter said it explained term sheets well. No comment asks for a staff-training or ID-check version."
+        },
+        {
+          "url": "https://www.melearning.co.uk/product/challenge-25-awareness/",
+          "source": "Melearning (UK e-learning provider), course page",
+          "author": "unknown",
+          "date": "2026-12-14",
+          "kind": "spend",
+          "summary": "Paid plan for the adjacent task: a 15-minute 'Challenge 25 awareness' course at £10.00 excl. VAT per single purchase, with a digital certificate and 12 months' access; organisation pricing on request with reporting. Hospitality focus; no mention of the 1 January 2009 rule. The page shows no date; price read on 2026-12-14."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "AhaSlides 'Age-restricted sales training: Checking ID for alcohol, tobacco and vapes'",
+          "url": "https://ahaslides.com/templates/courses/age-restricted-sales-checking-id/",
+          "price": "Free to copy (template)",
+          "gap": "35-minute, 8-lesson course last reviewed 13 Nov 2026; covers the challenge rule, checking ID, proxy purchases and refusing calmly, but does not mention the 1 January 2009 rule, does not confirm practice with sample IDs, and keeps no per-staff training record."
+        },
+        {
+          "name": "Melearning Challenge 25 awareness",
+          "url": "https://www.melearning.co.uk/product/challenge-25-awareness/",
+          "price": "£10.00 excl. VAT per learner (single purchase); organisation price unknown (on request)",
+          "gap": "One-off 15-minute course with a certificate, hospitality focus; no 2009 cutoff, no repeated practice drill; per-staff reporting only in the organisation tier."
+        },
+        {
+          "name": "Staff Skills Academy Challenge 25 Certification",
+          "url": "https://staffskillsacademy.co.uk/courses/challenge-25-certification/lesson/module-2-implementing-challenge-25-in-retail-environments",
+          "price": "unknown (quote form only)",
+          "gap": "Retail Challenge 25 module with a recap quiz and a role-play script exercise; no mention of the 2009 cutoff; no ID practice."
+        },
+        {
+          "name": "Refusal Log (Challenge 25 Refusal Log), Apple App Store",
+          "url": "https://apps.apple.com/us/app/refusal-log/id6759451250",
+          "price": "Free (no in-app purchases shown)",
+          "gap": "A digital refusal register for UK licensed premises by an individual developer (staff PIN profiles, manager review, PDF reports); no training, no ID practice, no 2009 rule; no ratings yet."
+        },
+        {
+          "name": "Goodtill by SumUp EPOS Challenge 25 prompt",
+          "url": "https://support.thegoodtill.com/challenge25-scheme",
+          "price": "unknown (part of the POS; price page not read)",
+          "gap": "A 'Challenge / Do not challenge' pop-up that records the ID type and outcome; no date-of-birth entry or cutoff calculation, so the born-before judgement stays with staff; no training."
+        },
+        {
+          "name": "RASG Challenge 25 Training Portal",
+          "url": "https://rasg.org.uk/challenge-25/challenge-25-training-portal/",
+          "price": "unknown (the fetched page did not say)",
+          "gap": "Alcohol retail standards group portal; visible page shows only navigation, no 2009 rule, no per-staff records seen."
+        },
+        {
+          "name": "No Proof of Age No Sale Toolkit (Trading Standards South West)",
+          "url": "https://www.proofofage.org.uk/",
+          "price": "£32 + VAT for one premises and up to 30 users; £107 + VAT for 2 to 9 stores; free in ten council areas",
+          "gap": "Yearly age-restricted-sales training covering tobacco and vapes, with owner and supervisor reports; no 2009 rule, ID practice or game shown on its page."
+        },
+        {
+          "name": "Attensi Skills Challenge 25 simulation (B&Q)",
+          "url": "https://attensi.com/success-stories/retail/bq-challenge-25/",
+          "price": "unknown (enterprise demo form)",
+          "gap": "A gamified mobile Challenge 25 simulation with leaderboards and certification, sold to large retailers (B&Q trained about 19,300 staff in 2024); no 2009 rule shown, not sold to small shops."
+        },
+        {
+          "name": "ACS Decline09 campaign",
+          "url": "https://www.slrmag.co.uk/acs-unveils-generational-tobacco-ban-decline09-campaign/",
+          "price": "free",
+          "gap": "A one-page guide, posters and A3 notices (https://ash.org.uk/uploads/Smoke-free-Generation-comms-toolkit-September-2026.pdf); no practice or records."
+        }
+      ],
+      "keyFeatures": [
+        "Five-minute shifts of invented customers with stylised invented IDs (never real document designs)",
+        "Rules per UK nation: tobacco born-before cutoff, 18+ for vapes, nicotine and alcohol, the shop's Challenge 25 policy, proxy-buying cues",
+        "A 'which rule did you use' step and an explanation after every decision",
+        "Staff PIN profiles under one shop account; no staff email needed",
+        "Simple per-staff practice log with dates and the rule-content version, printable beside the shop's course or toolkit records",
+        "Refresher reminders by email to the owner",
+        "Tricky levels around the cutoff date and the 2027 cohort turning 18"
+      ],
+      "mvpScope": {
+        "features": [
+          "Playable shift with at least 30 hand-checked scenario templates and a generator around them",
+          "England and Wales, Scotland and Northern Ireland rule sets",
+          "Owner sign-in, staff PIN profiles, per-staff history",
+          "Printable per-staff practice log",
+          "Scheduled overdue-refresher email",
+          "Mobile-first, keyboard-playable, screen-reader labels"
+        ],
+        "outOfScope": [
+          "Images or layouts of real documents (driving licences, passports, PASS cards)",
+          "ID scanning or EPOS integration",
+          "A refusal register",
+          "Legal advice or a guaranteed due-diligence defence",
+          "Multi-site chains and head-office reporting",
+          "Languages other than English"
+        ],
+        "buildEstimate": "6 to 7 build days for one person (estimate)"
+      },
+      "techStack": "Static front end on the HintWise platform (vanilla JS or a light framework) with SVG-drawn invented ID cards; shared Supabase for owner sign-in (magic link), per-shop rows under row-level security, staff PIN profiles stored hashed; a browser print stylesheet for records; a scheduled job (Render cron or Supabase scheduled function) and the platform email for refresher reminders. No LLM: scenarios are generated by deterministic rules so answers are checkable.",
+      "pricing": {
+        "model": "The drill is free; a per-shop practice log with reminders is paid",
+        "pricePoint": "£18 a year per shop, up to 10 staff (estimate)",
+        "rationale": "Priced well below the No Proof of Age No Sale toolkit's £32 plus VAT (https://www.proofofage.org.uk/) and Melearning's £10 per learner (https://www.melearning.co.uk/product/challenge-25-awareness/), because it sits beside a shop's existing training rather than replacing it. Fun idea: willingness to pay is expected to be low, and the free drill carries the appetite test."
+      },
+      "revenueSketch": "Estimate, not a forecast. Assumptions: the number of UK independent tobacco and vape retailers was not verified this run (assumed to be in the tens of thousands); 100 to 200 shops pay for the log in the first year at £18; that gives roughly £1,800 to £3,600 a year, with costs of a few pounds a month on the shared platform. The value is the free drill's reach, not the revenue.",
+      "distribution": "1) Search ads (Google, UK) on 'Challenge 25 training', 'generational tobacco ban staff training' and 'born after 2009 ID check', pointing at the free demo: no community rule applies. 2) Show HN for the playable demo (reaches players and developers, not shop owners). Rule, https://news.ycombinator.com/showhn.html: 'Show HN is for something you've made that other people can play with.' 'Please make it easy for users to try your thing out, ideally without barriers such as signups or emails.' 'Don't post landing pages or fundraisers.' 'Please don't ask friends to upvote or comment.' 3) UK independent-retailer Facebook groups: rule unknown: check before posting. 4) NFRN, Federation of Independent Retailers and Scottish Grocers' Federation member channels: rule unknown: check before posting. 5) Reddit r/smallbusinessuk: rule unknown: check before posting (Reddit not fetched). 6) Trade press comment sections (Better Retailing, Talking Retail, Convenience Store): rule unknown: check before posting.",
+      "validationTest": {
+        "method": "Publish a landing page with a free three-customer demo shift (no sign-up) and a 'Keep a practice log for my shop: £18 a year' button that leads to a waitlist form asking shop type and staff count. Run £100 of UK Google search ads over two weeks on the keywords above, leaving out the ten council areas where the No Proof of Age No Sale toolkit is free (or reporting them separately). The waitlist form also asks: do you already use a training course or toolkit? Count ad click-through, demo completions and price-button clicks. No outreach, no replies, no contact with anyone whose post is evidence.",
+        "successCriteria": "Ad click-through of 2% or more; at least 40% of visitors finish the demo shift; at least 10 waitlist sign-ups that name a UK shop type (convenience, newsagent, off-licence, tobacconist or vape shop) within two weeks. At least half of the sign-ups name a UK shop type and say they would use the drill alongside their existing training.",
+        "cost": "About £110 (£100 ads plus a domain); one build day for the demo and landing page."
+      },
+      "moat": "Very thin. Rule content kept current across the UK nations with a visible version and review date, and a tested bank of tricky scenarios around the cutoff. A council toolkit or a course provider could add a 2009 module cheaply.",
+      "compliance": [
+        "Invented IDs only: stylised cards marked PRACTICE that do not purport to be a passport, driving licence or immigration document fall outside the Identity Documents Act 2010 sections 5 and 7 (https://www.legislation.gov.uk/ukpga/2010/40/section/7, https://www.legislation.gov.uk/ukpga/2010/40/section/5); never reproduce a real document's design, layout, hologram or logo. The Forgery and Counterfeiting Act 1981 was not checked.",
+        "Not legal advice: every rule card cites GOV.UK or gov.scot guidance with a review date; the record shows training took place and does not promise a due-diligence defence (GOV.UK says the regulations on reasonable steps are yet to be debated).",
+        "UK GDPR: staff names and scores are employee personal data; the owner is the controller; collect a first name or initials only, set a retention period, delete on request.",
+        "Staff aged 16 or 17 may play: check whether the Age Appropriate Design Code applies (not verified this run).",
+        "Show generic product icons only, no tobacco or vape brands or pack images; check tobacco advertising and promotion rules (not verified this run).",
+        "Accessibility to WCAG 2.2 AA."
+      ],
+      "risks": [
+        {
+          "risk": "The rule starts on 1 January 2027, before the product could ship, so the first wave of attention passes.",
+          "mitigation": "The confusion grows each year as the 2009 cohort passes 18; aim at new-staff onboarding and refreshers rather than the launch date."
+        },
+        {
+          "risk": "Course providers (free and paid) add the 2009 rule to their courses at little cost.",
+          "mitigation": "Compete on repeated five-minute practice, per-staff dated records and reminders, not on course content."
+        },
+        {
+          "risk": "Tills or ID scanners compute the cutoff automatically, making staff judgement less important.",
+          "mitigation": "Target shops whose tills only show a 'challenge' prompt (as Goodtill's does) and keep the parts a till cannot judge: whom to challenge, proxy-buying cues, which rule applies."
+        },
+        {
+          "risk": "Wrong or outdated legal content leads a shop into an offence.",
+          "mitigation": "Nation selector, citations and review dates on every rule, a content version on every record, and a disclaimer."
+        },
+        {
+          "risk": "Shop owners will not pay for a game.",
+          "mitigation": "Keep the single-player demo free and charge only for records and reminders; drop the paid tier if the waitlist test fails."
+        },
+        {
+          "risk": "Invented ID cards are copied as fake-ID templates.",
+          "mitigation": "Stylised, low-resolution cards with a 'PRACTICE' watermark and no security features or real layouts."
+        },
+        {
+          "risk": "A trading standards toolkit (No Proof of Age No Sale, free in ten areas and kept current with legislation) or ACS Decline09 adds a 2009 module, which would leave little gap.",
+          "mitigation": "Keep the drill free and small; offer it to toolkit providers as a module if they show interest, through their published channels only."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "2: no complaint from a shop; CTSI calls the change an extension of existing age checks (https://www.tradingstandards.uk/news-policy-campaigns/news-room/2026/retailers-urged-to-prepare-for-next-phase-of-tobacco-and-vapes-act/), and Challenge 25 already catches every 2009-or-later customer until 2034, so only the 18-plus-but-born-2009 case is new; the appetite item is for the mechanic (https://news.ycombinator.com/item?id=50457230).",
+        "willingnessToPay": "3: paid plans exist for the adjacent task: the No Proof of Age No Sale toolkit at £32 plus VAT per premises (https://www.proofofage.org.uk/) and a Challenge 25 course at £10 per learner (https://www.melearning.co.uk/product/challenge-25-awareness/), which also cap what a shop will pay.",
+        "reachability": "2: the only self-serve channel is UK search ads; GOV.UK links no staff course (https://www.gov.uk/guidance/selling-tobacco-herbal-smoking-products-and-cigarette-papers) and the toolkit reaches shops through councils, which is not self-serve.",
+        "competitiveGap": "2: the council toolkit already gives small shops yearly tobacco and vape training with reports (https://www.proofofage.org.uk/), and Attensi sells a gamified Challenge 25 simulation to large retailers (https://attensi.com/success-stories/retail/bq-challenge-25/); the gap left is the born-before practice drill itself, which either can add.",
+        "feasibility": "4: a drill with a deterministic scenario generator, SVG cards, a per-staff log and a scheduled email fits 7 build days on the platform; the care goes into the UK nations' rule content (https://www.gov.uk/guidance/selling-tobacco-herbal-smoking-products-and-cigarette-papers).",
+        "complianceBurden": "4: invented cards marked PRACTICE fall outside the Identity Documents Act 2010 (https://www.legislation.gov.uk/ukpga/2010/40/section/7); employee data and not-legal-advice framing remain (https://www.businesscompanion.info/sites/default/files/T%26V-Act-Fixed-Penalty-Notices-(FPNs)-for-tobacco-vapes-and-nicotine-products-Oct-2026.pdf.pdf)."
+      },
+      "inspiredBy": "https://www.businesscompanion.info/sites/default/files/T%26V-Act-Fixed-Penalty-Notices-(FPNs)-for-tobacco-vapes-and-nicotine-products-Oct-2026.pdf.pdf",
+      "fun": true,
+      "confidence": "provisional",
+      "review": {
+        "verdict": "rescored",
+        "findings": "Fun idea (a review does not kill it for having no paying buyer). The reviewer re-read the CTSI and DHSC penalty guidance, GOV.UK guidance, the Retail Times piece (whose Challenge 25 concern is about later years) and the Show HN (appetite for the mechanic only), and found the floor met. Paths the research missed: the No Proof of Age No Sale toolkit (Trading Standards South West) already sells small shops yearly tobacco and vape training with owner reports for £32 plus VAT, free in ten council areas (https://www.proofofage.org.uk/), and Attensi sells a gamified Challenge 25 simulation that B&Q used for about 19,300 staff in 2024 (https://attensi.com/success-stories/retail/bq-challenge-25/), which also shows people play something close, so the rejection rule for unwanted games does not apply. CTSI calls the change an extension of existing checks (https://www.tradingstandards.uk/news-policy-campaigns/news-room/2026/retailers-urged-to-prepare-for-next-phase-of-tobacco-and-vapes-act/), and Challenge 25 already catches every 2009-or-later customer until 2034. No EPOS release computing the cutoff was found (unresolved). Invented PRACTICE cards fall outside the Identity Documents Act 2010 sections 5 and 7. Rescored 19 to 17: pain 3 to 2, competitiveGap 3 to 2. Re-scoped to the free born-before drill with a simple per-staff practice log beside existing training; topic changed to Games & Puzzles; the US NACS interview dropped; three competitors added; price cut to £18 a year; the ad test leaves out the free-toolkit council areas."
+      },
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4",
+          "the only complaint-kind item is appetite for the mechanic (a Show HN game), not a request from a UK shop owner or staff member"
+        ],
+        "closedBy": "The free-drill test: 10 or more waitlist sign-ups naming a UK shop type, half of them saying they would use the drill beside their existing training, and 40 percent of visitors finishing the demo shift, would show shop-side appetite; a dated request from a shop or a trade body would supply the missing complaint."
+      }
+    },
+    {
+      "n": 5,
+      "title": "Easy Read Revision Desk: keep Easy Read versions in step with their changing originals",
+      "slug": "easy-read-revision-desk",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each workspace keeps the versions of every original, the map from original sections to Easy Read sections, an approved glossary of explained words, image choices and the record of checks with Easy Read readers.",
+          "engine": "A section mapper and diff decide which Easy Read sections a new version of the original affects, and a Word round trip keeps unchanged blocks and pictures as they were.",
+          "shared": "A team, or a freelance writer and the client, review and approve the same draft through a workspace or a read-only review link."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Deployable slice: import a pair and see the map",
+          "delivers": "Sign-in, upload of an original (.docx) and its Easy Read Word file, an automatic map from the original's headings and paragraphs to the Easy Read sections that the writer can correct, saved per workspace.",
+          "acceptance": "A sample leaflet and its Easy Read version import with every Easy Read section mapped to at least one original section; the corrected map survives sign-out and sign-in; deployed."
+        },
+        {
+          "n": 2,
+          "title": "New version in, affected sections out",
+          "delivers": "Upload a new version of the original; a section-level diff lists the affected Easy Read sections; the tool drafts replacement text for those only through the LLM gateway, using the workspace glossary; approved sections stay locked. Picture suggestions, if any, use keywords and alt text only; no vision or embedding model runs on licensed images (the licence bans machine learning and data mining).",
+          "acceptance": "On a seeded pair where three original paragraphs change, exactly the mapped Easy Read sections are flagged and redrafted, and unchanged approved sections are byte-identical in the export."
+        },
+        {
+          "n": 3,
+          "title": "Word export with pictures left in place",
+          "delivers": "Export the revised Easy Read document as Word, keeping the original file's pictures and layout where sections are unchanged and placing redrafted text in the same blocks.",
+          "acceptance": "A round trip (import, revise one section, export) opens in Word with every picture present and only the revised block changed; the free UK Easy Read Standards Checker accepts a PDF printed from it."
+        },
+        {
+          "n": 4,
+          "title": "Change tracking: redraft only what changed",
+          "delivers": "Upload of a new version of the original, a section-level diff against the previous version, a list of affected Easy Read sections, redrafting of those sections only, locking of approved unchanged sections, and a change log per version.",
+          "acceptance": "Changing one paragraph of a ten-section original marks only the matching Easy Read section(s) as affected; approved sections stay byte-identical in the next export; the change log shows what changed in the original and which Easy Read sections were redrafted."
+        },
+        {
+          "n": 5,
+          "title": "Review links and the reader-check record",
+          "delivers": "A read-only review link for a client or colleague with comments, approval per version, and a record of checks with Easy Read readers per version (date, who ran it, group type, findings, changes made) holding no personal data about the readers, exportable as a one-page record.",
+          "acceptance": "A reviewer without an account can comment but not edit; a version cannot be marked final without an approval; the exported check record lists every check against the version it applied to."
+        },
+        {
+          "n": 6,
+          "title": "Polish: README for small organisations, mobile review, accessibility, walkthrough",
+          "delivers": "A plain-language README for a charity or practice manager, a review screen that works on a phone, WCAG 2.2 AA for the app itself, and a recorded walkthrough test from upload to final PDF and a revision.",
+          "acceptance": "A tester who has never seen the app produces and revises a sample Easy Read leaflet using only the README; automated and keyboard-only accessibility checks of every screen pass; review links render at 360 px width with no horizontal scroll."
+        }
+      ],
+      "summary": "For freelance Easy Read writers, small agencies and in-house teams that maintain many Easy Read documents: import an original and its existing Easy Read Word file, map sections between them, and when a new version of the original arrives, flag the affected Easy Read sections, draft replacements for those only, and keep a record of reader checks per version. First drafts, pictures, layout and standards checks are already served by Photosymbols' paid EasyMaker and its free checker, so the product stays on revisions. No dated buyer complaint was found in the last 180 days.",
+      "public": {
+        "summary": "When an original document changes, see which parts of its Easy Read version need redrafting and rechecking, and keep a record of every check.",
+        "problem": "You look after Easy Read versions of leaflets, policies and letters, and the originals keep changing. Working out which Easy Read pages a change affects means reading both documents side by side, and the record of which version was checked with Easy Read readers lives in emails and folders.",
+        "forWhom": "Freelance Easy Read writers, small Easy Read agencies, and staff at UK charities, care providers, housing associations and GP practices who keep many Easy Read documents up to date.",
+        "benefits": [
+          "See at once which Easy Read sections a change to the original affects",
+          "Redraft only those sections and keep the approved ones as they are",
+          "Work with Easy Read files made in any tool, with your pictures left in place",
+          "A clear record of which version was checked with Easy Read readers and what changed",
+          "A review link for a client or colleague for each version"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Organisations that must provide Easy Read (Equality Act 2010 reasonable adjustments; the NHS Accessible Information Standard for health and adult social care) pay an agency by the word with weeks of lead time (an agency may charge extra if the original changes significantly during production; minor changes are absorbed where possible), or draft in-house with tools that start each document afresh and keep no link between versions of the original, the Easy Read sections and the checks done with Easy Read readers. No evidence was found that out-of-date published Easy Read versions hurt anyone; that is the idea's weakest point.",
+      "description": "Import an original document and the Easy Read Word file made from it, from any source, with pictures left in place and never extracted. The tool maps the original's sections to the Easy Read sections. When a new version of the original arrives, a section diff shows which Easy Read sections it affects, drafts replacement text for those only (short sentences, one idea per line, explained words, from an approved per-workspace glossary) and keeps approved sections unchanged; the writer edits and exports a Word file. Each version carries a review link and a record of checks with Easy Read readers; the tool supports that testing and does not replace it. Picture suggestions, if any, use keywords and alt text only, never a vision or embedding model on licensed images.",
+      "targetCustomer": "Freelance Easy Read writers, small Easy Read agencies, and in-house communications or quality teams at UK charities, care and support providers, housing associations and GP practices that maintain many Easy Read documents and revise them when the originals change.",
+      "buyer": "The communications lead, practice manager or service manager with a small card budget; for freelancers and small agencies, the writer or owner.",
+      "whyNow": "Agencies still price Easy Read by the word with 2 to 5 weeks' lead time (Disability Equality Scotland price sheet, July 2026). The incumbent moved fast this autumn: Photosymbols launched a free UK Easy Read Standards Checker (12 October 2026, https://www.photosymbols.com/blogs/news/is-your-easy-read-up-to-standard-checker) and projects with comments and activity records (21 October 2026, https://www.photosymbols.com/blogs/news/projects-and-groups), and Google DeepMind announced an Easy Read Co-Creator Tool with Mencap on 2026-11-24, to be rolled out to up to 50 organisations from 2027 (https://digg.com/ai/hu0d7y1t). None of them states version tracking against a changing original.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://disabilityequality.scot/wp-content/uploads/2026/07/DES-Easy-Read-Service-Pricing-Policy-2026-FINAL.pdf",
+          "source": "Disability Equality Scotland (publisher; a Scottish charity and disabled people's organisation), Easy Read Service Pricing Policy 2026",
+          "author": "unknown",
+          "date": "2026-07-14",
+          "kind": "spend",
+          "summary": "Published agency price sheet (PDF created 14 July 2026, uploaded July 2026): basic Easy Read £290 up to 1,000 words, £581 for 2,000, £2,904 for 10,000; complex documents such as consultations and surveys +30%; fast turnaround +25%; professional check £80 an hour; check with its User Feedback Group £150 an hour; 2 to 3 weeks up to 1,000 words, 3 to 4 weeks up to 2,000, 5 or more weeks above 2,500. If an updated original brings significant changes 'we may need to agree an additional cost'. The price includes subscriptions to Easy Read image banks; final files are sent as PDF and Word. Clients named include public bodies and third-sector organisations."
+        },
+        {
+          "url": "https://aws.amazon.com/blogs/publicsector/swindon-borough-council-makes-vital-public-information-more-accessible-using-amazon-bedrock/",
+          "source": "AWS Public Sector Blog (post written by a council officer, head of emerging technology at a UK borough council; a cloud vendor's marketing blog)",
+          "author": "poster A",
+          "date": "2023-12-01",
+          "kind": "complaint",
+          "summary": "Drafting-cost context, old, and not a complaint about the re-scoped problem: the council officer writes that Easy Read 'can typically cost £120 ($150) to adapt content manually for a single page', and the same post presents the council's own free AI tool as the fix (December 2023, outside 180 days; on a cloud vendor's blog)."
+        },
+        {
+          "url": "https://www.contractsfinder.service.gov.uk/Published/Notice/releases/767dc9a2-9bdd-4160-8057-4338e167618d.json",
+          "source": "Contracts Finder (UK government procurement notices)",
+          "author": "unknown",
+          "date": "2026-04-18",
+          "kind": "spend",
+          "summary": "Call-off contract awarded 30 March 2026 by the Department for Education, £15,000, for a language-services SME to produce British Sign Language and Easy Read versions of a consultation. Central-government spend, not the small-organisation buyer, and outside 180 days."
+        },
+        {
+          "url": "https://www.ombudsman.org.uk/publications/spotlight-accessible-communication-your-stories-your-rights/introduction",
+          "source": "Parliamentary and Health Service Ombudsman, Spotlight on accessible communication: your stories, your rights",
+          "author": "unknown",
+          "date": "2026-09-01",
+          "kind": "mandate",
+          "summary": "The ombudsman restates that the Equality Act 2010 requires public services to make reasonable adjustments, that the NHS Accessible Information Standard sets the requirements for organisations providing care and was refreshed by NHS England in 2025, and that people with learning disabilities asked for DNACPR information in Easy Read formats. The fetched page gives 1 September 2026; other pages of the same site give 11 August and 30 September 2026. Its case summaries concern BSL, dyslexia and visual impairment, not Easy Read."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Photosymbols EasyMaker and Easy Read Bundle",
+          "url": "https://www.photosymbols.com/pages/pricing",
+          "price": "£300 a year for one user, £450 for up to 3, £600 for up to 5, £1,000 for up to 10, £2,000 for up to 25, plus 20% VAT for UK customers; the page does not break the price down by product (Photo Library, EasyMaker or Bundle); a free 7-day demo whose packs carry a watermark (https://app.photosymbols.com/easymaker); agencies making Easy Read for other organisations need an Extended Use add-on priced by quote.",
+          "gap": "Already does most of the job: AI conversion, picture suggestions from its own library, own uploads, picture-left block layout, PDF, Word (Beta), web, audio and plain-English exports and a check against the UK Easy Read Standards (https://www.photosymbols.com/pages/easymaker); team sharing, Team Packs and team templates (user manual s.3.20, https://app.photosymbols.com/manuals/photosymbols-user-manual); projects with comments, an activity record and group sharing (21 October 2026, https://www.photosymbols.com/blogs/news/projects-and-groups); built-in alt-text, contrast and reading-order checks and a 'meets W3C accessibility standards' claim; Bulk EasyMaker (up to 100 Packs); translation in beta from 1 October 2026. It does not state tracking an Easy Read version against a changing original or a reader-check record per version; EasyMaker images cannot be used elsewhere."
+        },
+        {
+          "name": "AskVERA (Digistaff), on G-Cloud 15",
+          "url": "https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/708330/231319257644076-pricing-document-2026-01-27-1345.pdf",
+          "price": "£5,000 a year for an organisation of up to 10 users; £10,000 a year for up to 20 users; enterprise on request; AI image generation a paid extra (pricing document dated 27 January 2026).",
+          "gap": "AI Easy Read conversion with PCS symbols, upload of your own photo library, a document repository, role-based access and compliance checks, but priced and sold for public bodies through G-Cloud; far above a small charity's or practice's budget; no change tracking stated."
+        },
+        {
+          "name": "Simply Readable (Swindon Borough Council; code in aws-samples/document-translation)",
+          "url": "https://github.com/aws-samples/document-translation",
+          "price": "Free and open source (MIT-0); the buyer pays its own AWS running costs.",
+          "gap": "Self-hosted in the buyer's own AWS account with CDK; the readable feature uses Amazon Bedrock for 'simplifying text and generating images' with an image-generation model (https://aws-samples.github.io/document-translation/docs/readable/architecture/bedrock/), so pictures are generated rather than drawn from a licensed Easy Read set; no hosted service for charities was found; the repository warns that main may need knowledge of the project to install. Free but does only part of the job for this customer."
+        },
+        {
+          "name": "Easy Read agencies (for example Disability Equality Scotland)",
+          "url": "https://disabilityequality.scot/wp-content/uploads/2026/07/DES-Easy-Read-Service-Pricing-Policy-2026-FINAL.pdf",
+          "price": "£290 up to 1,000 words, £2,904 for 10,000 words; +30% for complex documents; checks £80 or £150 an hour.",
+          "gap": "Full service with checks by Easy Read users, but weeks of lead time and extra cost when the original changes significantly."
+        },
+        {
+          "name": "Easy-Read-Online",
+          "url": "https://www.easy-read-online.co.uk/",
+          "price": "unknown (quote only)",
+          "gap": "Agency service (translation, design, checks by people with learning disabilities, WCAG 2.2 PDFs and Word); not a tool."
+        },
+        {
+          "name": "Widgit Online and InPrint 4",
+          "url": "https://www.widgit.com/",
+          "price": "unknown (no price on the fetched page)",
+          "gap": "Symbol-supported resource makers; no AI drafting or change tracking mentioned."
+        },
+        {
+          "name": "Hemingway Editor Plus",
+          "url": "https://hemingwayapp.com/",
+          "price": "unknown (no price on the fetched page)",
+          "gap": "Plain-English editing, not Easy Read: no pictures, layout or Easy Read checks."
+        },
+        {
+          "name": "Make it easy: accessible info (iPad app)",
+          "url": "https://apps.apple.com/us/app/-/id6572326915",
+          "price": "Free with in-app purchases: 30 EasySnaps $9.00; 300 EasySnaps a month (PRO) $5.99; 300 EasySnaps $20.00.",
+          "gap": "A reader-side app that simplifies what a person photographs or pastes; no layout, Word or PDF export mentioned; serves readers, not producers; too few ratings to display."
+        },
+        {
+          "name": "ReadEasy (Intelife, Western Australia)",
+          "url": "https://easyread-rosy.vercel.app/",
+          "price": "$10 for 1,000 tokens; $50 for 6,000 tokens; enterprise custom",
+          "gap": "The page says it is a mockup UI design with placeholder images; no layout or export detail."
+        },
+        {
+          "name": "UK Easy Read Standards Checker (Photosymbols)",
+          "url": "https://easyreadstandard.org/check",
+          "price": "free (a free account checks pictures in up to 3 documents a month; subscribers unlimited; PDF only, up to 50MB)",
+          "gap": "Grades a finished PDF against the UK Easy Read Standards and accessibility tests, with a report, certificate and shareable link, and asks whether people with a learning disability helped make or check it; it keeps no versions and no link to the original."
+        },
+        {
+          "name": "Google DeepMind Easy Read Co-Creator Tool, with Mencap",
+          "url": "https://digg.com/ai/hu0d7y1t",
+          "price": "unknown (funded by a $1 million Google.org grant; organisations register interest; Mencap will train and support up to 50 organisations from 2027 to 2030)",
+          "gap": "Drafts Easy Read text and pictures; versioning against a changing original is not stated. Seen through an aggregator; the Mencap page answered HTTP 403."
+        },
+        {
+          "name": "Microsoft Word Compare (legal blackline)",
+          "url": "https://support.microsoft.com/en-gb/word/compare-document-differences-using-the-legal-blackline-option",
+          "price": "included in Word",
+          "gap": "Shows what changed between two versions of an original, with no mapping to Easy Read sections and no redraft."
+        }
+      ],
+      "keyFeatures": [
+        "Import an original and its existing Easy Read Word file from any source, pictures left in place",
+        "A map from the original's sections to the Easy Read sections",
+        "New version of the original: section diff, list of affected Easy Read sections, draft replacements for those only, approved sections locked",
+        "Approved per-workspace glossary of explained words reused across documents",
+        "Review link for a client or colleague, approval per version",
+        "Record of checks with Easy Read readers per version, holding no personal data about the readers",
+        "First-draft generation as a secondary feature"
+      ],
+      "mvpScope": {
+        "features": [
+          "Sign-in and per-organisation workspaces",
+          "Import of an original and its Easy Read Word file; section map",
+          "New-version upload, affected-section list and redraft of those only",
+          "Word export keeping unchanged blocks and pictures",
+          "Review link, approval and reader-check record per version"
+        ],
+        "outOfScope": [
+          "A built-in Easy Read standards checklist (Photosymbols' free checker does it against the real standards)",
+          "Picture libraries, picture generation, or any model run on licensed pictures",
+          "First-draft generation beyond a basic secondary mode",
+          "Tagged PDF export (EasyMaker already claims accessible output)",
+          "Audio, video or translation",
+          "Replacing testing with Easy Read readers",
+          "Personal letters containing patient or tenant data"
+        ],
+        "buildEstimate": "About 2 to 3 weeks for one person; the section map and the Word round trip are the slow parts."
+      },
+      "techStack": "Static front end (TypeScript) with a block editor; Shared Supabase: sign-in, Postgres for documents, versions, section maps, glossary and check records, storage for pictures with row-level security per workspace; HintWise LLM gateway: strong tier for redrafting; UK or EU processing where available; no training on customer content; Small backend on Render: Word round trip (python-docx); PDF output checked with the free UK Easy Read Standards Checker; Section diff on normalised paragraphs anchored by headings.",
+      "pricing": {
+        "model": "Monthly or annual subscription per workspace",
+        "pricePoint": "£12 a month for one writer; £29 a month for up to five writers; annual plans at ten months' price",
+        "rationale": "Sold as an add-on beside whatever drafting tool or agency the buyer already uses, so priced below Photosymbols' cheapest plan (£300 a year for one user, https://www.photosymbols.com/pages/pricing); one avoided full redraft of a 1,000-word leaflet (£290 at Disability Equality Scotland's 2026 rates) would pay for about two years of the solo plan, if changes after publication really cost that, which is unproven. Picture licensing stays the buyer's: freelancers still need the picture vendor's Extended Use add-on for client work."
+      },
+      "revenueSketch": "Estimate only: 50 paying workspaces 12 months after launch at an average of £18 a month is about £900 a month, or about £10,800 a year. Assumptions: a search-ad and landing-page channel with no community promotion; 2% of trial sign-ups convert per month; 3% monthly churn; no public-sector sales. A small market that the incumbent picture-library vendor already serves; this is a side product, not a company.",
+      "distribution": "1) UK search ads on producer queries ('easy read translation', 'easy read converter', 'make an easy read document', 'easy read template') leading to a self-serve trial. Rule: No community rule applies; Google Ads policies apply. 2) The UK Easy Read standards working group and community of practice convened by Disability Equality Scotland (named in its price sheet). Rule: rule unknown: check before posting 3) UK Business Forums (for freelance writers and small agencies). Rule: rule unknown: check before posting (https://ukbusinessforums.co.uk/code-of-conduct/ returned 403 to this run) 4) Reddit communities for UK charity staff or learning disability professionals. Rule: rule unknown: check before posting (Reddit is not fetched by this routine) 5) The owner's own LinkedIn posts showing a before-and-after revision. Rule: The owner's own feed; no community rule.",
+      "validationTest": {
+        "method": "A landing page describing how to keep Easy Read versions in step with changing originals, with two price buttons (£12 a month solo, £29 a month team) that lead to a waitlist form asking for organisation type, email and the number of Easy Read documents the organisation revises per year, plus a three-week UK search-ad test on the producer queries above. No outreach, no posts in any community, no contact with anyone whose page is cited as evidence.",
+        "successCriteria": "At least 500 ad visitors; at least 4% click a price button; at least 15 waitlist sign-ups whose organisation type is a charity, care provider, housing association, GP or dental practice, or Easy Read freelancer or agency; average cost per click under £2. At least half of the qualifying sign-ups revise 5 or more Easy Read documents a year.",
+        "cost": "About £150 in ad spend and £10 for a domain."
+      },
+      "moat": "Thin. Each workspace's map from original sections to Easy Read sections, version history, glossary and reader-check records make each revision cheaper and do not move easily; the incumbent picture-library vendor already keeps per-project activity records and could add versioning.",
+      "compliance": [
+        "Equality Act 2010 reasonable adjustments and the NHS Accessible Information Standard (refreshed 2025) are the buyer's duties; the product helps meet them and must not claim to guarantee compliance or replace testing with Easy Read readers.",
+        "UK GDPR and the Data Protection Act 2018: a data processing agreement with each customer; letters may contain health or tenancy data (special category data), so the MVP targets leaflets, policies and template letters and warns against personal data; LLM processing under processor terms with no training on content and UK or EU processing where available; NHS buyers may ask for a DPIA and Data Security and Protection Toolkit answers.",
+        "UK VAT registration once over the threshold; consumer and distance-selling terms for self-serve subscriptions.",
+        "Picture licences: Photosymbols' licence (October 2026) bans AI training, machine learning and data mining, keeps templates for internal use, and requires an Extended Use add-on for materials made for another organisation (https://www.photosymbols.com/pages/licence-explained); the tool leaves pictures inside the imported Word file, never extracts or analyses them, and suggests pictures, if at all, by keywords and alt text only.",
+        "Accessibility of the app itself (WCAG 2.2 AA)."
+      ],
+      "risks": [
+        {
+          "risk": "Photosymbols adds version tracking to EasyMaker, closing the gap.",
+          "mitigation": "Validate with the search-ad test before building; keep the build to the change-tracking and reader-check workflow, and stop if the incumbent ships it."
+        },
+        {
+          "risk": "Small organisations have no licensed Easy Read pictures they can upload, and EasyMaker's images cannot leave EasyMaker.",
+          "mitigation": "Support the organisation's own photos first and Photo Library downloads only after the licensor confirms third-party storage is allowed; show which openly licensed symbol sets permit use in a paid tool, checking each licence."
+        },
+        {
+          "risk": "An AI draft distorts the meaning of a health, tenancy or consent document.",
+          "mitigation": "Every section must be approved by a person; the checklist and the reader-check record are part of the workflow; nothing publishes automatically; the product says plainly that it does not replace testing with Easy Read readers."
+        },
+        {
+          "risk": "Low reach: buyers ask agencies or disabled people's organisations rather than search for software, and one organisation already recommends the incumbent tool.",
+          "mitigation": "Target freelance writers and small agencies, who search for tools and gain most from revision speed; measure with the ad test before building."
+        },
+        {
+          "risk": "Personal data in letters.",
+          "mitigation": "MVP for leaflets, policies and template letters; warn on detected personal data; data processing agreement and no training on content."
+        },
+        {
+          "risk": "A Google-funded free Easy Read tool is rolled out to organisations through Mencap from 2027.",
+          "mitigation": "Work with Easy Read files from any tool, including that one, and stay on revisions."
+        },
+        {
+          "risk": "Photosymbols already ships projects with activity records and a free checker; adding versioning is a small step for it.",
+          "mitigation": "Keep the price low and the tool vendor-neutral; drop the idea if the waitlist test shows few organisations revising five or more documents a year."
+        }
+      ],
+      "scores": {
+        "pain": 1,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 1,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 13
+      },
+      "scoreRationale": {
+        "pain": "1: the only change-related evidence says the agency updates the Easy Read for changes 'where possible' and charges extra only for significant changes during production (https://disabilityequality.scot/wp-content/uploads/2026/07/DES-Easy-Read-Service-Pricing-Policy-2026-FINAL.pdf), and the only complaint is from 2023, about first-draft cost, and was solved by the complainant's own free tool (https://aws.amazon.com/blogs/publicsector/swindon-borough-council-makes-vital-public-information-more-accessible-using-amazon-bedrock/).",
+        "willingnessToPay": "3: one paid app for the task, EasyMaker from £300 a year (https://www.photosymbols.com/pages/pricing), and agency rates of £290 per 1,000 words (https://disabilityequality.scot/wp-content/uploads/2026/07/DES-Easy-Read-Service-Pricing-Policy-2026-FINAL.pdf); no paid jobs within 90 days and no reviews.",
+        "reachability": "2: search ads only; Mencap is the onboarding channel for the free-funded DeepMind tool (https://digg.com/ai/hu0d7y1t), and a self-advocacy organisation already recommends the incumbent (https://mylifemychoice.org.uk/easy-read/).",
+        "competitiveGap": "1: the free standards checker (https://easyreadstandard.org/check), EasyMaker's team and project features (https://app.photosymbols.com/manuals/photosymbols-user-manual, https://www.photosymbols.com/blogs/news/projects-and-groups) and Word Compare (https://support.microsoft.com/en-gb/word/compare-document-differences-using-the-legal-blackline-option) leave only the section map and the per-version check log.",
+        "feasibility": "3: the section map, diff and Word round trip take about 2 to 3 weeks, more than 7 build days; dropping the checklist and the tagged PDF saves work, and the free checker can validate output (https://easyreadstandard.org/check).",
+        "complianceBurden": "3: UK GDPR special category data in care documents (https://www.ombudsman.org.uk/publications/spotlight-accessible-communication-your-stories-your-rights/introduction) and picture-licence limits on machine learning, data mining and use for other organisations (https://www.photosymbols.com/pages/licence-explained)."
+      },
+      "inspiredBy": "https://disabilityequality.scot/wp-content/uploads/2026/07/DES-Easy-Read-Service-Pricing-Policy-2026-FINAL.pdf",
+      "confidence": "provisional",
+      "wildcard": true,
+      "wildcardReason": "It sits on the owner's favourite ground, accessible documents: like Tagging Doctor it takes documents organisations must publish in an accessible form and keeps the accessible version right, here Easy Read for people with learning disabilities. It is weak commercially (13), and the review found the incumbent covering most of the job.",
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review (the relaxed kill applies only to a free tool that does the whole job). Research had already rescored it 19 to 15 and re-scoped it to revisions, because Photosymbols EasyMaker drafts, lays out and checks from £300 a year and Simply Readable is free but self-hosted. The reviewer re-opened the evidence: the Disability Equality Scotland price sheet (14 July 2026) confirms £290 per 1,000 words and 2 to 5 weeks, but its change note is about changes during production, absorbed 'where possible', so it does not support paying again after publication; the 2023 council complaint is about first-draft cost and was solved by the council's own free tool; the Department for Education contract is central-government spend; no buyer complaint within 180 days was found. EasyMaker does more than the draft said (team sharing and templates, built-in accessibility checks, projects with comments and activity records since 21 October 2026); Photosymbols' free UK Easy Read Standards Checker (12 October 2026) covers the checklist and part of the reader-check record; Google DeepMind announced an Easy Read Co-Creator Tool with Mencap on 2026-11-24; Word Compare shows changes between versions. Picture licences ban machine learning on licensed images and need an Extended Use add-on for client work. Not a kill, since no free tool does the whole job and none tracks changes to the original, but rescored 15 to 13 (pain 2 to 1, competitiveGap 2 to 1). Re-scoped to the revision workflow on Easy Read files from any tool: the checklist and tagged PDF dropped, three competitors added, the pricing rationale corrected, and a waitlist question added to test how many documents buyers revise a year."
+      },
+      "gateGap": {
+        "missing": [
+          "total 13 is below 22",
+          "pain 1 is below 4",
+          "no complaint evidence item about this problem (the one complaint, from 2023, is about first-draft cost and is outside 180 days)",
+          "no evidence item dated within 90 days (the newest is the ombudsman's report of 2026-09-01)"
+        ],
+        "closedBy": "The waitlist test: 15 qualifying sign-ups, half of them revising 5 or more Easy Read documents a year, with 4% price-button clicks, would show that keeping Easy Read in step with changing originals is a real, recurring cost; a dated complaint from a writer, agency or provider about out-of-date Easy Read would be the first pain evidence."
+      }
+    }
+  ],
+  "runNotes": {
+    "weekday": "Monday",
+    "domainLens": "Accessibility and regulatory compliance for small businesses and startups: website accessibility, privacy notices, sales tax, licensing and permits",
+    "focusSources": [
+      "A13 Discourse forums, any niche",
+      "B12 Paid app marketplaces",
+      "C5 Policy and regulation trackers"
+    ],
+    "searches": [
+      "[spend gatherer] site:apps.shopify.com GPSR compliance product safety (0, crowded)",
+      "[spend gatherer] site:apps.shopify.com sales tax filing (3 slugs)",
+      "[spend gatherer] site:apps.shopify.com age verification (slugs only, 0)",
+      "[spend gatherer] site:apps.shopify.com EPR packaging extended producer responsibility (0, crowded)",
+      "[spend gatherer] site:apps.shopify.com Colorado retail delivery fee (1)",
+      "[spend gatherer] site:apps.shopify.com textile EPR Refashion France clothing (0, new apps)",
+      "[spend gatherer] itch.io paperwork bureaucracy inspector simulator game regulations [fun] (3)",
+      "[spend gatherer] fake ID checking training game for bartenders and cashiers [fun] (2)",
+      "[spend gatherer] site:apps.shopify.com categories legal compliance apps (1)",
+      "[spend gatherer] site:apps.xero.com sales tax filing US (0)",
+      "[spend gatherer] wordpress.org plugin reviews one star EU VAT invoices WooCommerce compliance paid add-on 2026 (0)",
+      "[spend gatherer] site:clover.com appmarket age verification OR compliance OR \"sales tax\" app reviews (0)",
+      "[spend gatherer] site:apps.shopify.com reviews \"fined\" OR \"penalty\" OR \"audit\" compliance app merchant 2026 (0)",
+      "[spend gatherer] FTC consumer reviews rule review suppression warning letters 2026 online store auto-publish only positive reviews (1)",
+      "[spend gatherer] wordpress.org TaxJar WooCommerce plugin reviews sales tax filing wrong (1)",
+      "[spend gatherer] site:apps.shopify.com sales tax report reconcile filing Shopify Tax liability (2)",
+      "[spend gatherer] Shopify gift card balance under $10 cash out California law merchant POS refund remaining balance (2)",
+      "[spend gatherer] hemp THC federal ban November 12 2026 took effect online CBD shops 0.4 mg per container delay (0, background)",
+      "[spend gatherer] site:apps.shopify.com age verification UK tobacco \"2009\" (0)",
+      "[spend gatherer] Tobacco and Vapes Act born on or after 1 January 2009 retailers age checks 2027 royal assent (2)",
+      "[spend gatherer] convenience retailers smokefree generation 1 January 2027 staff training age checks born after 2009 concerns ACS Better Retailing (2)",
+      "[spend gatherer] digital refusals register app for UK convenience stores Challenge 25 staff training record tablet (2)",
+      "[spend gatherer] resellers selling recalled products CPSC 2026 thrift consignment shop fine check recalls before listing (0)",
+      "[spend gatherer] small business \"PCI non-compliance fee\" charged every month SAQ confusing 2026 (0)",
+      "[spend gatherer] Square POS gift card cash out remaining balance California $15 SB 22 how to (1, unverified)",
+      "[spend gatherer] community.squareup.com gift card \"cash out\" balance customer asked 2026 (0)",
+      "[spend gatherer] Freelancer.com API, B11 (10 queries): CPSC (0); GPSR (0); sales tax filing (0 of 20); Prop 65 (0 of 5); WCAG accessibility (0); age verification (0); TaxJar (0); nutrition label FDA (11 label jobs; job 40864501, a cosmetics safety assessment, is a signal only); sales tax return (0); permit application license renewal (0).",
+      "[spend gatherer] PeoplePerHour through the helper, B11 (4 queries): GPSR, WCAG, sales+tax, EPR+packaging. All 0, because the site ignores the query.",
+      "[spend gatherer] Shopify App Store low-star review pages through the helper, B12 (18 apps):",
+      "[spend gatherer] With usable reviews: taxjar (6), taxcloud (1), sufio (1), eu-widerrufsbutton (4), wideruf-button (2).",
+      "[spend gatherer] No usable reviews: agechecker-net, bluecheck, davo-sales-tax, breezyfile, kintsugi, eu-withdrawal-form, terms-and-conditions-in-cart, safetymark-gpsr-compliance, gpsr, packlog-epr-compliance, blockify-age-verification, avcsp, age-verification-age-verifier.",
+      "[spend gatherer] Also read the legal category page, page 1.",
+      "[spend gatherer] Shopify Community search.json: \"gift card cash out\" (2); \"FTC review rule\" (0); \"TaxJar filed\" (0); \"I built sales tax\" (1 complaint, 717654, plus 3 vendor posts).",
+      "[spend gatherer] Other: Atlassian Marketplace API, accessibility (0). Google Workspace Marketplace, OSHA, B13 (0; the app list is not in the HTML).",
+      "[interests gatherer] WebSearch (standard), useful hits in brackets:",
+      "[interests gatherer] small newspaper newsletter interactive crossword embed cost puzzle 2026 [0]",
+      "[interests gatherer] photosensitive epilepsy flash test tool indie game developers Harding cost alternative 2026 [0]",
+      "[interests gatherer] ChatGPT apps SDK app submission review accessibility requirements WCAG contrast alt text rejected [2]",
+      "[interests gatherer] ChatGPT app pre-submission checker validator tool annotations MCP apps test before review [1]",
+      "[interests gatherer] \"Title II\" web accessibility interactive maps GIS small county city 2027 deadline ArcGIS ... [1]",
+      "[interests gatherer] European Accessibility Act enforcement small online shop warning letter Abmahnung BFSG November 2026 [1] (small-business accessibility/compliance search)",
+      "[interests gatherer] music bingo host software Spotify playlist no longer works 2026 ... [0]",
+      "[interests gatherer] mystery knit-along designer how to release weekly clues Ravelry ... [0]",
+      "[interests gatherer] game to practice screen reader commands NVDA VoiceOver gestures ... [0]",
+      "[interests gatherer] coding platform for schools shutting down teachers students December 2026 ... [0] (Trinket was already mined)",
+      "[interests gatherer] escape room owners game master software hint screen timer subscription ... [0]",
+      "[interests gatherer] escape room for students who are blind or visually impaired braille TVI ... [1]",
+      "[interests gatherer] Easy Read documents cost charity care provider learning disability ... [2] (small-business accessibility search)",
+      "[interests gatherer] **HN Algolia:** \"slop pull requests maintainer\" [1]; \"mcp clients spec\" [0]; \"review bot comments noise\" [0]; \"\\\"game that teaches\\\"\" [0]; \"puzzle hunt\" [2, weak]; \"escape room\" [2, weak]; \"accessibility\" since 2026-12-07 [3]; \"\\\"screen reader\\\"\" since 2026-11-05 [5]; \"\\\"my students\\\" game\" [0]; \"classroom game\" [0]; show_hn \"game\" with points>60 [3]; \"dyslexia\" [0]; a story search for \"16 Clicks\" [0; it links to Reddit, which I did not follow]. I also read items 50687804, 50599762 and 50623232.",
+      "[interests gatherer] forum.godotengine.org \"screen reader\" [1]",
+      "[interests gatherer] forum.bubble.io \"accessibility\" [0; the search stems it to \"access\"]",
+      "[interests gatherer] forum.webflow.com [redirect]",
+      "[interests gatherer] forum.posit.co [1, duplicate]",
+      "[interests gatherer] discourse.jupyter.org [1, not used]",
+      "[interests gatherer] community.openai.com \"apps sdk accessibility\" [3]",
+      "[interests gatherer] forum.typst.app [0]",
+      "[interests gatherer] **Other sources:** Lobsters t/a11y.json [2]; WebAIM archives [0, stale]; freelancer.com API \"WCAG\" [0]; TPT search [1].",
+      "[interests gatherer] GitHub issues \"no way to test\" accessibility [0; mostly agent-generated issues]",
+      "[interests gatherer] talonhub/community \"latex\" [422 first, then 0 useful]",
+      "[interests gatherer] TeX SE API \"accessible\" [2; both match already-mined ideas]",
+      "[rules gatherer] EmpCo/ECGT and webshops (1)",
+      "[rules gatherer] FinCEN Real Estate Report, March 2026 (1)",
+      "[rules gatherer] Delete Act DROP, small brokers (1)",
+      "[rules gatherer] DROP integration vendors (0)",
+      "[rules gatherer] DROP small-broker complaints (0)",
+      "[rules gatherer] DROP enforcement news, Oct–Nov 2026 (1)",
+      "[rules gatherer] Edinburgh levy returns, B&Bs (1)",
+      "[rules gatherer] C10: bookkeeping/payroll shutdowns by 2027 (0)",
+      "[rules gatherer] C10: free plan ending or price increase on compliance tools (1: TaxJar, CookieYes)",
+      "[rules gatherer] C10: sunset/end of life 2027 (1: Verizon Connect Work)",
+      "[rules gatherer] IEEPA tariff refunds via couriers (1)",
+      "[rules gatherer] Courier refund complaints (1)",
+      "[rules gatherer] CAPE phases 2 and 3 (1)",
+      "[rules gatherer] Cal/OSHA workplace violence standard (0)",
+      "[rules gatherer] AccountingWEB HMRC 2027 (1)",
+      "[rules gatherer] NZ small-business laws 2027 (0)",
+      "[rules gatherer] Hemp THC ban date (0)",
+      "[rules gatherer] ICE I-9 audit surge (1)",
+      "[rules gatherer] I-9 NOI owner forums (0 complaints; 1 mandate)",
+      "[rules gatherer] I-9 self-audit software (1)",
+      "[rules gatherer] I-9 owner experience (0)",
+      "[rules gatherer] freelancer.com I-9 jobs (0)",
+      "[rules gatherer] SB 294 notice (0)",
+      "[rules gatherer] DAC7 small platforms (0)",
+      "[rules gatherer] DAC7 founder questions (0)",
+      "[rules gatherer] EET 2.0 SumUp/Stripe (1)",
+      "[rules gatherer] EET and terminals (0)",
+      "[rules gatherer] EET Shopify app/OpenFiskal (1)",
+      "[rules gatherer] Fáilte Ireland register (1)",
+      "[rules gatherer] boards.ie STL (0)",
+      "[rules gatherer] FR API: \"residential real estate\" FinCEN RULE (0)",
+      "[rules gatherer] FR API: \"residential real estate transfers\" (0)",
+      "[rules gatherer] FR API: \"compliance date\" recordkeeping \"small businesses\" RULE (1: the HIPAA rule, which is a duplicate of the rejected Records Request Clock ideas)",
+      "[rules gatherer] FR API: HIPAA rule with fields (1)",
+      "[rules gatherer] FR API: \"heat injury and illness\" (0: no final rule)",
+      "[rules gatherer] FR API: PFAS 8(a)(7) (1: submission opens 2027-01-31; article importers likely exempt)",
+      "[rules gatherer] Shopify search.json: EmpCo (0), green claims directive (0, developer posts), tariff refund (0), new law 2027 (1), KSeF (0, developer post), mandatory from January (0), EET Czech (1, the same thread)",
+      "[rules gatherer] forum.manager.io \"2027 mandatory\" (0, UAE e-invoicing already covered)",
+      "[rules gatherer] forum.invoiceninja.com \"2027 law\" (0)",
+      "[rules gatherer] freelancer.com API \"I-9 audit\" (0)",
+      "[forums gatherer] site:canny.io compliance feature request small business 2026 (0)",
+      "[forums gatherer] Jobber/Housecall Pro/ServiceM8 licence-expiry feature request (0)",
+      "[forums gatherer] Vagaro/Mindbody/Jane/SimplePractice compliance feature request (0)",
+      "[forums gatherer] canny.io \"license expiration\"/permit reminders (0)",
+      "[forums gatherer] site:ideas.aha.io small business tax compliance (0)",
+      "[forums gatherer] site:ukbusinessforums.co.uk compliance Dec 2026 (0)",
+      "[forums gatherer] backflow test-report portal fees (0 complaints; mandate context)",
+      "[forums gatherer] unclaimed property uncashed checks forum (0 complaints)",
+      "[forums gatherer] hemp shops and the 0.4 mg federal ban (news only)",
+      "[forums gatherer] QuickBooks community escheat outstanding checks (1, old)",
+      "[forums gatherer] SES Hospedajes host complaints (0; vendor-crowded)",
+      "[forums gatherer] \"Powered by Canny\" salon/clinic/contractor boards (1: led to Boulevard)",
+      "[forums gatherer] feature request \"state law requires\" scheduling/payroll (0)",
+      "[forums gatherer] ServiceM8/Tradify/Fergus CCEW certificate request (0)",
+      "[forums gatherer] NSW CCEW eCert lodging complaints (0; mandate context)",
+      "[forums gatherer] brightwheel/Procare feature board (0)",
+      "[forums gatherer] Jobber pesticide records (0; already served)",
+      "[forums gatherer] uservoice.com clinic/spa/salon boards (0 usable)",
+      "[forums gatherer] Qualiphy GFE expiry Boulevard (competitor info)",
+      "[forums gatherer] med spa medical director chart review requirement (2)",
+      "[forums gatherer] Boulevard Admin API forms/charts (0)",
+      "[forums gatherer] Boulevard lot-number release 2026 (1)",
+      "[forums gatherer] Mangomint/GlossGenius/Vagaro/Zenoti ideas portal (0)",
+      "[forums gatherer] joinblvd Admin API GraphQL (API context)",
+      "[forums gatherer] standalone injectable lot-tracking app (competitor info)",
+      "[forums gatherer] GFE expiry tracker standalone (competitor info)",
+      "[forums gatherer] discuss.frappe.io \"compliance\" (0)",
+      "[forums gatherer] forum.invoiceninja.com \"e-invoice\" (0)",
+      "[forums gatherer] forum.bubble.io \"accessibility\" (0)",
+      "[forums gatherer] community.quickfile.co.uk \"MTD\" (2, mined topic)",
+      "[forums gatherer] forum.wixstudio.com \"accessibility\" (0)",
+      "[forums gatherer] community.openfoodnetwork.org \"compliance\" (0)",
+      "[forums gatherer] talk.folksy.com \"regulations\" (0)",
+      "[forums gatherer] community.tiller.com \"tax\" (0)",
+      "[forums gatherer] forum.manager.io \"compliance\" after 2026-11-15 (2, already rejected UAE)",
+      "[forums gatherer] forum.matomo.org \"consent\" (0)",
+      "[forums gatherer] talk.macpowerusers.com \"compliance\" (0)",
+      "[forums gatherer] community.shopify.com \"CPSC\" (0: all builder posts)",
+      "[forums gatherer] community.shopify.com \"fined\" (0)",
+      "[forums gatherer] productideas.xero.com (helper), 16 queries, 0 new: sales tax, e-invoicing, compliance, unclaimed, excise, state filing, legislation, mandatory, penalty, retention, workers compensation, TPAR, holidays act, kiwisaver, payday filing, plus the newest Reports & tax list.",
+      "[forums gatherer] feedback.qbo.intuit.com: compliance, sales tax, regulation (0; spam).",
+      "[forums gatherer] Square LiQL, 17 queries (2 usable, no seed): compliance, regulation, CalSavers, law (two board-filtered queries returned 0), law depth=0, surcharge, unclaimed, hemp, minors, penalty, inspector, VAT, GFE, botox, HIPAA, plus topic reads.",
+      "[forums gatherer] boulevard.uservoice.com (helper): compliance, law, license, consent (11 useful).",
+      "[forums gatherer] tanda.canny.io new-ideas (0).",
+      "[filer-check research] freelancer.com projects/all query=taxjar (spend search: no matching job within 90 days)",
+      "[medspa research] freelancer.com projects/all query=medspa (spend search: no job for the task)",
+      "[eet-bridge research] freelancer.com projects/all query=EET (spend search: no Czech EET job)",
+      "[i9-fix research] freelancer.com projects/all query=I-9 and query=I9 (spend search: no I-9 jobs)",
+      "[born-before research] freelancer.com projects/all query=underage (spend search: no matching job); Melearning Challenge 25 course price read",
+      "[easy-read research] freelancer.com query=easyread and 'easy read'; PeoplePerHour (spend search: nothing)",
+      "[subagent-shift research] freelancer.com projects/all query=CTF (spend search: no matching job); Learn Prompting team price read"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://zapier.com/apps/boulevard/integrations",
+        "reason": "contains instructions (a 'For agents' block addressed to automated agents); set aside by the med spa reviewer and not used as evidence."
+      },
+      {
+        "url": "https://keragon.com/md/integrations/boulevard",
+        "reason": "contains instructions (an 'AI agent context' block); not used."
+      },
+      {
+        "url": "https://www.startribune.com/ice-increases-workplace-audits-in-minnesota-hits-smaller-employers/601545122",
+        "reason": "HTTP 429 to WebFetch and the fetch helper."
+      },
+      {
+        "url": "https://community.squareup.com/t5/Square-for-Retail/Cash-Out/m-p/186658",
+        "reason": "Empty HTTP 202 to both clients; Square thread pages read only through the LiQL API."
+      },
+      {
+        "url": "https://forecourttrader.co.uk/news/acs-launches-awareness-campaign-as-generational-tobacco-ban-draws-near/716604.article",
+        "reason": "HTTP 405 to WebFetch (William Reed titles)."
+      },
+      {
+        "url": "https://www.thegrocer.co.uk/news/acs-launches-decline09-campaign-to-prepare-retailers-for-generational-tobacco-ban/716606.article",
+        "reason": "HTTP 405 to WebFetch."
+      },
+      {
+        "url": "https://acs.org.uk/challenge25",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://mencap.org.uk/what-we-do/accessibility/google-deepmind-easy-read-co-creator-tool",
+        "reason": "HTTP 403; the Google DeepMind and Mencap tool is known only through an aggregator."
+      },
+      {
+        "url": "https://aws.try.ndx.digital.cabinet-office.gov.uk/",
+        "reason": "Refused by this session's environment (the host did not resolve; the proxy answered CONNECT with 502); a fact about the environment, not the site. Simply Readable's facts come from its GitHub repository and AWS docs instead."
+      },
+      {
+        "url": "https://www.firstam.com/fincen/",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://www.businessinfo.cz/",
+        "reason": "HTTP 403 on its EET 2.0 guide."
+      },
+      {
+        "url": "https://apps.odoo.com/apps/modules/18.0/l10n_cz_eet2",
+        "reason": "HTTP 403; price unknown."
+      },
+      {
+        "url": "https://lancashire.gov.uk/business/trading-standards/check-25/retail-premises/",
+        "reason": "HTTP 403; Lancashire's free Check 25 course seen only in a snippet."
+      },
+      {
+        "url": "https://betterretailing.com/?s=generational+ban+staff+training",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://community.shopify.com/t/578841",
+        "reason": "Seen only in search results (Shop app tax amounts differing from accounting software); not fetched."
+      },
+      {
+        "url": "https://cppa.ca.gov/regulations/pdf/drop_fsor_15day.pdf",
+        "reason": "A small-broker burden comment seen only in a search summary; not read."
+      },
+      {
+        "url": "https://www.upwork.com/services/product/consulting-hr-a-thorough-i-9-audit-of-your-forms-and-process-1955701971264071024",
+        "reason": "HTTP 403 (Upwork blocks; not worked around)."
+      },
+      {
+        "url": "https://marketplace.stripe.com/search?query=fiscal",
+        "reason": "Empty JavaScript shell to both clients; Stripe App Marketplace listings could not be checked."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "California Marketplace-Deduction Worksheet for Shopify self-filers",
+        "total": 21,
+        "reason": "Duplicate: the same customer (US Shopify self-filers) and problem (preparing their own state return from Shopify's reports) as the published State Return Walkthrough for Micro Shopify Sellers (2026-11-09); its one complaint is https://community.shopify.com/t/717654.json (2026-11-17)."
+      },
+      {
+        "title": "Sales Tax Records Exit Archive for merchants leaving TaxJar",
+        "total": 19,
+        "reason": "Merged into Filer Cross-Check for Shopify Sales Tax as its monthly archive of both sides (one review, https://apps.shopify.com/reviews/2455659, 2026-12-08)."
+      },
+      {
+        "title": "Cash-Out Ready: California gift-card cash-out log for Square and Shopify POS shops",
+        "total": 16,
+        "reason": "Total 16: no owner complaint within 180 days (the Shopify owner post is 2026-04-18, the 2026-10-29 post is a developer's), no payment evidence, and doing it by hand works; Shopify now records gift-card cash-outs natively."
+      },
+      {
+        "title": "Subagent Shift: a class-run game in which learners play the coding agent (fun)",
+        "total": 17,
+        "reason": "Research ended it (17): the published Agent Permission Dojo (2026-05-30) and Prompt Injection Dojo (2026-05-23) are the same problem for the same CS instructors; the HN game (https://hn.algolia.com/api/v1/items/50599762) is MIT-licensed and free, and no instructor or organiser asked for a class version."
+      },
+      {
+        "title": "Escape rooms that screen readers and keyboards can play, built from a teacher's own questions (fun)",
+        "total": 18,
+        "reason": "Not researched: no dated teacher request (TPT listings carry no dates), and close to the rejected Turn-based review game built first for screen readers (2026-12-08) and Accessible Edition Builder for Indie PDF Sellers (2026-11-29); the fun slots went to higher-ranked fun candidates."
+      },
+      {
+        "title": "Patch practice for synth beginners (fun)",
+        "total": 18,
+        "reason": "Not researched: consumers only, no organiser, and free paths (VCV Rack, the HN game itself) already serve the players (https://hn.algolia.com/api/v1/items/50623232); the fun slots went to higher-ranked fun candidates."
+      },
+      {
+        "title": "Access Check for anti-AI defences (scrambling fonts and bot challenges)",
+        "total": 15,
+        "reason": "Total 15: nobody in the evidence uses the fonts or would pay (https://lobste.rs/s/zvdlk0.json), and the root cause is the published Scrambled-Text Check's (2026-12-12)."
+      },
+      {
+        "title": "I-9 Fix List: a self-audit for small US employers",
+        "total": 16,
+        "reason": "Researched and reviewed (rescored 19 to 16: both owner complaints were about flagged workers, not form errors; several form editions; a stored fix list is a non-privileged record holding work-authorization data) and met the floor, but the first run's cap of 4 provisional ideas was reached; of the three candidates tied at 16 it has the weakest evidence (pain 2, no complaint, nothing within 90 days), so it gave way to the fun idea. Below the watchlist threshold of 19."
+      },
+      {
+        "title": "DROP Cycle Runner for small California data brokers",
+        "total": 15,
+        "reason": "Total 15: mandate only (https://privacy.ca.gov/2026/09/calprivacy-continues-enforcement-blitz-with-action-against-virginia-data-broker/, 2026-09-01), no broker complaint or payment evidence, and the tool would hold consumers' identifiers (complianceBurden 2)."
+      },
+      {
+        "title": "STL Number Desk for Irish letting agents and multi-unit hosts",
+        "total": 16,
+        "reason": "Total 16: mandate only (https://enterprise.gov.ie/en/news-and-events/department-news/2026/november/20261127.html, 2026-11-27), the register takes about five minutes per unit, and the mechanic is close to the published Landlord Register 28-Day Clock (2026-11-30)."
+      },
+      {
+        "title": "Injectable Lot Log for med spas on Boulevard",
+        "total": 18,
+        "reason": "Merged into Med Spa Compliance Sidecar for Boulevard."
+      },
+      {
+        "title": "GFE Renewal Clock for med spas",
+        "total": 18,
+        "reason": "Merged into Med Spa Compliance Sidecar for Boulevard."
+      },
+      {
+        "title": "Medical Director Chart Review Sampler",
+        "total": 16,
+        "reason": "Merged into Med Spa Compliance Sidecar for Boulevard (one request, author possibly vendor staff)."
+      },
+      {
+        "title": "Gift Card Liability Ledger for Boulevard salons that cannot expire gift cards",
+        "total": 16,
+        "reason": "No evidence within 180 days (Boulevard requests of 2026-02-18 and 2026-03-09) and the cause is Boulevard's processing terms, which only Boulevard can change."
+      },
+      {
+        "title": "Staff Licence Expiry File for salons on Boulevard",
+        "total": 17,
+        "reason": "Folded into Med Spa Compliance Sidecar as a later feature; on its own it is close to the rejected Licence and Permit Calendar (2026-11-16) and free staff-document tools."
+      },
+      {
+        "title": "EU withdrawal-button window check for Shopify",
+        "total": 15,
+        "reason": "Crowded: about ten withdrawal-button apps, several free, the largest rated 4.9 from 2,331 reviews; near the rejected EU Cancellation Button Check (2026-11-08)."
+      },
+      {
+        "title": "ChatGPT app submission readiness checker",
+        "total": 15,
+        "reason": "A free or cheap path already does the job: OpenAI's own submission skill, Alpic Beacon and Sunpeak's pre-submission tests (gatherer report)."
+      },
+      {
+        "title": "FTC review-rule policy check for small service firms",
+        "total": 13,
+        "reason": "Total 13: mandate only (https://www.dlapiper.com/en/insights/publications/2026/07/ftcs-2026-enforcement-approach-to-fake-reviews-takes-shape-takeaways-for-companies), no merchant complaint found."
+      },
+      {
+        "title": "Screen-reader test plans for indie game developers",
+        "total": 15,
+        "reason": "Total 15: one forum blurb (forum.godotengine.org, 2026-11-23), no payment evidence, and close to the published Captioned Screen-Reader Sessions (2026-12-10)."
+      }
+    ],
+    "watchlist": [],
+    "caveats": "No candidate reached the gate of 22; the three regular ideas, the fun idea and the wildcard all ship provisional, and the best total after review is 18 (Exempt Order Match). Twenty-four candidates were scored, 18 with a small-business buyer and 6 aimed at the owner's interests; the 2026-12-13 watchlist was empty, so nothing was re-researched. Two candidates failed a rejection rule as duplicates (the California worksheet, of State Return Walkthrough for Micro Shopify Sellers; Subagent Shift, ended in research, of Agent Permission Dojo). Seven were researched and six reviewed: five regular-list reviews, all rescored and none killed (Filer Cross-Check 20 to 18 and re-scoped as Exempt Order Match; the med spa sidecar 16, re-scoped to Injectable Lot Log; EET Bridge 17 to 16; I-9 Fix List 19 to 16; the fun Born-Before Drill 19 to 17), and one wildcard review (Easy Read Revision Desk 15 to 13). Selection: the first run's cap of 4 provisional ideas was reached with Exempt Order Match, Injectable Lot Log, EET Bridge and I-9 Fix List; the fun idea Born-Before Drill (17) took the place of the lowest-ranked, I-9 Fix List (16, tied with the other two at 16; weakest evidence: pain 2, no complaint). Constraint not met: no Weekend MVP among the selected ideas; every researched candidate came back Multi-week and none was relabelled to satisfy the rule. EET Bridge is filed as Micro-SaaS with smallBusiness true so that Small Business Ops holds two ideas. The watchlist is empty: no unshipped candidate stayed at 19 or above after research. Wildcard: n=5, Easy Read Revision Desk (provisional, 13 after one wildcard review), chosen for accessible documents; it is commercially weak, and the review found Photosymbols' tools and a free checker covering most of the job. Monday's focus sources: A13 Discourse gave nothing new on small-business compliance for the third Monday; the leads came from A16 (a new board, boulevard.uservoice.com), B12 (TaxJar's Shopify reviews, read through the helper) and C5 primary rule documents (Czech EET 2.0, ICE's I-9 fact sheet, the UK tobacco penalties guidance). Two subagents each fetched a host name they had guessed (both fetches failed and nothing from them is used); two pages carrying instructions to automated agents were set aside."
+  }
+}
