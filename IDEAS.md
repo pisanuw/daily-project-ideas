@@ -777,3 +777,8 @@
 | 2026-12-14 | EET 2.0 Bridge for Stripe Terminal Sellers in Czechia | Micro-SaaS | Multi-week | 16 | provisional |  |
 | 2026-12-14 | Born-Before Drill: an ID-check practice game for UK shop staff | Small Business Ops | Multi-week | 17 | provisional |  |
 | 2026-12-14 | Easy Read Revision Desk: keep Easy Read versions in step with their changing originals | Accessibility & Compliance | Multi-week | 13 | provisional, wildcard |  |
+| 2026-12-15 | Watch-Proof Lessons: verified watch time and certificate gating for court-ordered and CE courses on HighLevel | Micro-SaaS | Multi-week | 18 | provisional |  |
+| 2026-12-15 | Lesson Transcripts for HighLevel: searchable transcripts and chapters beside lessons uploaded to HighLevel, video and audio | Accessibility & Compliance | Multi-week | 18 | provisional |  |
+| 2026-12-15 | OG Tutor Planner: per-student mastery tracking and next-lesson builder for Orton-Gillingham tutors | EdTech: K-12 | Multi-week | 16 | provisional |  |
+| 2026-12-15 | Scout Drill: automatic per-robot grading of practice scouting on real match video, against a mentor's count | EdTech: K-12 | Multi-week | 14 | provisional |  |
+| 2026-12-15 | Math Speech Diff: which formulas MathJax will speak differently after an upgrade | Accessibility & Compliance | Multi-week | 18 | provisional, wildcard |  |
