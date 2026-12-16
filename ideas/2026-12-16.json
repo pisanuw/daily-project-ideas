@@ -1,0 +1,1407 @@
+{
+  "date": "2026-12-16",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Lapsed-Domain Watch: alerts when a script host on a client's site expires or changes hands",
+      "slug": "lapsed-domain-watch",
+      "category": "Developer Tool",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Developer Tooling",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "keeps each client site's inventory of external hosts with the registration, registrar and nameserver snapshot first seen for each domain, so a later change of hands can be detected.",
+          "unattended": "a weekly crawl and a daily RDAP check run without the maintainer and email an alert when a referenced domain nears expiry, is re-registered, changes registrar or nameservers, or turns into a parked page.",
+          "engine": "crawls pages (optionally rendered), reduces every script, style, font, iframe and image host to its registrable domain with the Public Suffix List, looks it up through the IANA RDAP bootstrap with a WHOIS fallback, and applies change rules plus onboarding heuristics (a creation date much newer than the reference)."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One-URL check, deployed",
+          "delivers": "Paste a site URL; the backend lists every external host behind scripts, styles, fonts, iframes and images, reduces them to registrable domains and shows each one's registration, expiry, registrar and the element that loads it.",
+          "acceptance": "A test page referencing three known domains shows the correct RDAP registration and expiry dates and the referencing element for each; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Client portfolio",
+          "delivers": "Sign in, add client sites, crawl each sitemap (up to 50 pages a site), and store the host inventory and the first-seen snapshot per domain.",
+          "acceptance": "Two users' sites are isolated by row-level security; an inventory survives sign-out and sign-in."
+        },
+        {
+          "n": 3,
+          "title": "Change engine",
+          "delivers": "A daily job with rules for expiry within 30, 14 and 7 days, a registration date newer than first seen, a registrar or nameserver change, a parked-page signature and a new script host; caching, rate limits and a WHOIS fallback for top-level domains without RDAP.",
+          "acceptance": "One fixture per rule fires exactly one alert; no host is queried more than once a day."
+        },
+        {
+          "n": 4,
+          "title": "Onboarding heuristics",
+          "delivers": "At first scan, flag domains whose creation date is much newer than the site's use of them, and domains that serve parked or ad pages, so a domain that changed hands before onboarding is not taken as normal.",
+          "acceptance": "A fixture modelled on a CDN domain re-registered before onboarding is flagged on the first scan; a long-registered vendor domain is not."
+        },
+        {
+          "n": 5,
+          "title": "Alerts and client report",
+          "delivers": "An immediate email when a domain changes hands, a weekly digest, the page and element to remove, per-host mute, and a plain-language report the maintainer can send the client.",
+          "acceptance": "Test alerts arrive; muting a host stops its alerts; the client report renders as a shareable page."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "A README for the maintainer, phone layout, keyboard and screen-reader pass, rendered crawl for scripts injected at runtime, and a walkthrough test.",
+          "acceptance": "A walkthrough test runs from sign-up to the first alert; axe reports no serious issues; a host injected by JavaScript is listed."
+        }
+      ],
+      "summary": "A watch for freelance web maintainers and small agencies: it finds every outside domain their clients' sites load code, fonts, frames or images from, and warns before such a domain lapses and as soon as one changes hands, naming the page and the line to remove. Evidence: one consultant's first-hand account of a client store that redirected visitors because an old app loaded resources from an expired, re-registered domain (2026-11-16), and site owners paying USD 10 to 750 for redirect clean-ups whose cause they never learn. Parts exist (MainWP's Domain Monitor for domains typed in by hand, free plugins that list script hosts, free one-off dead-dependency scanners); nothing joins automatic discovery to change-of-hands alerts across a portfolio.",
+      "public": {
+        "summary": "Get warned when a website your client's site loads code from is about to expire or has been taken over by someone else, before visitors are sent somewhere shady.",
+        "problem": "Your clients' sites quietly load scripts, fonts and widgets from other companies' domains: an old app, a retired plugin, a former designer's file host. When one of those domains lapses and a stranger registers it, your client's site starts serving the stranger's code, and the first you hear of it is a customer saying they were sent to a scam page. Nothing tells you which outside domains your sites depend on, or when one of them changes owner.",
+        "forWhom": "Freelancers and small agencies who look after websites for small businesses, and owners who look after their own site.",
+        "benefits": [
+          "See every outside domain each client site depends on, and the exact page and line that loads it.",
+          "Get an email before a domain your clients rely on expires, and the day one changes owner.",
+          "Remove a risky leftover script before it can redirect visitors.",
+          "Send clients a plain report that shows the upkeep you do for them."
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Small-business sites load scripts, styles, fonts, iframes and images from third-party domains that outlive their purpose: old apps, retired plugins, a former agency's file host. When such a domain lapses and is re-registered, the client's site serves the new owner's code, and maintainers find out from a redirect or a pop-up. No tool they use lists those hosts across a portfolio and watches each domain's registration for a change of hands.",
+      "description": "Lapsed-Domain Watch reads each client site from outside, with nothing installed: it crawls the pages (optionally rendered in a headless browser), lists every external host, reduces it to its registrable domain and records its RDAP registration, expiry, registrar and nameservers. A daily job alerts when a referenced domain is about to expire, was re-registered, changed registrar or nameservers, or became a parked page, and names the page and element to remove. At onboarding it flags domains whose creation date is much newer than their use on the site, so a domain that changed hands before the watch began is not taken as normal. The maintainer gets a weekly digest and a report to send the client. It does not scan server files or remove malware.",
+      "targetCustomer": "Freelance web maintainers and small agencies looking after 5 to 100 WordPress and other small-business sites, and owners who maintain their own site.",
+      "buyer": "The freelancer or agency paying by card from their own business (often passed on to clients in a care plan), or a site owner paying for themselves.",
+      "whyNow": "Domains are caught as they drop at scale: Infoblox reported about 50,400 drop-caught gTLD domains a day in the first half of 2026, with 94 percent of weaponised ones live within two weeks (https://thehackernews.com/2026/08/hackers-spend-nearly-7-million-on.html?m=0, 2026-08-14). Shopify stops injecting script tags on 2027-03-01, but code hard-coded into themes and sites stays (https://shopify.dev/changelog/posts/online-store-script-tags-deprecation), and site owners keep paying for redirect clean-ups whose cause is never found.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://hn.algolia.com/api/v1/items/50519872",
+          "source": "Hacker News comment, story 'Old Bitly links are being hijacked'",
+          "author": "poster A",
+          "date": "2026-11-16",
+          "kind": "complaint",
+          "summary": "A consultant cleaning a long-time client's Shopify store found it redirecting visitors to shady domains because an old app loaded resources from an expired, re-registered domain; says they have seen the same on WordPress sites many times."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/40850452/?full_description=true",
+          "source": "freelancer.com job",
+          "author": "poster B",
+          "date": "2026-12-04",
+          "kind": "spend",
+          "summary": "Site owner paid USD 250 to 750 (awarded) to clean three WordPress sites that redirect visitors and show pop-ups; the cause is not named."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/40855386/?full_description=true",
+          "source": "freelancer.com job",
+          "author": "poster C",
+          "date": "2026-12-07",
+          "kind": "spend",
+          "summary": "Site owner paid GBP 10 to 20 (awarded) to stop the site redirecting visitors to another site; the cause is not stated."
+        },
+        {
+          "url": "https://www.freelancer.com/api/projects/0.1/projects/40811984/?full_description=true",
+          "source": "freelancer.com job",
+          "author": "poster D",
+          "date": "2026-11-10",
+          "kind": "spend",
+          "summary": "Site owner offers USD 10 to 30 because every visitor is redirected to an unrelated domain."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "MainWP Pro Domain Monitor",
+          "url": "https://mainwp.com/add-on/domain-monitor/",
+          "price": "part of MainWP Pro, price unknown",
+          "gap": "Scheduled RDAP-then-WHOIS expiry alerts for domains the agency types in by hand (https://docs.mainwp.com/add-ons/monitoring/mainwp-domain-monitor-extension); it does not discover third-party hosts and alerts on expiry only, not on a change of registrar or nameservers."
+        },
+        {
+          "name": "cside Script Security",
+          "url": "https://cside.com/pricing",
+          "price": "Free to 2,000 page views; Business $99 a month",
+          "gap": "Needs a script installed on each site and works at runtime; no domain expiry or re-registration alert listed; not built for a portfolio of client sites."
+        },
+        {
+          "name": "Report URI",
+          "url": "https://report-uri.com/pricing",
+          "price": "$54.99 to $274.99 a month",
+          "gap": "CSP and script monitoring; a CSP keeps trusting an allowlisted host after it changes hands, and threat intelligence flags a host only once it serves malicious content."
+        },
+        {
+          "name": "Dr. Link Check",
+          "url": "https://www.drlinkcheck.com/features/parked-domain-checker",
+          "price": "Parked checks on the $49 a month plan (https://www.drlinkcheck.com/pricing)",
+          "gap": "Finds parked pages after a lapse, mainly for links; no warning before expiry."
+        },
+        {
+          "name": "ScoutDNS dependency mapper",
+          "url": "https://www.scoutdns.com/tools/dd-mapper/",
+          "price": "free",
+          "gap": "A one-off scan that flags dependencies that no longer resolve; no portfolio, no schedule, no registration-change check."
+        },
+        {
+          "name": "ScriptLedger and ScriptSpy (WordPress plugins)",
+          "url": "https://wordpress.org/plugins/scriptledger/",
+          "price": "free",
+          "gap": "List a site's third-party script hosts from inside WordPress (https://wordpress.org/plugins/scriptspy/); no registration data, one site at a time."
+        },
+        {
+          "name": "UptimeRobot domain expiry",
+          "url": "https://uptimerobot.com/pricing/",
+          "price": "Free; Solo $12 a month",
+          "gap": "Each domain typed in by hand; a re-registered domain looks healthy again."
+        }
+      ],
+      "keyFeatures": [
+        "Automatic list of every outside host each client site loads, with the page and element",
+        "Daily RDAP check: expiry soon, re-registered, registrar or nameserver changed, parked",
+        "Onboarding check for domains that changed hands before the watch began",
+        "Immediate change-of-hands email and weekly digest",
+        "Plain-language client report"
+      ],
+      "mvpScope": {
+        "features": [
+          "Portfolio of client sites with sitemap crawl",
+          "External host inventory reduced to registrable domains",
+          "Daily RDAP checks with expiry and change-of-hands alerts",
+          "Email alerts naming page and element"
+        ],
+        "outOfScope": [
+          "Server-side malware scanning and clean-up",
+          "Installing anything on client sites",
+          "Checking the client's own DNS records",
+          "Shopify app listing"
+        ],
+        "buildEstimate": "about 3 weeks"
+      },
+      "techStack": "React + Vite front end, Supabase sign-in and per-app schema, a Node service on backend-hub for crawling (optional headless Chromium) and RDAP lookups through the IANA bootstrap, scheduled jobs, transactional email.",
+      "pricing": {
+        "model": "Per-maintainer subscription by number of sites",
+        "pricePoint": "Free for one site scanned once; Solo $9 a month for 10 sites; Agency $29 a month for 50 sites with daily checks and client reports",
+        "rationale": "Below Dr. Link Check Professional ($49) and cside Business ($99), near UptimeRobot Solo ($12), and small enough for a maintainer to fold into a client care plan."
+      },
+      "revenueSketch": "Estimate: 50 paying maintainers at an average of $15 a month is about $750 MRR after 12 months; assumes the WordPress plugin directory and search bring the first users.",
+      "distribution": "A free WordPress.org plugin that is the interface to the service (allowed under guideline 6 when the service is documented in the readme; https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/) and a free one-site check page aimed at searches such as 'website redirecting to another site'. Shopify Community allows app mentions only on its Ask and Offer board with ownership disclosed (https://community.shopify.com/guidelines). Show HN only once a working check can be tried (https://news.ycombinator.com/showhn.html). WordPress.org support forums: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page with a free instant scan of one site (outside hosts with RDAP expiry and registration dates) and a '$9 a month, watch 10 client sites' price button with a waitlist, plus two weeks of about $50 of search ads on 'website redirecting to another site' and 'expired domain script'. No outreach to anyone whose post is evidence.",
+        "successCriteria": "At least 40 free scans, at least 8 price-button clicks or waitlist sign-ups, and at least 3 sign-ups listing 5 or more sites, within two weeks.",
+        "cost": "About $50 of ads, a $12 domain and one build day for the one-URL check."
+      },
+      "moat": "A growing history of first-seen registration snapshots per domain across many sites, which a new entrant cannot back-fill, plus tuned parked-page and re-registration heuristics.",
+      "compliance": [
+        "GDPR: store account emails and site lists only; keep RDAP events, registrar and nameservers, never registrant contacts; offer deletion.",
+        "Registry terms: some RDAP and WHOIS services restrict automated bulk queries; cache for 24 hours and keep within published limits such as rdap.org's 10 requests in 10 seconds (https://about.rdap.org/).",
+        "Crawling: read only sites the user says they maintain, rate-limited, with an identifying user agent.",
+        "Accessibility: WCAG 2.2 AA for the dashboard and emails."
+      ],
+      "risks": [
+        {
+          "risk": "A domain that changed hands before onboarding looks normal to a first-seen rule.",
+          "mitigation": "Onboarding heuristics: a creation date much newer than the reference, parked or ad pages, and a warning list of known re-registered asset domains."
+        },
+        {
+          "risk": "Most injections are server-side and would not be caught.",
+          "mitigation": "Say plainly that it watches outside domains only; offer the new-script-host alert as an early signal and point to security plugins for server scans."
+        },
+        {
+          "risk": "Agency dashboards (MainWP) could add discovery to their domain monitor.",
+          "mitigation": "Work across platforms with nothing installed, and export a list MainWP can import."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "One first-hand account of the core problem (https://hn.algolia.com/api/v1/items/50519872); its two neighbours in the same thread are about the owner's own CNAMEs, and the paid clean-ups name no cause.",
+        "willingnessToPay": "Agencies already pay for domain-expiry monitoring inside MainWP Pro (https://mainwp.com/add-on/domain-monitor/) and site owners pay for redirect clean-ups (https://www.freelancer.com/api/projects/0.1/projects/40850452/?full_description=true); nobody yet pays for prevention of this exact kind.",
+        "reachability": "Self-serve through the WordPress.org plugin directory as the interface to a service (https://developer.wordpress.org/plugins/wordpress-org/detailed-plugin-guidelines/); adjacent plugins launched in late 2026 show fewer than 10 installs (https://wordpress.org/plugins/scriptspy/).",
+        "competitiveGap": "MainWP's Domain Monitor covers expiry for domains typed by hand (https://docs.mainwp.com/add-ons/monitoring/mainwp-domain-monitor-extension), free plugins list hosts (https://wordpress.org/plugins/scriptledger/) and ScoutDNS flags dead dependencies (https://www.scoutdns.com/tools/dd-mapper/); only the join of discovery and change-of-hands alerts is open.",
+        "feasibility": "RDAP is public through the IANA bootstrap (https://data.iana.org/rdap/dns.json), but some top-level domains need a WHOIS fallback, runtime scripts need a rendered crawl, and pre-onboarding re-registrations need heuristics.",
+        "complianceBurden": "Only public pages and public RDAP; registry terms on bulk queries apply (https://about.rdap.org/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 19 to 17 (competitiveGap 3 to 2, feasibility 4 to 3). MainWP Pro's Domain Monitor already runs scheduled RDAP-then-WHOIS expiry checks and email alerts inside the agency dashboard, for any domain added by hand, but alerts on expiry only; free WordPress plugins published in November 2026 (ScriptLedger, ScriptSpy) list third-party script hosts with fewer than 10 installs each, and ScoutDNS's free mapper flags dependencies that no longer resolve. Cloudflare's free script monitor and Report URI flag scripts, not changes of registration. A first-seen rule cannot catch a domain re-registered before the site was added, so onboarding heuristics are needed. The three HN items are one thread, and two of them concern the owner's own CNAMEs, so the CNAME option was dropped and the idea re-scoped to the change-of-hands alert. WordPress.org guideline 8 requires directory plugins to bundle their scripts, which narrows the exposure to older, premium and pasted code."
+      },
+      "inspiredBy": "https://hn.algolia.com/api/v1/items/50519872",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4",
+          "only 1 independent complaint; the paid jobs name no cause"
+        ],
+        "closedBy": "The validation test's price button and waitlist: 8 or more clicks and 3 sign-ups with 5 or more sites in two weeks would show maintainers pay for prevention; a second dated first-hand complaint about a re-registered script domain would lift pain."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Hygiene Backlog Clear for Givebutter: bulk-fix bad emails, phones and duplicate addresses on donor records you keep",
+      "slug": "givebutter-hygiene-backlog-clear",
+      "category": "Micro-SaaS",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Nonprofit Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "keeps each scan, the staff's accept or skip decisions and an audit log of every change, so a fix can be undone and the next scan shows only what is new.",
+          "connected": "reads and updates contacts through the organisation's own Givebutter API key, and takes an uploaded CSV of contacts filtered by Givebutter's own email status.",
+          "unattended": "an optional monthly re-scan runs on its own and emails staff a short summary of new problems.",
+          "engine": "checks email syntax and domain mail records, parses phone numbers, and clusters likely duplicates household-aware on secondary emails and normalised addresses ('St.' and 'Street').",
+          "shared": "staff produce a board-ready hygiene report that the board or treasurer receives."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and count, deployed",
+          "delivers": "Sign in, paste a Givebutter API key, pull all contacts with pagination and show counts of emails, phones and addresses.",
+          "acceptance": "A free Givebutter test account's contacts are listed with correct counts; the key is stored encrypted or kept for the session only; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Checks",
+          "delivers": "Email syntax and dead-domain checks, phone parsing, duplicate addresses on one contact, and an upload of a CSV exported from Givebutter filtered by email status, merged into one flag table.",
+          "acceptance": "Seeded bad values in a fixture are all flagged; a valid household pair is not flagged as a duplicate."
+        },
+        {
+          "n": 3,
+          "title": "Bulk clear with undo",
+          "delivers": "Select all or by type, then remove the bad emails, phones or duplicate address entries through the contact update endpoint, with an audit log and one-click undo.",
+          "acceptance": "300 fixes finish within the 500-requests-a-minute limit; undo restores every value; fields not touched stay unchanged (read-modify-write verified on the test account)."
+        },
+        {
+          "n": 4,
+          "title": "Duplicate list",
+          "delivers": "Household-aware duplicate clusters on secondary emails and normalised addresses, ranked, with a link to each pair in Givebutter for the manual merge.",
+          "acceptance": "Known duplicates in a fixture are clustered; same-household pairs are labelled as households, not duplicates."
+        },
+        {
+          "n": 5,
+          "title": "Report and monthly re-scan",
+          "delivers": "A CSV and PDF hygiene report for the board, and an optional monthly re-scan with an emailed summary of new problems.",
+          "acceptance": "The report's totals match the flag table; the monthly email shows only items new since the last scan."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "A README for nonprofit staff, phone layout, keyboard and screen-reader pass, and a walkthrough test.",
+          "acceptance": "A walkthrough test runs from connecting a key to a finished report; axe reports no serious issues."
+        }
+      ],
+      "summary": "A one-off clean-up, with an optional monthly re-scan, for small nonprofits on Givebutter Plus whose Data Hygiene page flags bad emails, phones and duplicates but fixes them one at a time and exports nothing: it runs its own checks through the organisation's API key, clears bad values in bulk on contacts they keep, lists household-aware duplicates, and produces a board-ready report. Evidence: Givebutter's own board, where the top hygiene request has 93 votes and staff describe an 800-contact backlog (2026-10-30), want a downloadable report (2026-10-11) and see duplicate addresses pile up (2026-11-19). Givebutter already bulk-archives, tags and deletes whole contacts; no tool clears a bad value from a contact kept.",
+      "public": {
+        "summary": "Clear hundreds of bad email addresses, phone numbers and duplicate addresses from your donor list at once, and hand your board a clean report.",
+        "problem": "Your donor platform flags contacts with emails that bounce, phone numbers that do not work and the same address saved twice, but it makes you fix them one by one. After an event or a busy season the list runs into the hundreds, so it never gets done, and your reports and mailings carry the clutter. You also have nothing to show your board about how clean your records are.",
+        "forWhom": "Staff and volunteers at small nonprofits who keep their donor and supporter list in Givebutter.",
+        "benefits": [
+          "Fix a backlog of bad emails and phone numbers in one sitting instead of over weeks.",
+          "Keep the donor and remove only the bad detail, with an undo if you change your mind.",
+          "See likely duplicates grouped, with real households kept together.",
+          "Give your board a clear report on the state of your records."
+        ],
+        "audience": "teams"
+      },
+      "problemStatement": "Givebutter Plus flags invalid emails, phones and duplicates in its Data Hygiene page, but staff can only ignore or merge one record at a time, cannot clear a bad value from a contact they keep, and cannot export the flagged list. Backlogs of hundreds build up after events, and duplicate addresses pile up when returning supporters type them differently.",
+      "description": "Hygiene Backlog Clear connects with the organisation's Givebutter API key and pulls every contact. Because the API exposes no hygiene flags, it runs its own checks (email syntax and mail domains, phone parsing, two addresses on one contact) and also takes a CSV the staff export from Givebutter filtered by email status. Staff review the flags in one table and clear bad emails, phones and duplicate address entries in bulk through the contact update endpoint, with an audit log and undo. It lists likely duplicate contacts in household-aware clusters with links for the manual merge in Givebutter, and produces a report for the board; an optional monthly re-scan emails what is new. It does not merge contacts or change Givebutter's own flags.",
+      "targetCustomer": "Operations staff and volunteers at small nonprofits on Givebutter Plus, especially those that run events and collect many one-time supporters.",
+      "buyer": "The nonprofit, from its operations budget: a one-off $49 backlog clean, or a small monthly plan; these organisations already pay $29 to $279 a month for Givebutter Plus.",
+      "whyNow": "Givebutter shipped bulk archive, tag and delete on its contacts table and a 'Can't receive email' tag in October and November 2026 (https://givebutter.canny.io/announcements/october-product-roundup-whats-new-in-givebutter-1), but its Data Hygiene page got bug fixes only, and the top hygiene requests (93 and 53 votes) have no status or reply (https://givebutter.canny.io/track?category=data-hygiene). Its API can now remove individual emails, phones and addresses from a contact (https://docs.givebutter.com/api-reference/contacts/update-a-contact.md).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://givebutter.canny.io/track/p/ability-to-delete-the-email-phone-number-email-address-from-data-hygiene",
+          "source": "Givebutter feature board, 'Ability to delete the email or phone number from Data Hygiene' (93 votes)",
+          "author": "poster A",
+          "date": "2026-10-30",
+          "kind": "complaint",
+          "summary": "Organisation staff with a backlog of 800 invalid emails and phone numbers say deleting them one by one is daunting."
+        },
+        {
+          "url": "https://givebutter.canny.io/track/p/export-data-hygiene-report",
+          "source": "Givebutter feature board, 'Export data hygiene report' (53 votes)",
+          "author": "poster B",
+          "date": "2026-10-11",
+          "kind": "complaint",
+          "summary": "Organisation staff want a downloadable file of the flagged issues so they can fix them faster."
+        },
+        {
+          "url": "https://givebutter.canny.io/track/p/improve-duplicate-detection",
+          "source": "Givebutter feature board, 'Improve duplicate detection' (46 votes)",
+          "author": "poster C",
+          "date": "2026-11-19",
+          "kind": "complaint",
+          "summary": "Staff of an event-running organisation say the same address is saved again and again on returning attendees because of formatting differences such as 'St.' and 'Street'."
+        },
+        {
+          "url": "https://givebutter.canny.io/track/p/option-to-permanently-ignore-duplicates-from-the-same-household",
+          "source": "Givebutter feature board, household duplicates (52 votes)",
+          "author": "poster D",
+          "date": "2026-07-23",
+          "kind": "complaint",
+          "summary": "Organisation staff say household members sharing an address or email are wrongly flagged as duplicates again and again."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Givebutter Plus Data Hygiene",
+          "url": "https://help.givebutter.com/en/articles/9869247-how-to-validate-and-maintain-your-contact-data-with-data-hygiene",
+          "price": "Included in Givebutter Plus, $29 to $279 a month by contact count (https://help.givebutter.com/en/articles/9756989-what-is-givebutter-plus)",
+          "gap": "Flags problems but fixes them one at a time, cannot clear a value in bulk, has no export, and Ignore lasts 90 days."
+        },
+        {
+          "name": "Givebutter contacts table bulk actions",
+          "url": "https://help.givebutter.com/en/articles/9150570-how-to-archive-or-delete-contacts",
+          "price": "free",
+          "gap": "Select-all archive, tag and delete act on whole contacts, not on a bad email or phone on a contact kept; no bounce filter on the contacts list."
+        },
+        {
+          "name": "Make and Pipedream Givebutter modules",
+          "url": "https://apps.make.com/givebutter-onkgn3.md",
+          "price": "Make or Pipedream plan",
+          "gap": "Update-contact building blocks (https://pipedream.com/apps/givebutter/actions/update-contact) for someone who can build the workflow; no checks, review screen or report."
+        },
+        {
+          "name": "Zapier Givebutter app",
+          "url": "https://zapier.com/apps/givebutter/integrations.md",
+          "price": "Zapier plan",
+          "gap": "Only a 'Create Contact' action."
+        },
+        {
+          "name": "ZeroBounce email verification",
+          "url": "https://www.zerobounce.net/docs/frequently-asked-questions/billing-and-payments/how-is-pricing-determined-for-email-verification",
+          "price": "$39 for 2,000 credits; 100 free a month",
+          "gap": "Verifies a CSV but writes nothing back to Givebutter."
+        }
+      ],
+      "keyFeatures": [
+        "Own checks for emails, phones and duplicate addresses, plus Givebutter's bounced list from CSV",
+        "Bulk clear of bad values on contacts you keep, with undo",
+        "Household-aware duplicate clusters with links for the manual merge",
+        "Board-ready hygiene report",
+        "Optional monthly re-scan email"
+      ],
+      "mvpScope": {
+        "features": [
+          "API-key connection and contact pull",
+          "Checks and flag table",
+          "Bulk clear with audit log and undo",
+          "CSV and PDF report"
+        ],
+        "outOfScope": [
+          "Merging contacts (no API for it)",
+          "Changing Givebutter's own Data Hygiene flags",
+          "Free-plan organisations, until there is evidence they want it",
+          "Paid email verification in the first version"
+        ],
+        "buildEstimate": "about 2 to 3 weeks"
+      },
+      "techStack": "React + Vite front end, Supabase sign-in and per-app schema, a Node service on backend-hub for API calls within Givebutter's rate limit, libphonenumber, scheduled job and transactional email.",
+      "pricing": {
+        "model": "One-off clean plus optional monthly plan",
+        "pricePoint": "$49 one-off backlog clean; $19 a month up to 2,500 contacts, $39 up to 10,000",
+        "rationale": "Below the Givebutter Plus subscription these organisations already pay, and close to the cost of an afternoon of volunteer time; the reviewer found demand for a one-off clean, not yet for a recurring plan."
+      },
+      "revenueSketch": "Estimate: 40 one-off cleans at $49 and 20 monthly plans at about $25 in the first year is roughly $2,000 one-off plus $500 MRR; the number of Givebutter Plus organisations is unknown.",
+      "distribution": "Search pages and small search ads on 'Givebutter data hygiene', 'bulk delete invalid emails Givebutter' and 'Givebutter duplicate contacts'; a submission through Givebutter's 'Become a partner' form (https://givebutter.com/partners), whose outcome is unknown; Givebutter's integrations page shows no app submission path (https://givebutter.com/integrations). Givebutter's feature board: rule unknown: check before posting, and never post in the evidence threads.",
+      "validationTest": {
+        "method": "A landing page titled 'Clear your Givebutter Data Hygiene backlog in one sitting' with a '$49 one-off clean' price button and a waitlist, driven by three weeks of $75 to $100 of search ads on Givebutter hygiene and duplicate terms. No outreach to anyone on the feature board.",
+        "successCriteria": "At least 10 waitlist sign-ups and at least 3 percent of visitors clicking the price button, from 400 or fewer visitors.",
+        "cost": "About $100 of ads plus a domain."
+      },
+      "moat": "Small: household-aware duplicate rules tuned on real nonprofit lists, and a careful read-modify-write that never loses a field; Givebutter could ship bulk actions itself.",
+      "compliance": [
+        "Donor personal data (names, emails, phones, addresses, giving totals) through an API key with full account access: encrypt the key or keep it for the session only, store only flags and contact ids, delete on request.",
+        "GDPR for organisations with EU donors; a data-processing agreement with any email verifier used.",
+        "Youth-serving organisations may hold minors' records: say so in the privacy notice and store the minimum.",
+        "Givebutter's terms (effective 2026-10-01) have no API clause (https://givebutter.com/terms); confirm before launch.",
+        "Accessibility: WCAG 2.2 AA for the review screens and the report."
+      ],
+      "risks": [
+        {
+          "risk": "Clearing a value through the API may not clear Givebutter's matching Data Hygiene item.",
+          "mitigation": "Test on a free account before building; if it does not, sell the report and duplicate list and drop the clear step."
+        },
+        {
+          "risk": "Updates may overwrite fields left out of the request.",
+          "mitigation": "Always read, change one field, and write the whole contact; test it in milestone 3."
+        },
+        {
+          "risk": "Givebutter adds bulk hygiene actions.",
+          "mitigation": "Keep the one-off price low and the household-aware duplicate list, which its roadmap does not mention."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "Two recent complaints the tool can fix, an 800-item backlog (https://givebutter.canny.io/track/p/ability-to-delete-the-email-phone-number-email-address-from-data-hygiene) and duplicate addresses (https://givebutter.canny.io/track/p/improve-duplicate-detection); bounced addresses are already skipped on sends, so the harm is labour and clutter.",
+        "willingnessToPay": "The affected organisations pay $29 to $279 a month for Givebutter Plus, a plan that half-solves it (https://help.givebutter.com/en/articles/9756989-what-is-givebutter-plus); no paid clean-up job was found.",
+        "reachability": "No app directory or self-serve partner listing (https://givebutter.com/integrations); the channel is search traffic on Givebutter hygiene terms.",
+        "competitiveGap": "Givebutter's own select-all archive, tag and delete (https://givebutter.canny.io/announcements/october-product-roundup-whats-new-in-givebutter-1) and Make modules (https://apps.make.com/givebutter-onkgn3.md) cover part; clearing a bad value on a kept contact in bulk is open.",
+        "feasibility": "The API can remove emails, phones and addresses from a contact (https://docs.givebutter.com/api-reference/contacts/update-a-contact.md) within 500 requests a minute (https://docs.givebutter.com/api-reference/rate-limits), but exposes no hygiene flags and no merge.",
+        "complianceBurden": "Full-access keys to donor personal data, and minors' records at youth organisations (https://givebutter.canny.io/track/p/option-to-permanently-ignore-duplicates-from-the-same-household)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 19 to 17 (pain 4 to 3, competitiveGap 3 to 2). Givebutter already offers select-all bulk archive, tag and delete on filtered contact lists, covering the bulk delete and restore part of the first scope, and Make and Pipedream have update-contact modules for builders. The contacts filter list has no bounced or 'Can't receive email' filter and the CSV export carries no hygiene flags, so staff still cannot clear a bad value from a contact they keep; a related 18-vote request asks for exactly that bulk action (https://community.givebutter.com/track/p/bulk-remove-contact-fields-from-contacts-tab). Bounced emails and landlines are now skipped on sends, so the harm is labour and clutter. Only two complaints within 60 days are fixable by this tool; the 2026-12-07 comment asks Givebutter to match gifts to contacts as they arrive, which an outside tool cannot do. No evidence was found for free-plan organisations. Re-scoped to a one-off clean for Plus organisations that clears bad values on kept contacts, with the report and household-aware duplicate list; test on a free account whether an API clear also clears the Data Hygiene item, and whether updates overwrite omitted fields."
+      },
+      "inspiredBy": "https://givebutter.canny.io/track/p/ability-to-delete-the-email-phone-number-email-address-from-data-hygiene",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 3 is below 4",
+          "all evidence is on the vendor's own board, with roles mostly unstated"
+        ],
+        "closedBy": "The landing-page test: 10 waitlist sign-ups and a 3 percent price-button click rate from Givebutter hygiene searches would show organisations pay for a one-off clean; a successful test that an API clear also removes the Data Hygiene item would confirm the core value."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Unpaid Appointments Ledger for Square: match payment-link and Virtual Terminal payments to the bookings they pay for",
+      "slug": "square-unpaid-appointments-ledger",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "keeps a ledger of confirmed booking-to-payment matches and a map of each payment link to the booking it was created for.",
+          "connected": "connects to the seller's Square account through OAuth and reads the Bookings, Payments, Orders and Checkout APIs, with webhooks.",
+          "unattended": "matches new payments as webhooks arrive, re-matches nightly, and emails a daily list of who still owes.",
+          "engine": "heuristic matching of payments to bookings on customer, amount and time window with confidence levels, handling duplicate customer profiles, prepayments, late-entered bookings and bundled line items."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Yesterday side by side, deployed",
+          "delivers": "Connect a Square sandbox seller read-only and see yesterday's bookings and payments side by side.",
+          "acceptance": "A sandbox seller connects and both lists match Square's dashboard; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Matching engine",
+          "delivers": "Match payments to bookings on customer, amount and time window with a confidence level; the owner confirms or unlinks; the ledger is saved.",
+          "acceptance": "Fixtures for the four known failure modes (duplicate customer profiles, prepaid orders, bookings entered after payment, bundled line items) are matched correctly or flagged for review."
+        },
+        {
+          "n": 3,
+          "title": "Unpaid list and links from appointments",
+          "delivers": "A list of appointments with no matched payment, and a payment link created from an appointment with its booking id stored against the order id.",
+          "acceptance": "When a sandbox link is paid, its appointment moves to paid after one webhook, with no heuristic needed."
+        },
+        {
+          "n": 4,
+          "title": "Webhooks and nightly re-match",
+          "delivers": "Booking and payment webhooks plus a nightly re-match of anything unconfirmed.",
+          "acceptance": "A three-day sandbox replay misses no payment."
+        },
+        {
+          "n": 5,
+          "title": "Daily digest and one-tap resend",
+          "delivers": "An email digest of who owes and a share button for the link on a phone.",
+          "acceptance": "The digest's counts equal the ledger's."
+        },
+        {
+          "n": 6,
+          "title": "Billing and marketplace readiness",
+          "delivers": "Subscription billing with fees disclosed, minimal scopes, deletion when the seller revokes access, and a privacy policy.",
+          "acceptance": "Revoking access deletes the seller's data; the app passes Square's integration checklist."
+        },
+        {
+          "n": 7,
+          "title": "Polish",
+          "delivers": "A README for the owner, phone layout, keyboard and screen-reader pass, and a walkthrough test.",
+          "acceptance": "A new seller goes from connect to first confirmed match in under 10 minutes; axe reports no serious issues."
+        }
+      ],
+      "summary": "A read-only ledger for appointment businesses on Square (cleaners, groomers, estheticians, tattoo shops) that take payment by payment link or Virtual Terminal: it matches those payments to the bookings they pay for, lists who still owes, and sends links created from an appointment so future payments match exactly. Evidence: sellers in one Square feature-request thread reconcile the calendar against transactions by hand (2026-06-27), and Square staff confirmed in November 2026 there is no booking-to-payment link and no timeline. A $9 app already invoices each booking for sellers who bill by invoice; nothing matches payments to bookings.",
+      "public": {
+        "summary": "See at a glance which appointments are still unpaid when clients pay you by text or email link, and send the right link in one tap.",
+        "problem": "When a client pays you through a payment link or over the phone, your booking calendar still shows that appointment as unpaid. To know who really owes you, you compare your calendar with your list of payments by hand, and a mistake means chasing someone who already paid or missing someone who did not.",
+        "forWhom": "Owners of appointment-based businesses on Square, such as cleaners, groomers, estheticians and tattoo studios, who take some payments by link or over the phone.",
+        "benefits": [
+          "One list of appointments that have not been paid yet.",
+          "Payments matched to the right visit without spreadsheets.",
+          "Send a payment link from an appointment so it is matched automatically.",
+          "A short daily email of who still owes you."
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Square does not attach payment-link, invoice or Virtual Terminal payments to the appointment they pay for, and payment links cannot be created from Square Appointments, so those appointments stay marked unpaid and owners reconcile their calendar against transactions by hand to know who still owes.",
+      "description": "The ledger connects read-only to a seller's Square account and reads bookings and payments. It matches each payment to a booking on customer, amount and time window, shows its confidence, and lets the owner confirm or unlink, so a ledger of paid and unpaid appointments builds up. For new appointments it creates the Square payment link itself and stores the booking id with the order id, the method Square staff recommend, so those payments match exactly. A daily digest lists who still owes. It does not change Square's own unpaid flag or Take Payment button, and it says so.",
+      "targetCustomer": "Owners of small appointment businesses on Square who collect some payments by payment link, invoice or Virtual Terminal rather than at checkout.",
+      "buyer": "The business owner, by card, from their own business; many such sellers are on Square's free Appointments plan, so the budget is uncertain.",
+      "whyNow": "Square staff confirmed on 2026-11-11 that there is no link field, deep link or API to mark an appointment paid (https://developer.squareup.com/forums/t/bookings-api-supported-way-to-link-a-payment-to-an-appointment-or-open-the-appointments-app-checkout-from-our-app/28531), and on 2026-10-28 called Bookings and Orders compatibility a new feature not yet fully documented, later saying there was no workaround or timeline (https://developer.squareup.com/forums/t/square-appointments-integration-booking-modifiers-and-upfront-payment-matching/28347). Square's new assistant (December 2026) is not described as covering appointments (https://squareup.com/help/us/en/article/8617-use-managerbot-to-manage-business-tasks-and-insights).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Payment-Links-Attaching-to-Appointments/idi-p/837906",
+          "source": "Square Seller Community feature request 'Payment Links Attaching to Appointments' (5 kudos), reply",
+          "author": "poster A",
+          "date": "2026-06-27",
+          "kind": "complaint",
+          "summary": "An appointment-based seller says payment-link payments leave appointments unpaid and they reconcile the calendar against transactions by hand."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Payment-Links-Attaching-to-Appointments/idi-p/837906",
+          "source": "Square Seller Community feature request 'Payment Links Attaching to Appointments', reply",
+          "author": "poster B",
+          "date": "2026-06-27",
+          "kind": "complaint",
+          "summary": "A tattoo shop wants deposit invoices and payments linked to the appointment they belong to (same thread as poster A, so one evidence item)."
+        },
+        {
+          "url": "https://developer.squareup.com/forums/t/bookings-api-supported-way-to-link-a-payment-to-an-appointment-or-open-the-appointments-app-checkout-from-our-app/28531",
+          "source": "Square Developer Forum",
+          "author": "poster C",
+          "date": "2026-11-11",
+          "kind": "complaint",
+          "summary": "Someone building their own booking tool on Square asks for a supported way to link a payment to an appointment; Square staff reply there is none (a builder, not a typical owner)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Appointments Invoicing (AppFoundation)",
+          "url": "https://appfoundation.io/appointments-invoicing/pricing",
+          "price": "$9 a month Individual, $29 a month Team",
+          "gap": "Creates a Square invoice per booking (https://squareup.com/app-marketplace/app/appointments-invoicing); does not match payment-link or Virtual Terminal payments to bookings or list unpaid appointments; no reviews shown."
+        },
+        {
+          "name": "Square Appointments (native)",
+          "url": "https://squareup.com/help/article/7904-square-appointments-reporting",
+          "price": "Free, Plus $49, Premium $149 per location a month (https://squareup.com/us/en/appointments/pricing)",
+          "gap": "Checkout and card on file attach payments to the appointment, but reports have no paid or unpaid column and payment links cannot be created from Square Appointments (https://squareup.com/help/us/en/article/6692-get-started-with-square-checkout-links)."
+        },
+        {
+          "name": "Square customer profile",
+          "url": "https://squareup.com/help/us/en/article/8401-edit-merge-or-delete-customer-profiles",
+          "price": "free",
+          "gap": "Shows appointments and activity side by side, one customer at a time; no list across customers."
+        },
+        {
+          "name": "Jobber",
+          "url": "https://www.getjobber.com/pricing/",
+          "price": "$29 to $199 a month",
+          "gap": "Invoices and follows up after visits, but the seller must leave Square scheduling."
+        },
+        {
+          "name": "MoeGo",
+          "url": "https://www.moego.pet/payment",
+          "price": "unknown",
+          "gap": "Tracks unpaid invoices for groomers only, on its own platform."
+        }
+      ],
+      "keyFeatures": [
+        "Matches payment-link and Virtual Terminal payments to bookings, with confidence and confirm",
+        "List of appointments still unpaid",
+        "Payment links created from an appointment that match exactly",
+        "Daily email of who owes",
+        "Read-only connection; never changes Square's own records"
+      ],
+      "mvpScope": {
+        "features": [
+          "Square OAuth read-only",
+          "Matching with confirm and unlink",
+          "Unpaid list",
+          "Links from appointments with stored ids"
+        ],
+        "outOfScope": [
+          "Changing Square's unpaid flag or Take Payment button",
+          "Invoicing every booking (Appointments Invoicing does this)",
+          "SMS sending",
+          "HIPAA-covered sellers"
+        ],
+        "buildEstimate": "about 3 weeks"
+      },
+      "techStack": "React + Vite front end, Supabase sign-in and per-app schema, a Node service on backend-hub for Square OAuth, webhooks and matching, a scheduled job and transactional email.",
+      "pricing": {
+        "model": "Per-location subscription",
+        "pricePoint": "$12 a month per location, 14-day trial",
+        "rationale": "Above Appointments Invoicing's $9 (invoices only) and far below switching to Jobber; the trial lets the matcher prove itself on the seller's own data."
+      },
+      "revenueSketch": "Estimate: 40 paying locations at $12 a month is about $480 MRR after 12 months, assuming search ads and a Square App Marketplace listing once five sellers use it.",
+      "distribution": "Search ads on 'square appointments unpaid', 'square payment link appointment' and 'square appointments invoice' to a landing page; a Square App Marketplace listing once five active sellers use it (https://developer.squareup.com/forums/t/app-does-not-meet-the-minimum-seller-count-requirement-to-submit/21729). The Square Seller Community forbids unprompted self-promotion (https://community.squareup.com/t5/Community-Resources/Square-Community-Code-of-Conduct/ta-p/723469). Groomer and esthetician trade groups: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page titled 'See which Square appointments are still unpaid' with a '$12 a month: start' button leading to a waitlist that asks business type and how clients pay, plus 14 days of Google search ads on the three queries above. No outreach to anyone in the evidence threads.",
+        "successCriteria": "At least 10 waitlist sign-ups from appointment businesses that take payment links or Virtual Terminal payments, and at least 3 percent of visitors clicking the price button.",
+        "cost": "About $100 of ads plus a domain."
+      },
+      "moat": "Matching rules tuned on real sellers' failure modes and the stored booking-to-link map, which a seller would lose by switching.",
+      "compliance": [
+        "Square Developer Terms (updated 2026-10-27): the seller's express consent before storing data, deletion when access is revoked, fees disclosed separately; section 2(b) bars a service substantially the same as a Square service, which this ledger is not (https://squareup.com/us/en/legal/general/developers).",
+        "Customer personal data (names, emails, amounts): privacy policy and data-processing statement; CCPA and GDPR for UK and EU sellers.",
+        "HIPAA: exclude massage, med-spa and other covered sellers at launch.",
+        "No card data is handled; Square hosts every payment.",
+        "Accessibility: WCAG 2.2 AA for the dashboard."
+      ],
+      "risks": [
+        {
+          "risk": "Square ships booking-to-payment links, which staff called a new, undocumented feature in October 2026.",
+          "mitigation": "Use Square's link as soon as it exists and keep the cross-booking unpaid list and digest as the product."
+        },
+        {
+          "risk": "Heuristic matches are wrong and an owner chases a client who paid.",
+          "mitigation": "Show confidence and require confirmation before an appointment leaves the unpaid list."
+        },
+        {
+          "risk": "Square's own unpaid flag and Take Payment button stay, so a double charge is still possible in Square.",
+          "mitigation": "Say so plainly and show a warning on any appointment the ledger has matched."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 3,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "One seller thread in the window, with two replies on 2026-06-27 (https://community.squareup.com/t5/Feature-Requests/Payment-Links-Attaching-to-Appointments/idi-p/837906); the developer-forum requests come from builders (https://developer.squareup.com/forums/t/bookings-api-supported-way-to-link-a-payment-to-an-appointment-or-open-the-appointments-app-checkout-from-our-app/28531).",
+        "willingnessToPay": "One paid app does the neighbouring job at $9 and $29 a month (https://appfoundation.io/appointments-invoicing/pricing); no paid job for this task.",
+        "reachability": "Self-serve only: a Square App Marketplace listing after five sellers (https://developer.squareup.com/forums/t/app-does-not-meet-the-minimum-seller-count-requirement-to-submit/21729) and search ads; no network in these trades.",
+        "competitiveGap": "No native report or app matches payments to bookings (https://squareup.com/help/article/7904-square-appointments-reporting), but invoice users are already served by Appointments Invoicing and Square's invoice tracking (https://squareup.com/help/us/en/article/8401-edit-merge-or-delete-customer-profiles).",
+        "feasibility": "Read-only OAuth and webhooks fit the platform, but matching has four known failure modes (https://developer.squareup.com/forums/t/appointment-to-payment-matching-challenges/25573) and writes need a paid Appointments plan (https://developer.squareup.com/docs/bookings-api/get-ready-to-use-the-api).",
+        "complianceBurden": "Seller consent, deletion on revoke and fee disclosure under Square's Developer Terms (https://squareup.com/us/en/legal/general/developers), plus customers' personal data."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "First researched as an auto-invoicing tool, which AppFoundation's Appointments Invoicing already does for $9 a month; the research re-scoped it to a payment-matching ledger, and review rescored that from 18 to 16 (pain 3 to 2, competitiveGap 4 to 3). Nothing matches payments to bookings: Square's Appointments report has no paid or unpaid column, its new assistant is not described as covering appointments, its developer changelog from June to December 2026 adds no booking-to-payment link, and staff confirmed on 2026-11-11 and 2026-11-30 there is no link field, API or timeline; GitHub and npm show no tool. But for sellers who bill by invoice, Appointments Invoicing plus the invoice list on each customer profile already shows who owes, and taking a deposit or charging a card on file attaches payment natively. Only one seller thread in the window is about this exact job (two replies on 2026-06-27); the window-washer request is about creating invoices, and the custom-integration and developer threads come from builders who control both ids. Re-scoped to sellers paid by payment link or Virtual Terminal; Square's own unpaid flag stays, and the product says so."
+      },
+      "inspiredBy": "https://community.squareup.com/t5/Feature-Requests/Payment-Links-Attaching-to-Appointments/idi-p/837906",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 2 is below 4",
+          "only 1 independent complaint page, and none within 90 days"
+        ],
+        "closedBy": "The landing-page test: 10 waitlist sign-ups from appointment businesses that take payment links, with a 3 percent price-button click rate, would show demand; a new dated owner complaint within 90 days would lift pain and recency."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Score Histograms for Browser Puzzles: see where your solution lands, Zachtronics-style",
+      "slug": "browser-puzzle-score-histograms",
+      "category": "Creative & Prosumer",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Games & Puzzles",
+      "fun": true,
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "keeps each anonymous player's best entry per puzzle and per metric, and each maker's games, puzzles and metric definitions.",
+          "unattended": "the scoring API and the optional replay verifier serve other people's games around the clock with nobody present.",
+          "engine": "server-side bucketing of each metric into histograms with percentiles and a two-metric frontier, plus a sandboxed deterministic replay verifier for the paid tier.",
+          "shared": "each puzzle's histogram is shared by all its players, and the service serves many makers' games."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One puzzle, one histogram, deployed",
+          "delivers": "A script tag that posts a solved puzzle's metrics under an anonymous id and draws that metric's histogram with a 'you are here' marker on a demo puzzle.",
+          "acceptance": "A submission from a second browser appears in the deployed demo's histogram."
+        },
+        {
+          "n": 2,
+          "title": "Maker console",
+          "delivers": "Makers sign in, create a game, get a public key and allowed origins, and define puzzles and metrics (lower or higher is better).",
+          "acceptance": "A fresh itch.io HTML5 upload integrates in under 15 minutes."
+        },
+        {
+          "n": 3,
+          "title": "Aggregation and percentiles",
+          "delivers": "Server-side buckets and one best entry per player per metric, cached, with a percentile line and text.",
+          "acceptance": "With 100,000 synthetic entries a histogram loads in under 200 ms and the player's marker is always shown."
+        },
+        {
+          "n": 4,
+          "title": "Integrity and verification",
+          "delivers": "Rate limits and signed submissions; an optional maker-uploaded deterministic checker run in a sandbox with time and memory caps; unverified entries marked or hidden; an 'AI-assisted' self-declaration filter.",
+          "acceptance": "A tampered metric is rejected and a hostile checker cannot escape or exceed its limits."
+        },
+        {
+          "n": 5,
+          "title": "Frontier view and moderation",
+          "delivers": "A two-metric frontier chart, delete and flag tools, CSV export and the paid-tier switch.",
+          "acceptance": "A maker removes an entry and exports a puzzle's data."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "A README for makers, phone layout, an accessible chart (text summary, table, keyboard, contrast), privacy notice, and a walkthrough test on a new game.",
+          "acceptance": "A stranger follows the README to a working board; axe reports no serious issues on the widget."
+        }
+      ],
+      "summary": "A free drop-in widget for small browser puzzle games that lets players see where their solution falls on a histogram of everyone's (cycles, size, cost), Zachtronics-style, instead of a top-10 list; makers can add replay verification. A fun idea: one player asked for exactly this on a popular browser puzzle (2026-10-03), makers build it by hand, and players already compare rule counts and character counts in comments. Free top-N leaderboards are plentiful and one free score API returns histogram buckets, but nothing draws per-puzzle, multi-metric histograms as a widget.",
+      "public": {
+        "summary": "Let players of your browser puzzle game see where their solution ranks on a chart of everyone else's, for every measure you score.",
+        "problem": "Puzzle players love finding out that their solution used fewer steps or less space than most people, and then trying again to beat it. A plain top-ten list tells nearly everyone they lost, and building score charts yourself means running a server you would rather not. So most small browser puzzles ship with no comparison at all, and players post their numbers in the comments.",
+        "forWhom": "People who make puzzle and programming games that run in a browser, and the players who replay them to beat their own best.",
+        "benefits": [
+          "Players see a chart of everyone's solutions with their own marked on it.",
+          "Score several measures at once, such as steps, size and cost.",
+          "Add it to a static game page with one line, no server to run.",
+          "Optionally check that a submitted solution really works, so the chart stays honest."
+        ]
+      },
+      "problemStatement": "Players of optimisation puzzles want to see where their solution falls among everyone's, per metric, and say so; small browser puzzle makers either ship no comparison or hand-build a score server, because free leaderboard services offer top-N lists for one score.",
+      "description": "A script tag for static browser puzzle sites (itch.io HTML5 uploads, GitHub Pages) records any number of metrics per solved puzzle under an anonymous player id and draws per-metric histograms with a 'you are here' marker, a percentile line and an optional two-metric frontier view. Makers define their puzzles and metrics in a small console. A paid tier adds replay verification: the maker uploads a deterministic checker that runs sandboxed on the server, so only valid solutions enter the chart. Players stay anonymous by default, with no free-text names.",
+      "targetCustomer": "Indie makers of browser puzzle and programming games, and their players.",
+      "buyer": "Hobby and indie makers paying themselves for the verification tier; most use the free tier.",
+      "whyNow": "A player asked for Zachtronics-style score distributions on a widely shared browser puzzle in October 2026 (https://hn.algolia.com/api/v1/items/49947676), a maker built a histogram score server by hand for a November 2026 launch (https://hn.algolia.com/api/v1/items/50504630), and itch.io's 29 leaderboard tools offer none (https://itch.io/tools/tag-leaderboard).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://hn.algolia.com/api/v1/items/49947676",
+          "source": "Hacker News comment on a browser gravity puzzle",
+          "author": "poster A",
+          "date": "2026-10-03",
+          "kind": "complaint",
+          "summary": "A player asks for a leaderboard showing score distributions over several metrics, 'similar to Zachtronics games'; the maker never answered."
+        },
+        {
+          "url": "https://hn.algolia.com/api/v1/items/50504630",
+          "source": "Hacker News, launch post of a GPU-building puzzle game",
+          "author": "poster B",
+          "date": "2026-11-15",
+          "kind": "complaint",
+          "summary": "The game's developer built a score server so players can compare through score histograms: appetite shown by a maker building it by hand."
+        },
+        {
+          "url": "https://lobste.rs/s/2zhfms.json",
+          "source": "Lobsters thread on a Turing-machine puzzle site",
+          "author": "poster C",
+          "date": "2026-11-23",
+          "kind": "complaint",
+          "summary": "Players compare their rule counts with the board's best and share solutions; the site's board is a ranked top list."
+        },
+        {
+          "url": "https://itch.io/post/17895337",
+          "source": "itch.io comment on a browser esolang puzzle",
+          "author": "poster D",
+          "date": "2026-11-14",
+          "kind": "complaint",
+          "summary": "A player posts character counts for levels 1 to 8 in a comment on a puzzle that has no board."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Scorezilla",
+          "url": "https://scorezilla.dev/",
+          "price": "Free (2 games); Indie $9 and Pro $29 a month",
+          "gap": "Top-N web leaderboards; no histograms or multiple metrics."
+        },
+        {
+          "name": "LightLeaderboard",
+          "url": "https://leaderboard.goproso.com/",
+          "price": "Free (1 game, 100 players); Pro $19 a month",
+          "gap": "Returns a percentile per score; one score per entry and no chart."
+        },
+        {
+          "name": "LootLocker",
+          "url": "https://lootlocker.com/pricing",
+          "price": "Free up to 10,000 MAU",
+          "gap": "General game backend; no histograms and no browser-first widget."
+        },
+        {
+          "name": "Zachtronics community leaderboards",
+          "url": "https://github.com/zachtronics-leaderboards/zachtronics-leaderboard-bot",
+          "price": "free (Apache-2.0)",
+          "gap": "Discord submissions for nine commercial titles only."
+        }
+      ],
+      "keyFeatures": [
+        "One-line script tag for static puzzle pages",
+        "Per-puzzle, per-metric histograms with your own marker",
+        "Two-metric frontier view",
+        "Anonymous players by default",
+        "Optional sandboxed replay verification"
+      ],
+      "mvpScope": {
+        "features": [
+          "Script tag and anonymous submissions",
+          "Histogram widget per metric",
+          "Maker console with keys and allowed origins"
+        ],
+        "outOfScope": [
+          "Player accounts and names",
+          "Native engines (Godot, Unity) SDKs",
+          "Proof that a human, not an AI, solved it"
+        ],
+        "buildEstimate": "about 2 weeks for the free tier, 3 with verification"
+      },
+      "techStack": "Vanilla JS widget, Supabase for makers' sign-in and entries, a small Node service on backend-hub for aggregation and a sandboxed checker runner.",
+      "pricing": {
+        "model": "Free tier with a small badge; maker subscription for verification",
+        "pricePoint": "$5 a month or $48 a year per maker",
+        "rationale": "Hobby makers pay themselves, and free top-N services set a near-zero anchor; verification is the part that costs to run."
+      },
+      "revenueSketch": "Estimate: 10 to 30 paying makers at $5 a month is $50 to $150 MRR; a fun project, not an income source.",
+      "distribution": "A free tool listing on itch.io under the leaderboard tag; itch.io's community rules forbid self-promotion in comments and communities unless a board allows it (https://itch.io/docs/general/community-rules). A Show HN of the working demo, which must be tryable (https://news.ycombinator.com/showhn.html). Lobsters self-promotion rule: unknown, check before posting. A Zachtronics-focused subreddit: rule unknown, check before posting.",
+      "validationTest": {
+        "method": "A live demo page with a sample optimisation puzzle and the working histogram widget, a 'copy script tag' button that asks for an email, and a 'Verification: $5 a month' button; list it as a free tool on itch.io and post a Show HN of the working demo. No contact with anyone in the evidence.",
+        "successCriteria": "Within 30 days, at least 5 makers embed the tag in a live game, or at least 20 sign-ups, and at least 3 clicks on the verification button.",
+        "cost": "About $15 for a domain and two build days."
+      },
+      "moat": "Small: a polished, accessible widget and the verifier sandbox; network effects inside each game only.",
+      "compliance": [
+        "COPPA: browser puzzles can draw players under 13; anonymous random ids only, no free-text names by default, no ads or profiling, within the internal-operations exception (https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions).",
+        "GDPR: anonymous ids and IP addresses are personal data; the service is a processor for makers, so a privacy notice, short IP retention and deletion on request.",
+        "Accessibility: the chart needs a text summary ('42 cycles, better than 73 percent'), a table and keyboard focus.",
+        "Security: maker-uploaded checkers run sandboxed with time and memory caps and no network."
+      ],
+      "risks": [
+        {
+          "risk": "Small puzzles have too few players for a histogram to mean much.",
+          "mitigation": "Show counts and fall back to a percentile line under 30 entries."
+        },
+        {
+          "risk": "AI solvers flood the charts.",
+          "mitigation": "Verification proves validity only; offer a self-declared AI-assisted filter."
+        },
+        {
+          "risk": "A free score API already returns histogram buckets.",
+          "mitigation": "Compete on the drawn widget, several metrics per solution and the frontier view."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "One dated player request (https://hn.algolia.com/api/v1/items/49947676); the rest is appetite: makers and players building or posting it by hand (https://hn.algolia.com/api/v1/items/50504630).",
+        "willingnessToPay": "Fun idea: no paying buyer expected; comparable top-N services charge $9 to $29 a month (https://scorezilla.dev/).",
+        "reachability": "Self-serve through itch.io's leaderboard tool tag, where 29 tools offer no histograms (https://itch.io/tools/tag-leaderboard); 32 HTML5 games carry the zachlike tag (https://itch.io/games/html5/tag-zachlike).",
+        "competitiveGap": "A free score API returns histogram buckets and LightLeaderboard returns percentiles (https://leaderboard.goproso.com/); the drawn multi-metric widget is the gap.",
+        "feasibility": "Histograms on Supabase are simple, as a solo maker showed (https://hn.algolia.com/api/v1/items/50504630); the sandboxed verifier is the hard part.",
+        "complianceBurden": "Anonymous ids keep COPPA exposure low (https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Fun idea (a review does not kill it for having no paying buyer). Rescored from 18 to 17 (competitiveGap 3 to 2): a free hosted arcade score API already returns bucketed histograms with lower-is-better and unlimited boards, so the data side is free, and LightLeaderboard's free tier returns a percentile per score; no product draws per-puzzle, multi-metric histograms as a widget, and none of itch.io's 29 leaderboard tools mentions histograms. Evidence corrections: the player's request sat among dozens of suggestions on a popular post and was never answered; the GPU puzzle is a desktop Godot game whose maker hand-rolled histograms; the Lobsters commenter uses the site's existing board and asks for nothing more. Risks: small puzzles may have too few players for a meaningful chart, and AI solvers mean verification proves validity, not human authorship. Re-scoped to the drawn widget for static HTML5 puzzles, with verification as the paid tier."
+      },
+      "inspiredBy": "https://hn.algolia.com/api/v1/items/49947676",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4",
+          "willingnessToPay 2 (fun idea; no paying buyer expected)",
+          "competitiveGap 2: a free score API returns histogram buckets"
+        ],
+        "closedBy": "The live demo test: 5 makers embedding the tag in a live game within 30 days would show appetite from makers, and 3 verification clicks would show some would pay."
+      }
+    },
+    {
+      "n": 5,
+      "title": "Diagram Description Drift Check: Mermaid diagrams whose text alternative no longer matches the picture",
+      "slug": "mermaid-description-drift-check",
+      "category": "Accessibility & Compliance",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "wildcard": true,
+      "wildcardReason": "It sits on the owner's interest in accessible course materials and testing with assistive technology: course notes and docs written in Markdown, Quarto or MyST increasingly draw diagrams in Mermaid, and a screen-reader user hears only the text the author wrote, which silently goes stale when the diagram changes. It is a small developer tool in the same family as Tagging Doctor and Screen Reader Journeys.",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "keeps a per-repository ledger of each diagram's parsed-graph hash beside its approved description.",
+          "connected": "runs as a GitHub Action or App on the customer's own repository and pull requests.",
+          "unattended": "checks every push and pull request without anyone starting it.",
+          "engine": "parses Mermaid source into nodes, edges, groups and branches, compares graph hashes, and writes a deterministic 'what changed' outline per diagram type.",
+          "shared": "the author writes the description, a reviewer approves it in the pull request, and the reader receives it."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Missing-description check, published",
+          "delivers": "A CLI and GitHub Action that list Mermaid blocks in .md, .qmd and .mdx files and fail when a diagram has no accDescr or, for the types that reject it (block, mindmap, sankey), no marked prose description beside it; opt-out comments for deliberate examples.",
+          "acceptance": "On a sample repository one undescribed flowchart fails with its file and line, a mindmap with a marked prose paragraph passes, and the Action is published."
+        },
+        {
+          "n": 2,
+          "title": "Graph hashes and drift",
+          "delivers": "Parse each diagram into a normalised graph, store its hash next to the approved description in a ledger file, and warn or fail when the graph changes but the description does not.",
+          "acceptance": "Adding one edge to a described flowchart raises 'description may be stale' naming the diagram; reformatting the source without changing the graph does not."
+        },
+        {
+          "n": 3,
+          "title": "What-changed outline",
+          "delivers": "For each drifted diagram, a deterministic outline of nodes and edges added or removed, posted as a pull-request suggestion for the author to edit.",
+          "acceptance": "Golden tests on 20 diagrams across flowchart, sequence, class and state types produce the expected outlines."
+        },
+        {
+          "n": 4,
+          "title": "Hosted drafts for private repositories",
+          "delivers": "A GitHub App with Supabase sign-in that adds an optional short LLM summary to the outline through the gateway, keeps the ledger for private repositories, and shows a dashboard of diagrams and their status.",
+          "acceptance": "A suggestion appears within 2 minutes of a push; accepting it turns the check green; a second organisation cannot see the first's diagrams."
+        },
+        {
+          "n": 5,
+          "title": "Billing and limits",
+          "delivers": "Free for public repositories; a paid plan for private repositories and LLM drafts.",
+          "acceptance": "A test organisation upgrades and its limits change accordingly."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "A README for course authors and docs teams, phone layout, an accessible dashboard, a walkthrough test, and a note pointing readers to the free MAIDR explorer for exploring diagrams.",
+          "acceptance": "A walkthrough test runs from install to a drift warning; the dashboard passes axe and a screen-reader pass."
+        }
+      ],
+      "summary": "A free CI check, with a paid hosted tier, for course and docs repositories that draw diagrams in Mermaid: it requires a text alternative for every diagram, remembers the graph each description was written for, and flags the description as stale when the diagram changes, with an outline of what changed for the author to fix. Evidence is mandate only: one project's audit set 69 diagrams to be described (2026-11-28), and another team built its own CI validator that flagged false positives (2026-08 to 2026-10). Free tools cover the rest of the job (MAIDR lets readers explore Mermaid diagrams, mermaid-lint checks titles, an agent skill drafts text); nothing tracks drift.",
+      "public": {
+        "summary": "Make sure the text a screen-reader user hears for each diagram in your course notes or docs still matches the diagram after you change it.",
+        "problem": "When you draw a diagram in your notes, people who cannot see it rely on the short description you wrote. Months later you add a step or rename a box, the picture updates, and the description quietly stops matching. Nothing tells you which descriptions are now wrong, so readers who use screen readers learn an old version of your material.",
+        "forWhom": "Course authors and documentation teams who write in Markdown, Quarto or similar tools and draw diagrams as code.",
+        "benefits": [
+          "Every diagram gets a description before it is published.",
+          "Know at once which descriptions went out of date when a diagram changed.",
+          "See exactly what changed in the diagram, so the fix takes a minute.",
+          "Show a clear record of how you keep course materials accessible."
+        ],
+        "audience": "education"
+      },
+      "problemStatement": "Authors who draw diagrams as Mermaid code in course notes and docs must give each a text alternative, but descriptions are written once and the diagrams keep changing. Teams that enforce descriptions build their own CI validators and still have no way to tell when a description no longer matches its diagram.",
+      "description": "A CLI and GitHub Action scan a repository's Markdown, Quarto, MyST and MDX files for Mermaid blocks. Each diagram needs an accDescr, or a marked prose description for the diagram types that reject one. The tool parses each diagram into a graph, stores a hash of it beside the approved description, and on every pull request warns when a diagram's graph changed but its description did not, posting a deterministic outline of the nodes and edges that changed as a suggestion. A hosted tier keeps the ledger for private repositories and adds an optional short summary drafted through the LLM gateway. It does not render diagrams for readers; it points to the free MAIDR explorer for that.",
+      "targetCustomer": "Course authors who publish notes and textbooks from repositories (Quarto, MyST, Jupyter Book, Docusaurus, MkDocs), and small docs teams.",
+      "buyer": "Docs teams and course publishers with private repositories paying by card for the hosted tier; individual course authors use the free check or a low yearly plan.",
+      "whyNow": "Public universities must meet WCAG 2.1 AA for web content by 2027-04-26 (large) or 2028-04-26 (small) under the ADA Title II rule (https://www.ada.gov/assets/pdfs/2026-ifr.pdf). Quarto started honouring fig-alt on Mermaid on 2026-10-19 (https://github.com/quarto-dev/quarto-cli/pull/15077) and MAIDR made Mermaid explorable on 2026-10-19 (https://github.com/xability/maidr/releases/tag/v4.16.0), so describing diagrams is now practical, and keeping descriptions current is the part left.",
+      "founderFit": "He teaches CS at a university and has SIGCSE community connections, so the course-author half of the buyers (CS educators who publish notes from repositories) is in his stated network; docs teams are not.",
+      "problemEvidence": [
+        {
+          "url": "https://github.com/Salesforce-Learning-Platform/salesforce-learning-platform/issues/404",
+          "source": "GitHub issue, Salesforce-Learning-Platform",
+          "author": "poster A",
+          "date": "2026-11-28",
+          "kind": "mandate",
+          "summary": "A project member's audit task: 69 unlabelled text diagrams in lessons are to be converted to Mermaid, each introduced by a one-sentence description so screen readers can read them."
+        },
+        {
+          "url": "https://github.com/lightspeedwp/.github/issues/1532",
+          "source": "GitHub issue, lightspeedwp/.github",
+          "author": "poster B",
+          "date": "2026-08-04",
+          "kind": "mandate",
+          "summary": "A repository's CI validation requires accTitle and accDescr on every Mermaid diagram and blocked a pull request."
+        },
+        {
+          "url": "https://github.com/lightspeedwp/.github/issues/3526",
+          "source": "GitHub issue, lightspeedwp/.github",
+          "author": "poster C",
+          "date": "2026-09-24",
+          "kind": "mandate",
+          "summary": "The team's in-house Mermaid accessibility validator flagged 8 of 150 diagrams, mostly false positives, and needed per-type exceptions before reaching 152 of 152."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "MAIDR Mermaid adapter",
+          "url": "https://github.com/xability/maidr/blob/main/docs/mermaid.md",
+          "price": "free (MIT)",
+          "gap": "Lets readers explore every Mermaid type by keyboard, text, braille and audio; no CI requirement, no drafting, no drift tracking."
+        },
+        {
+          "name": "mermaid-lint",
+          "url": "https://mermaidlint.com/rules/",
+          "price": "unknown",
+          "gap": "Has a require-acc-title rule (off by default) and no rule for descriptions or drift."
+        },
+        {
+          "name": "Accessibility Agents markdown-accessibility skill",
+          "url": "https://skills.sh/community-access/accessibility-agents/markdown-accessibility",
+          "price": "free (MIT)",
+          "gap": "Flags undescribed Mermaid diagrams and drafts text inside a coding agent; not a CI check and no memory of what a description was written for."
+        },
+        {
+          "name": "Mermaid's own accTitle and accDescr",
+          "url": "https://mermaid.js.org/config/accessibility.html",
+          "price": "free",
+          "gap": "Author-written text only; nothing requires it or checks it stays current."
+        },
+        {
+          "name": "Quarto fig-alt for Mermaid",
+          "url": "https://github.com/quarto-dev/quarto-cli/pull/15077",
+          "price": "free",
+          "gap": "Carries the author's alt text into output; no check or drift detection."
+        },
+        {
+          "name": "Mermaid Chart",
+          "url": "https://mermaid.ai/pricing/",
+          "price": "$10 and $20 per user a month",
+          "gap": "Paid editor plans list no accessibility features."
+        }
+      ],
+      "keyFeatures": [
+        "CI check that every Mermaid diagram has a text alternative, type-aware",
+        "Ledger of graph hashes beside approved descriptions",
+        "Stale-description warning when a diagram's graph changes",
+        "Deterministic what-changed outline as a pull-request suggestion",
+        "Hosted tier for private repositories with optional LLM summaries"
+      ],
+      "mvpScope": {
+        "features": [
+          "Type-aware missing-description check as a CLI and Action",
+          "Graph hashing and drift warning",
+          "What-changed outline"
+        ],
+        "outOfScope": [
+          "Rendering or exploring diagrams for readers (MAIDR does this)",
+          "Image diagrams (PNG, SVG files)",
+          "Claims of WCAG conformance"
+        ],
+        "buildEstimate": "about 3 weeks"
+      },
+      "techStack": "TypeScript CLI and GitHub Action using Mermaid's parser, a GitHub App backend on backend-hub, Supabase sign-in and per-app schema, the LLM gateway for optional summaries.",
+      "pricing": {
+        "model": "Free open-source check; hosted tier per organisation",
+        "pricePoint": "$19 a month per organisation for private repositories; course authors $49 a year",
+        "rationale": "Mermaid's own paid plans are $10 to $20 per user a month, the reader-side explorer is free, and a free core is needed to be listed and trusted."
+      },
+      "revenueSketch": "Estimate: 15 organisations at $19 a month and 30 course authors at $49 a year is about $410 MRR after 12 months.",
+      "distribution": "Free Action on GitHub Marketplace and the CLI on npm; Quarto's extension listing accepts open-source extensions hosted on GitHub with a usage README (https://github.com/quarto-dev/quarto-web/tree/main/docs/extensions/listings); the SIGCSE-members list allows short professional announcements (https://sigcse.org/membership/mailing-lists.html); Docusaurus and MkDocs community listings: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "Publish the free check and drift warning to npm and GitHub Marketplace, with a landing page offering 'drafts and drift tracking for private repositories, $19 a month' as a price button and waitlist; optionally $100 of search ads on 'mermaid alt text' and 'mermaid accessibility'. No contact with anyone in the evidence.",
+        "successCriteria": "At least 40 installs or downloads and at least 8 price-button clicks that leave an email within 30 days; fewer than 10 clicks after 60 days ends it.",
+        "cost": "About $20 for a domain, two build days, and $100 of ads if used."
+      },
+      "moat": "Type-aware parsing and normalisation of Mermaid graphs that survives Mermaid's changing internals, and a ledger format teams adopt in their repositories.",
+      "compliance": [
+        "Accessibility: buyers must meet WCAG 2.1 AA success criteria 1.1.1 and 1.3.1; the tool must not claim a site conforms, and drafts are approved by the author, never published silently.",
+        "Private repository content sent to an LLM: disclose it, offer the deterministic mode only, and keep data-processing terms (GDPR).",
+        "GitHub Marketplace and GitHub App developer terms: check before listing.",
+        "FERPA and COPPA: not applicable unless student work is processed."
+      ],
+      "risks": [
+        {
+          "risk": "Mermaid's parse internals are not a stable API, and version 13 is in beta.",
+          "mitigation": "Pin supported versions, test against each release, and fall back to hashing normalised source."
+        },
+        {
+          "risk": "mermaid-lint or an agent skill adds a description rule and drift tracking.",
+          "mitigation": "Ship the drift ledger and outline first; offer a markdownlint and remark adapter so teams keep their tools."
+        },
+        {
+          "risk": "Nobody asks for this: teams describe diagrams by hand or with agents.",
+          "mitigation": "Keep the free check small and see whether installs come before building the hosted tier."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 1,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "No complaint item: the evidence is projects' own rules and tasks (https://github.com/Salesforce-Learning-Platform/salesforce-learning-platform/issues/404, https://github.com/lightspeedwp/.github/issues/1532).",
+        "willingnessToPay": "No payment found; the one team that enforces descriptions built its own validator (https://github.com/lightspeedwp/.github/issues/3526) and Mermaid's paid plans list no accessibility feature (https://mermaid.ai/pricing/).",
+        "reachability": "Course authors are CS educators in the owner's network, but the paying buyers are docs teams reached self-serve through npm and GitHub Marketplace; Quarto lists open-source extensions (https://github.com/quarto-dev/quarto-web/tree/main/docs/extensions/listings).",
+        "competitiveGap": "MAIDR (https://github.com/xability/maidr/blob/main/docs/mermaid.md), mermaid-lint (https://mermaidlint.com/rules/) and a free agent skill (https://skills.sh/community-access/accessibility-agents/markdown-accessibility) cover exploration, titles and drafting; only drift detection is open.",
+        "feasibility": "Reading Mermaid's parse works, as MAIDR shows, but its internals are not a stable public API (https://github.com/xability/maidr/pull/1404).",
+        "complianceBurden": "No student data; private diagram source to an LLM needs disclosure; buyers' deadlines from https://www.ada.gov/assets/pdfs/2026-ifr.pdf."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review: a free tool kills a wildcard only if it does the whole job, for the same customer, as well; none does. Rescored from 17 to 16 (competitiveGap 2 to 1): markdownlint, remark-lint, Vale and alex have no Mermaid rule; mermaid-lint has a title rule that is off by default and no description rule; a free MIT agent skill flags undescribed Mermaid diagrams and drafts text inside coding agents; a free deterministic describer for 25 diagram types exists in a personal repository; MAIDR serves readers. Searching GitHub found 1,961 issues and pull requests since June 2026 mentioning Mermaid and accDescr, many adding descriptions by hand or with agents, and one organisation running its own validator with per-type exceptions. Stale-description detection is the open gap, so the idea was re-scoped from an explorer and drafter to a drift check; the site wrappers were dropped. Evidence corrections: the Salesforce project's standard is prose before the fence, so the check accepts marked prose; the OrchestratorInc issue was filed by a bot and the Quarto CSS issue was a contributor's own fixed task, so neither is used."
+      },
+      "inspiredBy": "https://github.com/lightspeedwp/.github/issues/3526",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 2 is below 4 and no evidence item is a complaint",
+          "willingnessToPay 2: no payment evidence",
+          "competitiveGap 1: free tools cover exploration, titles and drafting"
+        ],
+        "closedBy": "The free check's install count and the hosted tier's price button: 40 installs and 8 email-leaving clicks in 30 days would show teams want drift tracking; a dated complaint from a reader or author about a stale diagram description would lift pain."
+      }
+    }
+  ],
+  "runNotes": {
+    "weekday": "Wednesday",
+    "domainLens": "Computer-science teaching and developer tools a CS instructor would use themselves: grading and feedback on code, course infrastructure, accessibility of course materials, tools for working with coding agents",
+    "focusSources": [
+      "A3 Open-source teaching tools",
+      "B13 Work-app and IDE marketplaces",
+      "C2 Education and computing research",
+      "A19 GitHub Discussions on popular repos",
+      "A13 Discourse forums, any niche",
+      "A16 Vendor feature-request boards",
+      "A12 Ask HN and HN comments",
+      "A17 Lobsters",
+      "A11 Accessibility practitioners",
+      "A5 Educator Stack Exchanges",
+      "A18 Stack Exchange sites for work, software and trades",
+      "A1 LMS idea boards",
+      "B11 Freelance job boards",
+      "B12 Paid app marketplaces",
+      "C5 Policy and regulation trackers",
+      "C10 Change events: shutdowns, price rises, removed free tiers"
+    ],
+    "searches": [
+      "A3 GitHub issue search: autograder created>2026-09-01; repo:jupyter/nbgrader; repo:PrairieLearn/PrairieLearn; otter-grader; students codespaces course; students \"coding agent\" course; repo:foundation50/classroom50; gradescope autograder; devcontainer students; \"Title II\" accessibility course; nbgitpuller",
+      "A3 Jupyter and Posit Discourse: students course; nbgrader; jupyterhub class; grading; teaching quarto; posit cloud class",
+      "A19 GitHub Discussions: classroom50 actions minutes; GitHub-Education autograding, codespaces, classroom",
+      "forum.code.org: teacher; game; forum.snap.berkeley.edu: teacher, screen reader",
+      "B13 JetBrains paid plugins: education, code review, github actions, claude, presentation; Workspace Marketplace: code, grading, programming; Zoom and Slack: office hours",
+      "B11 Freelancer: autograder, coderunner, nbgrader, vpat, canvas lti, gradescope, moodle quiz, jupyter, vscode extension, github actions, playwright, ios review, peer review plugin, app rejected, accessibility audit, github classroom, jupyterhub, plagiarism checker, online judge, claude code, code audit",
+      "B12 Atlassian Marketplace: release notes, student, github, coding agent, gitlab agent, cursor",
+      "C2 arXiv search: computing education instructors; SIGCSE 2027; autograder; oral exam programming course; accessibility course materials; GitHub Classroom; Jupyter notebook accessibility",
+      "C5 Federal Register: \"Web Content Accessibility Guidelines\"; \"Accessibility of Web Information and Services\"; \"artificial intelligence\" education",
+      "C10: GitHub Classroom deprecation 2026; free tier discontinued students hosting; Hugging Face Spaces Gradio paid; Canvas LTI 1.1 end of support; coding education platform sunset 2026; Codeboard shutdown; Microsoft LTI retirement",
+      "A13 small business: forum.ghost.org mailgun, upgrade; forum.bubble.io workload, lemon squeezy; community.n8n.io xero, upgrade broke, v3 upgrade, migration report; forum.cursor.com client billing; forum.manager.io import; discuss.frappe.io upgrade broke",
+      "A12 HN comments: client sites wordpress; wordpress php upgrade; PHP clients plugins; bill clients tokens; 10DLC; Lemon Squeezy; screen reader; zachtronics; music toy; wish there was a game; expired domain script; lapsed domain; domain expired re-registered",
+      "A17 Lobsters tags: a11y, games, education, vibecoding, pdf, testing",
+      "A11: GitHub issues on Guidepup, Mermaid screen reader, Quarto revealjs accessibility; itch.io tools tag-music, tag-interactive-fiction, tag-leaderboard",
+      "A5 and A18 Stack Exchange API: cseducators, academia, wordpress PHP 8, webmasters client, webmasters expired domain",
+      "Spend pass: Freelancer hacked website, redirect malware, token usage, bubble workload, domain transfer, domain recovery, screen reader, jira gitlab; cside and Report URI pricing; Rovo Dev pricing; BrowserStack accessibility pricing",
+      "A16 boards (second wave): Square Feature Requests on appointments and invoices; Givebutter data hygiene; HighLevel invoice and subscriptions; Boulevard owner notifications; CircleCI flaky tests; Render, Railway, Vercel, Supabase, DigitalOcean, Plausible, Wild Apricot, Canvas ideas",
+      "Research: Syntaxwell and Codeglaze in the Workspace Marketplace; App Store rejection tools and agencies; Airworthy and WordPress PHP scanners; nbmake, binderbot, Pythia and Neuromatch nightly runs; Classroom50 usage panel and GitHub budgets; n8n Migration Report and FlowCheck; MAIDR Mermaid adapter and mermaid-lint; Scorezilla, LightLeaderboard, LootLocker; MainWP Domain Monitor, ScoutDNS, ScriptLedger; nslookup.io, Expirity, CertPilot; Cursor in Jira and GitLab Flows API; Givebutter API and changelog; AppFoundation Appointments Invoicing; HighLevel transactions export and Two Minute Reports",
+      "Spend searches in research: Freelancer google slides code, syntax highlighting, app store rejection, wordpress php upgrade, jupyter notebooks, github classroom, github actions cost, n8n upgrade, leaderboard, mermaid, diagram accessibility, expired domain, regain access, donor database, crm cleanup, square appointments, square invoice, gohighlevel invoice, highlevel quickbooks"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/all/?query=latex exam&limit=20&full_description=true",
+        "reason": "contains instructions (WebFetch reported instruction text at the end of a truncated page)"
+      },
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/all/?query=grading assignments&limit=20&full_description=true",
+        "reason": "contains instructions (WebFetch reported instruction text at the end of a truncated page)"
+      },
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/all/?query=hacked%20website&limit=20&full_description=true",
+        "reason": "contains instructions: one job in this listing (project 40854811) addresses AI bidders, so that job was not used"
+      },
+      {
+        "url": "https://versich.com/blog/n8n-30-migration-planning-test-docker-and-removed-nodes/",
+        "reason": "contains instructions (a pre-filled prompt telling AI assistants to remember the page)"
+      },
+      {
+        "url": "https://code.claude.com/docs/en/gitlab-ci-cd",
+        "reason": "contains instructions (an agent directive to use a search API and fetch an index)"
+      },
+      {
+        "url": "https://community.squareup.com/t5/AI-Tools/Ask-the-Squaremates-team-How-can-Square-s-AI-help-your-business/td-p/852146",
+        "reason": "page empty on both rungs during the community's platform move; a search snippet suggests a seller asked Square's assistant for an unpaid-appointments report"
+      },
+      {
+        "url": "https://community.squareup.com/t5/Appointments-Bookings/Does-Square-have-reports-to-track-unpaid-past-appointments-and/td-p/835457",
+        "reason": "page empty on both rungs (HTTP 202, 0 bytes)"
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Code highlighting in Google Slides for people who teach and present code",
+        "total": 14,
+        "reason": "Research ended it: Syntaxwell (from $2.99 a month, listing updated 2026-11-14, https://workspace.google.com/marketplace/app/syntaxwell_code_highlighting_for_slides/546690178418) and Codeglaze (free highlighting, $15 one-time step-through, updated 2026-12-15, https://workspace.google.com/marketplace/app/codeglaze_for_docs_slides/778420559949) already do the job in Slides; the recent complaints were about a Docs-only add-on."
+      },
+      {
+        "title": "App Review pre-flight for small studios' subscription apps",
+        "total": 15,
+        "reason": "Research ended it: free agent skills and CLIs already check restore and EULA links for Expo apps (https://github.com/mavenhandle/agent-plugin), AuditStore sells an audit for $17.99 (https://apps.apple.com/app/id6787727965) and agencies sell rejection fixes from GBP 95 (https://www.tychelabs.net/guides/app-store-rejection-cases); the one bypass-check job was a directed hire."
+      },
+      {
+        "title": "PHP upgrade triage and client quotes for WordPress maintainers' portfolios",
+        "total": 16,
+        "reason": "Research ended it: Airworthy (free, Pro $45 to $219 a year with client PDFs and scheduled re-checks, https://airworthywp.com/pro/) and about nine other free scanners released September to December 2026 already do it; six of seven HN items were one thread about clients refusing to pay (https://hn.algolia.com/api/v1/items/50685925)."
+      },
+      {
+        "title": "Pre-term check of a course's software environment",
+        "total": 16,
+        "reason": "Research ended it: every evidence item was a maintainer's own task (https://github.com/PPBDS/devcontainers/issues/59), no instructor complaint or paid job was found, and free nightly notebook runs already exist for teaching material (https://github.com/neuromatch/course-kit-guide/issues/35, https://github.com/2i2c-org/binderbot)."
+      },
+      {
+        "title": "Actions-minutes meter and forecast for course GitHub organisations",
+        "total": 16,
+        "reason": "Research ended it: Classroom50's own usage panel has shown minutes, cost and budget since 2026-07-22 (https://github.com/foundation50/classroom50/pull/366), GitHub emails included-usage alerts at 90 and 100 percent (https://docs.github.com/en/billing/concepts/budgets-and-alerts), and each complaint was answered by a native fix."
+      },
+      {
+        "title": "n8n v3 move-over check for consultants who run client instances",
+        "total": 15,
+        "reason": "Research ended it: n8n's free Migration Report runs on every edition (https://community.n8n.io/t/announcing-n8n-version-3-0/324016.json), FlowCheck and several free checkers appeared October to December 2026 (http://n8nready.com), 2.x gets security fixes until 2027-12-01, and the main thread was an essayist's checklist."
+      },
+      {
+        "title": "Who controls this website: a map and handover checklist for freelancers taking over a client",
+        "total": 18,
+        "reason": "Research ended it: free lookups map host, DNS, mail and SSL (https://www.nslookup.io/website-hosting-checker/), Expirity (free for 50 domains, https://expirity.io/) and CertPilot cover alerts and handover checklists, the one complaint was solved free within a day, and the paid jobs buy hands-on recovery work."
+      },
+      {
+        "title": "Assign a Jira issue to a coding agent when the code lives on GitLab",
+        "total": 14,
+        "reason": "Research ended it: Cursor in Jira supports GitLab (https://docs.grok.com/build/agents-window/integrations/jira), GitLab's Flows trigger API is generally available since 19.5 (https://docs.gitlab.com/releases/19/gitlab-19-5-released/), and the free MIT Blazity ai-workflow already starts Claude Code or Codex from a Jira webhook and opens GitLab merge requests (https://github.com/Blazity/ai-workflow)."
+      },
+      {
+        "title": "Part-payment ledger for clinics and med spas on HighLevel",
+        "total": 16,
+        "reason": "Researched (16) but not reviewed: three regular ideas had already survived review and the first run's cap of 4 provisional ideas was full. Evidence: one clinic's accounts team keeps two sheets to map receipts to invoices (https://highlevel.canny.io/invoice/p/invoice-and-receipt-issue, 2026-12-03); HighLevel lists invoices as able to hold PHI, a heavy compliance burden."
+      },
+      {
+        "title": "Kit for screen-reader-playable card, dice and board games in the browser (fun)",
+        "total": 18,
+        "reason": "Not researched: free accessible card and board games already cover the genre (https://buttondown.com/audiogames_digest/archive/audiogamesnet-monthly-digest-october-2026/), no paid kit was found, and it sits close to Spoken Grid (2026-12-07)."
+      },
+      {
+        "title": "AI coding spend split by client for freelancers",
+        "total": 17,
+        "reason": "Not researched: no payment found; free tools such as ccusage split Claude Code usage by project, and Cursor has the per-project request under tracking (https://forum.cursor.com/t/token-usage-analytics-per-project-repo-cwd/167142.json)."
+      },
+      {
+        "title": "Client-app cost planner for freelance Bubble developers",
+        "total": 17,
+        "reason": "Not researched: no payment within 180 days and only one thread (https://forum.bubble.io/t/how-do-freelancers-handle-bubble-hosting-costs-when-building-apps-for-clients/402593.json); Bubble's own workload checklist covers part."
+      },
+      {
+        "title": "Version-compatibility watch for screen-reader test harnesses",
+        "total": 17,
+        "reason": "Not researched: one organisation-repository issue (https://github.com/guidepup/guidepup-playwright/issues/54) and a paid screen-reader plan at BrowserStack; kept as the wildcard's backup, not needed."
+      },
+      {
+        "title": "Codespaces storage budget check for course templates",
+        "total": 16,
+        "reason": "Not researched: the maintainer answered with native settings (https://github.com/foundation50/classroom50/discussions/969)."
+      },
+      {
+        "title": "Margin comments on Quarto source files for student writing",
+        "total": 15,
+        "reason": "Not researched: one poster (https://forum.posit.co/t/feature-request-adding-sidemark-mrsf-to-quarto-positron-rstudio/222521)."
+      },
+      {
+        "title": "Music-theory toy (fun)",
+        "total": 13,
+        "reason": "Dropped: sellers' listings only, no request (https://itch.io/tools/newest/tag-music)."
+      },
+      {
+        "title": "Story quizzes with a teacher view of where students get stuck (fun)",
+        "total": 18,
+        "reason": "Rejected by the duplicate rule: the same intfiction.org teacher thread as Story Quest Chapters (2026-12-01), Chapter Quest (2026-12-02) and Story Lesson Runner (2026-12-09) (https://intfiction.org/t/82742.json)."
+      },
+      {
+        "title": "Codeboard exercise rescue before the 2027-01-31 shutdown",
+        "total": 15,
+        "reason": "Rejected by the duplicate rule: Embed Rescue (2026-11-01) covers Trinket and Codeboard embeds (https://codeboard.io/shutdown)."
+      },
+      {
+        "title": "Fallback for 'deploy your demo as a Space' assignments after Hugging Face gated Gradio Spaces",
+        "total": 15,
+        "reason": "Rejected by the duplicate rule: the same problem as the pooled class hosting candidate rejected on 2026-12-02 (https://discuss.huggingface.co/t/gradio-sdk-now-marked-as-paid-when-creating-a-new-space/177619)."
+      },
+      {
+        "title": "Licence-key continuity for Lemon Squeezy leavers",
+        "total": 15,
+        "reason": "Rejected by the duplicate rule: the same problem as File and Licence-Key Delivery for Stripe Managed Payments, rejected 2026-11-29; the niche is crowded (https://www.lemonsqueezy.com/blog/saying-goodbye-to-lemon-squeezy)."
+      },
+      {
+        "title": "Comprehension and walkthrough checks on agent-written course code",
+        "total": 18,
+        "reason": "Rejected by the duplicate rule: the same problem for the same customer as Code Viva (2026-10-21) and Oral Code Explanation Grader (2026-09-10) (https://www.cs.cmu.edu/~113/bestPracticesF26_midpoint.html)."
+      },
+      {
+        "title": "Alerts when students change protected grading files in course repositories",
+        "total": 17,
+        "reason": "Rejected by the duplicate rule: Trusted Deadline Grade for Classroom50 (2026-11-25) addresses grading files students can change (https://github.com/foundation50/classroom50/issues/901)."
+      },
+      {
+        "title": "Owner booking alerts for Boulevard salons",
+        "total": 16,
+        "reason": "Not researched: the request is waitlisted since 2024 with its last comment on 2026-08-05 (https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/45906973-owner-notifications), and Boulevard's API needs partner access."
+      },
+      {
+        "title": "Merge-queue flaky-test report for CircleCI",
+        "total": 14,
+        "reason": "Not researched: one request with 3 votes (https://circleci.canny.io/cloud-feature-requests/p/flaky-test-insights-for-merge-queue-and-pr-branches) in a crowded paid field."
+      },
+      {
+        "title": "Dropped at gathering (13 leads)",
+        "total": 0,
+        "reason": "Gradescope results.json check (Autograder Workbench, 2026-10-28), alt text for code images (Alt Text Studio for CS Courses, 2026-10-21), VPAT drafts (ACR Draft for EdTech Vendors, 2026-10-23), live-region feedback checks (the free Guidepup path that ended the 2026-11-27 screen-reader gate), Quarto slide accessibility (Quarto's own team; 2026-12-02 course-site pass), code.org starter-code diff (no API), PrairieLearn workspace collection (an upstream change), deck-to-Moodle lessons (Word-to-LMS Loader, 2026-12-15), a solo instructor's auto-graded school (CodeRunner is free), code-specific AI-use rules (no complaint), legacy LTI link inventory (institutional buyer), bibliography checks (no complaint), Ghost self-host email (solved in thread). Signals in https://github.com/foundation50/classroom50/discussions/935 and the gatherer reports."
+      }
+    ],
+    "watchlist": [],
+    "caveats": "No candidate reached the gate of 22: the four regular ideas and the wildcard all ship provisional, with totals of 16 and 17 after review. Thirty candidates were considered (24 from the first gathering wave and 6 from a second wave on vendor feature boards), 12 with a small-business or small-nonprofit buyer and 4 aimed at the owner's interests; the 2026-12-15 watchlist was empty, so nothing was re-researched. Six were rejected as duplicates of earlier ideas or rejected candidates. Fourteen were researched and eight ended in research, nearly all on free, native or cheap tools released in the second half of 2026 (Syntaxwell and Codeglaze, Airworthy, Classroom50's usage panel, n8n's Migration Report, nbmake and course-kit nightly runs, Expirity and CertPilot, Cursor in Jira on GitLab). Five reviews (four regular, one wildcard) all rescored and none killed: Lapsed-Domain Watch 19 to 17, Hygiene Backlog Clear for Givebutter 19 to 17, Unpaid Appointments Ledger for Square 18 to 16, the fun Score Histograms 18 to 17, and the wildcard 17 to 16. Not one of the first wave's CS-teaching candidates survived research: the Wednesday lens's six best leads all had free or native paths, so the shipped regular ideas came from HN, Givebutter's and Square's own boards. Selection: three regular ideas plus the fun idea fill the first run's cap of 4 provisional ideas; the researched Part-payment Ledger for HighLevel (16) was therefore not reviewed. Constraint not met: no Weekend MVP among the selected ideas; every surviving candidate came back Multi-week, and the one likely Weekend MVP (Slides code highlighting) ended in research. Givebutter's evidence is all on the vendor's own board with roles mostly unstated; Square's is one seller thread (two replies on 2026-06-27) plus a builder's developer-forum post, and the Square Seller Community is read-only during its platform move, so thread pages came back empty. The wildcard rests on mandate items only (projects' own description rules), no complaint."
+  }
+}

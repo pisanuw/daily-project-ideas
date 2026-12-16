@@ -782,3 +782,8 @@
 | 2026-12-15 | OG Tutor Planner: per-student mastery tracking and next-lesson builder for Orton-Gillingham tutors | EdTech: K-12 | Multi-week | 16 | provisional |  |
 | 2026-12-15 | Scout Drill: automatic per-robot grading of practice scouting on real match video, against a mentor's count | EdTech: K-12 | Multi-week | 14 | provisional |  |
 | 2026-12-15 | Math Speech Diff: which formulas MathJax will speak differently after an upgrade | Accessibility & Compliance | Multi-week | 18 | provisional, wildcard |  |
+| 2026-12-16 | Lapsed-Domain Watch: alerts when a script host on a client's site expires or changes hands | Developer Tool | Multi-week | 17 | provisional |  |
+| 2026-12-16 | Hygiene Backlog Clear for Givebutter: bulk-fix bad emails, phones and duplicate addresses on donor records you keep | Micro-SaaS | Multi-week | 17 | provisional |  |
+| 2026-12-16 | Unpaid Appointments Ledger for Square: match payment-link and Virtual Terminal payments to the bookings they pay for | Small Business Ops | Multi-week | 16 | provisional |  |
+| 2026-12-16 | Score Histograms for Browser Puzzles: see where your solution lands, Zachtronics-style | Creative & Prosumer | Multi-week | 17 | provisional |  |
+| 2026-12-16 | Diagram Description Drift Check: Mermaid diagrams whose text alternative no longer matches the picture | Accessibility & Compliance | Multi-week | 16 | provisional, wildcard |  |

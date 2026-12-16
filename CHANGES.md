@@ -854,3 +854,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-14 [code] sitemap.xml also lists each listed app's own live root address (https://<app>.hintwise.org/, https only, deduplicated; 73 of 75 apps, the two on other domains left out; no lastmod), so Search Console finds a referring sitemap for them; scripts/smoke_pages.js checks every app's address is there, no other off-site one, and that the sitemap is well-formed
 
 2026-12-15 [doc] Created ideas/2026-12-15.json (schemaVersion 3, 5 ideas): Watch-Proof (18, prov.), Transcripts (18, prov.), OG Planner (16, prov.), Scout Drill (14, fun), Speech Diff (18, wildcard)
+
+2026-12-16 [doc] Created ideas/2026-12-16.json (schemaVersion 3, 5 ideas): Lapsed-Domain (17, prov.), Givebutter (17, prov.), Square (16, prov.), Histograms (17, fun), Drift Check (16, wildcard)
