@@ -2360,7 +2360,6 @@ These sources are not on the avoid list, because at least one of their paths wor
 | ktslaw.com | 1/1 | ok 1 | 2026-12-01 |
 | kulqiz.pages.dev | 1/1 | ok 1 | 2026-11-18 |
 | kuriko.dev | 1/1 | ok 1 | 2026-12-17 |
-| kylenessen.github.io | 1/1 | ok 1 | 2026-12-17 |
 | labarchives.com | 1/1 | ok 1 | 2026-11-25 |
 | labor.delaware.gov | 1/1 | ok 1 | 2026-12-17 |
 | labquiz.readthedocs.io | 1/1 | ok 1 | 2026-11-25 |
@@ -2516,7 +2515,6 @@ These sources are not on the avoid list, because at least one of their paths wor
 | nodehero.io | 0/1 | timeout 1 | never |
 | nonprofit-compliance-tracker.pages.dev | 0/1 | allowlist 1 | never |
 | nonprofitlawblog.com | 1/1 | ok 1 | 2026-11-07 |
-| nornagon.github.io | 1/1 | ok 1 | 2026-12-17 |
 | notaryassist.com | 1/1 | ok 1 | 2026-12-17 |
 | notbyai.fyi | 1/1 | ok 1 | 2026-11-10 |
 | notudocs.com | 1/1 | ok 1 | 2026-11-28 |
