@@ -860,3 +860,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-17 [doc] Studio: AI for Professors (own repository, pisan-labs/ai-for-professors) added to studio.json apps with its image and thumbnail, at its launch (owner: "17dec06:46 yes all")
 
 2026-12-17 [doc] Created ideas/2026-12-17.json (schemaVersion 3, 5 ideas): HL Repeats (21, prov.), VAT Watch (18, prov.), FAMLI File (16, prov.), Tool Reg. (15, prov.), Look-Here (18, prov., wildcard)
+
+2026-12-17 [doc] Studio: Lewis Structure Alt Text (claude-built-apps, live since November) added to studio.json apps with its image and thumbnail, so hintwise.org counts the same 77 apps as the claude-built-apps README (owner: standardize the numbers)
