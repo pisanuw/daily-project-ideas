@@ -254,6 +254,38 @@ function find(document, pred) { let hit = null; document.body.walk((n) => { if (
 const expected = (fn) => built.ideas.filter((i) => !i.placeholder && fn(i)).length;
 const page1 = (n) => Math.min(24, n);
 
+// Which apps a search should find, worked out here from apps-data.js with a
+// matcher of our own that reads the fields the Apps page's search is written
+// to read (web/app.js, appsCatalog().hay, since review R3-2):
+//   a.title + ' ' + a.blurb + ' ' + (a.forWhom || '') + ' ' + a.topic + ' ' +
+//   labelOf('kind', a.kind) + ' ' + (a.for || []).map(labelOf('for', f)).join(' ')
+// and keeps an app when every word of the query is in it, case aside
+// (matches()). The counts follow the catalog as apps join it.
+const appLabel = (list, key) => ((apps[list] || []).find((x) => x.key === key) || {}).label || key;
+const appsFound = (q) => {
+  const ws = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return apps.apps.filter((a) => {
+    const hay = [a.title, a.blurb, a.forWhom || '', a.topic, appLabel('kinds', a.kind),
+      ...(a.for || []).map((f) => appLabel('for', f))].join(' ').toLowerCase();
+    return ws.every((w) => hay.includes(w));
+  }).map((a) => a.slug).sort();
+};
+// The apps the page shows: the slugs its cards link to (/apps/<slug>/).
+const appsShown = (c) => {
+  const slugs = new Set();
+  c.doc.body.walk((n) => {
+    const m = n.tagName === 'A' && /^\/apps\/([^/]+)\/$/.exec(n.getAttribute('href') || '');
+    if (m) slugs.add(m[1]);
+  });
+  return [...slugs].sort();
+};
+// A search shows exactly the apps the matcher finds, and at least one.
+const searchFinds = (c, q) => {
+  const want = appsFound(q);
+  return want.length > 0 && c.total === want.length && c.appCard === want.length &&
+    JSON.stringify(appsShown(c)) === JSON.stringify(want);
+};
+
 // ---- Expectations --------------------------------------------------------
 
 const EXPECT = {
@@ -337,13 +369,15 @@ const SCENARIOS = [
       c.pill === 2 && c.tab === '/browse.html?topic=accessibility',
     why: 'expected the accessibility checkers, and the tab to carry the topic but not the kind' },
   // The search reads each app's "who it is for" sentence too, as on main
-  // before the redesign (review R3-2): the same counts as main 0751611.
+  // before the redesign (review R3-2). The expected apps come from
+  // appsFound() above, not fixed counts: at c9b9d37 they were 5, 4 and 1,
+  // as on main 0751611.
   { name: 'apps ?q=shop', page: 'apps', query: '?q=shop',
-    check: (c) => c.total === 5 && c.appCard === 5, why: 'expected the 5 apps main found' },
+    check: (c) => searchFinds(c, 'shop'), get why() { return `expected exactly the apps whose text has "shop": ${appsFound('shop').join(', ')}`; } },
   { name: 'apps ?q=students', page: 'apps', query: '?q=students',
-    check: (c) => c.total === 4 && c.appCard === 4, why: 'expected the 4 apps main found' },
+    check: (c) => searchFinds(c, 'students'), get why() { return `expected exactly the apps whose text has "students": ${appsFound('students').join(', ')}`; } },
   { name: 'apps ?q=teachers', page: 'apps', query: '?q=teachers',
-    check: (c) => c.total === 1 && c.appCard === 1, why: 'expected the 1 app main found' },
+    check: (c) => searchFinds(c, 'teachers'), get why() { return `expected exactly the apps whose text has "teachers": ${appsFound('teachers').join(', ')}`; } },
   { name: 'apps ?q=chess', page: 'apps', query: '?q=chess',
     check: (c) => c.total > 0 && c.total < apps.apps.length && c.tab === '/browse.html?q=chess', why: 'expected a few chess apps' },
   { name: 'apps ?for=researchers (from ideas)', page: 'apps', query: '?for=researchers',
