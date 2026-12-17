@@ -1,0 +1,1778 @@
+{
+  "date": "2026-12-17",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Standing Appointments for HighLevel Services: client-booked weekly, fortnightly and custom series for groomers, spas and studios",
+      "slug": "standing-appointments-highlevel-services",
+      "category": "Micro-SaaS",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Stores each series, its occurrences, skipped dates and closed-date lists per sub-account.",
+          "connected": "A HighLevel Marketplace OAuth app that creates, moves and deletes Services v2 bookings through the Service Booking API, one call per occurrence (whether appointment webhooks fire for service bookings is undocumented and must be tested).",
+          "unattended": "A nightly job tops up open-ended series on a rolling horizon and reconciles changes staff made inside HighLevel by polling the sub-account's service bookings, with nobody signed in.",
+          "engine": "A recurrence engine (every N weeks, chosen weekdays, monthly on the nth weekday) with holiday skips and per-series slot-conflict rules.",
+          "shared": "The agency, the sub-account's staff and the booking client all act on the same series."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "backend",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Deployable slice: one weekly series on a service calendar",
+          "delivers": "OAuth install on a test sub-account, a staff page that books a weekly series for one contact and service by creating service bookings through the API after checking free slots, the series saved in the database, and a cancel-the-rest button.",
+          "acceptance": "On a test sub-account, staff create a 6-week weekly series for one contact; six service bookings appear in HighLevel's calendar at the right times; cancel-the-rest from week 3 removes weeks 3 to 6 and leaves weeks 1 and 2. Record whether API-created bookings fire the sub-account's native service workflows and notifications."
+        },
+        {
+          "n": 2,
+          "title": "Recurrence engine and rolling horizon",
+          "delivers": "Patterns: every N weeks, several weekdays (Monday and Thursday), monthly on the nth weekday; end after N, on a date, or never; a nightly job that keeps open-ended series filled 12 weeks ahead; conflict rule per series (skip, next free slot the same day, or flag for staff).",
+          "acceptance": "A fortnightly, a Monday-and-Thursday and a first-Tuesday-monthly series each produce the expected dates for 12 months in tests across a daylight-saving change; an open-ended series gains its next occurrence after the nightly run; a blocked slot is handled by the chosen rule and listed for staff."
+        },
+        {
+          "n": 3,
+          "title": "This one, this and following, all",
+          "delivers": "Edit time, staff or service for one occurrence, this and following, or the whole series; a nightly reconcile that reads the sub-account's service bookings so a change or cancellation made natively in HighLevel is reflected in the series instead of being overwritten (appointment webhooks used only if a test shows they fire for Services v2 bookings).",
+          "acceptance": "Moving week 4 alone leaves weeks 5 onward unchanged; moving 'this and following' from week 4 shifts weeks 4 onward only; cancelling one occurrence inside HighLevel marks it skipped in the app and the nightly job does not recreate it."
+        },
+        {
+          "n": 4,
+          "title": "Client booking page",
+          "delivers": "A public page per sub-account where a client picks a service, staff member, first slot and repeat pattern (from the patterns the business allows), sees every date with any conflicts before confirming, and gets one summary.",
+          "acceptance": "A test client books a fortnightly series from the public page on a phone; all bookings appear in HighLevel under that contact; dates with no free slot are shown before confirmation; the page passes an automated WCAG 2.2 AA check with no serious issues."
+        },
+        {
+          "n": 5,
+          "title": "Holidays and reminders for every visit",
+          "delivers": "A closed-dates list per sub-account (skip or move to the next open day); a check that HighLevel's native Services v2 booking trigger fires for each API-created occurrence, and an app workflow trigger per occurrence only if it does not.",
+          "acceptance": "Adding 25 December to the closed list removes or moves the affected occurrences in every series; a test workflow sends one reminder for each of six occurrences in a series."
+        },
+        {
+          "n": 6,
+          "title": "Agency install, billing and listing polish",
+          "delivers": "Agency-level install across sub-accounts, settings page, Marketplace subscription pricing with a free trial, help pages, uninstall data deletion, listing screenshots and the demo video the review needs.",
+          "acceptance": "An agency installs once and enables the app for two sub-accounts; uninstall deletes that sub-account's stored data within 24 hours; the listing passes HighLevel's preflight checks and is submitted for review."
+        }
+      ],
+      "summary": "A HighLevel Marketplace app that lets clients book, and staff manage, standing appointments on HighLevel's Services v2 booking calendars, which have no repeat option: weekly, fortnightly, chosen weekdays or monthly, open-ended series, this-one-or-following edits, cancel the rest and holiday skips, for appointment businesses such as groomers, spas, massage and personal-training studios.",
+      "public": {
+        "summary": "Let your regular clients book a standing appointment once, every week, every two weeks or on the days they choose, right from your HighLevel services booking page.",
+        "problem": "Your regulars want the same slot every week or every other week, but your HighLevel services booking page can only book one visit at a time. So you rebook each visit by hand or move clients to a calendar that loses your service menu, add-ons and deposits. When a client skips a week or stops coming, you fix each visit one by one.",
+        "forWhom": "Pet groomers, spas, massage therapists, salons and personal-training studios that take bookings through HighLevel's services booking, and the agencies that set HighLevel up for them.",
+        "benefits": [
+          "Clients book a whole standing series in one go from your booking page.",
+          "Change one visit, or this and every later visit, without touching the rest.",
+          "Cancel the rest of a series in one step when a client stops.",
+          "Holidays and closed days are skipped or moved for every series at once.",
+          "See every date before confirming, with any clashes shown up front."
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "HighLevel's service calendars and the Services v2 booking system built on them cannot book a repeating series: HighLevel's help article, modified 2026-10-14, says service and class booking calendars do not support custom recurring appointments. Appointment businesses whose revenue is regulars (groomers, spas, massage, personal training, salons) rebook each visit by hand or move clients to standard calendars that cap a series at 24, need one calendar per frequency and lose the Services menu, add-ons and deposits; an agency owner reports the request from sub-accounts weekly.",
+      "description": "An app installed from the HighLevel Marketplace. Staff open it inside the sub-account to create a series for a contact (service, staff, first slot, pattern, end rule); a public booking page lets clients do the same. The app creates each occurrence as a normal Services v2 booking through HighLevel's Service Booking API, one call per occurrence, keeps open-ended series filled on a rolling horizon, and applies the business's conflict rule (skip, next free slot, or flag). Edits work on one occurrence, this and following, or all; cancel-the-rest is one click; a closed-dates list skips or moves holidays for every series. A nightly reconcile reads the sub-account's service bookings so edits made inside HighLevel are respected. Payments stay in HighLevel. Home-service crews (cleaning, pool, window) are out of scope: FieldTask already sells recurring visits for them inside HighLevel.",
+      "targetCustomer": "Appointment businesses with 1 to 20 staff that book clients through HighLevel's Services v2 (pet grooming, spas, massage, salons, personal-training studios), and the HighLevel agencies that run their sub-accounts.",
+      "buyer": "The agency owner, who installs it across sub-accounts and rebills it with a markup, or the business owner on a sub-account who installs it directly.",
+      "whyNow": "Services v2 went live for every HighLevel account on 2025-08-28 and agencies are moving appointment clients onto it; the Service Booking public API went live on 2026-01-19, which makes the app buildable; HighLevel's help article (modified 2026-10-14) still shows no repeat option for service calendars; complaints continue through 2026-12-17; and HighLevel currently takes no commission on Marketplace app revenue. HighLevel's own Field Services module (live 2026-12-01) lists recurring jobs as next, for field-service crews only.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://ideas.gohighlevel.com/scheduling-calendar/p/service-calendar-needs-recurring-setting",
+          "source": "ideas.gohighlevel.com",
+          "author": "poster B",
+          "date": "2026-10-07",
+          "kind": "complaint",
+          "summary": "Agency owner: repeats on service calendars are a request 'I get at least once a week from our subaccount owners'; the services v2 calendars lack recurring appointments (post opened 2024-03-16 by a pool company owner, poster A; 104 votes, 17 comments)."
+        },
+        {
+          "url": "https://ideas.gohighlevel.com/scheduling-calendar/p/service-calendar-needs-recurring-setting",
+          "source": "ideas.gohighlevel.com",
+          "author": "poster C",
+          "date": "2026-09-22",
+          "kind": "complaint",
+          "summary": "HighLevel user setting up service businesses: calls the missing recurring option on service calendars 'insane' for groomers and spas and says it must be set per contact, not per calendar."
+        },
+        {
+          "url": "https://highlevel.canny.io/scheduling-calendar/p/recurring-appointments-indefinite-recurring-appointments-no-limit-on-future-recu",
+          "source": "highlevel.canny.io (the same Canny board as ideas.gohighlevel.com)",
+          "author": "poster D",
+          "date": "2026-09-22",
+          "kind": "complaint",
+          "summary": "Provider setting up a client's recurring appointment on a standard calendar: clients 'give me such grief'; limited to 24 occurrences and one calendar per frequency; wants count, frequency and reliable reminders (the post, 620 votes, was opened by HighLevel staff and has shown 'in progress' since 2024-11-11)."
+        },
+        {
+          "url": "https://ideas.gohighlevel.com/scheduling-calendar/p/services-v2-reoccurring-appointments",
+          "source": "ideas.gohighlevel.com",
+          "author": "poster E",
+          "date": "2026-12-17",
+          "kind": "complaint",
+          "summary": "HighLevel user (role not stated): repeats are needed in the services package, and changing one booked appointment must ask 'change all appointments or just this one'. The post itself dates from 2021 with 20 votes; only this comment is recent."
+        },
+        {
+          "url": "https://ideas.gohighlevel.com/scheduling-calendar/p/recurring-service-bookings-v2",
+          "source": "ideas.gohighlevel.com",
+          "author": "poster F",
+          "date": "2026-12-16",
+          "kind": "complaint",
+          "summary": "HighLevel user asks why recurring service bookings are still not available (comment created 2026-12-16 per the page data); the post, opened 2026-01-29, has 50 votes and a 2026-10-07 comment noting the request appears in about five threads."
+        },
+        {
+          "url": "https://highlevel.canny.io/scheduling-calendar/p/recurring-appointments-indefinite-recurring-appointments-no-limit-on-future-recu",
+          "source": "highlevel.canny.io (the same Canny board as ideas.gohighlevel.com)",
+          "author": "poster G",
+          "date": "2026-08-09",
+          "kind": "complaint",
+          "summary": "User needs to cancel the rest of a 12-week series at once instead of one by one, and wants recurring payments with recurring service calendar bookings."
+        },
+        {
+          "url": "https://ideas.gohighlevel.com/scheduling-calendar/p/service-calendar-needs-recurring-setting",
+          "source": "ideas.gohighlevel.com",
+          "author": "poster H",
+          "date": "2026-04-10",
+          "kind": "complaint",
+          "summary": "Window-cleaning company owner runs separate software for routing and calendar because service calendars cannot repeat (a home-service need that FieldTask now covers inside HighLevel)."
+        },
+        {
+          "url": "https://ideas.gohighlevel.com/scheduling-calendar/p/service-calendar-needs-recurring-setting",
+          "source": "ideas.gohighlevel.com",
+          "author": "poster I",
+          "date": "2026-01-13",
+          "kind": "complaint",
+          "summary": "Cleaning business owner wants weekly and fortnightly options under the new service tab; today combines a form, products and a calendar to fake it."
+        },
+        {
+          "url": "https://feedback.zenmaid.com/board/p/daily-recurring-appointments",
+          "source": "feedback.zenmaid.com",
+          "author": "poster J",
+          "date": "2026-10-20",
+          "kind": "complaint",
+          "summary": "Supporting, other platform: a residential and commercial cleaning owner on ZenMaid needs Monday-to-Friday repeats with single-day edit or skip (post 109 votes; further cleaning-owner comments 2026-07-22 and 2026-11-19)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "HighLevel native calendar-level recurrence (standard and round-robin calendars)",
+          "url": "https://help.gohighlevel.com/support/solutions/articles/155000003450-recurring-appointments",
+          "price": "included in HighLevel (free native path)",
+          "gap": "Not available on service calendars; 'Maximum number of recurrences allowed is 24'; one frequency per calendar, so businesses build separate calendars for weekly and fortnightly and lose the Services menu, add-ons, staff pricing and deposits."
+        },
+        {
+          "name": "HighLevel custom recurring appointments (in-app modal and mobile app)",
+          "url": "https://ideas.gohighlevel.com/changelog/recurring-appointment-enhancements-in-app-appointment-modal-only",
+          "price": "included in HighLevel (free native path)",
+          "gap": "Staff-only; 'not supported for service and class booking calendars'; no availability check; workflows fire only for the first occurrence; clients cannot self-book a custom series."
+        },
+        {
+          "name": "HighLevel Services v2 'Duplicate Appointment' button",
+          "url": "https://ideas.gohighlevel.com/changelog?search=services",
+          "price": "included in HighLevel (free native path)",
+          "gap": "Copies one booking at a time by hand; no series, no this-and-following edits, no cancel-the-rest."
+        },
+        {
+          "name": "FieldTask (HighLevel Marketplace field-service app)",
+          "url": "https://fieldtask.io/industries/window-cleaning-software",
+          "price": "tiered by users, shown in the Marketplace; 10-day free trial (exact prices not read)",
+          "gap": "Recurring visits and crew dispatch for cleaning, pool, window and lawn businesses with two-way appointment sync; not client self-booking of a series on Services v2 for appointment businesses."
+        },
+        {
+          "name": "HighLevel Field Services (native)",
+          "url": "https://ideas.gohighlevel.com/changelog/field-services-now-live-on-the-founders-plan",
+          "price": "included on the $497 Founder's Plan",
+          "gap": "Live 2026-12-01 for field services only; 'Recurring Jobs' is announced as next, not shipped, and does not cover Services v2 appointment businesses."
+        },
+        {
+          "name": "Jobber (separate field-service software; HighLevel integration syncs clients only)",
+          "url": "https://www.getjobber.com/pricing/",
+          "price": "Core $49/mo monthly or $29/mo annual; Connect $139/$99; Grow $199/$149",
+          "gap": "A second system: the HighLevel integration syncs contact fields only, not jobs or visits, so bookings and HighLevel workflows stay apart."
+        },
+        {
+          "name": "ZenMaid (cleaning scheduling software)",
+          "url": "https://get.zenmaid.com/pricing",
+          "price": "Starter $19/month, Pro $39/month, Pro Max $49/month (coming soon); SMS extra",
+          "gap": "Separate system outside HighLevel; its own users ask for daily and chosen-weekday repeats (109-vote request, pending)."
+        },
+        {
+          "name": "Acuity Scheduling",
+          "url": "https://acuityscheduling.com/pricing",
+          "price": "Starter $16/$20, Standard $27/$34, Premium $55/$69 per month (annual/monthly)",
+          "gap": "Separate booking tool connected to HighLevel only through Zapier contact sync; recurring-appointment tier not shown on the pricing page (unknown)."
+        },
+        {
+          "name": "Recurring Appointment Self Service (Wix app)",
+          "url": "https://www.wix.com/app-market/kannagi-co-ltd-recurring-booking-self-service",
+          "price": "Free plan; Pro shown as '$6 - 67 /month'",
+          "gap": "Wix Bookings only; no reviews."
+        },
+        {
+          "name": "Repeat Booking Pro (Wix app, name overlap with this working title)",
+          "url": "https://www.wix.com/app-market/4f8ef000-001f-4e8f-816b-7a2efb7c942c",
+          "price": "Free plan; Pro shown as '$6 - 39', Business '$11 -- 99' per month (page formatting garbled; exact price unknown)",
+          "gap": "Wix Bookings only; series capped at 52; no reviews. The working title should change to avoid the name clash."
+        }
+      ],
+      "keyFeatures": [
+        "Series on HighLevel service calendars and Services v2: every N weeks, chosen weekdays, monthly on the nth weekday",
+        "End after N visits, on a date, or never (rolling horizon kept filled automatically)",
+        "Availability check per occurrence with a per-series conflict rule: skip, next free slot, or flag for staff",
+        "Edit one visit, this and following, or all; cancel the rest in one step",
+        "Closed-dates list per sub-account that skips or moves holidays across every series",
+        "Client booking page for self-serve series booking",
+        "Agency-level install and rebilling across sub-accounts",
+        "Nightly reconcile with edits made inside HighLevel",
+        "Reminders for every visit through HighLevel's own Services v2 trigger (to be tested for API-created bookings)"
+      ],
+      "mvpScope": {
+        "features": [
+          "OAuth Marketplace app with an embedded staff page",
+          "Weekly, fortnightly, chosen-weekday and monthly-nth-weekday series on Services v2 bookings",
+          "End by count, date or never with a nightly top-up and reconcile job",
+          "This one / this and following / all edits and cancel-the-rest",
+          "Closed-dates list",
+          "Public client booking page"
+        ],
+        "outOfScope": [
+          "Taking or splitting payments per occurrence (payments stay in HighLevel)",
+          "Class, rental and event calendars",
+          "A native mobile app",
+          "Route planning or dispatch",
+          "Two-way Google or Outlook calendar sync beyond what HighLevel already does",
+          "Medical practices and any health data",
+          "Home-service crew dispatch and routing (FieldTask, HighLevel Field Services)"
+        ],
+        "buildEstimate": "3 to 4 weeks for one person; milestone 1 depends on confirming in a test sub-account that API-created service bookings behave like native ones."
+      },
+      "techStack": "Static front end (TypeScript) for the embedded staff page and the public booking page; shared Supabase project for per-app data (series, occurrences, closed dates, encrypted tokens); backend-hub on Render for the HighLevel OAuth exchange and per-sub-account token refresh, the nightly top-up and reconcile job (polling service bookings), and calls to the HighLevel API v3 (Create, Update, Delete and Get Service Booking, calendar-level Get Free Slots, block slots); an RFC 5545 recurrence library (rrule) for date generation. No LLM.",
+      "pricing": {
+        "model": "Monthly subscription per sub-account through HighLevel Marketplace billing, with a 14-day free trial; agencies may add their own markup when rebilling.",
+        "pricePoint": "$12 per sub-account per month",
+        "rationale": "Well below the separate scheduling software these businesses run today ($19 to $49 a month for ZenMaid, $29 or more for Jobber) and low enough for agencies to resell with a markup; HighLevel currently takes no commission, so the full price reaches the developer."
+      },
+      "revenueSketch": "Estimate only. Assumptions: the Marketplace listing is approved within a month; 25 agencies install in year one and enable it on an average of 6 sub-accounts each (150 paying sub-accounts); 4% monthly churn; HighLevel keeps its 0% commission. That gives about 150 x $12 = $1,800 MRR (about $21,600 a year) by month 12. If HighLevel ships native repeats for Services, revenue could fall to near zero.",
+      "distribution": "HighLevel App Marketplace listing, where agencies install apps and rebill them to sub-accounts (self-serve; the owner has no network among HighLevel agencies). The listing rule, from HighLevel's App Review Guidelines (https://marketplace.gohighlevel.com/docs/oauth/AppReviewGuidelines.md): descriptions must state 'Any additional costs, subscriptions, usage fees, or external account requirements', 'A Loom demo is required as the final step in the app submission flow', 'First response time for support inquiries must be no more than 24 hours', and standard apps may reference HighLevel factually but must not imply 'endorsement, certification, partnership, or ownership'. Secondary: search (help-style pages for 'HighLevel service calendar recurring appointments'). HighLevel Facebook and Skool communities: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "Publish a one-page site describing repeating bookings for HighLevel service calendars, with a waitlist form (agency or business name, number of sub-accounts) and a 'Start trial at $12 per sub-account' button that leads to the waitlist. Run a small search-ad test for three weeks on phrases such as 'highlevel recurring appointments', 'gohighlevel service calendar recurring' and 'ghl recurring booking'. In parallel, check HighLevel's changelog and Services roadmap weekly, and open a free HighLevel developer account to search the in-app Marketplace for any recurring-booking app. No outreach to anyone, and no posts on the HighLevel ideas board.",
+        "successCriteria": "At least 20 waitlist sign-ups that name an agency or business, at least 5 price-button clicks, and an ad click-through rate of 2% or more; no Marketplace app found that books series on service calendars; no HighLevel release adding repeats to Services during the test.",
+        "cost": "About $150 in search ads plus a domain (about $12); 1 to 2 days to build the page."
+      },
+      "moat": "Thin. The value is a dependable reconcile engine (series kept in step with edits made inside HighLevel), agency-wide installs and early Marketplace reviews. HighLevel itself can remove the gap at any time.",
+      "compliance": [
+        "HighLevel Marketplace App Review Guidelines: 24-hour first support response, disclosed costs, least-privilege OAuth scopes, no customer data in logs, URLs or client-side storage, delisting at HighLevel's discretion (https://marketplace.gohighlevel.com/docs/oauth/AppReviewGuidelines.md). Light to moderate: the support-response rule is the heaviest part for one person.",
+        "Privacy: the app stores client names, contact details, addresses and appointment times on behalf of sub-accounts; needs a privacy policy, a data processing addendum for agencies, GDPR and UK GDPR for EU and UK sub-accounts, CCPA/CPRA for California, and deletion on uninstall. Moderate.",
+        "Exclude medical and health practices in the terms to stay out of HIPAA. Light if enforced.",
+        "Accessibility: the public booking page should meet WCAG 2.2 AA (ADA exposure for US businesses). Light.",
+        "No payment handling: payments stay in HighLevel's own checkout, so no PCI scope. Minimal.",
+        "Messaging: the app sends no SMS itself and relies on HighLevel's notifications and workflows, so A2P and TCPA duties stay with the sub-account. Minimal."
+      ],
+      "risks": [
+        {
+          "risk": "HighLevel announced 'Recurring Jobs' for its Field Services module (2026-12-01) and may extend repeats to Services v2.",
+          "mitigation": "Run the no-build validation first, keep the build to 3 to 4 weeks, watch the changelog weekly, and lead with client self-booking, conflict rules and holiday skips."
+        },
+        {
+          "risk": "FieldTask already sells recurring visits inside HighLevel for home-service crews.",
+          "mitigation": "Stay with Services v2 appointment businesses and do not market to cleaning, pool or window crews."
+        },
+        {
+          "risk": "API-created service bookings may not fire the sub-account's native service workflows or notifications the way widget bookings do.",
+          "mitigation": "Test in a sandbox sub-account in milestone 1; reconcile by polling service bookings nightly, and add an app trigger per occurrence only if the native one does not fire."
+        },
+        {
+          "risk": "Edits made directly in HighLevel (moves, cancellations, deletions) drift from the app's series record.",
+          "mitigation": "A nightly reconcile that polls service bookings; never recreate an occurrence the business cancelled."
+        },
+        {
+          "risk": "Marketplace review delays or rejection, and the 24-hour support rule for a solo developer.",
+          "mitigation": "Narrow scope, thorough help pages and in-app status messages, a support inbox with auto-acknowledgement, and submission well before marketing spend."
+        },
+        {
+          "risk": "Commission policy changes: HighLevel says fees may vary and it will give advance notice.",
+          "mitigation": "Price with room for a future commission; revisit pricing on notice."
+        },
+        {
+          "risk": "Name clash with the Wix app 'Repeat Booking Pro'.",
+          "mitigation": "Choose a distinct product name before the listing."
+        }
+      ],
+      "scores": {
+        "pain": 5,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 3,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 21
+      },
+      "scoreRationale": {
+        "pain": "5: several independent complaints within 90 days on the exact gap: an agency owner fielding the request weekly from sub-accounts (2026-10-07) and a user setting up groomers and spas (2026-09-22) (https://ideas.gohighlevel.com/scheduling-calendar/p/service-calendar-needs-recurring-setting), a services-package user on 2026-12-17 (https://ideas.gohighlevel.com/scheduling-calendar/p/services-v2-reoccurring-appointments) and a user on 2026-12-16 (https://ideas.gohighlevel.com/scheduling-calendar/p/recurring-service-bookings-v2); posters are distinct, established accounts, none a developer or vendor.",
+        "willingnessToPay": "3: FieldTask, a paid HighLevel Marketplace app, sells recurring visits inside HighLevel (https://fieldtask.io/), and paid self-service recurring-booking apps exist on Wix (https://www.wix.com/app-market/kannagi-co-ltd-recurring-booking-self-service); no paid HighLevel recurring-booking jobs were found on Freelancer.",
+        "reachability": "3: a self-serve HighLevel App Marketplace with agency rebilling exists (https://help.gohighlevel.com/support/solutions/articles/155000001217-set-up-your-app-pricing), but listing needs review, a demo video and a 24-hour support promise (https://marketplace.gohighlevel.com/docs/oauth/AppReviewGuidelines.md), and discovery for a new app is unproven; the owner has no network here.",
+        "competitiveGap": "3: HighLevel's own article (modified 2026-10-14) says service and class booking calendars do not support custom recurring appointments (https://help.gohighlevel.com/support/solutions/articles/155000003450-recurring-appointments), but FieldTask already sells recurring visits for home-service crews (https://fieldtask.io/industries/window-cleaning-software) and HighLevel announced Recurring Jobs for Field Services (https://ideas.gohighlevel.com/changelog/field-services-now-live-on-the-founders-plan); the gap left is client-booked series on Services v2 for appointment businesses.",
+        "feasibility": "3: the Service Booking API creates, updates and deletes one booking per call with a sub-account token and no recurrence field (https://marketplace.gohighlevel.com/docs/ghl/calendars/create-service-booking.md); webhooks for service bookings are undocumented, so a nightly reconcile, a recurrence engine and OAuth per sub-account make it Multi-week.",
+        "complianceBurden": "4: customer contact data and Marketplace terms (https://marketplace.gohighlevel.com/docs/oauth/AppReviewGuidelines.md) bring privacy duties, but no payments, no minors and no health data if medical practices are excluded."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored (competitiveGap 4 to 3, total 22 to 21, below the gate). HighLevel still has no repeats on service calendars: its help article, modified 2026-10-14, says service and class booking calendars do not support custom recurring appointments (https://help.gohighlevel.com/support/solutions/articles/155000003450-recurring-appointments), and no changelog entry up to 2026-12-17 adds them. The research missed two things that cover the home-service half of the first target: FieldTask, a paid HighLevel Marketplace field-service app that books weekly, bi-weekly, monthly and seasonal visits for cleaning, pool, window and lawn businesses with two-way appointment sync (https://fieldtask.io/industries/window-cleaning-software), and HighLevel's native Field Services, live on the Founder's Plan since 2026-12-01, which names Recurring Jobs as next (https://ideas.gohighlevel.com/changelog/field-services-now-live-on-the-founders-plan). The idea was re-scoped to Services v2 appointment businesses (groomers, spas, massage, personal trainers), where posters B, C, E and F, distinct established accounts with no developers or vendor staff, complain within 90 days. Corrections: poster D's complaint is about the standard recurring calendar; the 620-vote post was opened by HighLevel staff; highlevel.canny.io and ideas.gohighlevel.com are one board. The Service Booking API creates one booking per call with a sub-account token and no recurrence field, appointment webhooks are not documented for Services v2 bookings, and HighLevel's native Services v2 workflow trigger may already fire per booking, so reconcile by polling and do not sell a custom trigger as a differentiator. willingnessToPay stays 3, now resting on FieldTask as a paid app selling recurring visits inside HighLevel."
+      },
+      "inspiredBy": "https://ideas.gohighlevel.com/scheduling-calendar/p/service-calendar-needs-recurring-setting",
+      "gateGap": {
+        "missing": [
+          "total 21 is below 22"
+        ],
+        "closedBy": "The validation test: at least 20 waitlist sign-ups that name an appointment business or agency on Services v2 and 5 price-button clicks, with no Marketplace app or HighLevel release covering Services v2 series during the test, plus a sandbox check that API-created service bookings behave like native ones, would support competitiveGap 4 and a total of 22, promoting it to validated."
+      }
+    },
+    {
+      "n": 2,
+      "title": "VAT Threshold Watch for QuickFile: a monthly early warning before a UK business has to register for VAT",
+      "slug": "quickfile-vat-threshold-watch",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Tax & Compliance",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Keeps each business's monthly taxable turnover history, excluded nominal codes, alert settings and an audit log of each month's figure.",
+          "connected": "Reads turnover by nominal code from QuickFile's REST API (OAuth; GET /reports/profit-and-loss), or from a sales CSV upload.",
+          "unattended": "A monthly scheduled check recomputes headroom and emails the owner and bookkeeper without anyone logging in.",
+          "engine": "Rolling 12-month window with exempt and out-of-scope codes excluded, the 30-day forward test, register-by and effective dates, and deregistration and flat-rate limits.",
+          "shared": "The owner and an invited bookkeeper see the same business; a practice sees all its clients sorted by headroom."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "CSV headroom slice",
+          "delivers": "Sign-in, upload a sales CSV, mark exempt and out-of-scope columns or codes, see the rolling 12-month taxable turnover and headroom against a threshold read from a config row",
+          "acceptance": "A 14-month sample CSV gives the same rolling totals as a hand-checked spreadsheet; changing the config threshold changes headroom with no code change"
+        },
+        {
+          "n": 2,
+          "title": "Monthly watch and email",
+          "delivers": "Scheduled monthly recompute, a margin setting, email to the owner and an invited bookkeeper when headroom falls below it, and a 30-day forward test from expected sales",
+          "acceptance": "A test business crossing 85% of the threshold triggers exactly one email to each recipient for that month"
+        },
+        {
+          "n": 3,
+          "title": "QuickFile connection",
+          "delivers": "OAuth to the QuickFile REST API, a monthly pull of sales by nominal code, exclusion mapping by code",
+          "acceptance": "For a test QuickFile account, the 12-month figure equals its profit and loss sales total minus the excluded codes"
+        },
+        {
+          "n": 4,
+          "title": "Deregistration, flat-rate and practice view",
+          "delivers": "Deregistration watch for registered clients, a Flat Rate Scheme limit watch, and a practice page listing all linked clients by headroom",
+          "acceptance": "A practice user with three linked clients sees them sorted by headroom; a registered client shows the deregistration figure instead of the registration one"
+        },
+        {
+          "n": 5,
+          "title": "Polish",
+          "delivers": "Onboarding, a register-by and effective-date explainer with GOV.UK links, an audit log of each month's figure, a phone layout and an accessibility pass.",
+          "acceptance": "Register-by and effective dates match the GOV.UK rule in three worked examples; axe reports no serious issues."
+        }
+      ],
+      "summary": "Watches a UK QuickFile user's rolling 12-month taxable turnover each month, through QuickFile's API or a sales CSV, and emails the owner and their bookkeeper before it reaches the VAT registration threshold.",
+      "public": {
+        "summary": "A monthly early warning before your business has to register for VAT.",
+        "problem": "You have to register for VAT when your sales over any 12 months in a row pass the threshold, or when you expect to pass it in the next 30 days. Your accounts show your sales, but nothing compares them with the threshold or warns you before you cross it, so you check by hand and can find out too late. Registering late means paying VAT on sales you have already made.",
+        "forWhom": "Owners of small UK businesses on QuickFile that are not yet registered for VAT, and the bookkeepers who look after them.",
+        "benefits": [
+          "See how much room you have left under the VAT threshold, updated every month",
+          "Get an email to you and your bookkeeper before you get close, not after",
+          "Leave exempt and out-of-scope sales out of the total automatically",
+          "Know your register-by date if a big order will take you over",
+          "Bookkeepers see every client's position on one page"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "UK businesses that are not VAT-registered must register when taxable turnover over any rolling 12 months passes the threshold (GBP 90,000 on GOV.UK today) or is expected to pass it within 30 days. QuickFile shows a 52-week sales total on its dashboard but has no threshold comparison or alert, so owners and bookkeepers check by hand with custom reports or spreadsheets and risk back-dated VAT; QuickFile owners have asked for a threshold monitor since 2013, most recently on 2026-11-04.",
+      "description": "Connect QuickFile through its OAuth REST API (or upload a sales CSV), mark which nominal codes are exempt or out of scope, and the app recomputes rolling 12-month taxable turnover every month from QuickFile's profit and loss report (12 monthly calls). It forecasts the next 30 days from expected sales and emails the owner and bookkeeper when headroom falls below a margin they choose, and shows the register-by and effective dates the GOV.UK rule would give. Registered clients get a deregistration and Flat Rate Scheme limit watch; a practice page lists all clients by headroom. A Xero connection is a possible later add-on, not part of the first build, since Xenon Connect already serves Xero.",
+      "targetCustomer": "UK sole traders and small limited companies below the VAT threshold that keep their books in QuickFile, and the small bookkeeping practices serving them.",
+      "buyer": "The business owner (self-serve) or the bookkeeper or practice owner for a multi-client plan.",
+      "whyNow": "A QuickFile owner asked for exactly this on 2026-11-04 and was offered only workarounds; QuickFile posted an overview of its new REST API with OAuth for third-party apps on 2026-06-03, and its legacy API closes in June 2027, so apps for QuickFile users are being rebuilt on the new API.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.quickfile.co.uk/t/rolling-12-month-vat-threshold-monitor-for-non-vat-registered-businesses/66592",
+          "source": "community.quickfile.co.uk",
+          "author": "poster A",
+          "date": "2026-11-04",
+          "kind": "complaint",
+          "summary": "Owner of a non-VAT-registered business found turnover closer to the threshold than expected and asked for a rolling 12-month dashboard widget; offered a custom report and a spreadsheet as workarounds (poster G), no staff reply."
+        },
+        {
+          "url": "https://productideas.xero.com/forums/967133-reports-tax/suggestions/45116023-vat-vat-threshold-warning-for-registration",
+          "source": "productideas.xero.com",
+          "author": "poster B",
+          "date": "2026-02-03",
+          "kind": "complaint",
+          "summary": "Supporting, other platform and older than 180 days: a probable Xero business owner had a 'VAT threshold scare' from wrong report dates; the idea (45 votes, opened 2022) is still 'In discovery'."
+        },
+        {
+          "url": "https://www.gov.uk/register-for-vat",
+          "source": "gov.uk",
+          "author": "HMRC guidance",
+          "date": "2026-12-17",
+          "kind": "mandate",
+          "summary": "GOV.UK rule (page read 2026-12-17; no publication date shown): register when taxable turnover over the last 12 months passes GBP 90,000 or is expected to within 30 days; exempt and out-of-scope sales excluded; late registration means VAT on past sales and possibly a penalty."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Xenon Connect",
+          "url": "https://www.xenonconnect.com/pricing/",
+          "price": "£9/month for one business; £22/month for 5 practice clients",
+          "gap": "Alerts non-registered Xero businesses within 10% of the threshold with account-code exclusions; Xero only, no QuickFile connection."
+        },
+        {
+          "name": "XBert (VAT registration required GB check)",
+          "url": "https://support.xbert.io/en/articles/11078634-vat-registration-required-gb",
+          "price": "unknown",
+          "gap": "Fires only after the threshold is passed; practice tool for Xero, QuickBooks Online, MYOB."
+        },
+        {
+          "name": "IRIS KashFlow",
+          "url": "https://help-iris.co.uk/accountancy/kashflow/home/dashboard/vat-threshold.htm",
+          "price": "unknown",
+          "gap": "Native rolling 12-month warning, but only for KashFlow users."
+        },
+        {
+          "name": "ANNA VAT Registration Threshold Monitor",
+          "url": "https://anna.money/free-tools/vat-threshold-monitor/",
+          "price": "free",
+          "gap": "Manual one-off calculator; no alerts or connection."
+        },
+        {
+          "name": "UK VAT Threshold Tracker (spreadsheet)",
+          "url": "https://payhip.com/b/0oOKJ",
+          "price": "£6 one-off",
+          "gap": "Full calculation including 30-day test, but manual and no alerts."
+        },
+        {
+          "name": "QuickFile dashboard and custom report (native, free)",
+          "url": "https://support.quickfile.co.uk/t/build-a-custom-report/8863",
+          "price": "free (native)",
+          "gap": "The dashboard shows a 52-week sales total and a custom report can sum nominal codes 4000 to 4999; no threshold line, no 30-day test, no alert."
+        },
+        {
+          "name": "Digital Adaption VAT threshold calculator and workbook",
+          "url": "https://digitaladaption.co.uk/tools/vat-threshold-calculator/",
+          "price": "free (the workbook asks for a name and work email)",
+          "gap": "Rolling 12 months with 80, 90 and 100% colour codes and a projected breach month; manual, no 30-day test, no connection, no alerts."
+        }
+      ],
+      "keyFeatures": [
+        "Rolling 12-month taxable turnover from QuickFile with exempt and out-of-scope nominal codes excluded",
+        "Monthly email to owner and bookkeeper when headroom falls below a set margin",
+        "30-day forward test with register-by and effective dates",
+        "Deregistration and Flat Rate Scheme limit watch",
+        "Practice page across clients sorted by headroom"
+      ],
+      "mvpScope": {
+        "features": [
+          "CSV upload with nominal code mapping",
+          "Rolling 12-month headroom view",
+          "Monthly scheduled check with email to owner and bookkeeper",
+          "QuickFile OAuth connection"
+        ],
+        "outOfScope": [
+          "Xero connection (Xenon Connect serves Xero)",
+          "VAT return filing",
+          "Tax advice",
+          "Flat-rate and deregistration watch in the first release"
+        ],
+        "buildEstimate": "About 5 build days: 2 for the CSV slice and email, 2 for QuickFile, 1 for polish."
+      },
+      "techStack": "Static front end; shared Supabase project for sign-in and per-business data; backend-hub on Render for the QuickFile OAuth token exchange and refresh, QuickFile REST API calls, the monthly scheduled job and email.",
+      "pricing": {
+        "model": "Annual subscription per business, with a practice tier",
+        "pricePoint": "GBP 18 a year per business; GBP 60 a year for a bookkeeper with up to 25 clients",
+        "rationale": "QuickFile users pay little: QuickFile is free below 1,000 ledger entries a year, Power User costs GBP 60 + VAT a year and bank feeds GBP 15 + VAT a year (https://www.quickfile.co.uk/home/pricing), so the alert has to cost about as much as a QuickFile add-on."
+      },
+      "revenueSketch": "Estimate only, resting on an assumption: QuickFile publishes no user count, so assume 300 QuickFile businesses near the threshold pay GBP 18 a year and 15 practices pay GBP 60, about GBP 6,300 a year after 12 months; it could be far smaller.",
+      "distribution": "QuickFile's REST API partner apps are self-registered in the Developer Console (https://community.quickfile.co.uk/t/66039.json); a Marketplace listing step for REST apps is not documented (the review-and-publish process is for the legacy partner system, deprecated in 2027: https://support.quickfile.co.uk/t/api-partners/15344), so the listing process is unconfirmed: ask QuickFile. QuickFile community rule: 'Don't post spam or otherwise vandalize the forum' (https://community.quickfile.co.uk/faq); no explicit self-promotion rule found: check before posting. Search on 'VAT threshold tracker' is crowded by free tools.",
+      "validationTest": {
+        "method": "A landing page with a waitlist and a 'GBP 18 a year' price button for QuickFile users, driven by a small search-ad test on 'VAT threshold tracker', 'rolling 12 month VAT turnover' and 'QuickFile VAT threshold' (UK). No contact with any evidence poster and no posting in evidence threads.",
+        "successCriteria": "At least 30 waitlist sign-ups that name QuickFile and 5 price-button clicks within three weeks from no more than GBP 60 of ad spend.",
+        "cost": "About £60 of ads plus a domain."
+      },
+      "moat": "Thin: an early QuickFile REST API connector and the 30-day forward test; Xero side has no moat against Xenon Connect or a native Xero feature.",
+      "compliance": [
+        "UK GDPR: sole traders' turnover is personal data; encrypt the rotating QuickFile refresh tokens at rest",
+        "QuickFile has no read-only tokens: request only the reports scope (every Reports endpoint in the v2 spec is a GET) and confirm the scope-to-endpoint mapping before building",
+        "Not tax advice: show GOV.UK rules and link to HMRC guidance; keep the threshold figure configurable, not hard-coded",
+        "Accessibility: WCAG 2.2 AA for the dashboard and emails"
+      ],
+      "risks": [
+        {
+          "risk": "QuickFile's free dashboard and custom report already give the rolling sales figure, so owners may not pay for the alert",
+          "mitigation": "Price like a QuickFile add-on and test the price button before building the connector"
+        },
+        {
+          "risk": "QuickFile REST API is in beta (a duplicate-records bug was reported on invoices)",
+          "mitigation": "Use the profit and loss report endpoint, not invoice lists, and request access early"
+        },
+        {
+          "risk": "No public count of QuickFile users, so the market may be very small",
+          "mitigation": "Validate with the waitlist test before building connectors"
+        },
+        {
+          "risk": "Non-registered businesses code all sales as no VAT, so exempt and out-of-scope sales cannot be told apart by tax type",
+          "mitigation": "Ask the user to map nominal codes at set-up"
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 3,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "3: a non-registered QuickFile owner found turnover closer to the threshold than expected on 2026-11-04 (https://community.quickfile.co.uk/t/rolling-12-month-vat-threshold-monitor-for-non-vat-registered-businesses/66592) and QuickFile threads since 2013 ask the same, but each settled for a free custom report and the thread has 101 views.",
+        "willingnessToPay": "2: no paid QuickFile app or freelance job for this was found, QuickFile's own add-ons cost GBP 15 to 60 a year (https://www.quickfile.co.uk/home/pricing), and Xenon Connect's paying customers are on Xero (https://www.xenonconnect.com/pricing/).",
+        "reachability": "2: no network fit; OAuth apps are self-registered and a Marketplace listing step for REST apps is undocumented (https://community.quickfile.co.uk/t/66039.json, https://support.quickfile.co.uk/t/app-marketplace/17571); QuickFile publishes no user count.",
+        "competitiveGap": "3: no QuickFile feature or app alerts before the threshold (https://www.quickfile.co.uk/integrations), but the free dashboard shows a 52-week total and custom reports sum nominal ranges (https://support.quickfile.co.uk/t/build-a-custom-report/8863); the gap is the unattended alert, exclusions, 30-day test and register-by dates.",
+        "feasibility": "4: QuickFile's REST v2 profit and loss report returns turnover by nominal code for any date range (https://api-beta.quickfile.co.uk/api-docs/v2), so a rolling year is 12 calls inside the daily limit; a scheduled job and email fit the platform.",
+        "complianceBurden": "4: read access to business financial data under UK GDPR and public rules (https://www.gov.uk/register-for-vat); QuickFile offers no read-only token (https://community.quickfile.co.uk/t/66656.json), so tokens must be guarded."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Reviewed the QuickFile-first version (the research found Xenon Connect, GBP 9 a month, already alerts Xero businesses, so the idea was narrowed to QuickFile users). Rescored at 18: willingnessToPay 3 to 2, competitiveGap 2 to 3. No QuickFile feature or Marketplace app alerts a business before the VAT registration threshold (https://www.quickfile.co.uk/integrations; https://support.quickfile.co.uk/t/app-marketplace/17571), and staff have not replied to the 2026-11-04 request. But the free native path covers the arithmetic: the dashboard shows a 52-week sales total and a custom report can sum nominal codes 4000 to 4999 (https://support.quickfile.co.uk/t/build-a-custom-report/8863), and a free calculator and workbook with traffic lights exists (https://digitaladaption.co.uk/tools/vat-threshold-calculator/). The recent complainant is a genuine trust-level-2 member who accepted the free report in the meantime; earlier QuickFile threads from 2013 to 2023 asked the same and each settled for a custom report, so pain holds at 3. No paid QuickFile app or freelance job was found, QuickFile is free up to 1,000 ledger entries and Power User costs GBP 60 + VAT a year (https://community.quickfile.co.uk/t/what-is-power-user/54634). The REST v2 profit and loss report returns turnover by nominal code (https://api-beta.quickfile.co.uk/api-docs/v2), but there are no read-only tokens, OAuth apps are self-registered and a Marketplace listing step for REST apps is undocumented. The Xero milestone was dropped and the pricing re-anchored on QuickFile's own prices."
+      },
+      "inspiredBy": "https://community.quickfile.co.uk/t/rolling-12-month-vat-threshold-monitor-for-non-vat-registered-businesses/66592",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The price-button test is aimed at the largest gap, willingness to pay: 30 waitlist sign-ups naming QuickFile and 5 clicks on a GBP 18 a year button would support willingnessToPay 3; a second recent QuickFile complaint would lift pain, and both are needed to reach 22."
+      }
+    },
+    {
+      "n": 3,
+      "title": "FAMLI Quarter File for Maryland Employers Who Run Their Own Payroll",
+      "slug": "famli-quarter-file-maryland",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Tax & Compliance",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps each employer's filed values per quarter and each employee's year-to-date FAMLI wages, which the wage cap and every amendment depend on.",
+          "unattended": "Sends reminders before each quarterly due date (April 30, July 31, October 31, January 31) without the user opening the app.",
+          "engine": "A rules engine that mirrors the state's Version 2 file guide: whole-file and employer-level rejection rules, the year-to-date cap, hours excluding time off, non-hourly equivalency methods and amendment reason codes."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Valid file from a payroll export",
+          "delivers": "Upload a payroll CSV, map its columns, enter employer name, EIN and headcount, and download a Version 2 QWHR CSV for one quarter, with hours worked net of time off, checked in the browser against the guide's rules before upload; deployed on the static front end.",
+          "acceptance": "The guide's sample rows round-trip unchanged; a file with a trailing comma in the header, a Y in Zero wages or a hyphenated SOC code is flagged with the guide's own wording."
+        },
+        {
+          "n": 2,
+          "title": "Accounts and quarter history",
+          "delivers": "Sign-in, employer profiles, per-employee records keyed by an internal ID and SSN last 4, and the values filed for each quarter; full SSNs stay in the browser.",
+          "acceptance": "After a reload the Q1 values are listed; no database row holds a full SSN or ITIN."
+        },
+        {
+          "n": 3,
+          "title": "Hours and wage cap engine",
+          "delivers": "Hours worked net of sick, vacation and other time off; the four non-hourly methods of policy guidance E-26-006; FAMLI wages capped at the Social Security wage base across quarters; withholding checked against the rate and the under-15 rule.",
+          "acceptance": "An employee who crosses the cap in Q3 gets the partial amount in Q3 and 0.00 in Q4; a salaried employee on the weeks-worked method gets 40 hours per week worked."
+        },
+        {
+          "n": 4,
+          "title": "Job titles and SOC codes",
+          "delivers": "SOC code suggestions from job titles through O*NET Web Services behind a small backend proxy, saved per title and repeated on later files and amendments.",
+          "acceptance": "The title Bookkeeper suggests 433031; an amendment repeats every saved title and code so no blank counts as a change."
+        },
+        {
+          "n": 5,
+          "title": "Amendments and zero-wage quarters",
+          "delivers": "An amendment built by diffing new values against the filed ones, with codes 0 to 5, code 4 removals, Other description, headcount on every row, the one-row zero-wage report and the final-report rule.",
+          "acceptance": "Changing one employee's wages yields a file with that row coded 2, every other listed row coded 0 and the same headcount on every row."
+        },
+        {
+          "n": 6,
+          "title": "Reminders and bookkeeper mode",
+          "delivers": "Scheduled reminder emails 14 and 3 days before each due date; one CSV holding several employers for a bookkeeper acting as Third-Party Agent.",
+          "acceptance": "A test employer receives both reminders; a two-employer file passes validation with each employer's rows kept together."
+        },
+        {
+          "n": 7,
+          "title": "Import presets and polish",
+          "delivers": "Column presets for payroll exports from tools that leave the report to the employer (QuickBooks Desktop Payroll Enhanced, Sage 50, Drake Accounting, Patriot Basic, a plain spreadsheet), help text and error messages linked to the guide's sections.",
+          "acceptance": "Each preset maps a real sample export (to be collected) with no manual mapping."
+        }
+      ],
+      "summary": "A web app that turns a small Maryland employer's payroll export into a QWHR CSV the FAMLI portal accepts, keeps the year-to-date wage cap and filed values for amendments, suggests SOC codes and reminds before each due date.",
+      "public": {
+        "summary": "Turn your payroll export into a Maryland FAMLI quarterly wage and hour report the state will accept, and keep every quarter ready for corrections.",
+        "problem": "From 2027 you file a quarterly wage and hour report for every Maryland employee, with hours that leave out time off, wages capped for the year and a strict file format. If you run payroll yourself, your software may work out the contribution but leave building the report to you. Fixing a mistake later means building a correction with a reason code on every row.",
+        "forWhom": "Owners, office managers and outside bookkeepers of Maryland employers with about 5 to 50 staff who run payroll themselves.",
+        "benefits": [
+          "Turn your payroll export into the state's report file in minutes",
+          "Hours worked counted the way the state allows, salaried staff included",
+          "The yearly wage cap tracked across quarters for you",
+          "Corrections built with the right reason code on every row",
+          "A reminder before each quarterly due date"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Every registered Maryland employer must file a Quarterly Wage and Hour Report for wages paid from 2027-01-01, first due 2027-04-30, as a 19-column CSV with hours worked net of time off, wages capped for the year and amendment reason codes. Full-service payroll products file it for their customers (Gusto, Square Payroll, Patriot Full Service, Toast Payroll, Rippling), but employers who run payroll themselves must build the file from their own exports; in Colorado, QuickBooks Desktop self-filers went years without an export for the similar FAMLI file and described days of manual entry.",
+      "description": "The user imports a payroll export and, if hours are separate, a timesheet export. The app maps columns, removes time off from hours or applies the state's non-hourly equivalency methods, caps FAMLI wages at the year's Social Security wage base using stored year-to-date totals, suggests 6-digit SOC codes from job titles, and checks the result against the Version 2 file guide before producing the CSV (the state portal also checks an upload before it is submitted). It stores what was filed so a later correction is a diff with reason codes, handles zero-wage quarters and final reports, builds multi-employer files for bookkeepers, and emails reminders before each due date. Full SSNs are read and written only in the browser.",
+      "targetCustomer": "Maryland employers with roughly 5 to 50 employees who run payroll themselves (QuickBooks Desktop Payroll Enhanced, Sage 50, Drake Accounting, Patriot Basic or a spreadsheet), and the bookkeepers who file for several such clients as Third-Party Agents.",
+      "buyer": "The owner or office manager of the employer, or the outside bookkeeper who files for several Maryland clients.",
+      "whyNow": "Contributions apply to wages paid from 2027-01-01 and the first report is due 2027-04-30 (https://paidleave.maryland.gov/employers/make-contributions/); the file guide's Version 2, updated 2026-12-11, renamed headers, renumbered amendment codes and reversed the rule on zero-wage employees (https://paidleave.maryland.gov/files/qwhr-file-guide.pdf); the non-hourly hours guidance took effect 2026-12-10 (https://paidleave.maryland.gov/files/famli-policy-guidance-on-reporting-hours-for-nonhourly-employees.pdf); and QuickBooks' Maryland article, updated 2026-12-15, still lists the report as the employer's job (https://quickbooks.intuit.com/r/payroll/maryland-paid-family-leave/).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://paidleave.maryland.gov/files/qwhr-file-guide.pdf",
+          "source": "paidleave.maryland.gov",
+          "author": "Maryland Department of Labor (FAMLI Division)",
+          "date": "2026-12-11",
+          "kind": "mandate",
+          "summary": "File guide Version 2 (v1 2026-07-29): 19 exact headers, hours excluding time off, FAMLI wages capped at the Social Security wage base with the employer's report rejected if the year-to-date total is higher, SOC code and job title strongly recommended in 2027 and expected mandatory in 2028, amendment codes 0 to 5, employees with no wages left off (one zero-wage row only when the employer paid no Maryland wages), full SSN or ITIN per row."
+        },
+        {
+          "url": "https://paidleave.maryland.gov/files/famli-policy-guidance-on-reporting-hours-for-nonhourly-employees.pdf",
+          "source": "paidleave.maryland.gov",
+          "author": "Maryland Department of Labor (FAMLI Division)",
+          "date": "2026-12-10",
+          "kind": "mandate",
+          "summary": "Policy guidance E-26-006: employers report non-hourly employees' hours by actual hours, a days-worked or weeks-worked equivalency (8 hours a day, 40 a week for full time), or another reasonable method applied consistently."
+        },
+        {
+          "url": "https://quickbooks.intuit.com/r/payroll/maryland-paid-family-leave/",
+          "source": "quickbooks.intuit.com",
+          "author": "Intuit",
+          "date": "2026-12-15",
+          "kind": "mandate",
+          "summary": "Vendor article lists 'File quarterly wage and hour reports' as an employer obligation and describes QuickBooks only as calculating contributions; no report, export or filing on the employer's behalf is mentioned."
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/family-leave/set-maryland-family-medical-leave-insurance/L3lSxrJ0y_US_en_US",
+          "source": "quickbooks.intuit.com",
+          "author": "Intuit",
+          "date": "2026-12-11",
+          "kind": "mandate",
+          "summary": "Setup help (updated 2026-12-11) says contributions and quarterly wage reports are filed through paidleave.maryland.gov and names no QuickBooks filing or export for Maryland."
+        },
+        {
+          "url": "https://paidleave.maryland.gov/files/famli-faqs-contributions-april-2026.pdf",
+          "source": "paidleave.maryland.gov",
+          "author": "Maryland Department of Labor (FAMLI Division)",
+          "date": "2026-04-01",
+          "kind": "mandate",
+          "summary": "FAQ dated April 2026 (day not given): 'The FAMLI Division has no control over payroll software' and anticipates vendors will adapt."
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/reports-and-accounting/famli-report-for-colorado-not-there-in-quickbooks/00/1247764",
+          "source": "quickbooks.intuit.com",
+          "author": "poster A",
+          "date": "2023-04-19",
+          "kind": "complaint",
+          "summary": "Business owner with about 400 employees: no way to download a CSV or XML from QuickBooks to upload to Colorado's FAMLI site; moderators confirm no such report on 2023-10-19 and 2024-01-04 (adjacent state's equivalent file, 37 replies)."
+        },
+        {
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/reports-and-accounting/famli-report-for-colorado-not-there-in-quickbooks/00/1247764",
+          "source": "quickbooks.intuit.com",
+          "author": "poster B",
+          "date": "2024-01-04",
+          "kind": "complaint",
+          "summary": "Business owner in the same thread calls the missing Colorado FAMLI report unacceptable and says manual entry takes days."
+        },
+        {
+          "url": "https://quickbooks.intuit.com/community/employees-and-payroll-2/colorado-famli-report-and-quarterly-wage-report-export-5507",
+          "source": "quickbooks.intuit.com",
+          "author": "poster C",
+          "date": "2025-01-23",
+          "kind": "complaint",
+          "summary": "Bookkeeper or owner: since filing went electronic-only they enter all Colorado FAMLI data by hand, about three days a quarter; staff reply says a CSV export is unavailable in QuickBooks Desktop."
+        },
+        {
+          "url": "https://www.troutcpa.com/blog/maryland-paid-family-leave-2027-employer-guide",
+          "source": "troutcpa.com",
+          "author": "Trout CPA (payroll professional at a CPA firm)",
+          "date": "2026-10-02",
+          "kind": "mandate",
+          "summary": "CPA firm advice: 'Do not assume every FAMLI responsibility is automatically included in a standard payroll service'; confirm who files the Maryland reports."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "FAMLI portal manual entry and sample CSV template (free path)",
+          "url": "https://paidleave.maryland.gov/employers/submit-quarterly-reports/",
+          "price": "free",
+          "gap": "Free manual entry one employee at a time, a blank template, and an upload check on the Review and submit page; the portal enforces the wage cap and keeps filed values, but builds nothing from a payroll export and calculates no hours."
+        },
+        {
+          "name": "Gusto (native path for its customers)",
+          "url": "https://support.gusto.com/article/106622321100000/Maryland-registration-and-tax-info",
+          "price": "unknown",
+          "gap": "Sends a Third-Party Agent request for every Maryland company so it can 'file your quarterly FAMLI reports'; covers Gusto customers only, not self-filers."
+        },
+        {
+          "name": "Square Payroll, Patriot Full Service, Toast Payroll, Rippling (file for their own customers)",
+          "url": "https://help.patriotsoftware.com/en/articles/15972100-maryland-payroll-taxes-calculated-and-filed-by-patriot",
+          "price": "unknown (part of each payroll plan)",
+          "gap": "Square files as Third-Party Agent (https://squareup.com/help/us/en/article/5786-maryland-employer-tax-information), Patriot Full Service lists the QWHR, Toast lists it from 2027-04-01 (https://support.toasttab.com/en/article/Toast-Payroll-Tax-Management-in-Maryland), Rippling says it files FAMLI; none helps employers who run payroll themselves."
+        },
+        {
+          "name": "Paychex, ADP RUN, OnPay",
+          "url": "https://paychex.com/articles/compliance/maryland-paid-family-and-medical-leave-insurance",
+          "price": "unknown",
+          "gap": "Whether they file the Maryland QWHR is not confirmed either way."
+        },
+        {
+          "name": "QuickBooks Workforce (formerly Online Payroll) and Desktop Payroll",
+          "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/family-leave/set-maryland-family-medical-leave-insurance/L3lSxrJ0y_US_en_US",
+          "price": "unknown",
+          "gap": "Calculates MD FAMLI; no Maryland report or filing announced as of 2026-12-11, but Intuit pays and reports Colorado FAMLI for Workforce and Desktop Assisted and files Delaware Paid Leave reports as Third-Party Agent for Online Payroll (https://quickbooks.intuit.com/learn-support/en-us/help-article/state-taxes/authorize-intuit-delaware-paid-family-leave-third/L7P0BzjsG_US_en_US), so Workforce users are likely covered; Desktop Enhanced users self-file."
+        },
+        {
+          "name": "O*NET Web Services and O*NET OnLine job coding (free)",
+          "url": "https://services.onetcenter.org/about",
+          "price": "free (attribution required)",
+          "gap": "Free job-title-to-SOC lookup, which the state's guide already points to; no wage file."
+        },
+        {
+          "name": "wagefile-rs SDK",
+          "url": "https://github.com/SageUmbrellaLLC-git/wagefile-rs",
+          "price": "AGPL free; OEM licence $2,400 a year or $249 a month (README; billing not live)",
+          "gap": "Developer SDK created 2026-12-15 with one commit; MD FAMLI listed but QWHR columns, cap and amendments not confirmed; no end-user product."
+        },
+        {
+          "name": "FAMLI Clock calculator",
+          "url": "https://www.famliclock.com/",
+          "price": "free",
+          "gap": "Contribution and deadline calculator; does not build or check the report."
+        },
+        {
+          "name": "Outside CPA or bookkeeper acting as Third-Party Agent",
+          "url": "https://paidleave.maryland.gov/employers/manage-famli-for-clients/",
+          "price": "unknown",
+          "gap": "A service, not a tool; the bookkeeper still needs a way to build the file."
+        }
+      ],
+      "keyFeatures": [
+        "Payroll export import with column mapping and presets",
+        "Validation against every whole-file and employer-level rejection rule in the Version 2 guide",
+        "Hours net of time off, plus the four non-hourly methods of E-26-006",
+        "Year-to-date FAMLI wage cap carried across quarters",
+        "SOC code suggestions from job titles, saved and repeated",
+        "Amendment builder with reason codes 0 to 5, removals and zero-wage quarters",
+        "Multi-employer files for bookkeepers acting as Third-Party Agents",
+        "Due-date reminders by email",
+        "Full SSNs handled only in the browser"
+      ],
+      "mvpScope": {
+        "features": [
+          "CSV import and column mapping",
+          "Version 2 validation and CSV output for one employer and quarter",
+          "Saved quarter history and year-to-date cap",
+          "Hours net of time off and the weeks-worked method",
+          "SOC suggestions through O*NET",
+          "Amendment diff with reason codes",
+          "Reminder emails"
+        ],
+        "outOfScope": [
+          "Submitting to the FAMLI portal or acting as a Third-Party Agent",
+          "Paying contributions",
+          "Direct payroll API integrations",
+          "Payroll calculation",
+          "Other states' paid leave files (Delaware next)",
+          "Private-plan claims data reports"
+        ],
+        "buildEstimate": "About 7 build days for milestones 1 to 5 and about 10 for the whole plan."
+      },
+      "techStack": "Static front end with in-browser CSV parsing and validation; shared Supabase project for sign-in and per-employer data under row-level security (no full SSNs stored); backend-hub on Render for the O*NET Web Services proxy and the scheduled reminder job; transactional email for reminders.",
+      "pricing": {
+        "model": "Annual subscription per employer; monthly plan for bookkeepers covering several employers",
+        "pricePoint": "$49 per employer per year; $19 per month for a bookkeeper with up to 15 employers",
+        "rationale": "A year covers four reports and their amendments for less than one hour of an outside bookkeeper's time; Colorado self-filers describe days of manual entry per quarter for the equivalent file."
+      },
+      "revenueSketch": "Estimate, not a forecast, resting on an unsourced assumption: about 1,000 Maryland employers with 5 or more staff run payroll themselves, 3% buy at $49 a year (30 employers, $1,470), and 20 bookkeepers take the $19 monthly plan ($4,560 a year): about $6,000 a year after the first year, mostly before the April and July due dates. No source counts Maryland self-run payroll employers.",
+      "distribution": "Search: pages that answer the exact rejections in the state's file guide (header spelling, wage cap, amendment codes, zero-wage rows) plus a free in-browser file checker, and small search-ad buys in the four weeks before each due date. Bookkeepers acting as Third-Party Agents find it the same way. QuickBooks Community is not a channel: 'we enforce a zero-tolerance policy when it comes using a public post to pitch or promote in any way what you sell' (https://quickbooks.intuit.com/learn-support/en-us/community-basics/why-we-decided-it-s-not-okay-to-promote-your-business-in-our-qb/00/136960; quoted from search results, the page returned 502 when fetched). Intuit App Store: rule unknown: check before posting (a listing needs an Intuit API integration and a partner tier, and the partner FAQ did not render: https://developer.intuit.com/app/developer/qbo/docs/get-started/partner-faq).",
+      "validationTest": {
+        "method": "Publish a landing page with a converter preview that turns an uploaded payroll export into a QWHR file in the browser (nothing leaves the browser) and a price button for the full product (hours rules, cap tracking, amendments, reminders). Check search volume for 'FAMLI wage and hour report', 'QWHR' and 'FAMLI CSV' in a keyword planner, then run a small search-ad test from 2027-02-01 to 2027-04-30. No outreach to anyone.",
+        "successCriteria": "At least 300 visits, 60 converter runs and 15 price-button clicks or 5 paid pre-orders before 2027-04-30; fewer than 5 clicks ends it.",
+        "cost": "About $250 in search ads, a $12 domain, and 1 to 2 build days for the checker (milestone 1)."
+      },
+      "moat": "Thin. Stored quarter history makes amendments easy and switching costly; keeping the rules current as the guide changes (Version 1 to Version 2 in five months) is ongoing work a payroll vendor may not do for self-filers; Delaware's similar hours and wage file is a second market. Payroll vendors can absorb the job for their own customers.",
+      "compliance": [
+        "The file requires a full SSN or ITIN per employee: read and write SSNs only in the browser, store last 4 digits and an internal ID, never log file contents.",
+        "Wages and hours are personal data: Supabase row-level security per employer, encryption in transit, deletion on request; Maryland's data-breach law applies to any stored SSNs (not checked in this run).",
+        "Not tax or legal advice: the employer uploads and remains responsible; show which guide version the checks follow.",
+        "The product does not register as a Third-Party Agent or submit for anyone; that needs a power of attorney from each employer (https://paidleave.maryland.gov/employers/manage-famli-for-clients/).",
+        "O*NET data requires attribution (https://services.onetcenter.org/about).",
+        "Reminder emails need an unsubscribe link."
+      ],
+      "risks": [
+        {
+          "risk": "Payroll vendors absorb the job: Gusto, Square Payroll, Patriot Full Service, Toast and Rippling already file, and QuickBooks Workforce is likely to file in Maryland as it does in Colorado and Delaware.",
+          "mitigation": "Target employers who run payroll themselves (QuickBooks Desktop Enhanced, Sage 50, Drake, Patriot Basic, spreadsheets) and their bookkeepers; check QuickBooks' Maryland pages before building past milestone 1."
+        },
+        {
+          "risk": "The state changes the file guide again.",
+          "mitigation": "Version the rules, watch the guide's version line, and show users which version their file was checked against."
+        },
+        {
+          "risk": "Demand is small and seasonal.",
+          "mitigation": "Annual pricing, reminders, and the ad test before building the full product."
+        },
+        {
+          "risk": "A breach exposes SSNs and wages.",
+          "mitigation": "SSNs never reach the server; minimal stored fields."
+        },
+        {
+          "risk": "A wrong output under-reports contributions.",
+          "mitigation": "Mirror the guide's rejection rules exactly, test with the state's sample file, and tell users the state's receipt is authoritative."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "2: the only complaints are about Colorado's equivalent file from QuickBooks Desktop users, mostly at employers of 300 to 400 staff, 2023 to 2025 (https://quickbooks.intuit.com/learn-support/en-us/reports-and-accounting/famli-report-for-colorado-not-there-in-quickbooks/00/1247764); no Maryland complaint yet, as the first report is due 2027-04-30 (https://paidleave.maryland.gov/employers/make-contributions/).",
+        "willingnessToPay": "2: no payment evidence; the Freelancer API returns 0 active projects for FAMLI (https://www.freelancer.com/api/projects/0.1/projects/active/?query=FAMLI&limit=10&full_description=true) and the only priced product is an unlaunched developer SDK (https://github.com/SageUmbrellaLLC-git/wagefile-rs).",
+        "reachability": "3: self-serve search around four fixed due dates (https://paidleave.maryland.gov/employers/submit-quarterly-reports/), no owner network for Maryland employers, and the QuickBooks Community bans promotion (https://quickbooks.intuit.com/learn-support/en-us/community-basics/why-we-decided-it-s-not-okay-to-promote-your-business-in-our-qb/00/136960).",
+        "competitiveGap": "2: Gusto, Square Payroll, Patriot Full Service, Toast Payroll and Rippling file for their customers (https://help.patriotsoftware.com/en/articles/15972100-maryland-payroll-taxes-calculated-and-filed-by-patriot) and the portal checks uploads, enforces the cap and keeps filed values (https://paidleave.maryland.gov/files/qwhr-file-guide.pdf); the gap is building the file from a self-run payroll export and counting hours.",
+        "feasibility": "4: the 19-page guide fully specifies inputs, outputs and rejections (https://paidleave.maryland.gov/files/qwhr-file-guide.pdf); CSV in, CSV out, with free O*NET lookups (https://services.onetcenter.org/about) on the standard platform.",
+        "complianceBurden": "3: every row needs a full SSN or ITIN plus wages and hours (https://paidleave.maryland.gov/files/qwhr-file-guide.pdf); manageable by keeping SSNs in the browser, no health data or minors."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 18 to 16 (competitiveGap 3 to 2, pain 3 to 2). Besides Gusto, Square Payroll, Patriot Full Service, Toast Payroll and Rippling say they file Maryland FAMLI for their customers (https://squareup.com/help/us/en/article/5786-maryland-employer-tax-information; https://help.patriotsoftware.com/en/articles/15972100-maryland-payroll-taxes-calculated-and-filed-by-patriot; https://support.toasttab.com/en/article/Toast-Payroll-Tax-Management-in-Maryland; https://www.rippling.com/blog/payroll-tax-in-maryland). QuickBooks has not said so for Maryland, but QuickBooks Online Payroll became QuickBooks Workforce in May 2026, and Intuit pays and reports Colorado FAMLI for Workforce users and files Delaware Paid Leave reports as Third-Party Agent, so Online users should not be counted as self-filers. The state portal checks an upload before it is filed, enforces the year-to-date cap and keeps filed values for amendments (https://paidleave.maryland.gov/files/qwhr-file-guide.pdf), so a stand-alone checker adds little. What remains is employers who run payroll themselves (QuickBooks Desktop Payroll Enhanced, Sage 50, Drake Accounting, whose Maryland article of 2026-11-02 has no QWHR file, Patriot Basic, spreadsheets) and their bookkeepers, for whom turning a payroll export into the file and counting hours without time off has value. The Colorado complaints are genuine but come from QuickBooks Desktop users at much larger employers, 2023 to 2025, and there is no Maryland complaint yet. No free product builds the file for these users and no reject rule applies; full SSNs must never reach the server."
+      },
+      "inspiredBy": "https://paidleave.maryland.gov/files/qwhr-file-guide.pdf",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 2 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The converter preview and ad test before 2027-04-30 close the payment gap: 15 price-button clicks or 5 paid pre-orders would support willingnessToPay 3; Maryland complaints after the first filings in April 2027 are what pain needs. It cannot reach 22 before then."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Agent-Built Tool Register: owners, data and review dates for the tools staff build with coding agents",
+      "slug": "agent-built-tool-register",
+      "category": "Developer Tool",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Developer Tooling",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": true,
+        "notes": {
+          "stateful": "keeps each company's register of staff-built tools with owner, backup owner, purpose, data categories touched, names of the credentials used, where it runs, who uses it, status and next review date.",
+          "connected": "reads GitHub organisation repositories (agent config files such as AGENTS.md, CLAUDE.md or a .claude folder), Vercel and Netlify team projects and, when the customer's plan allows, Lovable workspace projects.",
+          "unattended": "a nightly scan proposes new candidates and flags tools with no recent push or deploy, no owner, an owner who has left the organisation, or an overdue review; quarterly review emails go out on schedule.",
+          "shared": "the CTO or IT lead, every tool owner and any staff member registering a tool work on one company register."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend",
+        "llm"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "GitHub scan, deployed",
+          "delivers": "Sign in, install a GitHub App (Contents read on all repositories, the minimum needed to read agent files) on an organisation, and see every repository whose default branch holds an agent config file (AGENTS.md, CLAUDE.md, .claude/, .cursor/ and similar), with last push date and the most frequent recent committer as suggested owner; confirm a candidate into the register.",
+          "acceptance": "A test organisation with three repositories, two holding agent files, shows exactly two candidates with correct last-push dates; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Register records and roles",
+          "delivers": "Record fields (owner, backup owner, purpose, data categories, credential names only, where it runs, users, review date, status), company workspace with admin, owner and viewer roles, and an account-free 'register a tool' link any staff member can fill in for tools no scan can see (personal accounts, Apps Script, spreadsheets).",
+          "acceptance": "Two companies' registers are isolated by row-level security; a tool registered through the account-free link appears for the admin to approve."
+        },
+        {
+          "n": 3,
+          "title": "More sources",
+          "delivers": "Vercel and Netlify team projects (creator, linked repository, last deployment; environment variable values that the Vercel API returns are dropped on receipt) and Lovable workspace projects when the customer supplies a Business-plan key; candidates already linked to a known repository are merged, not duplicated.",
+          "acceptance": "A Vercel project linked to a registered repository merges into that record; no environment variable value is ever written to storage or logs."
+        },
+        {
+          "n": 4,
+          "title": "Review and retirement engine",
+          "delivers": "Scheduled nightly scan and quarterly review emails with one-click answers (still used, transfer to someone, retire); flags for no push or deploy in N days, no owner, owner no longer in the GitHub organisation, review overdue; weekly digest to the admin.",
+          "acceptance": "One fixture per flag fires exactly one flag; a one-click 'retire' answer sets status and records who answered and when, without the owner signing in."
+        },
+        {
+          "n": 5,
+          "title": "Drafted entries and export",
+          "delivers": "A capped language-model call drafts purpose and likely data categories from a repository's README and agent file for the owner to confirm; CSV export and a read-only share page for an auditor or the board.",
+          "acceptance": "Drafts are marked unconfirmed until the owner accepts them; the export opens in a spreadsheet with one row per tool."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Onboarding checklist, a plain page listing every permission requested and why, phone layout, keyboard and screen-reader pass, and a walkthrough test.",
+          "acceptance": "A walkthrough test runs from sign-up to the first quarterly review email; axe reports no serious issues."
+        }
+      ],
+      "summary": "A register for companies of 10 to 200 staff of the internal tools people build with coding agents: it finds candidates in the GitHub organisation and Vercel or Netlify teams, gives each one an owner, the data and credentials it touches and a review date, emails owners each quarter, and flags tools that are unused or whose owner has left.",
+      "public": {
+        "summary": "Keep one up-to-date list of the tools your staff have built with AI coding agents: who owns each one, what data it touches, and when it should be reviewed or switched off.",
+        "problem": "Your staff now build their own dashboards, scripts and small apps with AI coding agents, and some of them touch customer or company data. Nobody can tell you how many exist, who looks after each one, or what happens to it when its builder moves on. You find out when one breaks, leaks, or quietly costs money long after anyone used it.",
+        "forWhom": "Founders, CTOs and IT leads at companies of 10 to 200 people where both engineers and non-engineers build tools with AI.",
+        "benefits": [
+          "See the tools already built in your GitHub organisation and hosting accounts, found for you rather than typed in.",
+          "Know the owner, the data and the credentials behind every tool before something goes wrong.",
+          "Owners confirm each tool every quarter with one click, without needing another login.",
+          "Spot tools nobody has used for months, and tools whose owner has left, and retire them on purpose.",
+          "Hand an auditor, investor or new hire a clear list instead of a guess."
+        ],
+        "audience": "teams"
+      },
+      "problemStatement": "In small and mid-size companies, engineers and non-engineers build internal tools with coding agents, often on personal accounts, and leadership has no list of what exists, who owns it, what data and credentials it touches, or when it should be retired; the one company in the evidence that built its own directory says nobody uses it.",
+      "description": "A lightweight web register with a GitHub App and API connections to Vercel, Netlify and (on the customer's Business plan) Lovable. A nightly scan proposes candidates: repositories holding agent config files, deployed projects and their linked repositories, with last activity and a suggested owner. The admin confirms candidates into records holding owner, backup owner, purpose, data categories, credential names (never values), where the tool runs, users and a review date. Staff can register tools no scan can see through an account-free link. Each quarter owners get an email with one-click answers (still used, transfer, retire); tools with no push or deploy in N days, no owner, or an owner who has left the GitHub organisation are flagged in a weekly digest. It hosts nothing. The GitHub App needs Contents read on every repository (read access to all source code), and Vercel and Netlify tokens are read-write, so the first release starts with GitHub only and drops secret values on receipt.",
+      "targetCustomer": "Companies of 10 to 200 staff with a GitHub organisation, where engineers and non-engineers build internal tools with coding agents and nobody keeps a list of them.",
+      "buyer": "The founder, CTO or head of IT paying by card from the company account.",
+      "whyNow": "Staff-built tools moved from rare to routine in 2026: in Retool's May 2026 survey of 307 CTOs, CIOs and CISOs, only 5 percent were very confident they had full visibility into internal tools and 93 percent were at least somewhat concerned about vibe-coded tools in production (https://retool.com/blog/ai-governance-report-2026, 2026-06-17); ITPro calls it 'the new shadow IT' (https://www.itpro.com/cybersecurity/application-security/the-new-shadow-it-employees-arent-downloading-apps-theyre-building-them, 2026-12-03). The platforms opened the data only recently: Lovable's public API, with project listing, became generally available on 2026-09-17 (https://docs.lovable.dev/api-reference/changelog), and Vercel's own guide says 'Your team still decides who owns, supports, and retires each tool' (https://vercel.com/i/how-enterprises-build-and-govern-internal-tooling, 2026-11-23).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://news.ycombinator.com/item?id=50913483",
+          "source": "Hacker News comment, story 'Ask HN: Are you using your co-workers vibecoded tools?'",
+          "author": "poster A",
+          "date": "2026-12-16",
+          "kind": "complaint",
+          "summary": "A member of an engineering team that fields non-engineers' requests says some staff build on personal Lovable, GitHub or Cloudflare accounts, 'shadow IT with company data in it', and asks how others handle it (a new account, created 2026-12-09 with this its only comment; tools on personal accounts are invisible to any scan)."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=50916648",
+          "source": "Hacker News comment, same story",
+          "author": "poster B",
+          "date": "2026-12-16",
+          "kind": "complaint",
+          "summary": "Role not stated; a question rather than a complaint: counts at least 20 'debug' skills at work and asks who is responsible for, and maintains, any that become business-critical."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=50837417",
+          "source": "Hacker News comment, story 'Ask HN: Where Is the AI Productivity?'",
+          "author": "poster C",
+          "date": "2026-12-10",
+          "kind": "complaint",
+          "summary": "A developer whose job now includes fighting shadow IT and guard-railing software written by non-developer colleagues; in a reply on 2026-12-11 reports outages, people bypassing the chain of command and exposed confidential data."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=50910115",
+          "source": "Hacker News comment, story 'Ask HN: Are you using your co-workers vibecoded tools?'",
+          "author": "poster D",
+          "date": "2026-12-15",
+          "kind": "mandate",
+          "summary": "Role not stated; their company is launching an internal site where every tool meant for sharing must be registered and checked for duplicates and for internal data leaving the company (an in-house register)."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=50922848",
+          "source": "Hacker News comment, same story",
+          "author": "poster E",
+          "date": "2026-12-16",
+          "kind": "complaint",
+          "summary": "Role not stated, replying to an open-source host's co-founder: their company already has a directory of internal tools that nobody uses (evidence of pain and of the adoption risk)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Port (free plan)",
+          "url": "https://www.port.io/pricing",
+          "price": "$0 up to 5 seats, no time limit; Basic from $30 per seat a month (up to 50 seats)",
+          "gap": "Free and self-serve, and its GitHub integration can ingest files by glob across all repositories (https://docs.port.io/build-your-software-catalog/sync-data-to-catalog/git/github/) with timer properties for review dates; but every authenticated user is a seat, so tool owners beyond five cost $30 each, setup needs blueprint and mapping work, and no Vercel, Netlify or Lovable discovery was confirmed."
+        },
+        {
+          "name": "Torii AI Management",
+          "url": "https://www.toriihq.com/pricing",
+          "price": "early access, price on request (sales-led)",
+          "gap": "Discovers vibe-coded apps on Lovable and Base44 and feeds them into offboarding and access reviews (https://www.toriihq.com/blog/11-ways-to-use-toriis-ai-management-platform); sold to SaaS-management buyers, not a flat-priced register for a 20-person company."
+        },
+        {
+          "name": "Helix (tray.ai)",
+          "url": "https://tray.ai/helix/apps/",
+          "price": "metered, $1 per HCU, about $2 a month for a small utility, no per-user fee",
+          "gap": "A registry with a named owner for every app it hosts, importing from GitHub; covers only tools moved onto it."
+        },
+        {
+          "name": "Atlassian Compass",
+          "url": "https://www.atlassian.com/software/compass/pricing",
+          "price": "Free for up to 3 full users and unlimited basic users; Standard $7.67 per user a month",
+          "gap": "A component catalog with team ownership and scorecards, aimed at engineering services; no discovery of agent-built tools or hosting-platform projects stated on the page. Its catalog and scorecards are moving into the DX app (https://support.atlassian.com/compass/docs/import-components-from-github/), so the free path may not last."
+        },
+        {
+          "name": "Nudge Security",
+          "url": "https://www.nudgesecurity.com/pricing",
+          "price": "Essential $750 a month billed annually, up to 150 users; Growth $5 per user a month",
+          "gap": "Discovers SaaS and AI accounts staff sign up for, with app ownership and offboarding; the page does not mention vibe-coding platforms or apps staff build themselves."
+        },
+        {
+          "name": "Lovable Security Center project inventory (native)",
+          "url": "https://docs.lovable.dev/api-reference/security-governance/list-workspace-security-project-inventory.md",
+          "price": "Enterprise plan; project listing API needs Business or higher (price unknown)",
+          "gap": "Native owner, published URL, connectors and secret count per project, but only inside one company Lovable workspace on Enterprise; blind to personal accounts and other platforms."
+        },
+        {
+          "name": "Replit Admin API (native)",
+          "url": "https://replit.com/blog/new-enterprise-governance-tools",
+          "price": "Enterprise only, beta (price unknown)",
+          "gap": "Read-only endpoints for members and projects for Enterprise accounts; nothing for small teams or other platforms."
+        },
+        {
+          "name": "Vercel (native)",
+          "url": "https://vercel.com/i/how-enterprises-build-and-govern-internal-tooling",
+          "price": "Audit logs and directory sync on Enterprise; price unknown",
+          "gap": "No native register or retirement workflow; its own guide says 'Your team still decides who owns, supports, and retires each tool.'"
+        },
+        {
+          "name": "Kuriko",
+          "url": "https://kuriko.dev",
+          "price": "Free (local or self-hosted, Apache 2.0); managed hosting 'Custom'",
+          "gap": "Hosting for tools built on it, with a directory, named owners, near-duplicate flags and admin retirement of unopened tools; does not catalogue tools built elsewhere (https://github.com/UseKuriko/kuriko)."
+        },
+        {
+          "name": "Pando, Cloudflare Void, Compartment, widefleet (open-source hosting)",
+          "url": "https://pkg.go.dev/github.com/trypando/pando",
+          "price": "Free self-hosted (from search results; pricing pages not read)",
+          "gap": "Give staff-built apps a sanctioned home behind SSO where admins see all apps; only tools moved onto them are covered, which is the hosting angle the earlier candidate lost to."
+        },
+        {
+          "name": "Decawork",
+          "url": "https://www.producthunt.com/posts/decawork",
+          "price": "unknown",
+          "gap": "Takes employee-built agents onto company accounts with IT access control, pause and retirement; built for agents run through it, not a register of tools elsewhere."
+        },
+        {
+          "name": "aiiii, the AI enablement OS (by the Slater team)",
+          "url": "https://ai.slater.app/",
+          "price": "unknown (site returned server errors on 2026-12-17)",
+          "gap": "Search results describe registries of AI tools, skills and internal apps with one owner per record, admin reassignment when someone leaves and GitHub-linked deploys; not verified, discovery and price unknown."
+        }
+      ],
+      "keyFeatures": [
+        "Automatic candidates from GitHub repositories with agent config files and from Vercel and Netlify team projects",
+        "One record per tool: owner, backup owner, purpose, data categories, credential names, where it runs, users, review date",
+        "Account-free 'register a tool' link for tools no scan can see",
+        "Quarterly one-click owner reviews by email: still used, transfer, retire",
+        "Flags for unused tools, missing owners, owners who left and overdue reviews",
+        "CSV export and a read-only page for auditors"
+      ],
+      "mvpScope": {
+        "features": [
+          "Read-only GitHub App scan for agent config files",
+          "Vercel and Netlify team project import",
+          "Register records with roles and row-level security",
+          "Account-free tool registration link",
+          "Scheduled flags and quarterly review emails"
+        ],
+        "outOfScope": [
+          "Hosting or running any tool",
+          "Discovering tools on staff's personal accounts",
+          "Google Apps Script discovery (needs Workspace admin, Cloud Resource Manager and audit-log correlation)",
+          "Replit discovery (Admin API is Enterprise-only beta)",
+          "Blocking, deleting or changing anything in connected accounts"
+        ],
+        "buildEstimate": "about 3 weeks"
+      },
+      "techStack": "React + Vite front end, Supabase sign-in and per-app schema with row-level security, a Node service on backend-hub holding the GitHub App and encrypted Vercel, Netlify and Lovable tokens, scheduled scans, transactional email, and capped LLM-gateway calls for drafting entries.",
+      "pricing": {
+        "model": "Flat monthly subscription per company by number of tools, with no per-seat charge for tool owners",
+        "pricePoint": "Free up to 15 tools; Team $29 a month up to 100 tools; Company $79 a month for unlimited tools and weekly scans of every source",
+        "rationale": "Far below Nudge Security Essential ($750 a month) and Port Basic ($30 per seat), and flat so owners who only answer review emails never need a paid seat."
+      },
+      "revenueSketch": "Estimate: 40 paying companies at an average of $40 a month is about $1,600 MRR after 12 months; assumes a free GitHub scan brings installs through GitHub Marketplace, Show HN and search, and that 3 to 5 percent of installing organisations upgrade.",
+      "distribution": "A free GitHub App with a one-time 'agent-built repositories' scan, listed free on GitHub Marketplace (free apps are encouraged; paid Marketplace plans need a verified-publisher organisation and at least 100 installations, so billing starts on the product's own site: https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app). Show HN once the scan can be tried ('Don't post landing pages or fundraisers'; 'Please make it easy for users to try your thing out': https://news.ycombinator.com/showhn.html). Search on phrases such as 'vibe coded apps inventory' and 'shadow AI app inventory'. Product Hunt: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page offering the free one-time GitHub organisation scan (repositories holding agent config files, last push, suggested owner) and a '$29 a month, keep the register and review it quarterly' price button with a waitlist, plus about $200 of search ads over three weeks on 'vibe coded apps governance', 'shadow AI app inventory' and 'internal tools inventory'. No outreach to anyone whose post is evidence, and nothing posted in an evidence thread.",
+        "successCriteria": "At least 30 organisations run the scan, at least 8 price-button clicks or waitlist sign-ups from companies of 10 to 200 staff, and at least 3 scans that find 10 or more candidate tools, within three weeks.",
+        "cost": "About $200 of ads, a $12 domain and two build days for the scan."
+      },
+      "moat": "Weak: a tuned map of agent config files and hosting-platform signals to likely owners, plus each customer's review history, which makes switching tedious; the hosting platforms and developer portals could add the same view.",
+      "compliance": [
+        "GDPR and UK GDPR: stores staff names, work emails and roles; offer a data processing agreement to EU and UK customers and deletion on request.",
+        "Credentials: reading agent files needs GitHub App Contents read on every repository, which is read access to all source code (https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps?apiVersion=2022-11-28); Vercel team tokens read and write all projects and read-only permissions are in private beta (https://vercel.com/docs/accounts/access-tokens.md), and Netlify personal access tokens have no scopes; store names of secrets only, drop values on receipt, encrypt tokens at rest, and expect buyers to ask for SOC 2-style assurance.",
+        "Platform terms and limits: GitHub code search allows 10 authenticated requests a minute and indexes only default branches and files under 384 KB (https://docs.github.com/en/rest/search/search#search-code); Lovable project listing needs the customer's Business-plan workspace key (https://docs.lovable.dev/api-reference/projects/list-projects).",
+        "Buyers granting organisation-wide read access will send security questionnaires; publish a permissions page and a data-handling statement.",
+        "Accessibility: WCAG 2.2 AA for the dashboard and emails."
+      ],
+      "risks": [
+        {
+          "risk": "Torii's AI Management and hosted registries (Helix, Kuriko) cover the job for companies that buy them.",
+          "mitigation": "Stay flat-priced and seat-free for 10 to 200 staff, and import a host's app list where one is used."
+        },
+        {
+          "risk": "Tools on staff's personal accounts, the core of poster A's complaint, are invisible to every API.",
+          "mitigation": "Say so plainly; rely on the account-free registration link and a short monthly prompt to staff, and count discovered versus self-registered tools so the gap is visible."
+        },
+        {
+          "risk": "Registers go unused, as poster E's in-house directory did.",
+          "mitigation": "Discovery writes the first draft and owners only answer one-click emails; nobody has to remember to visit."
+        },
+        {
+          "risk": "Port's free plan, Atlassian Compass or the open-source hosting platforms (Kuriko, Pando, Void) absorb the job.",
+          "mitigation": "No seats for owners, no configuration, cross-platform discovery and a flat price; if a hosting platform wins at a customer, import its app list."
+        },
+        {
+          "risk": "Companies hesitate to grant organisation-wide read access to a one-person vendor.",
+          "mitigation": "Minimal read-only scopes, an open-source scanner that can run locally and upload only the candidate list, and a clear permissions page."
+        },
+        {
+          "risk": "Platform inventories sit behind Business or Enterprise plans (Lovable, Replit).",
+          "mitigation": "Start with GitHub, Vercel and Netlify, which small teams use on ordinary plans, and take manual entries for the rest."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 2,
+        "total": 15
+      },
+      "scoreRationale": {
+        "pain": "3: the evidence is two Hacker News pages from one week; the strongest complaint comes from a week-old account (https://news.ycombinator.com/item?id=50913483), one genuine complaint is from a developer without buying authority (https://news.ycombinator.com/item?id=50837417), and the thread is full of builders pitching their own hosts.",
+        "willingnessToPay": "3: Torii sells a new AI Management module with vibe-coded app discovery (https://www.toriihq.com/pricing), Helix charges for a hosted app registry with owners (https://tray.ai/helix/apps/) and Port Basic is a paid catalog with owners at $30 a seat (https://www.port.io/pricing); no paid freelance job was found.",
+        "reachability": "The owner's CS-educator network holds no CTOs; the self-serve channel is a free GitHub Marketplace listing, with paid Marketplace plans gated at 100 installations (https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app), and buyers must trust a solo vendor with organisation-wide read access.",
+        "competitiveGap": "Port is free to 5 seats and can ingest any file by glob across all repositories (https://docs.port.io/build-your-software-catalog/sync-data-to-catalog/git/github/), Kuriko and other open-source hosts ship directories with owners and retirement (https://kuriko.dev), and only the cross-platform, seat-free register for small teams remains open (https://vercel.com/i/how-enterprises-build-and-govern-internal-tooling).",
+        "feasibility": "GitHub, Vercel (https://vercel.com/docs/rest-api/reference/endpoints/projects/retrieve-a-list-of-projects) and Netlify scans with review emails fit the platform in about three weeks, but Lovable listing needs the customer's Business plan and Apps Script discovery needs admin audit-log correlation (https://developers.google.com/apps-script/guides/admin/project-governance).",
+        "complianceBurden": "2: the GitHub App needs Contents read on every repository (https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps?apiVersion=2022-11-28) and Vercel team tokens are read-write (https://vercel.com/docs/accounts/access-tokens.md), so a solo vendor would hold read access to customers' code and write access to their hosting; staff personal data adds GDPR duties."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 17 to 15 (pain 4 to 3, complianceBurden 3 to 2). The evidence is two Hacker News pages from one week: the inspiredBy poster's account was created seven days before the comment, one cited comment is about agent skills and is a question, another replies to an open-source host's pitch, and the main thread holds at least ten comments from at least five builders pitching their own hosting products (https://hn.algolia.com/api/v1/search?tags=comment,story_50908326&query=github.com&hitsPerPage=50), which marks a crowded niche. The other page is a genuine complaint from a developer without buying authority (https://news.ycombinator.com/item?id=50837417). Competitors have moved: Torii's new AI Management module discovers vibe-coded apps on Lovable and Base44 (https://www.toriihq.com/pricing), Helix keeps a registry with a named owner per hosted app (https://tray.ai/helix/apps/), and the Slater team's aiiii describes registries with owners (unverified, site down). Nudge and Reco do not discover apps staff build. GitHub's own code search supports org: and path:, so the first scan copies a native search. The compliance burden is higher than drafted: reading agent files needs Contents read on every repository, and Vercel and Netlify offer no generally available read-only token. No free product does the whole job and no reject rule applies; the gap left is a cheap, flat-priced register across platforms with one-click owner reviews."
+      },
+      "inspiredBy": "https://news.ycombinator.com/item?id=50913483",
+      "gateGap": {
+        "missing": [
+          "total 15 is below 22",
+          "pain 3 is below 4"
+        ],
+        "closedBy": "The free GitHub scan and price button test the largest gap, demand from buyers rather than developers: 30 organisations running the scan, 8 price-button clicks from companies of 10 to 200 staff and 3 scans finding 10 or more tools would support pain 4; reaching 22 would also need a read-only path for hosting platforms and a clearer gap over Torii."
+      }
+    },
+    {
+      "n": 5,
+      "title": "Look-Here Finder: re-narration lists for lecture videos that point at what they never say",
+      "slug": "look-here-finder",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "A course queue keeps each video's verdict, flags and review status between sessions",
+          "engine": "Aligns captions with slide text and detected slide changes, flags pointing phrases and unspoken on-screen text, and scores each video",
+          "shared": "A designer or studio shares a read-only re-narration list with the instructor or client by link"
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Caption check, deployed",
+          "delivers": "Sign-in, upload a WebVTT or SRT caption file, and get a timestamped list of pointing phrases ('as you can see', 'this one here', 'click here', 'over here') with a draft per-video verdict",
+          "acceptance": "On three openly licensed lecture caption files (for example MIT OpenCourseWare SRT files), every pointing phrase marked by hand is listed with its timestamp; the app runs at a public URL."
+        },
+        {
+          "n": 2,
+          "title": "Slides against speech",
+          "delivers": "Upload the slide deck as PDF; extract text per slide, align slides to the transcript, and flag slide text that is never spoken",
+          "acceptance": "On two lectures with decks, at least 80% of the unspoken bullets marked by hand are flagged and fewer than 1 in 5 flags are wrong"
+        },
+        {
+          "n": 3,
+          "title": "Slide changes from the video, in the browser",
+          "delivers": "Open a video file locally, sample frames, detect slide or scene changes, read changed frames' text, and flag silent changes; the video never leaves the browser",
+          "acceptance": "Slide changes detected within 2 seconds on three test videos; only the text of selected frames is sent for classification"
+        },
+        {
+          "n": 4,
+          "title": "Verdict and outputs",
+          "delivers": "Per-video verdict (no description needed, re-narrate N moments, or description recommended) with reasons; a re-narration list with suggested sentences; a draft description track (WebVTT kind=descriptions) and combined transcript for review",
+          "acceptance": "Exports validate as WebVTT; every verdict lists its reasons; no output claims compliance"
+        },
+        {
+          "n": 5,
+          "title": "Course queue and sharing",
+          "delivers": "Projects holding many videos, status per video, a read-only share link per video for the instructor, CSV export for an accessibility office",
+          "acceptance": "A 20-video queue loads and filters by status; a share link opens without an account; CSV opens in a spreadsheet"
+        },
+        {
+          "n": 6,
+          "title": "Polish and plans",
+          "delivers": "Plan limits enforced through the LLM gateway caps, a payment link for the paid plan, sample videos, help pages, and an accessible interface",
+          "acceptance": "Free and paid limits enforced; the app passes a keyboard and screen-reader walkthrough"
+        }
+      ],
+      "summary": "For small e-learning studios, instructional designers and faculty making course video for public colleges: upload a lecture's captions and slides, or play the video in your browser, and get a verdict on whether it needs audio description, a list of moments to re-narrate, and a draft description track to review.",
+      "public": {
+        "summary": "Find the moments in your lecture videos that point at something the narration never says, and fix them before anyone has to add audio description.",
+        "problem": "Your college now expects every course video to make sense to someone who cannot see the screen, and checking one means watching it twice and noting every 'as you can see' and every slide you never read aloud. With dozens of videos in a course, the review alone takes longer than the videos. When the gaps are filled afterwards with added description, a video can end up far longer than what you recorded.",
+        "forWhom": "Small e-learning studios that make course video for public colleges, instructional designers, and faculty who record their own lectures.",
+        "benefits": [
+          "Know which videos need audio description and which do not, with the reasons",
+          "Get a short list of moments to re-record or re-narrate, with timestamps and suggested wording",
+          "Start from a draft description track instead of a blank page",
+          "Track every video in a course in one queue you can share with the instructor",
+          "Spend review time only on the videos that need it"
+        ],
+        "audience": "education"
+      },
+      "problemStatement": "Colleges now tell instructors to evaluate every existing video by hand: Lansing Community College's checklist (2026-10-19) has them play each video twice and confirm there are 'no phrases like \"click here\" or \"as you can see\"', and Oregon State Ecampus published a manual decision tree (2026-08-24). Description added afterwards is costly in time and length: a Purdue guide (2026-11-02) reports an AI-drafted extended description made a video three times its original length, while campuses say built-in narration is preferred. Public colleges must meet WCAG 2.1 AA by 2027-04-26 or 2028-04-26. No instructor's or designer's own complaint was found; this is institutions' wording.",
+      "description": "A web app that reads a lecture's caption file and slide deck, or detects slide changes in the video locally in the browser, and finds where the speaker points at something without saying it or shows text never spoken. For each video it gives a verdict with reasons (no description needed, re-narrate these moments, or description recommended), a re-narration list for the instructor with suggested sentences, and a draft WebVTT description track and combined transcript for human review. A course queue tracks every video's status and shares read-only lists with instructors or clients. It makes no compliance claim; a person makes the final determination.",
+      "targetCustomer": "Small e-learning studios (1 to 10 people) that produce or remaster course video for public colleges and universities, freelance and staff instructional designers, and faculty who record their own lectures, all paying by card.",
+      "buyer": "The studio owner or the individual designer or faculty member, by card; a department plan later.",
+      "whyNow": "The DOJ interim final rule of 2026-04-20 set Title II web compliance for 2027-04-26 and 2028-04-26, and colleges are now publishing manual per-video checks (Lansing CC, October 2026; Oregon State, August 2026). 3Play launched audio description triage in Pulse in mid-2026, which proves the job, but sells it to institutions.",
+      "founderFit": "He teaches CS at a university and has SIGCSE connections that reach CS faculty, one buyer group; studios and instructional designers are not in his network. He ships web apps alone in days.",
+      "problemEvidence": [
+        {
+          "url": "https://elearning.lcc.edu/instructors/_documents/checklist-evaluating-existing-videos-for-audio-descriptions.pdf",
+          "source": "elearning.lcc.edu",
+          "author": "poster A",
+          "date": "2026-10-19",
+          "kind": "mandate",
+          "summary": "Community college eLearning office checklist (PDF creation date): watch each video twice, confirm no 'click here' or 'as you can see', describe on-screen text and results, then re-record or request description and mark the video reviewed."
+        },
+        {
+          "url": "https://ecampus.oregonstate.edu/faculty/resources/accessibility/Audio%20Description%20Decision%20Tree.pdf",
+          "source": "oregonstate.edu",
+          "author": "poster B",
+          "date": "2026-08-24",
+          "kind": "mandate",
+          "summary": "University online-learning unit's manual decision tree for whether a video needs audio description: narrated PowerPoint often not, if slide content is limited to text; software demos frequently, and data visualizations usually."
+        },
+        {
+          "url": "https://ag.purdue.edu/department/agcomm/cascade-user-guide/maintenance/ada-guide/how-do-i-make-my-video-content-meet-accessibility-standards.html",
+          "source": "ag.purdue.edu",
+          "author": "poster C",
+          "date": "2026-11-02",
+          "kind": "mandate",
+          "summary": "College communications guide: draft combined transcript and description with general AI assistants; its case study's extended description made the video three times its original length."
+        },
+        {
+          "url": "https://www.3playmedia.com/Pricing-List/",
+          "source": "3playmedia.com",
+          "author": "poster E",
+          "date": "2026-12-17",
+          "kind": "spend",
+          "summary": "Vendor price list (page read 2026-12-17, copyright 2026, no date shown): Pulse Scan for audio description at a $0.20 base rate (unit not stated); AI audio description from $1.25 a minute. AD Recommendation only chooses standard or extended description from audio pauses."
+        },
+        {
+          "url": "https://www.federalregister.gov/api/v1/documents.json?conditions[term]=nondiscrimination+web+information+state+local+government&conditions[agencies][]=justice-department&order=newest&per_page=10",
+          "source": "federalregister.gov",
+          "author": "poster F",
+          "date": "2026-04-20",
+          "kind": "mandate",
+          "summary": "Federal agency interim final rule 2026-07663: Title II web compliance by 2027-04-26 for entities of 50,000 or more and 2028-04-26 for smaller ones."
+        },
+        {
+          "url": "https://elearning.lcc.edu/instructors/",
+          "source": "elearning.lcc.edu",
+          "author": "poster A",
+          "date": "2026-12-16",
+          "kind": "mandate",
+          "summary": "Community college eLearning office notice: 'Audio Description required for active videos in D2L courses, including YouTube videos.'"
+        }
+      ],
+      "competitors": [
+        {
+          "name": "3Play Media Pulse",
+          "url": "https://www.3playmedia.com/solutions/pulse/",
+          "price": "Pulse Scan AD $0.20 base rate (price list); free 50-hour audit for qualified higher education",
+          "gap": "Already scores need per video and maps missing moments, but is sold to institutions through sales; not listed on self-serve plans; no instructor re-narration list mentioned."
+        },
+        {
+          "name": "3Play Media audio description",
+          "url": "https://www.3playmedia.com/Pricing-List/",
+          "price": "$1.25 a minute (AI) to $25 (studio extended)",
+          "gap": "Describes whatever is ordered; its recommendation picks standard or extended from audio pauses, not whether description is needed."
+        },
+        {
+          "name": "AccessiWay Check (formerly Subly)",
+          "url": "https://www.accessiway.com/solutions/video-and-audio-accessibility",
+          "price": "by quote",
+          "gap": "Expert-verified audit delivered as a PDF of timecoded findings; sales-led, not self-serve, no instructor re-narration list."
+        },
+        {
+          "name": "Kaltura Auto-select (extended audio description)",
+          "url": "https://knowledge.kaltura.com/help/order-extended-audio-description-with-content-lab",
+          "price": "charged to an institution's REACH budget; Content Lab required",
+          "gap": "Decides when machine descriptions go to human review, not whether a video needs description; institution-only."
+        },
+        {
+          "name": "Kaltura machine extended audio description (as run at UW-Madison)",
+          "url": "https://kb.wisc.edu/163376",
+          "price": "Institution-paid; not stated",
+          "gap": "Applied to every video; every cue must be reviewed."
+        },
+        {
+          "name": "Panopto AI audio description",
+          "url": "https://community.panopto.com/api/v2/comments?discussionID=2902",
+          "price": "unknown (caption credits)",
+          "gap": "Generates descriptions; staff say slides without audio cues or movement may not be described."
+        },
+        {
+          "name": "YuJa Enhanced AI Audio Description",
+          "url": "https://www.yuja.com/video-cms/enhanced-audio-description/",
+          "price": "unknown (contact sales)",
+          "gap": "Generation and editing only."
+        },
+        {
+          "name": "ScreenPal AI audio descriptions",
+          "url": "https://screenpal.com/blog/new-ai-audio-descriptions",
+          "price": "unknown (Team plans)",
+          "gap": "Generation only."
+        },
+        {
+          "name": "Free manual checklists and decision trees (Lansing CC, Oregon State, UMB)",
+          "url": "https://www.umaryland.edu/accessibility/creating-accessible-content/social/audio-description-for-video/does-this-video-need-audio-description/",
+          "price": "Free",
+          "gap": "Manual: someone still watches every video."
+        },
+        {
+          "name": "YouDescribe",
+          "url": "https://www.ski.org/?p=17016",
+          "price": "Free",
+          "gap": "Volunteer description of public YouTube videos; does not triage course video."
+        },
+        {
+          "name": "Echo Labs Auto audio description",
+          "url": "https://intercom.help/echo-labs/en/articles/12987497-what-s-the-difference-between-standard-extended-and-auto-audio-descriptions",
+          "price": "no cost difference from its other modes (prices not read)",
+          "gap": "'Smart Omission' inside generation; describes what is ordered and gives the instructor no re-narration list."
+        },
+        {
+          "name": "MindStamp video accessibility checker",
+          "url": "https://mindstamp.com/tools/video-accessibility-checker",
+          "price": "free",
+          "gap": "The user answers success criterion 1.2.5 by hand; no analysis of the video."
+        },
+        {
+          "name": "Recap Audio Describer",
+          "url": "https://chromewebstore.google.com/detail/recap-audio-describer/ifdkeegoagmibboldkgdcndaiobkbnpj",
+          "price": "30 free minutes, no account",
+          "gap": "Generation only; no triage."
+        }
+      ],
+      "keyFeatures": [
+        "Pointing-phrase finder on caption files with timestamps",
+        "Slide text compared against what was said, from a PDF deck or slide changes detected in the browser",
+        "Per-video verdict with reasons: none needed, re-narrate, or description recommended",
+        "Re-narration list with suggested sentences for the instructor",
+        "Draft WebVTT description track and combined transcript for review",
+        "Course queue with status, share links and CSV export"
+      ],
+      "mvpScope": {
+        "features": [
+          "Caption upload and pointing-phrase flags",
+          "Slide PDF upload and unspoken-text flags",
+          "Per-video verdict with reasons",
+          "Re-narration list export",
+          "Course queue with share link"
+        ],
+        "outOfScope": [
+          "Integrations with Panopto, Kaltura or YouTube",
+          "Voicing or mixing description audio",
+          "Any compliance certificate or claim",
+          "Languages other than English",
+          "Coding demos (covered by the published Code-Demo Description Check idea)"
+        ],
+        "buildEstimate": "About 3 weeks of build days for milestones 1 to 5; polish after."
+      },
+      "techStack": "Static front end; WebVTT and SRT parsing; pdf.js for slide text; canvas frame sampling and an in-browser OCR library for slide-change text; shared Supabase project for sign-in, queues and share links; the LLM gateway for classifying flags and drafting wording.",
+      "pricing": {
+        "model": "Freemium",
+        "pricePoint": "Free caption check for single videos; Pro $19 a month for slide and video checks and a course queue; Studio $49 a month for client projects and share links (assumptions to test)",
+        "rationale": "If 3Play's $0.20 Pulse Scan base rate is per minute, an institution scanning 10 hours a month pays $120 (https://www.3playmedia.com/Pricing-List/); re-narrating a few moments avoids extended description that can triple a video's length."
+      },
+      "revenueSketch": "Estimate: 40 Pro at $19 and 10 Studio at $49 after 12 months gives about $1,250 a month. Assumes the free caption check converts 2% of users, buyers pay by card without procurement, and churn stays under 5% a month; none of this is tested.",
+      "distribution": "CS faculty through the owner's SIGCSE connections: the SIGCSE-members list is moderated and subscribers-only, allows 'some types of professional announcements' and states no rule on product posts (https://sigcse.org/membership/mailing-lists.html). Studios and designers through search, with a free single-video caption check as the entry page. Articulate E-Learning Heroes: rule unknown: check before posting (guidelines page returned 403). r/instructionaldesign: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "No outreach. First a benchmark: run three openly licensed lecture videos with caption files and slides (for example MIT OpenCourseWare 6.0001, CC BY-NC-SA, used for the benchmark only), including one demo-heavy and one chart-heavy lecture, through Lansing CC's checklist by hand and through a prototype caption-and-slide check, and stop if the prototype misses more than 1 in 5 hand-marked moments. Then publish a landing page with the free caption check, a waitlist and a 'Reserve Studio, $49 a month' button, and run a $150 search-ad test for 21 days on queries such as 'does this video need audio description' and 'audio description checklist'.",
+        "successCriteria": "At least 150 free checks, 15 waitlist sign-ups (5 or more from non-.edu addresses) and 3 price-button clicks; stop below 4 sign-ups after 150 visits.",
+        "cost": "About $150 in ads, a domain, and a day for the benchmark."
+      },
+      "moat": "Thin: a tuned engine for lecture video and slide decks, a benchmark set built from real lectures, and the course queue history; the description vendors could add an instructor list.",
+      "compliance": [
+        "WCAG 2.1 AA success criterion 1.2.5: the tool advises and makes no compliance claim; a person makes the final determination",
+        "FERPA: class recordings can include students' voices or names in captions; process video in the browser, send only text, and purge uploads on a schedule",
+        "Instructors' and studios' own course material; respect client confidentiality for studio projects",
+        "The app itself must meet WCAG 2.1 AA"
+      ],
+      "risks": [
+        {
+          "risk": "3Play Pulse or the video platforms move triage down-market or into the player.",
+          "mitigation": "Stay instructor-facing: the re-narration list and fixing the source, not buying description."
+        },
+        {
+          "risk": "Institutions describe every video with AI and skip triage.",
+          "mitigation": "Target studios delivering to institutions and faculty who prefer built-in narration."
+        },
+        {
+          "risk": "Only institutions pay.",
+          "mitigation": "Measure non-.edu sign-ups in the ad test; stop if studios do not appear."
+        },
+        {
+          "risk": "A wrong 'no description needed' verdict.",
+          "mitigation": "Show reasons for every verdict, never claim compliance, and default to 'review' when unsure."
+        },
+        {
+          "risk": "Overlap with the published Code-Demo Description Check for CS lecture videos (2026-11-30): both reach CS faculty and cite the same guides.",
+          "mitigation": "Lead with studios, instructional designers and faculty outside CS, and keep coding demos out of scope."
+        },
+        {
+          "risk": "A text-based check is weakest on demos and charts, the videos that most often need description.",
+          "mitigation": "Default demo- and chart-heavy videos to 'review', and say so in every verdict."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Mandates only: Lansing CC's checklist (2026-10-19) makes instructors watch every video twice and check for 'as you can see' (https://elearning.lcc.edu/instructors/_documents/checklist-evaluating-existing-videos-for-audio-descriptions.pdf); no complaint found, so capped at 3.",
+        "willingnessToPay": "3: one paid plan for this job exists, 3Play's Pulse Scan for audio description at a $0.20 base rate, unit not stated (https://www.3playmedia.com/Pricing-List/); institutions are the payers; no freelancer jobs found.",
+        "reachability": "CS faculty are in the owner's SIGCSE network, whose moderated list allows some professional announcements (https://sigcse.org/membership/mailing-lists.html); studios and designers only through search.",
+        "competitiveGap": "3Play Pulse already flags which videos need description and maps each missing moment (https://www.3playmedia.com/solutions/pulse/); the gap is a self-serve, card-paid instructor re-narration list.",
+        "feasibility": "3: captions, a PDF deck and the text of sampled frames handle narrated text slides well, but those seldom need description, while demos, charts and diagrams, which usually do, carry visuals with no text (https://ecampus.oregonstate.edu/faculty/resources/accessibility/Audio%20Description%20Decision%20Tree.pdf); about 3 weeks with in-browser OCR and frame sampling.",
+        "complianceBurden": "Adults' own material and card buyers, but recordings can carry student data and the final call must stay with a reviewer (https://www.umaryland.edu/accessibility/creating-accessible-content/social/audio-description-for-video/automated-tools/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review (a kill only if a free tool does the whole job for the same customer as well). Rescored 19 to 18 (feasibility 4 to 3). No free tool does the whole job: MindStamp's free checker has the user answer success criterion 1.2.5 by hand, Oregon State's and Lansing CC's aids are manual, and Recap and ViddyScribe only generate descriptions; YuJa's and Panopto's 2026 reports show whether a video has description, not whether it needs one. The core job is sold, not free: 3Play Pulse maps where each video needs description for institutions (free audit only for qualified higher-education accounts), AccessiWay's Check package is a quoted expert audit, and Kaltura's Auto-select decides when machine descriptions get human review, charged to a REACH budget. willingnessToPay rests on Pulse Scan alone, since 3Play's AD Recommendation only chooses standard or extended description from audio pauses. Feasibility drops because a text-based check is strongest on narrated text slides, which seldom need description, and weakest on demos and charts, which usually do (https://ecampus.oregonstate.edu/faculty/resources/accessibility/Audio%20Description%20Decision%20Tree.pdf). Pain stays at 3: every dated page is a mandate, including Lansing CC's 2026-12-16 notice, and no designer or instructor complaint was found. Not a duplicate of the published Code-Demo Description Check (2026-11-30), but it overlaps on CS faculty, so coding demos are out of scope. The procurement rule does not fire (card-paid description tools for instructors exist), but no card buyer of triage was found. Two unstated claims about the owner were removed from founderFit and the validation test."
+      },
+      "inspiredBy": "https://elearning.lcc.edu/instructors/_documents/checklist-evaluating-existing-videos-for-audio-descriptions.pdf",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4",
+          "no evidence item is a complaint"
+        ],
+        "closedBy": "The benchmark plus ad test close the largest gaps: 15 waitlist sign-ups (5 or more from non-.edu addresses) and 3 price-button clicks would show card buyers and appetite; a dated complaint from an instructional designer or instructor about deciding which videos need description would lift pain. It cannot reach 22 without both."
+      },
+      "wildcard": true,
+      "wildcardReason": "It builds on what excited the owner, accessible course materials: like Tagging Doctor for PDFs, it helps instructors make lecture video usable for blind students, by finding the moments a recording points at something it never says. It is the day's choice for the owner's interest in accessibility."
+    }
+  ],
+  "runNotes": {
+    "weekday": "Thursday",
+    "domainLens": "Small business back office and solo professionals: invoicing, scheduling, bookkeeping, client intake, paperwork",
+    "focusSources": [
+      "A16 Vendor feature-request boards",
+      "B11 Freelance job boards",
+      "C10 Change events: shutdowns, price rises, removed free tiers"
+    ],
+    "searches": [
+      "A16 WebSearch: canny.io feature request client intake forms therapist practice management 2026",
+      "A16 WebSearch: feature request retainer trust account solo lawyer billing software board vote 2026",
+      "A16 WebSearch: site:canny.io W-9 collection 1099 contractors feature request",
+      "A16 WebSearch: Dubsado OR HoneyBook feature request board client portal document upload",
+      "A16 WebSearch: MYOB community ideas vote small business invoice feature request 2026",
+      "A16 WebSearch: FreeAgent OR QuickFile feature request forum freelancers invoices 2026",
+      "A16 WebSearch: Time To Pet OR ZenMaid OR BookingKoala OR Launch27 feature request board recurring schedule vote",
+      "A16 WebSearch: HighLevel marketplace app recurring appointments service calendar weekly biweekly booking",
+      "A16 WebSearch: site:community.squareup.com feature request intake form appointments upload documents",
+      "A16 WebSearch: ServiceM8 OR Tradify OR Fergus OR GorillaDesk feature request recurring jobs invoices 2026",
+      "A16 WebSearch: canny.io feature request retainer invoices drawdown; multi-currency invoices freelancer",
+      "A16 WebSearch: TidyCal OR Setmore OR SimplyBook.me OR Zcal feature request recurring booking intake 2026",
+      "A16 board queries: productideas.xero.com search retainer, mileage, foreign currency invoice, VAT threshold, repeating invoice bulk",
+      "A16 board queries: MYOB Business Ideas Exchange listing; QuickFile feature category; BookingKoala feedback; Zoho Books ideas; Moxie Canny (404); Square LiQL intake form (404)",
+      "B11 freelancer.com API: client intake form, bookkeeping cleanup, invoice automation, appointment reminders, Jobber, Housecall Pro, 1099, document collection, QuickBooks, Google Sheets invoice, PDF form fill, Calendly, recurring invoice, mileage, Zapier, intake form automation, Xero, NDIS, Clio, Stripe reconciliation, timesheet, accounts receivable, Square appointments, bank statement to Excel, reconcile, Jotform, invoices (3 pages), receipts, payroll, intake, MYOB, progress invoice, superbill, Zoho Books, SimplePractice, Wave accounting",
+      "B11 spend pass: freelancer.com API zenmaid (0), microsoft bookings (0 relevant), notary (0 relevant), notary signing (0), notary invoice (0), gohighlevel recurring appointments (0), highlevel recurring (0), gohighlevel calendar (0), GHL recurring (0), VAT threshold (0), VAT registration (0), quickfile (0), FAMLI (0), quarterly wage report csv (0), paid family leave payroll (0), scavenger hunt app (0), bingo nature (0), shadow IT audit (0), inventory internal tools automations (0), SaaS inventory audit (0)",
+      "B11 PeopleperHour: WebSearch peopleperhour freelance jobs bookkeeping invoicing; remote bookkeeping category page",
+      "B12 WebSearch site:apps.shopify.com: invoice net terms B2B; QuickBooks sync; PDF invoice order printer; appointment booking calendar; Xero accounting sync payouts; sufio invoices",
+      "B12/B13: Workspace Marketplace search invoice; Atlassian REST addons text=invoice",
+      "A20: iTunes search invoice maker, mileage tracker, appointment scheduling business; reviews feeds for 4 apps (empty)",
+      "C10 WebSearch: invoicing software shutting down 2026 small business alternative; price increase 2026 Calendly OR Acuity OR Jobber OR HoneyBook OR Dubsado; discontinued end of free plan bookkeeping app November 2026; QuickBooks Solopreneur discontinued 2026; Botkeeper shutting down; sunsetting scheduling app December 2026; Wave price increase 2026; Gusto OR Rippling OR QuickBooks Payroll price increase 2027; FreshBooks OR Xero OR Zoho Invoice plan change November 2026; Jotform OR Typeform OR DocuSign pricing change 2026; will be discontinued small business app 2027; QuickBooks Desktop 2024 discontinuation; Microsoft Bookings OR Square Appointments retired 2026; January 2027 price increase small business software; Square OR PayPal OR Stripe invoicing fee increase; Vagaro OR GlossGenius OR Fresha OR Booksy fees; Expensify OR Dext OR Hubdoc OR Bill.com OR Invoice2go; QuickBooks Online retiring feature; Xero retiring feature 2026; Homebase OR When I Work OR Sling OR 7shifts; Square is retiring; Dropbox Sign OR PandaDoc OR Adobe Sign; QuickBooks Payroll Canada complaint; QuickBooks Online Canada price increase April 2027",
+      "C10 HN Algolia: xero price; quickbooks; shutting down invoices",
+      "C5 Federal Register API: information returns; independent contractor; qualified tips; independent contractor status; Trump accounts; small entities recordkeeping employers",
+      "C5 WebSearch: new state laws effective 2027-01-01 small employers; pay transparency 2027; IRS W-2 2027 new reporting; Tennessee Lawful Employment Act; PFML third-party sick pay 2027; Maryland FAMLI 2027; FAMLI QuickBooks Gusto; wage and hour report FAMLI file format; Delaware Paid Leave QuickBooks; KSeF 2027",
+      "A13 Discourse: forum.manager.io invoice; forum.invoiceninja.com latest (403); community.tiller.com latest; forum.notarycafe.com latest, invoice, background check, spreadsheet, payment, journal, mileage; community.monzo.com invoice; community.toggl.com latest; talk.folksy.com accounts; forum.nachi.org latest, spectora, agreement, invoice; community.glideapps.com invoice",
+      "A13/A12 small-business complaint WebSearch: therapist paperwork insurance billing forum 2026; music teacher make-up lessons billing; notary signing agent late payment; MoeGo price increase; LawnSite Jobber Service Autopilot Yardbook; HoneyBook Dubsado complaints; Acuity complaints; Microsoft Bookings complaints; cleaning software ZenMaid; Clio solo law; therapist Good Faith Estimate; Vagaro Fresha GlossGenius fees",
+      "A12 HN Algolia: invoicing small business hate; quickbooks; simplepractice; wife runs small business software; chasing invoices; private practice billing; as a bookkeeper",
+      "A14 wordpress.org support: sliced-invoices; ameliabooking",
+      "A18 Stack Exchange API: softwarerecs invoice; softwarerecs appointment",
+      "Owner's interests (wildcard): discourse.jupyter.org notebook accessibility screen reader 2026; forum.posit.co Quarto revealjs alt text; webaim audio description lecture videos Title II 2026; audio description course videos instructional designers 2026; Panopto OR Kaltura OR YuJa audio description; DOJ ADA Title II April 2027 interim final rule; Pressbooks math accessibility; HN screen reader testing; HN worktrees agents; HN audio description; HN tactile graphics; HN blind screen reader code review; HN co-workers vibecoded tools; HN coding interview screen reader; forum.cursor.com screen reader; forum.posit.co accessibility; discourse.jupyter.org accessibility; Lobsters vibecoding; tex.stackexchange accessibility",
+      "Fun ideas: music bingo host software Spotify API change 2026; HN wish there was a game; HN show_hn game; HN puzzle hunt; HN advent of code private leaderboard; HN use this with my students; HN my kids would love game; HN I run a game night; community.home-assistant.io chores kids points (403); forum.arduino.cc escape room; intfiction.org museum; forum.gdevelop.io classroom, teacher; forum.code.org game; forums.ankiweb.net teacher students; forum.inaturalist.org bingo, leaderboard; Lobsters games",
+      "Research and review searches (each in its subagent's report): competitors and pricing for notary business apps, HighLevel recurring appointments and Field Services, UK VAT threshold trackers and QuickFile, Maryland FAMLI filing by payroll vendors, nature bingo and photo hunt apps, audio description triage, internal tool registers and shadow-AI discovery"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://ai.slater.app/",
+        "reason": "HTTP 502 and 503 on three paths; possible competitor to the tool register, known from search results only."
+      },
+      {
+        "url": "https://secure.clearbooks.co.uk/community/ideas/3488/likes",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://communityhub.sage.com/us/sage50_us/f/payroll-tax/275614/md-famli-for-sage-50",
+        "reason": "Redirects to a Sage maintenance page; seen in search results only."
+      },
+      {
+        "url": "https://marylandmatters.org/2026/09/01/advocates-relieved-businesses-concerned-about-long-awaited-launch-of-paid-leave/",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://quaderno.io/product/monitor/",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://netpartners.marketing/cleaning-business-client-retention-arrival-windows-rebooking-highlevel/",
+        "reason": "An affiliate's claim that service calendars repeat, contradicted by HighLevel's own help article of 2026-10-14."
+      },
+      {
+        "url": "https://www.freelancer.com/api/projects/0.1/projects/active/?query=SaaS%20inventory%20audit&limit=10&full_description=true",
+        "reason": "contains instructions (a job told bidders to write a set word); not used."
+      },
+      {
+        "url": "https://www.etsy.com/listing/4600570697",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://www.snappit.app/blog/zoo-field-trip-apps-teachers-parents",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://teachx2026.sched.com/event/2LDoZ",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://www.reddit.com/r/Professors/search.json?q=audio%20description&restrict_sr=1&sort=new&limit=25",
+        "reason": "HTTP 403; Reddit is on the avoid list and should not have been fetched."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Signing-Fee Collections Desk for Notary Signing Agents",
+        "total": 19,
+        "reason": "Research ended it: NotaryNext ($12 a month, since 2026-06-22) already sends overdue reminders at 30, 45 and 60 days, NotaryGadget ($11.95 a month) groups unpaid orders by days overdue per company, Notra Pro ages receivables, CloseWise has a free tier, and the NNA publishes the dated collection ladder free; the complaints (forum.notarycafe.com, 2026-08 to 2026-12) are real."
+      },
+      {
+        "title": "Offer Math for notary signing agents",
+        "total": 18,
+        "reason": "Same customer as the collections desk, folded into it as a feature; a $29 signing-agent kit already has an offer test, and the evidence is one thread (forum.notarycafe.com topic 58828)."
+      },
+      {
+        "title": "Species Bingo Outings for Classes and Nature Clubs (fun)",
+        "total": 17,
+        "reason": "Research ended it: Goosechase EDU Basic is free for K-12 (team photo missions, educator review, scoreboard) and a free MIT card generator builds local, in-season species bingo cards; the complaints come from iNaturalist identifiers, not the organisers who would run it. No fun idea shipped."
+      },
+      {
+        "title": "Custom repeat patterns for ZenMaid cleaning companies",
+        "total": 17,
+        "reason": "109-vote ZenMaid request with 2026 comments, but no known ZenMaid write API, a spend search found nothing, and competitors support custom repeats; used as supporting evidence for the HighLevel idea."
+      },
+      {
+        "title": "NDIS Price Guide invoice maker for sole-trader providers",
+        "total": 17,
+        "reason": "One freelancer job (2026-12-17) and no complaint; many NDIS invoicing apps exist."
+      },
+      {
+        "title": "Client texts logged to Clio matters for small law firms",
+        "total": 15,
+        "reason": "One buyer's two freelancer posts; Clio's own texting and Zapier recipes not ruled out; no complaint."
+      },
+      {
+        "title": "Progress invoices and job-cost setup for contractors on QuickBooks Online",
+        "total": 17,
+        "reason": "Rejected twice before on competitors (QuickBooks Online Plus progress invoicing, Siteline, GCPay); this run's freelancer jobs add spend but no complaint, and one poster is a competing vendor."
+      },
+      {
+        "title": "Supplier PDF invoices to QuickBooks Online bills",
+        "total": 15,
+        "reason": "Reject rule: an AI wrapper with no workflow or data moat, served by QuickBooks Online's own capture, Hubdoc and Dext; a near duplicate of the rejected 'PDF invoice data entry' (2026-11-05)."
+      },
+      {
+        "title": "Year-end catch-up reconciliation",
+        "total": 16,
+        "reason": "Reject rule: bookkeeping service work, not a product; near duplicate of rejected year-end ideas (2026-11-22, 2026-11-26)."
+      },
+      {
+        "title": "State medical-leave sick-pay reconciler (2027 W-2)",
+        "total": 14,
+        "reason": "Mandate only (IRS Notice 2026-6 relief ends 2027-01-01); no complaint, no spend, and how states deliver benefit data to employers is unknown."
+      },
+      {
+        "title": "Tennessee new-hire verification file for 1 to 5 person employers",
+        "total": 14,
+        "reason": "Statute not read (tn.gov 503), E-Verify is free and I-9 retention already required; no complaint or spend."
+      },
+      {
+        "title": "KSeF payment references for Polish small VAT payers",
+        "total": 12,
+        "reason": "Mandate only (2027-01-01); e-invoicing ideas for other countries were rejected as crowded, and the market needs Polish-language support."
+      },
+      {
+        "title": "Canadian QuickBooks price-rise exit kit",
+        "total": 14,
+        "reason": "Price rises confirmed (payroll 2027-01-15, QuickBooks Online 2027-03-04 and 2027-04-01) but no complaint yet, and migration services and Wave, Zoho and Wagepoint already serve leavers; same pattern as a rejected 2026-11-12 idea."
+      },
+      {
+        "title": "Intake bridge for Microsoft Bookings",
+        "total": 17,
+        "reason": "Complaints from 2026-01 to 2026-07, and the opener fixed it on 2026-10-21 through admin settings; a spend search found nothing."
+      },
+      {
+        "title": "Credential renewal clock for notary signing agents",
+        "total": 17,
+        "reason": "One complaint read; the NNA certificate page already shows background check, E&O and bond status; a spend search found nothing."
+      },
+      {
+        "title": "Report and photo archive for home inspectors leaving Horizon",
+        "total": 16,
+        "reason": "Horizon's export deadline (2026-12-15) passed before this run, and inspection-software vendors are already offering migrations in the thread."
+      },
+      {
+        "title": "Tax-year mileage totals for Xero Expenses claimants",
+        "total": 16,
+        "reason": "No evidence within 180 days: the newest post on the 54-vote Xero idea is 2026-05-28."
+      },
+      {
+        "title": "Music Bingo Night kit for pubs and quiz hosts (fun)",
+        "total": 13,
+        "reason": "Reject rule: Spotify's developer terms reportedly prohibit games built on its API (search result only), music licensing is unsolved, and no host or venue asked for it."
+      },
+      {
+        "title": "Bill copier for FreeAgent",
+        "total": 18,
+        "reason": "Three posters (2026-07 to 2026-12) on api-discuss.freeagent.com and staff logged the request, but it is a single small feature FreeAgent can add at any time; no spend."
+      }
+    ],
+    "watchlist": [
+      {
+        "title": "Remittance Advices That Suppliers Accept, for MYOB",
+        "targetCustomer": "MYOB Business and AccountRight users who pay suppliers by bank transfer, and their bookkeepers.",
+        "problemStatement": "MYOB remittance advices carry no logo and do not list the credits applied, so suppliers 'refuse to apply credits' and keep sending overdue notices; users add credit numbers to emails by hand.",
+        "total": 21,
+        "missedGate": "Not researched or reviewed this run (three regular ideas had already survived review); payment evidence is on Xero only (Batchly, USD 35 a month) and the API's credit-settlement data was not checked.",
+        "evidence": [
+          "https://community.myob.com/discussion/902169/remittance-advice-customisation-for-business-lite-pro",
+          "https://community.myob.com/discussion/915099/remittance-advice-list-all-invoices-and-credits",
+          "https://apps.xero.com/us/app/batchly"
+        ],
+        "firstSeen": "2026-12-17"
+      },
+      {
+        "title": "Supplier Terms for MYOB Business Bills",
+        "targetCustomer": "MYOB Business and AccountRight browser users who enter supplier bills.",
+        "problemStatement": "Saved supplier terms such as EOM+30 are not applied to new bills in MYOB Business, so due dates are set by hand on nearly every bill.",
+        "total": 19,
+        "missedGate": "Not researched or reviewed this run; only one thread within 90 days and no payment evidence (Ocerra, a paid AP app, may already apply MYOB terms; price not read).",
+        "evidence": [
+          "https://community.myob.com/discussion/882392/contacts-individual-payment-terms",
+          "https://community.myob.com/discussion/925313/supplier-payment-terms-online-accountright"
+        ],
+        "firstSeen": "2026-12-17"
+      },
+      {
+        "title": "Send-Later for MYOB Invoices",
+        "targetCustomer": "MYOB users who prepare invoices outside business hours.",
+        "problemStatement": "MYOB cannot send a one-off invoice at a chosen day and time; staff confirm there is no auto-send, while Xero shipped it in July 2026.",
+        "total": 19,
+        "missedGate": "Not researched or reviewed this run; very low vote counts and no payment evidence; MYOB's invoice email API may email only a link.",
+        "evidence": [
+          "https://community.myob.com/discussion/925709/share-send-email-invoice-at-a-designated-time",
+          "https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/44960947-email-settings-specify-date-time-to-send-transac?page=16"
+        ],
+        "firstSeen": "2026-12-17"
+      },
+      {
+        "title": "Job margin report from spreadsheets for small field-service businesses",
+        "targetCustomer": "Field-service firms whose job and invoice data lives in Excel or CSV files.",
+        "problemStatement": "Owners want margin by job, customer and service type plus unpaid invoices, and pay freelancers to build dashboards because the data sits in spreadsheets.",
+        "total": 19,
+        "missedGate": "No complaint (one paid job only, 2026-12-17) and Jobber and Housecall Pro reports not checked; not researched or reviewed this run.",
+        "evidence": [
+          "https://www.freelancer.com/projects/business-analysis/Power-Profitability-Dashboard"
+        ],
+        "firstSeen": "2026-12-17"
+      }
+    ],
+    "caveats": "No idea cleared the quality gate: all four regular ideas and the wildcard ship as provisional. Constraint not met: no Weekend MVP among the selected ideas; every survivor is Multi-week. No fun idea shipped: the only fun candidate researched (species bingo outings) ended on Goosechase's free K-12 tier and a free card generator. The VAT threshold idea was re-scoped by the main session from Xero to QuickFile after research found Xenon Connect already alerts Xero businesses; it was reviewed in that form. The HighLevel idea was re-scoped in review to Services v2 appointment businesses after FieldTask and HighLevel's own Field Services were found to cover home-service crews. The wildcard overlaps on CS faculty with the published Code-Demo Description Check (2026-11-30); coding demos are out of its scope. Seven candidates went to research and five were reviewed (four regular, counting the re-scoped VAT idea, and one wildcard): two were ended in research, none was killed in review, and all five reviewed ideas were rescored down. Four second-wave seeds from MYOB and FreeAgent boards were pre-checked by a gatherer but not researched, because three regular ideas had already survived review; three went to the watchlist. Some evidence pages show no date (the 3Play price list, GOV.UK guidance); their read date, 2026-12-17, is recorded and said so in the summary. Institutional pages in the wildcard's evidence carry poster labels for consistency, though their authors are offices, not people."
+  }
+}

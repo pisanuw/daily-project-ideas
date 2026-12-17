@@ -858,3 +858,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-16 [doc] Created ideas/2026-12-16.json (schemaVersion 3, 5 ideas): Lapsed-Domain (17, prov.), Givebutter (17, prov.), Square (16, prov.), Histograms (17, fun), Drift Check (16, wildcard)
 
 2026-12-17 [doc] Studio: AI for Professors (own repository, pisan-labs/ai-for-professors) added to studio.json apps with its image and thumbnail, at its launch (owner: "17dec06:46 yes all")
+
+2026-12-17 [doc] Created ideas/2026-12-17.json (schemaVersion 3, 5 ideas): HL Repeats (21, prov.), VAT Watch (18, prov.), FAMLI File (16, prov.), Tool Reg. (15, prov.), Look-Here (18, prov., wildcard)

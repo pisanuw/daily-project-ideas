@@ -787,3 +787,8 @@
 | 2026-12-16 | Unpaid Appointments Ledger for Square: match payment-link and Virtual Terminal payments to the bookings they pay for | Small Business Ops | Multi-week | 16 | provisional |  |
 | 2026-12-16 | Score Histograms for Browser Puzzles: see where your solution lands, Zachtronics-style | Creative & Prosumer | Multi-week | 17 | provisional |  |
 | 2026-12-16 | Diagram Description Drift Check: Mermaid diagrams whose text alternative no longer matches the picture | Accessibility & Compliance | Multi-week | 16 | provisional, wildcard |  |
+| 2026-12-17 | Standing Appointments for HighLevel Services: client-booked weekly, fortnightly and custom series for groomers, spas and studios | Micro-SaaS | Multi-week | 21 | provisional |  |
+| 2026-12-17 | VAT Threshold Watch for QuickFile: a monthly early warning before a UK business has to register for VAT | Small Business Ops | Multi-week | 18 | provisional |  |
+| 2026-12-17 | FAMLI Quarter File for Maryland Employers Who Run Their Own Payroll | Accessibility & Compliance | Multi-week | 16 | provisional |  |
+| 2026-12-17 | Agent-Built Tool Register: owners, data and review dates for the tools staff build with coding agents | Developer Tool | Multi-week | 15 | provisional |  |
+| 2026-12-17 | Look-Here Finder: re-narration lists for lecture videos that point at what they never say | Accessibility & Compliance | Multi-week | 18 | provisional, wildcard |  |
