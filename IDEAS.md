@@ -796,6 +796,6 @@
 | 2026-12-18 | Share-a-Deck: kid-safe guessing-game decks on any topic, played from one link on a phone, a projector or printed cards | Creative & Prosumer | Multi-week | 17 | provisional |  |
 | 2026-12-18 | Due-Date Guard for MYOB Business Bills: supplier terms applied to COD, undated and hand-keyed bills before the payment run | Small Business Ops | Multi-week | 16 | provisional |  |
 | 2026-12-18 | Open Table: Hearts and Spades that blind, low-vision and sighted family members play together from one link, in any browser | Accessibility & Compliance | Multi-week | 16 | provisional, wildcard |  |
-| 2026-12-18 | Eye Duel: find the coding font and theme your own eyes read best, for developers with astigmatism, keratoconus or light sensitivity | Creative & Prosumer | Weekend MVP | 17 | provisional |  |
+| 2026-12-18 | Eye Duel: find the coding font and theme your own eyes read best, for developers with astigmatism, keratoconus or light sensitivity | Accessibility & Compliance | Weekend MVP | 17 | provisional |  |
 | 2026-12-18 | Deadline Locks for Google Docs: student and group copies that switch to view-only at the due time, for schools on the free Google Workspace edition | EdTech: K-12 | Multi-week | 15 | provisional |  |
 | 2026-12-18 | Post-Visit Aftercare Emails for Boulevard Med Spas: the director's per-service instructions after checkout, a day-1 check-in and a note on the client record, month to month | Micro-SaaS | Multi-week | 14 | provisional |  |

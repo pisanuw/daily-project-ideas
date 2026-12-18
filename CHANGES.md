@@ -867,3 +867,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-18 [doc] Created ideas/2026-12-18.json (schemaVersion 3, 4 ideas): MYOB Remittances (17, prov.), Share-a-Deck (17, prov.), MYOB Due-Date Guard (16, prov.), Open Table (16, prov., wildcard)
 
 2026-12-18 [doc] Extra run (random sources A4 A3 B6 C4 A6) added 3 ideas to ideas/2026-12-18.json: Eye Duel (17, prov.), Deadline Locks for Google Docs (15, prov.), Boulevard Aftercare (14, prov.)
+
+2026-12-18 [doc] ideas/2026-12-18.json: extra run's Eye Duel (n=5) moved to Accessibility & Compliance, freeing a Creative & Prosumer slot for today's artists run
