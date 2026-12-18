@@ -799,3 +799,5 @@
 | 2026-12-18 | Eye Duel: find the coding font and theme your own eyes read best, for developers with astigmatism, keratoconus or light sensitivity | Accessibility & Compliance | Weekend MVP | 17 | provisional |  |
 | 2026-12-18 | Deadline Locks for Google Docs: student and group copies that switch to view-only at the due time, for schools on the free Google Workspace edition | EdTech: K-12 | Multi-week | 15 | provisional |  |
 | 2026-12-18 | Post-Visit Aftercare Emails for Boulevard Med Spas: the director's per-service instructions after checkout, a day-1 check-in and a note on the client record, month to month | Micro-SaaS | Multi-week | 14 | provisional |  |
+| 2026-12-18 | Ship-Safe File: declared values, packing photos and claim packets for painters who send work to galleries and shows | Creative & Prosumer | Multi-week | 15 | provisional |  |
+| 2026-12-18 | Circuit Tax Calendar: licence dates and per-state sales tax worksheets for artists who sell at fairs in several states | Micro-SaaS | Multi-week | 12 | provisional |  |

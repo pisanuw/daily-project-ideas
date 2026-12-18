@@ -1735,6 +1735,462 @@
         ],
         "closedBy": "The search-ad test: 8 sign-ups from Premier and higher spas with 4 price-button clicks would show a month-to-month offer has takers against Easy Aftercare; a BAA ingest path would then be needed before any covered-entity spa could use it."
       }
+    },
+    {
+      "n": 8,
+      "title": "Ship-Safe File: declared values, packing photos and claim packets for painters who send work to galleries and shows",
+      "slug": "ship-safe-file-for-painters",
+      "category": "Creative & Prosumer",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Each work keeps its proof of value, packing photos and shipment history, and the painter comes back to them for every consignment batch and return.",
+          "unattended": "Scheduled emails warn before each carrier's or insurer's claim deadline, and a scheduled check flags when a platform's coverage terms page changes.",
+          "engine": "A rules table per label platform and insurer (art exclusions, caps, gallery-consignment exclusions, what value to declare, USPS's materials-only rule for unsold work) plus box size and dimensional weight from the framed size.",
+          "shared": "The painter sends a dated packing and condition record to the receiving gallery, and a claim packet to the carrier or insurer."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Will this cover pay?",
+          "delivers": "A free public page: pick a label platform or insurer and enter a painting's value and framed size, and see whether its cover pays out on an original, with the quoted clause, the cap and the claim deadlines.",
+          "acceptance": "For ten seeded platforms the answer and quoted clause match the source page; every rule shows its source link and checked-on date; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Works and proof of value",
+          "delivers": "Sign in and save each work with its size, frame, glazing, price and proof of value (invoice, consignment agreement or price list).",
+          "acceptance": "A signed-in painter saves 20 works with attachments; they survive sign-out and sign-in; another account cannot read them."
+        },
+        {
+          "n": 3,
+          "title": "Consignment batch and declared values",
+          "delivers": "Group works into a batch to a gallery or show and get, per work, the value to declare on the chosen platform and a box spec with dimensional weight.",
+          "acceptance": "A five-work batch gives declared values that follow each platform's rule (invoice plus freight; materials only for unsold work on USPS) and box sizes matching hand-worked examples."
+        },
+        {
+          "n": 4,
+          "title": "Packing-photo log and condition record",
+          "delivers": "A guided, timestamped photo checklist per work from the phone, and a shareable condition record for the receiving gallery.",
+          "acceptance": "Photos upload from a phone browser with their timestamps; the gallery's link shows the record read-only without signing in."
+        },
+        {
+          "n": 5,
+          "title": "Claim packet and deadline reminders",
+          "delivers": "One click builds a claim packet (photos, proof of value, tracking, the policy clause) and emails reminders before the claim deadline; a weekly job flags changed policy pages.",
+          "acceptance": "A seeded damaged shipment yields a packet with every required item and exactly one reminder email before its deadline; a changed seeded policy page is flagged once."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Painter-facing README, phone layout, keyboard and screen-reader pass, walkthrough test, and a not-insurance-advice notice on every answer.",
+          "acceptance": "A walkthrough test runs from the free check to a claim packet; axe reports no serious issues; the notice appears on every answer."
+        }
+      ],
+      "summary": "For painters who ship originals to galleries, shows and collectors: what value to declare on each label platform, whether its cover pays on a painting, a timestamped packing-photo record, and a claim packet before the deadline.",
+      "public": {
+        "summary": "Ship paintings to galleries and collectors knowing what your cover pays, with packing photos and a claim packet ready if something breaks.",
+        "problem": "You pack a painting carefully, buy a label and add insurance, and only after it arrives broken do you learn that the cover excludes original art, capped what it would pay, or wanted proof of value you did not keep. Each carrier and label site has different rules and deadlines, and the claim is due before you have found them.",
+        "forWhom": "Painters and other artists who ship original work to galleries, shows and collectors, especially consignment batches and returns.",
+        "benefits": [
+          "Know before you ship whether your cover pays out on an original",
+          "Declare the right value on each platform",
+          "Keep dated packing photos and condition records for every work",
+          "File a complete claim before the deadline"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Painters who ship originals find out after a loss that the carrier refused the claim because the carrier had not packed the box, that a destroyed commission paid nothing beyond a 1,000-dollar cap, or that no insurance could be found for a return; label platforms differ on whether one-of-a-kind art is covered at all.",
+      "description": "A free page answers 'will this cover pay on an original painting?' for the common label platforms and insurers, with the quoted clause, cap and claim deadlines (Easyship's insurance excludes one-of-a-kind artworks and works sent to a gallery without a confirmed sale; Pirate Ship's cover does not exclude art but is not agreed-value). Signed-in painters keep each work's proof of value, group works into consignment batches to galleries and shows, and get the value to declare and a box spec per work. A guided phone checklist records timestamped packing photos and a condition record the receiving gallery can open, and a claim packet is built in one click with reminders before the deadline. Every rule carries its source and checked-on date; the app gives information, not insurance advice, and takes no referral fees.",
+      "targetCustomer": "Independent painters, mostly in the US, who ship originals several times a year, above all consignment batches to galleries and shows and the returns.",
+      "buyer": "The painter, from personal or studio funds, per batch or as a small yearly plan.",
+      "whyNow": "Painters in an October 2026 thread on a gallery owner's blog compared quotes from 60 to 500 dollars for the same painting and reported refused or capped claims, and label platforms' terms disagree on art: Easyship excludes unique artworks and gallery consignments, while Pirate Ship and Shopify Shipping insurance do not.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://reddotblog.com/cutting-art-shipping-costs-usps-ups-dhl-freight-forwarders/",
+          "source": "reddotblog.com (a gallery owner's blog with artist comments)",
+          "author": "posters A to C",
+          "date": "2026-10-17",
+          "kind": "complaint",
+          "summary": "Painters report a UPS damage claim refused because UPS had not packed the box, a destroyed commission paid nothing beyond FedEx's 1,000-dollar cap, no insurance found for a return shipment, and quotes of 400 and 500 dollars against 60 and 75 through label platforms (comments to 2026-10-30)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Pirate Ship (InsureShield cover)",
+          "url": "https://support.pirateship.com/en/articles/9903380",
+          "price": "Free platform; cover $1 per $100, up to $25,000 per UPS and $7,500 per USPS shipment",
+          "gap": "Covers art if packed well and value is proven, but it is not agreed-value, needs substantiated loss, and keeps no packing record or claim packet for the painter."
+        },
+        {
+          "name": "Easyship",
+          "url": "https://easyship.com/legal/policy-coverage-terms",
+          "price": "Free rate calculator; insurance price unknown",
+          "gap": "Its insurance excludes unique or one-of-a-kind artworks and works sent to a gallery without a confirmed sale, which a painter learns only from the terms."
+        },
+        {
+          "name": "Shopify Shipping insurance (Shipsurance)",
+          "url": "https://help.shopify.com/en/manual/fulfillment/fulfilling-orders/shipping-labels/shipping-insurance",
+          "price": "$0.89 per $100, up to $5,000",
+          "gap": "Only for Shopify Shipping labels; excludes plate glass, which is unclear for glazed frames; no records or claim help."
+        },
+        {
+          "name": "Ship and Insure",
+          "url": "https://shipandinsure.com",
+          "price": "About $0.23 to $0.28 per $100 for ground services, $1.50 minimum; membership fee unknown",
+          "gap": "Good art cover, but only for members of listed art societies or its collectors' association; no box, value or claim tools."
+        },
+        {
+          "name": "ARTA",
+          "url": "https://arta.io/pricing",
+          "price": "From $99 a month ($79 billed yearly)",
+          "gap": "Art shipping with full-risk cover for marketplaces, galleries and auction sellers; priced for businesses, not a painter sending a few batches a year."
+        },
+        {
+          "name": "ParcelPath art box guide",
+          "url": "https://parcelpath.com/resources/packaging/art-shipping-boxes/",
+          "price": "Free",
+          "gap": "Box guidance and rates, but no coverage check, value rules, photo record or claim packet."
+        }
+      ],
+      "keyFeatures": [
+        "Free 'will this cover pay on a painting?' check per platform, with quoted clauses and dates",
+        "Saved works with proof of value",
+        "Declared value and box spec per work in a consignment batch",
+        "Timestamped packing photos and a condition record for the gallery",
+        "One-click claim packet and deadline reminders",
+        "Weekly check for changed policy pages"
+      ],
+      "mvpScope": {
+        "features": [
+          "Free coverage check for about ten platforms and insurers",
+          "Works with proof of value",
+          "Batch declared values and box specs",
+          "Packing-photo log",
+          "Claim packet with reminders"
+        ],
+        "outOfScope": [
+          "Selling or recommending insurance, or referral fees",
+          "Buying labels inside the app",
+          "Reading the painter's own homeowner or fine-art policy",
+          "International customs paperwork"
+        ],
+        "buildEstimate": "about 6 build days"
+      },
+      "techStack": "React + Vite front end on the HintWise platform; Supabase sign-in, per-app tables and storage for photos and proofs; scheduled jobs for reminders and policy-page change checks; transactional email; PDF claim packet built in the browser.",
+      "pricing": {
+        "model": "Per consignment batch, or a yearly plan for frequent shippers; the coverage check is free",
+        "pricePoint": "$5 per batch or $29 a year",
+        "rationale": "Painters ship a few times a year and the core answer is a lookup, so a per-batch price fits; it is well below ARTA's $79 to $99 a month and close to the cost of insuring one painting."
+      },
+      "revenueSketch": "Estimate: 300 painters x $29 a year = about $8,700 a year, or fewer at per-batch prices. How many painters ship consignment batches often enough to pay is unknown.",
+      "distribution": "Search content: the free coverage check aimed at queries such as 'how to ship a painting', 'ship painting insurance' and 'UPS art claim denied', which are crowded with carrier and vendor blogs. The Folksy forum's FAQ says 'Do not promote alternative selling sites' and its members are UK makers; r/artbusiness and WetCanvas: rule unknown: check before posting. Never post in the evidence thread.",
+      "validationTest": {
+        "method": "Publish the free coverage check for about ten platforms with a 'Consignment batch file: $5 per batch or $29 a year' price button and a waitlist, and run a two-week Google Search ad test on 'how to ship a painting', 'ship painting insurance' and 'art shipping claim denied'. No outreach of any kind.",
+        "successCriteria": "About 500 visits at under $1.50 a click, price-button clicks from at least 4 percent of visitors and at least 20 waitlist emails.",
+        "cost": "About $150 to $250 of ads, a $12 domain and two days to build the free check."
+      },
+      "moat": "A dated rules table of label platforms' and insurers' art exclusions, caps, declared-value rules and deadlines, kept current by a scheduled change check, and the painter's own records of each work.",
+      "compliance": [
+        "Insurance: give information with quoted clauses only; recommending a policy or taking referral fees may need an insurance producer licence, so do neither without checking state rules.",
+        "Accuracy and liability: policies are not agreed-value and insurers decide on substantiated value, so every answer shows its source, a checked-on date and a not-insurance-advice notice.",
+        "Privacy: photos and proofs of value per painter under row-level security; GDPR and UK GDPR if non-US painters sign up.",
+        "Accessibility: WCAG 2.2 AA for the forms, photo checklist and records."
+      ],
+      "risks": [
+        {
+          "risk": "Once a painter learns which platform covers art, they may never need the check again.",
+          "mitigation": "Keep the check free and sell the recurring consignment records, photos and claim packets."
+        },
+        {
+          "risk": "Painters who ship most get Ship and Insure through art societies, and Saatchi Art and Bluethumb insure their own sellers.",
+          "mitigation": "Aim at painters who sell direct and consign to galleries; integrate Ship and Insure's rules rather than compete with it."
+        },
+        {
+          "risk": "Coverage terms change and a wrong 'yes' could cost a painter a claim.",
+          "mitigation": "Date every rule, check policy pages weekly, and phrase answers as what the clause says, not a guarantee."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 1,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 15
+      },
+      "scoreRationale": {
+        "pain": "Severe when it happens, but only about 3 of 14 painters in the thread report a loss or refusal and 4 report none (https://reddotblog.com/cutting-art-shipping-costs-usps-ups-dhl-freight-forwarders/).",
+        "willingnessToPay": "The core answer is a one-time lookup, and Pirate Ship already covers art at $1 per $100 with no art exclusion (https://support.pirateship.com/en/articles/9903380); no paid jobs or apps for this job were found.",
+        "reachability": "Search content only, crowded with carrier and vendor blogs, and the painters who ship most get Ship and Insure through their societies (https://shipandinsure.com).",
+        "competitiveGap": "No product runs the check, but Pirate Ship, Ship and Insure and free box guides cover most of the job (https://parcelpath.com/resources/packaging/art-shipping-boxes/); what is left is the rules table and the per-work records.",
+        "feasibility": "A rules table, photo storage, scheduled reminders and a policy-page change check fit the platform in about six days (https://easyship.com/legal/policy-coverage-terms shows the kind of clause to encode).",
+        "complianceBurden": "Information only is fine, but recommendations or referral fees could need a producer licence, and policies are not agreed-value (https://support.pirateship.com/en/articles/9903380)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 18 to 15 and re-scoped. The reviewer re-read the thread and corrected two misreadings: UPS refused the claim because UPS had not packed the box (not because a gallery packed it), and on the destroyed commission the client had chosen and paid the FedEx cover. Easyship's exclusion of unique artworks was confirmed (it also excludes works sent to a gallery without a confirmed sale), but Pirate Ship's free platform covers art at $1 per $100 and Shopify Shipping insurance has no art exclusion, so for most painters the answer is a one-time lookup; free box guides and an old artist claims checklist exist. Re-scoped from a yearly 'will it pay' checker to painters who ship consignment batches to galleries and shows and their returns, with the coverage table as a free page and the paid part being declared values, packing records and claim packets."
+      },
+      "gateGap": {
+        "missing": [
+          "total 15 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 1 is below 3: no payment for this job found",
+          "only 1 independent evidence page"
+        ],
+        "closedBy": "The free coverage check with a price button and the search-ad test: price clicks from 4 percent of visitors and 20 waitlist emails would show painters pay for the batch records (willingnessToPay 3); a second, independent source of painters reporting refused claims would lift pain."
+      },
+      "inspiredBy": "https://reddotblog.com/cutting-art-shipping-costs-usps-ups-dhl-freight-forwarders/"
+    },
+    {
+      "n": 9,
+      "title": "Circuit Tax Calendar: licence dates and per-state sales tax worksheets for artists who sell at fairs in several states",
+      "slug": "circuit-tax-calendar-for-art-fair-artists",
+      "category": "Micro-SaaS",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Tax & Compliance",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "The artist keeps a saved season: each show with its state, licence number and expiry, and the sales recorded there.",
+          "connected": "Imports card sales from a Square or SumUp CSV export, so nothing is typed twice.",
+          "unattended": "A scheduled job emails the artist before a licence expires and before each state's filing date.",
+          "engine": "Builds a per-state, per-period worksheet from card and cash takings, backs tax out of tax-inclusive cash sales, and flags each state's rule on tax-inclusive and absorbed pricing."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One show, one worksheet",
+          "delivers": "Sign in, add one show with its state and a confirmed combined rate, enter card and cash takings, and see the tax due for that show.",
+          "acceptance": "A signed-in artist saves a show and its tax due matches a hand-worked example for tax added and tax included; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Season and licences",
+          "delivers": "Add a season of shows across states, each with its licence number, fee and expiry, and a link to the state's own guide and rate lookup.",
+          "acceptance": "Twelve shows across three states save and reload; each show links to its state's official page; expired licences are flagged."
+        },
+        {
+          "n": 3,
+          "title": "Card-reader import",
+          "delivers": "Import a Square or SumUp CSV and match each sale to a show by date and location.",
+          "acceptance": "Sample exports of 200 sales import with no lost rows, and each sale lands on the right show."
+        },
+        {
+          "n": 4,
+          "title": "Per-state worksheets and pricing rules",
+          "delivers": "A per-state, per-period worksheet of gross sales, taxable sales and tax due, with a warning where a state restricts tax-inclusive or absorbed pricing.",
+          "acceptance": "For three seeded states the worksheet totals match a hand calculation, and the absorbed-pricing warning shows for a state that restricts it."
+        },
+        {
+          "n": 5,
+          "title": "Reminders",
+          "delivers": "Email reminders before licence expiry and before each filing date the artist sets for a state.",
+          "acceptance": "A seeded licence expiring in 14 days and a filing due in 7 days each produce exactly one email."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Artist-facing README, phone layout for use at the booth, keyboard and screen-reader pass, walkthrough test, and a not-tax-advice notice on every worksheet.",
+          "acceptance": "A walkthrough test runs sign-in to worksheet export; axe reports no serious issues; the notice appears on every export."
+        }
+      ],
+      "summary": "A season calendar and tax worksheet for artists who sell at fairs in several US states: licence expiry dates, cash and card takings per show, and a per-state worksheet ready for each return.",
+      "public": {
+        "summary": "Keep every show's licence, takings and sales tax in one place, and get a worksheet for each state when it is time to file.",
+        "problem": "You sell at fairs in three or four states, each with its own licence, rate and filing date. Card sales add the tax for you, but cash sales do not, so you work it out later or quietly absorb it. When a return is due you rebuild the season from receipts and your card reader's reports.",
+        "forWhom": "Painters, potters, printmakers and other artists who sell at fairs and festivals in more than one state.",
+        "benefits": [
+          "Know which licences you hold and when each one runs out",
+          "Record cash and card takings per show in a minute",
+          "Get a ready worksheet for each state's return",
+          "Get a reminder before a licence lapses or a filing is due"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "Artists who sell at fairs work out each show's tax by hand: they add tax on card sales, fold it into cash prices or absorb it, and settle it at quarterly reporting, while each state wants its own event licence and its own return.",
+      "description": "The artist adds each show of the season with its state, licence number and expiry, and confirms the combined rate from a link to the state's own lookup. Card sales come in from a Square or SumUp CSV; cash takings are entered per show, with tax backed out where prices included it. For each state and period the app builds a worksheet of gross sales, taxable sales and tax due, warns where a state restricts tax-inclusive or absorbed pricing, and emails reminders before licences lapse and returns fall due. States are added as paying artists need them, rather than as a national directory, which free guides already provide.",
+      "targetCustomer": "US artists and makers who sell at outdoor fairs and festivals in two or more states a season, take cash as well as cards, and file their own sales tax returns.",
+      "buyer": "The artist, from personal or business funds, as a small yearly subscription.",
+      "whyNow": "Free guides now list event licences state by state (TaxJar's festival guide of 2026-04-16, TheCraftMap's vendor guides verified in June 2026), and Cohart began filing tax on in-person card sales made through it on 2026-11-15, which leaves cash and the artist's own reader as the artist's job.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://reddotblog.com/the-art-of-pricing-should-you-bake-sales-tax-into-your-sticker-price/",
+          "source": "reddotblog.com (a gallery owner's blog with artist comments)",
+          "author": "posters A to C",
+          "date": "2026-07-01",
+          "kind": "complaint",
+          "summary": "Three US artists describe hand workarounds: one shows tax on the sales slip, a plein air painter folds it into cash prices and settles it at quarterly reporting, and a fair artist charges it on card sales and absorbs it on cash sales."
+        },
+        {
+          "url": "https://tax.colorado.gov/sites/default/files/2026-10/DR0589_2026.pdf",
+          "source": "Colorado Department of Revenue, form DR 0589 (special event sales tax licence)",
+          "author": "Colorado Department of Revenue (publisher)",
+          "date": "2026-08-10",
+          "kind": "mandate",
+          "summary": "A seller with no permanent place of business needs a special event licence, 8 dollars per event or 16 dollars for two years; selling without one is a class 3 misdemeanour with a civil penalty of 50 dollars a day up to 1,000 dollars."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "TaxJar festival sales tax guide",
+          "url": "https://www.taxjar.com/blog/festival-sales-tax",
+          "price": "Free",
+          "gap": "A current state-by-state licence guide (2026-04-16), but no record of the artist's own shows, takings or filing dates."
+        },
+        {
+          "name": "TheCraftMap vendor guides and Pro",
+          "url": "https://www.thecraftmap.com/pricing",
+          "price": "Free guides; Pro $15 a month or $120 a year",
+          "gap": "Event permit guides for 51 jurisdictions and per-fair sales and ROI tracking, but no tax worksheet or tax back-out on cash sales."
+        },
+        {
+          "name": "BoothInventory",
+          "url": "https://boothinventory.com/",
+          "price": "$12, $29 or $69 a month",
+          "gap": "The $29 tier splits sales by city, county and state, but has no rates, licences, filing dates or per-state worksheet."
+        },
+        {
+          "name": "Square automatic sales tax",
+          "url": "https://squareup.com/help/us/en/article/5061",
+          "price": "Free with Square Point of Sale",
+          "gap": "Rates follow a Square location, so one location per show gives per-show figures, but no licences, no filing calendar, and cash outside Square is missing."
+        },
+        {
+          "name": "Cohart",
+          "url": "https://support.cohart.com/local-sales-tax",
+          "price": "Free plan; sales tax fee 0.8 to 2 percent",
+          "gap": "Files and pays tax on in-person card sales made through Cohart since 2026-11-15; cash, Venmo and the artist's own reader stay the artist's job."
+        },
+        {
+          "name": "BoothTap",
+          "url": "https://apps.apple.com/us/app/boothtap-craft-fair-tracker/id6818500603",
+          "price": "Free",
+          "gap": "Offline booth tracker with cash, card and tax estimates per session, but no licences, states or return worksheets."
+        }
+      ],
+      "keyFeatures": [
+        "Season of shows with licence numbers, fees and expiry dates",
+        "Card-reader CSV import matched to shows",
+        "Cash takings with tax backed out where prices include it",
+        "Per-state, per-period worksheet for each return",
+        "Warnings where a state restricts absorbed or tax-inclusive pricing",
+        "Licence and filing reminders by email"
+      ],
+      "mvpScope": {
+        "features": [
+          "Shows and licences for the artist's own states",
+          "Cash and card takings per show",
+          "Per-state worksheet export",
+          "Licence and filing reminders"
+        ],
+        "outOfScope": [
+          "A national licence directory (free guides exist)",
+          "Filing returns on the artist's behalf",
+          "Live rate lookups by address for every state",
+          "Inventory and profit per show"
+        ],
+        "buildEstimate": "about 6 build days"
+      },
+      "techStack": "React + Vite front end on the HintWise platform; Supabase sign-in and per-app tables; scheduled job and transactional email for reminders; CSV parsing in the browser.",
+      "pricing": {
+        "model": "Yearly subscription per artist",
+        "pricePoint": "$39 a year",
+        "rationale": "Well below BoothInventory's $29-a-month tier and TheCraftMap Pro's $120 a year, since the buyer files a few returns a season and the licence itself can cost 8 dollars."
+      },
+      "revenueSketch": "Estimate: 150 multi-state fair artists x $39 a year = about $5,850 a year. The number of artists who sell in several states and pay for help is unknown.",
+      "distribution": "Google Search ads and plain pages on queries such as '[state] special event sales tax license' and 'art fair sales tax'; organic results are crowded with TaxJar, Stripe, Avalara and TheCraftMap guides. Art Fair Insiders' code of conduct says no sales pitches, affiliate links or blatant self-promotion, so promotion there is only through its paid advertising (https://artfairinsiders.com/page/code-of-conduct). r/craftfairs: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page for multi-state fair artists with a sample worksheet, a waitlist and a price button ($39 a year), and a two-week Google Search ad test on licence and rate queries for the ten busiest fair states. No outreach of any kind.",
+        "successCriteria": "At least 500 visits, at least 40 waitlist sign-ups, and price-button clicks from at least 3 percent of visitors at under $2 a click.",
+        "cost": "About $120 to $150 of ads, a $12 domain and one day of work."
+      },
+      "moat": "Weak: a per-state table of licence, filing and pricing rules kept current as paying artists add states, and the artist's saved season history.",
+      "compliance": [
+        "Tax: worksheets feed state returns; show every rate with its source link and an as-of date, have the artist confirm it, and carry a not-tax-advice notice.",
+        "Pricing rules: 17 states plus DC restrict advertising that the seller absorbs the tax, and many require tax shown separately on receipts; the app must warn rather than support absorbed pricing.",
+        "Data terms: Minnesota's sales tax API terms forbid redistribution, so link to state lookups rather than republish rates.",
+        "Privacy: sales records only; US customers; row-level security per artist.",
+        "Accessibility: WCAG 2.2 AA for the forms and worksheets."
+      ],
+      "risks": [
+        {
+          "risk": "Most fair artists sell in one state and file on the state's own portal, so the buyer pool is small.",
+          "mitigation": "Aim the landing page and ads at artists who list shows in several states; stop if the price-button rate stays under 1 percent."
+        },
+        {
+          "risk": "Per-state rules (home-rule cities, parish returns, organiser-collected tax) are more varied than one person can keep current.",
+          "mitigation": "Support only the states paying artists ask for, link to the state's own guide, and date every rule."
+        },
+        {
+          "risk": "Square's per-location report and free booth trackers already give per-show figures.",
+          "mitigation": "Import their exports rather than compete with them; sell the licence calendar and the per-state worksheet."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 2,
+        "complianceBurden": 2,
+        "total": 12
+      },
+      "scoreRationale": {
+        "pain": "The three artist comments describe settled workarounds without frustration (https://reddotblog.com/the-art-of-pricing-should-you-bake-sales-tax-into-your-sticker-price/); the licence rule itself is real (https://tax.colorado.gov/sites/default/files/2026-10/DR0589_2026.pdf).",
+        "willingnessToPay": "A low-income buyer with few shows, an 8-dollar licence and a free state portal; paid partial tools exist (https://boothinventory.com/) but no payment for this exact job was found.",
+        "reachability": "Search ads only: organic results are crowded with free guides (https://www.taxjar.com/blog/festival-sales-tax) and Art Fair Insiders bans pitches (https://artfairinsiders.com/page/code-of-conduct).",
+        "competitiveGap": "Free licence guides, free booth trackers and Square's per-location tax report cover most of the job (https://www.thecraftmap.com/vendor-guides, https://squareup.com/help/us/en/article/5061); only the calendar and per-state worksheet are left.",
+        "feasibility": "Returns differ by state, home-rule city and filing frequency, with no free national rate API (https://www.taxjar.com/blog/festival-sales-tax).",
+        "complianceBurden": "Figures feed tax returns, Colorado's penalties include a misdemeanour (https://tax.colorado.gov/sites/default/files/2026-10/DR0589_2026.pdf), and absorbed pricing is restricted in 17 states plus DC (https://www.avalara.com/us/en/blog/2019/07/retailers-in-pennsylvania-and-texas-can-absorb-sales-tax.html)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 16 to 12, close to a kill. The reviewer re-read the evidence (three US artists describing settled workarounds, no frustration; the only frustration found was from 2019 on artfairinsiders.com) and confirmed Colorado's licence fees and penalties. Free current licence guides (TaxJar's festival guide, TheCraftMap's vendor guides), free booth trackers (BoothTap, Booth Math) and Square's per-location tax report cover most of the job; some states have organisers collect the tax; 17 states plus DC restrict advertising absorbed tax, which the research missed. Re-scoped to multi-state fair artists (licence calendar plus per-state worksheet, states added as needed) and renamed, since 'FairTax' is a national tax proposal that owns the name in search."
+      },
+      "gateGap": {
+        "missing": [
+          "total 12 is below 22",
+          "pain 2 is below 4: the comments are workarounds, not complaints",
+          "willingnessToPay 2 is below 3: no payment for this exact job found",
+          "only 1 artist evidence page; the other item is a state form"
+        ],
+        "closedBy": "The landing-page and search-ad test: 40 waitlist sign-ups and price clicks from 3 percent of visitors who sell in several states would raise willingnessToPay to 3 and show the pain is felt; fewer than 1 percent price clicks ends it."
+      },
+      "inspiredBy": "https://reddotblog.com/the-art-of-pricing-should-you-bake-sales-tax-into-your-sticker-price/"
     }
   ],
   "runNotes": {
@@ -1748,7 +2204,12 @@
       "A3 Open-source teaching tools",
       "B6 Verified revenue dashboards",
       "C4 Job postings that describe manual work",
-      "A6 Edtech app and extension reviews"
+      "A6 Edtech app and extension reviews",
+      "A15 No-code automation communities",
+      "A17 Lobsters",
+      "B13 Work-app and IDE marketplaces",
+      "C1 SBIR and STTR solicitations",
+      "B8 Install counts for paid add-ons"
     ],
     "searches": [
       "community.shopify.com board game cafe store event tickets tournament booking problem 2026",
@@ -2523,7 +2984,182 @@
       "GitHub repo search blind \"claude code",
       "GitHub repo search talon claude",
       "HN Algolia, comments since 2026-06-21, \"screen reader claude code",
-      "HN Algolia, comments since 2026-06-21, \"blind developer coding agent"
+      "HN Algolia, comments since 2026-06-21, \"blind developer coding agent",
+      "Extra run 2026-12-18#2 (artists): site:wetcanvas.com selling prints originals 2026",
+      "Extra run 2026-12-18#2 (artists): artist forum sold original painting still listed on Etsy sync inventory website 2026",
+      "Extra run 2026-12-18#2 (artists): artists forum Saatchi Art Artfinder sellers complaints 2026",
+      "Extra run 2026-12-18#2 (artists): site:forum.squarespace.com artwork original sold out prints sizes artist",
+      "Extra run 2026-12-18#2 (artists): community.ceramicartsdaily.org selling craft fair pricing inventory 2026",
+      "Extra run 2026-12-18#2 (artists): Ceramic Arts Network community forum \"Business, Marketing and Selling\"",
+      "Extra run 2026-12-18#2 (artists): Big Cartel community artists sell originals inventory Etsy sync 2026",
+      "Extra run 2026-12-18#2 (artists): artist \"certificate of authenticity\" spreadsheet track editions originals forum 2026",
+      "Extra run 2026-12-18#2 (artists): Redbubble artist forum OR Society6 artist forum 2026 sellers discussion",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com framing options art prints",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com certificate of authenticity artwork",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com art print on demand fine art giclee",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com limited edition numbering prints",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com art mockup room wall preview artwork",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com artwork commission request quote artist",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com etsy inventory sync one of a kind sold out across channels",
+      "Extra run 2026-12-18#2 (artists): Art Storefronts reviews trustpilot artist",
+      "Extra run 2026-12-18#2 (artists): Artwork Archive review artist subscription price complaints 2026",
+      "Extra run 2026-12-18#2 (artists): Pixpa pricing plans artists portfolio store",
+      "Extra run 2026-12-18#2 (artists): ArtCloud pricing artist plan per month",
+      "Extra run 2026-12-18#2 (artists): Art Storefronts pricing FASO pricing Artwork Archive pricing artist plan",
+      "Extra run 2026-12-18#2 (artists): Artwork Archive help Shopify Etsy Squarespace integration sync inventory sold",
+      "Extra run 2026-12-18#2 (artists): site:chromewebstore.google.com art mockup extension",
+      "Extra run 2026-12-18#2 (artists): site:chromewebstore.google.com etsy listing artist extension cross-post art",
+      "Extra run 2026-12-18#2 (artists): trustpilot FASO artist websites reviews",
+      "Extra run 2026-12-18#2 (artists): artist original painting sold on Etsy still listed on website Shopify sync one of a kind 2026",
+      "Extra run 2026-12-18#2 (artists): Saatchi Art artists commission change 2026",
+      "Extra run 2026-12-18#2 (artists): Society6 artists payout change 2026",
+      "Extra run 2026-12-18#2 (artists): Artfinder artists 2026 changes fees closing",
+      "Extra run 2026-12-18#2 (artists): artist blog 2026 original painting sold … inventory sync: 3 (tools)",
+      "Extra run 2026-12-18#2 (artists): Artfinder seller plan mandatory subscription artists leaving 2026",
+      "Extra run 2026-12-18#2 (artists): painter substack selling art 2026 Etsy fees Instagram reach \"my shop\"",
+      "Extra run 2026-12-18#2 (artists): Etsy 2026 change sellers artists new fee policy announcement",
+      "Extra run 2026-12-18#2 (artists): artist art fair sales tax 2026 state permit each show spreadsheet",
+      "Extra run 2026-12-18#2 (artists): certificate of authenticity artists software 2026 …",
+      "Extra run 2026-12-18#2 (artists): Big Cartel price increase 2026 artists shop plan",
+      "Extra run 2026-12-18#2 (artists): Squarespace commerce price increase 2026 artist website",
+      "Extra run 2026-12-18#2 (artists): Redbubble 2026 artists payout change account closures",
+      "Extra run 2026-12-18#2 (artists): artist \"inventory\" originals prints spreadsheet \"Artwork Archive\" …",
+      "Extra run 2026-12-18#2 (artists): artist newsletter 2026 \"consignment\" gallery records \"spreadsheet\" …",
+      "Extra run 2026-12-18#2 (artists): UK artist VAT margin scheme selling originals 2026 HMRC change artists",
+      "Extra run 2026-12-18#2 (artists): \"why I left Etsy\" artist 2026 paintings prints own website: 1 (Fortune)",
+      "Extra run 2026-12-18#2 (artists): substack artist 2026 \"open studio\" OR \"art fair\" sales …",
+      "Extra run 2026-12-18#2 (artists): Etsy terms of use AI training artists closing shop December 2026 …",
+      "Extra run 2026-12-18#2 (artists): Art fair sales tax, temporary permits by state, 2026",
+      "Extra run 2026-12-18#2 (artists): artfairinsiders sales tax",
+      "Extra run 2026-12-18#2 (artists): ZAPPlication jury fees, artists frustrated, 2026: 0 in the window",
+      "Extra run 2026-12-18#2 (artists): forum.squarespace.com, artist inventory of originals: 1 (then 403)",
+      "Extra run 2026-12-18#2 (artists): Potters' forum, pricing and inventory, 2026",
+      "Extra run 2026-12-18#2 (artists): Printmaker edition tracking and consignment",
+      "Extra run 2026-12-18#2 (artists): \"art fair\" artist \"sales tax\" permit headache, Substack or blog",
+      "Extra run 2026-12-18#2 (artists): Department of revenue, special event vendors, 2026: 1 (Colorado)",
+      "Extra run 2026-12-18#2 (artists): Artist shipping large paintings, damaged, claim denied (extended): 1 (RedDotBlog)",
+      "Extra run 2026-12-18#2 (artists): reddotblog 2026 inventory, consignment, fairs",
+      "Extra run 2026-12-18#2 (artists): Artist newsletter, Mailchimp, Kit, Flodesk",
+      "Extra run 2026-12-18#2 (artists): Sunshine Artist 2026 fees and sales tax",
+      "Extra run 2026-12-18#2 (artists): Art festival season recap, sales tax, inventory (extended): 1 competitor",
+      "Extra run 2026-12-18#2 (artists): reddotblog sales tax at shows",
+      "Extra run 2026-12-18#2 (artists): gov.uk Making Tax Digital £30,000, 2027",
+      "Extra run 2026-12-18#2 (artists): \"free art mockup generator room scale upload painting see on wall\"",
+      "Extra run 2026-12-18#2 (artists): \"view art on your wall online free tool artists\"",
+      "Extra run 2026-12-18#2 (artists): \"free online wall art mockup generator true size frame artists browser no app\"",
+      "Extra run 2026-12-18#2 (artists): Artwork Archive editions feature track each print number location certificate of authenticity consignment report",
+      "Extra run 2026-12-18#2 (artists): Artwork Archive artist pricing Apprentice Professional Master per month 2026",
+      "Extra run 2026-12-18#2 (artists): limited edition print tracker app artists certificate of authenticity edition numbers galleries consignment",
+      "Extra run 2026-12-18#2 (artists): free certificate of authenticity generator art print edition number",
+      "Extra run 2026-12-18#2 (artists): limited edition print inventory spreadsheet template artist etsy edition tracker",
+      "Extra run 2026-12-18#2 (artists): Provenance Guru art inventory editions prints certificate of authenticity free artist",
+      "Extra run 2026-12-18#2 (artists): free art inventory software for artists edition tracking consignment report 2026",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com limited edition numbering certificate of authenticity art prints",
+      "Extra run 2026-12-18#2 (artists): Artwork Archive editions consignment report \"edition\" prints gallery location solo artist review",
+      "Extra run 2026-12-18#2 (artists): site:etsy.com limited edition print tracker spreadsheet artist",
+      "Extra run 2026-12-18#2 (artists): artist \"edition tracker\" OR \"print edition log\" template google sheets notion paid",
+      "Extra run 2026-12-18#2 (artists): Artwork Archive review editions prints \"piece limit\" OR \"too expensive\" artists forum",
+      "Extra run 2026-12-18#2 (artists): Artwork Archive artist plans Apprentice Professional Master price pieces (domain artworkarchive.com)",
+      "Extra run 2026-12-18#2 (artists): WetCanvas forum rules self promotion advertising business of art",
+      "Extra run 2026-12-18#2 (artists): Shopify app developer terms certificate of authenticity POS offline orders API edition numbering",
+      "Extra run 2026-12-18#2 (artists): California Civil Code 1742 fine prints disclosure certificate limited edition multiples over $100 artist",
+      "Extra run 2026-12-18#2 (artists): \"COA Suite\" OR \"Authentica\" shopify certificate of authenticity edition numbering pricing manual orders",
+      "Extra run 2026-12-18#2 (artists): sales tax tracker app for art fair craft show vendors multiple states",
+      "Extra run 2026-12-18#2 (artists): thecraftmap sales tax permits by state craft show vendors price",
+      "Extra run 2026-12-18#2 (artists): BoothInventory craft fair sales tax by show",
+      "Extra run 2026-12-18#2 (artists): Square POS sales tax different location each event craft fair tax report by location",
+      "Extra run 2026-12-18#2 (artists): TaxJar Avalara in-person event sales solo seller craft fair pricing 2026",
+      "Extra run 2026-12-18#2 (artists): SumUp sales tax rates per location event vendor tax report US",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com POS sales tax pop-up event location rate (no app listings)",
+      "Extra run 2026-12-18#2 (artists): free app art fair vendors sales tax per show tracker cash card \"sales tax\" 2026",
+      "Extra run 2026-12-18#2 (artists): github craft fair vendor sales tax tracker per event jurisdiction open source",
+      "Extra run 2026-12-18#2 (artists): etsy craft show sales tracker spreadsheet sales tax by show template",
+      "Extra run 2026-12-18#2 (artists): free sales tax rate API by address all US states terms of use 2026",
+      "Extra run 2026-12-18#2 (artists): Streamlined Sales Tax rate and boundary files free download member states",
+      "Extra run 2026-12-18#2 (artists): Avalara free tax rates API taxrates byaddress terms estimate only free account",
+      "Extra run 2026-12-18#2 (artists): upwork job sales tax filing multiple states craft show vendor artist bookkeeper",
+      "Extra run 2026-12-18#2 (artists): Square \"automatic\" sales tax rate point of sale mobile vendor location 2026 new feature",
+      "Extra run 2026-12-18#2 (artists): \"art fair\" OR \"art show\" sales tax app artists track tax each show state filing reminder",
+      "Extra run 2026-12-18#2 (artists): Cohart artists pricing plan commission tap to pay fairs sales tax",
+      "Extra run 2026-12-18#2 (artists): Art Fair Insiders forum rules self promotion advertising members",
+      "Extra run 2026-12-18#2 (artists): site:wordpress.org/plugins sales tax event vendor location rate ledger",
+      "Extra run 2026-12-18#2 (artists): \"fair tax\" OR \"fairtax\" OR \"show tax\" app sales tax ledger for craft fair artists",
+      "Extra run 2026-12-18#2 (artists): ARTA pricing for artists",
+      "Extra run 2026-12-18#2 (artists): art shipping calculator: box, frame, glass",
+      "Extra run 2026-12-18#2 (artists): FedEx $1,000 declared value for artwork",
+      "Extra run 2026-12-18#2 (artists): UPS fine art declared value limit",
+      "Extra run 2026-12-18#2 (artists): UPS \"unusual value\" works of art on ups.com",
+      "Extra run 2026-12-18#2 (artists): Pirate Ship insurance artwork exclusions",
+      "Extra run 2026-12-18#2 (artists): ShipSurance, Ship and Insure, U-PIC for fine art",
+      "Extra run 2026-12-18#2 (artists): pirateship.com excluded items",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com artwork shipping insurance",
+      "Extra run 2026-12-18#2 (artists): app with packing checklist photos as claim evidence",
+      "Extra run 2026-12-18#2 (artists): ARTA instant quote for individual artists",
+      "Extra run 2026-12-18#2 (artists): Airfloat, Strongbox, Masterpak box size charts",
+      "Extra run 2026-12-18#2 (artists): Shippo excluded items",
+      "Extra run 2026-12-18#2 (artists): USPS insurance for artwork",
+      "Extra run 2026-12-18#2 (artists): FedEx \"items of extraordinary value\"",
+      "Extra run 2026-12-18#2 (artists): new 2026 free coverage checker for paintings",
+      "Extra run 2026-12-18#2 (artists): UPS US tariff works of art $1,000",
+      "Extra run 2026-12-18#2 (artists): Packlink artwork exclusion",
+      "Extra run 2026-12-18#2 (artists): RedDotStudio features and pricing",
+      "Extra run 2026-12-18#2 (artists): Shippo API terms",
+      "Extra run 2026-12-18#2 (artists): comparison of art platforms terms of service AI training artists 2026 Etsy Shopify Big Cartel Saatchi Art",
+      "Extra run 2026-12-18#2 (artists): which platforms allow AI training on artwork list artists tracker terms of service",
+      "Extra run 2026-12-18#2 (artists): Open Terms Archive track terms of service changes Etsy",
+      "Extra run 2026-12-18#2 (artists): Etsy alternatives AI training terms compared Shopify Big Cartel Squarespace Folksy artists December 2026",
+      "Extra run 2026-12-18#2 (artists): tosdr.org Etsy AI training point",
+      "Extra run 2026-12-18#2 (artists): \"Terms Watch\" Open Terms Archive AI summaries of terms changes",
+      "Extra run 2026-12-18#2 (artists): site:tosdr.org Etsy",
+      "Extra run 2026-12-18#2 (artists): terms of service change monitoring alerts for creators artists AI clause service paid",
+      "Extra run 2026-12-18#2 (artists): list of AI-free art platforms artists terms no AI training 2026 updated guide Cara Folksy Marmalade",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com AI training protection artwork terms monitor",
+      "Extra run 2026-12-18#2 (artists): github terms of service changes tracker diff open source \"terms of service\" monitor AI training clause",
+      "Extra run 2026-12-18#2 (artists): conductatlas Etsy terms of use change record 2026 AI training",
+      "Extra run 2026-12-18#2 (artists): conductatlas platform shopify OR instagram OR squarespace OR redbubble terms tracked",
+      "Extra run 2026-12-18#2 (artists): Spawning Do Not Train registry Have I Been Trained 2026 status artists",
+      "Extra run 2026-12-18#2 (artists): Saatchi Art Artfinder Society6 Redbubble terms AI training artwork licence comparison artists 2026",
+      "Extra run 2026-12-18#2 (artists): ArtPlacer pricing plans website widget \"view on my wall\" artist",
+      "Extra run 2026-12-18#2 (artists): ArtPlacer client room widget how to set scale wall photo reference measure",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com view art on your wall room visualizer true scale",
+      "Extra run 2026-12-18#2 (artists): free \"see it on your wall\" art preview tool upload photo wall true scale website embed artist 2026",
+      "Extra run 2026-12-18#2 (artists): Squarespace art \"view on your wall\" true size plugin embed painter website collector upload wall photo",
+      "Extra run 2026-12-18#2 (artists): github \"view in room\" OR \"art on wall\" visualizer true scale open source javascript artwork wall photo calibrate",
+      "Extra run 2026-12-18#2 (artists): Saatchi Art \"view in a room\" feature artist own website embed",
+      "Extra run 2026-12-18#2 (artists): sales tax app for craft fair vendors track by event state",
+      "Extra run 2026-12-18#2 (artists): Square sales tax report by location event tax rate per event artist booth",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com sales tax pop-up market events POS",
+      "Extra run 2026-12-18#2 (artists): Square automatic sales tax rate mobile location pop-up events 2026 new feature",
+      "Extra run 2026-12-18#2 (artists): SumUp sales tax by location US events report CSV tax rate",
+      "Extra run 2026-12-18#2 (artists): art fair artist sales tax tracker app per show state licence spreadsheet",
+      "Extra run 2026-12-18#2 (artists): Craftybase sales tax report craft fair in-person sales by state (nothing found)",
+      "Extra run 2026-12-18#2 (artists): \"sales tax\" tracker for market vendors multiple states temporary permit reminders app 2026",
+      "Extra run 2026-12-18#2 (artists): art festival artists sales tax form turned in at end of show collected on site department of revenue booth",
+      "Extra run 2026-12-18#2 (artists): \"art fair\" OR \"art festival\" artist sales tax multiple states circuit filing returns burden painter",
+      "Extra run 2026-12-18#2 (artists): squareup.com release notes 2026 pop-up event location tax mobile sellers",
+      "Extra run 2026-12-18#2 (artists): artfairinsiders sales tax out of state shows how do you keep track",
+      "Extra run 2026-12-18#2 (artists): survey art fair artists average number of shows per year income 2025 2026",
+      "Extra run 2026-12-18#2 (artists): Square sales taxes report by location includes cash payments recorded in Square POS help article",
+      "Extra run 2026-12-18#2 (artists): states prohibit advertising seller will absorb sales tax \"tax included\" price must be posted sign",
+      "Extra run 2026-12-18#2 (artists): SumUp US help sales tax rates set up per item location report export",
+      "Extra run 2026-12-18#2 (artists): FairTax",
+      "Extra run 2026-12-18#2 (artists): Shopify Shipping insurance via Shipsurance: $0.89 per $100 (help.shopify.com, URL above).",
+      "Extra run 2026-12-18#2 (artists): The free artist claims checklist above.",
+      "Extra run 2026-12-18#2 (artists): Saatchi Art and Bluethumb handle insurance for their own sellers, which shrinks the market to painters who sell direct.",
+      "Extra run 2026-12-18#2 (artists): does shipping insurance cover original paintings artists guide UPS FedEx USPS declared value artwork limit",
+      "Extra run 2026-12-18#2 (artists): site:apps.shopify.com shipping insurance artwork",
+      "Extra run 2026-12-18#2 (artists): Pirate Ship insurance artwork paintings covered exclusions",
+      "Extra run 2026-12-18#2 (artists): Shipsurance fine art exclusion paintings \"fine art\" shipping insurance terms",
+      "Extra run 2026-12-18#2 (artists): art shipping box size calculator painting dimensional weight free tool artists",
+      "Extra run 2026-12-18#2 (artists): \"Artwork Archive\" shipping insurance artists guide claim packing photos",
+      "Extra run 2026-12-18#2 (artists): support.pirateship.com insurance artwork fine art exclusions \"one-of-a-kind\" InsureShield",
+      "Extra run 2026-12-18#2 (artists): Shippo shipping insurance excluded items artwork paintings one of a kind",
+      "Extra run 2026-12-18#2 (artists): artists shipping insurance comparison Pirate Ship vs Shippo vs Easyship original painting covered which one",
+      "Extra run 2026-12-18#2 (artists): artist insurance transit coverage paintings annual policy CAA Fractured Atlas \"artists\" studio and transit insurance 2026",
+      "Extra run 2026-12-18#2 (artists): North American Collectibles Association membership fee Ship and Insure artists join",
+      "Extra run 2026-12-18#2 (artists): USPS insurance claim artwork painting handmade value \"cost of materials\" DMM 609 artist",
+      "Extra run 2026-12-18#2 (artists): artists complain ZAPPlication juried art fair application fees 2026",
+      "Extra run 2026-12-18#2 (artists): artist \"open studio\" OR \"art fair\" sales tracking spreadsheet inventory originals 2026 blog"
     ],
     "unverifiedSignals": [
       {
@@ -2621,6 +3257,26 @@
       {
         "url": "https://myspeedpuzzling.com/en/for-organizers",
         "reason": "HTTP 403 from the site; the organiser toolkit was read from the project's public docs on GitHub instead."
+      },
+      {
+        "url": "https://www.wetcanvas.com/latest.json",
+        "reason": "HTTP 403 from the site to WebFetch; WetCanvas could not be read (extra run 2026-12-18#2)."
+      },
+      {
+        "url": "https://www.etsy.com/listing/4523663751/consignment-tracker-spreadsheet-google",
+        "reason": "HTTP 403 from the site; a paid consignment spreadsheet for artists seen only in search results."
+      },
+      {
+        "url": "https://www.etsy.com/listing/4611737504",
+        "reason": "HTTP 403 from the site; a craft-show sales tax spreadsheet seen only in a search snippet."
+      },
+      {
+        "url": "https://petapixel.com/2026/07/17/squarespace-is-increasing-prices-by-up-to-26/",
+        "reason": "HTTP 403 from the site; a July 2026 Squarespace price rise seen only in search results, no figure used."
+      },
+      {
+        "url": "https://www.artworkarchive.com/pricing",
+        "reason": "HTTP 403 from the site; Artwork Archive's prices appear only in search snippets and were not used."
       }
     ],
     "rejectedCandidates": [
@@ -2813,6 +3469,71 @@
         "title": "State pesticide licence exam prep for lawn-care crews",
         "total": null,
         "reason": "Extra run, dropped at the seed stage by its gatherer: crowded with 2026 exam-prep apps and a free question bank."
+      },
+      {
+        "title": "Platform Terms Watch for artists (AI-training clauses of selling platforms)",
+        "total": 17,
+        "reason": "Research ended it: ecomm.design's free clause-level comparison of 13 Etsy alternatives (https://ecomm.design/?p=46308) and Visualping's free alerts (https://visualping.io/pricing) cover most of the job, and Open Terms Archive and ConductAtlas already keep dated clause histories, so the summarising core is a wrapper; the six voices were artists leaving Etsy, not asking for alerts."
+      },
+      {
+        "title": "True-scale wall preview links and honest room mockups for painters",
+        "total": 18,
+        "reason": "Research ended it: seeonwall.com's free plan already gives a true-size view on the collector's own wall from any artist site (https://seeonwall.com/), with Blenda, FitMyWall, WallView and Wix rivals launched July to November 2026, and WallMock's free plan makes mockups without AI edits; the Smartist complaints (https://itunes.apple.com/us/rss/customerreviews/id=1505234753/sortBy=mostRecent/json) are about one vendor's billing and bugs."
+      },
+      {
+        "title": "Print-run and edition ledger with certificates, across channels",
+        "total": 15,
+        "reason": "Research ended it: the comments describe a spreadsheet that works, not a complaint (https://reddotblog.com/should-artists-offer-prints-inventory-pricing-gallery-insights/), Artwork Archive's Apprentice plan tracks each numbered print's location, sale and certificate (https://help.artworkarchive.com/en/articles/426873-artwork-archive-account-types), and several Shopify certificate apps have free tiers (https://apps.shopify.com/editionvault); the 2026-11-22 rejection holds."
+      },
+      {
+        "title": "Etsy leaver move kit for artists",
+        "total": 17,
+        "reason": "Not researched: the 2026-11-29 run rejected the same customer and problem (Etsy Exit Pack for Illustrators) because Etsy importers already move listings and reviews, and Etsy's API admits no new commercial apps (knowledge/README.md, 2026-12-06); this run's voices (https://fortune.com/2026/12/01/etsy-ai-terms-sellers-leaving-holiday-shopping/, https://itunes.apple.com/us/rss/customerreviews/id=1534619962/sortBy=mostRecent/json) are about leaving, which those tools serve."
+      },
+      {
+        "title": "Artist catalog backup and channel mirror",
+        "total": 15,
+        "reason": "Not researched: Artwork Archive and Artlogic Connect (free up to 50 artworks, https://artlogic.net/private-pages/connect-pricing) already keep a master record, and about a dozen art-inventory iOS apps launched in the second half of 2026 with almost no ratings; the voice behind it (a lost Fine Art America portfolio, https://www.trustpilot.com/review/fineartamerica.com?page=2) wants the platform fixed."
+      },
+      {
+        "title": "Marketplace payout and exposure tracker for artists",
+        "total": 14,
+        "reason": "Not researched: four voices (an unpaid Saatchi Art sale, https://www.trustpilot.com/review/www.saatchiart.com?page=1, and Etsy payout holds) but no platform data an outside app can read, so it would be a hand-kept ledger."
+      },
+      {
+        "title": "List-once listing copy for Folksy, own site and Instagram",
+        "total": 14,
+        "reason": "Not researched: eight Folksy voices on listing time (https://talk.folksy.com/t/33689.json), but the core is an AI wrapper, Folksy and Etsy offer no open API for new apps, and cross-listers and listing writers are crowded."
+      },
+      {
+        "title": "Card reader reliability at craft fairs",
+        "total": 12,
+        "reason": "Rejected: a hardware and provider problem (https://talk.folksy.com/t/33752.json), not a software gap; Square, SumUp and Zettle serve it."
+      },
+      {
+        "title": "One-of-a-kind show and consignment inventory for artists",
+        "total": 16,
+        "reason": "Not researched: no artist voice in the window beyond an edition spreadsheet that works, and Artwork Archive's locations and BoothInventory (https://boothinventory.com/) cover it; Shopify pooled-inventory apps crowd the online side (https://community.shopify.com/t/661265.json)."
+      },
+      {
+        "title": "US duty and Royal Mail repricing for UK makers",
+        "total": 16,
+        "reason": "Rejected as a duplicate: the same customer and problem as US Duty Price Sheet for UK Makers (2026-11-08) and Postage Price Check for UK Makers (2026-11-15); evidence https://talk.folksy.com/t/33500.json and https://talk.folksy.com/t/33945.json."
+      },
+      {
+        "title": "Commission workflow under Etsy's custom-order rule",
+        "total": 14,
+        "reason": "Not researched: no artist voice in the window, only the rule (https://www.alura.io/news/custom-orders-required-for-extra-charges, a page dated just before the window), and the 2026-11-15 run found MakerQueue and others already covering commission queues."
+      },
+      {
+        "title": "Artfinder Starter plan: choose which 30 works stay listed",
+        "total": 11,
+        "reason": "Rejected: a one-platform rule change (https://sellers.artfinder.com/article/950-new-starter-plan-faq) that the artist settles once by hand."
+      },
+      {
+        "title": "Making Tax Digital bookkeeping for UK artists",
+        "total": 12,
+        "reason": "Rejected: a mandate only (https://www.gov.uk/government/news/sole-traders-and-landlords-earning-more-than-30000-urged-to-act-now), no artist voice, and a crowded field of HMRC-recognised software."
       }
     ],
     "watchlist": [
@@ -2876,6 +3597,6 @@
         "firstSeen": "2026-12-18"
       }
     ],
-    "caveats": "No idea cleared the quality gate: all three regular ideas and the wildcard ship as provisional, and every one was rescored down in review; none was killed. Fun ideas, as the owner asked on 18 December 2026 (relayed by PManager): this run made about 64 fun searches in places the rotation had not used for fun (Ask HN and HN comments, Stack Exchange sites for software recommendations, board games, puzzling, game development and maths and CS teaching, itch.io boards and jams, the Godot, PICO-8 and VASSAL forums, Lemmy and Tildes, GitHub issues of open-source games, App Store reviews of party, puzzle and card apps, Steam discussions, Board Game Arena's forum, Teachers Pay Teachers, and shutdown news); Reddit, BoardGameGeek, Etsy and AppleVis refused this environment, and forums.foundryvtt.com was refused by the session's network. It looked at 14 fun candidates. One cleared the bar on separate voices: paywalled party word games (about 40 App Store reviewers in four months across two apps), shipped as n=2, Share-a-Deck, at 17; but review found free web versions covering most of the job (all decks unlocked, free AI imposter words, AI charades decks behind a paywall), so its competitive gap is 1 and it does not clear the owner's bar of clearly higher quality than the pool; it ships because the routine ships at least one fun idea that survives review. The wildcard, Open Table (n=4, 16), is fun too and falls short of the bar on voices. The other 12 fell short: calm ad-free classics (the strongest audience, a 567-point HN thread, but free ad-free web solitaire exists); phone-controller party games (about 24 voices in one thread, but the free platform of that thread does the job); a classroom escape-room maker (strong Teachers Pay Teachers spend, no complaint; watchlist); kids' cipher play (one 90-point thread; watchlist); ask-the-suspect mysteries (one maker's thread, most commenters against model-written cases; watchlist); jam feedback rounds (itch.io covers it); a kid's first game (free tools serve it); parent-and-child co-op (one voice); classroom Nim games (one asker); a board-game table helper (few voices, commercial rules text); a 3D tabletop (not a one-person build); VASSAL in a browser (builders, commercial modules). The honest finding is that the fun wants with the most voices are already served free on the web. Small business: the owner asked for fewer small-business projects; two of the three regular ideas are small-business tools (n=1 and n=3, both MYOB payables add-ons) because they were the only other candidates to survive review, and the routine needs at least one. They share a customer (MYOB accounts staff) but solve different problems, could share one MYOB connection and developer membership, and Picker may weigh them as one. Constraint not met: no Weekend MVP among the selected ideas; every survivor is Multi-week. Seven candidates went to research (four by subagents, two ended by the main session on evidence the gatherers had fetched, and the wildcard by a subagent), and four were reviewed (three regular and the wildcard). Some evidence pages show no date (App Store search results, Teachers Pay Teachers results, qcsalon.net's player count); their read date, 2026-12-18, is recorded and said so in the summary. Apple's review feeds were intermittently empty at the source; the Headbands feed was read through an alternative feed URL that returned 50 entries. The gatherers' first brief gave a wrong 12-month filter for HN Algolia (two years); the gatherers used the correct one. Two evidence labels in the remittance idea were one account (found in review) and are recorded as one poster. Extra run (random sources A4 A3 B6 C4 A6): added n=5 Eye Duel (fun, 17), n=6 Deadline Locks for Google Docs (15) and n=7 Post-Visit Aftercare Emails for Boulevard Med Spas (14), all provisional; this run started at 09:52Z as the day's first run, because ideas/2026-12-18.json was not yet on main, and became the extra run when the first run's file arrived at 10:11Z, so its first gathering wave repeated the Friday focus sources and lens (A13, B11, C8, with A16, A20, A12, A17, A5, B1, A11, A19, C5, B12) with about 25 fun searches, and the five random sources gave the Doctopus lead (through the add-on's Google Group, reached from A6) and little else; 17 candidates were scored and 11 more seeds were dropped by gatherers, 10 went to research (6 ended there, nearly all on free or included tools: aloud, ReviewNudger with Boulevard's Zapier trigger, MySpeedPuzzling's organiser toolkit, ReviewPace, AgentAloud and other free clients), and 5 were reviewed: 2 killed (Mod Bench, What-If Grid) and 3 rescored down, which are the three shipped; no fun idea met the owner's bar of several unrelated people asking: the strongest fun signals (about 35 voices on daily region puzzles, 40 thumbs-up on braille issues) were about one app's ads or a vendor's own fix, and Eye Duel ships with only 2 people asking, in one thread, as its gateGap says; with Eye Duel a Weekend MVP, the day now has both a Weekend MVP and Multi-week ideas. Eye Duel (n=5) was moved from Creative & Prosumer to Accessibility & Compliance before this run closed, so that the extra run PManager fired at 11:16Z for independent artists has a Creative & Prosumer slot (Small Business Ops was already full)."
+    "caveats": "No idea cleared the quality gate: all three regular ideas and the wildcard ship as provisional, and every one was rescored down in review; none was killed. Fun ideas, as the owner asked on 18 December 2026 (relayed by PManager): this run made about 64 fun searches in places the rotation had not used for fun (Ask HN and HN comments, Stack Exchange sites for software recommendations, board games, puzzling, game development and maths and CS teaching, itch.io boards and jams, the Godot, PICO-8 and VASSAL forums, Lemmy and Tildes, GitHub issues of open-source games, App Store reviews of party, puzzle and card apps, Steam discussions, Board Game Arena's forum, Teachers Pay Teachers, and shutdown news); Reddit, BoardGameGeek, Etsy and AppleVis refused this environment, and forums.foundryvtt.com was refused by the session's network. It looked at 14 fun candidates. One cleared the bar on separate voices: paywalled party word games (about 40 App Store reviewers in four months across two apps), shipped as n=2, Share-a-Deck, at 17; but review found free web versions covering most of the job (all decks unlocked, free AI imposter words, AI charades decks behind a paywall), so its competitive gap is 1 and it does not clear the owner's bar of clearly higher quality than the pool; it ships because the routine ships at least one fun idea that survives review. The wildcard, Open Table (n=4, 16), is fun too and falls short of the bar on voices. The other 12 fell short: calm ad-free classics (the strongest audience, a 567-point HN thread, but free ad-free web solitaire exists); phone-controller party games (about 24 voices in one thread, but the free platform of that thread does the job); a classroom escape-room maker (strong Teachers Pay Teachers spend, no complaint; watchlist); kids' cipher play (one 90-point thread; watchlist); ask-the-suspect mysteries (one maker's thread, most commenters against model-written cases; watchlist); jam feedback rounds (itch.io covers it); a kid's first game (free tools serve it); parent-and-child co-op (one voice); classroom Nim games (one asker); a board-game table helper (few voices, commercial rules text); a 3D tabletop (not a one-person build); VASSAL in a browser (builders, commercial modules). The honest finding is that the fun wants with the most voices are already served free on the web. Small business: the owner asked for fewer small-business projects; two of the three regular ideas are small-business tools (n=1 and n=3, both MYOB payables add-ons) because they were the only other candidates to survive review, and the routine needs at least one. They share a customer (MYOB accounts staff) but solve different problems, could share one MYOB connection and developer membership, and Picker may weigh them as one. Constraint not met: no Weekend MVP among the selected ideas; every survivor is Multi-week. Seven candidates went to research (four by subagents, two ended by the main session on evidence the gatherers had fetched, and the wildcard by a subagent), and four were reviewed (three regular and the wildcard). Some evidence pages show no date (App Store search results, Teachers Pay Teachers results, qcsalon.net's player count); their read date, 2026-12-18, is recorded and said so in the summary. Apple's review feeds were intermittently empty at the source; the Headbands feed was read through an alternative feed URL that returned 50 entries. The gatherers' first brief gave a wrong 12-month filter for HN Algolia (two years); the gatherers used the correct one. Two evidence labels in the remittance idea were one account (found in review) and are recorded as one poster. Extra run (random sources A4 A3 B6 C4 A6): added n=5 Eye Duel (fun, 17), n=6 Deadline Locks for Google Docs (15) and n=7 Post-Visit Aftercare Emails for Boulevard Med Spas (14), all provisional; this run started at 09:52Z as the day's first run, because ideas/2026-12-18.json was not yet on main, and became the extra run when the first run's file arrived at 10:11Z, so its first gathering wave repeated the Friday focus sources and lens (A13, B11, C8, with A16, A20, A12, A17, A5, B1, A11, A19, C5, B12) with about 25 fun searches, and the five random sources gave the Doctopus lead (through the add-on's Google Group, reached from A6) and little else; 17 candidates were scored and 11 more seeds were dropped by gatherers, 10 went to research (6 ended there, nearly all on free or included tools: aloud, ReviewNudger with Boulevard's Zapier trigger, MySpeedPuzzling's organiser toolkit, ReviewPace, AgentAloud and other free clients), and 5 were reviewed: 2 killed (Mod Bench, What-If Grid) and 3 rescored down, which are the three shipped; no fun idea met the owner's bar of several unrelated people asking: the strongest fun signals (about 35 voices on daily region puzzles, 40 thumbs-up on braille issues) were about one app's ads or a vendor's own fix, and Eye Duel ships with only 2 people asking, in one thread, as its gateGap says; with Eye Duel a Weekend MVP, the day now has both a Weekend MVP and Multi-week ideas. Eye Duel (n=5) was moved from Creative & Prosumer to Accessibility & Compliance before this run closed, so that the extra run PManager fired at 11:16Z for independent artists has a Creative & Prosumer slot (Small Business Ops was already full). Extra run (random sources A15 A17 B13 C1 B8, run on the owner's one-day direction of 18 December 2026: independent artists who sell their own work, mostly painters; fun ideas not required): it looked at 15 artist candidates. Ten fell short before research: an Etsy leaver kit that importers already serve and Etsy's API closes to new apps, one duplicate of two earlier UK maker ideas, three with no artist voice in the window (commissions, one-of-a-kind show inventory, UK tax software), a crowded master-catalog field, a payout tracker with no readable platform data, an AI wrapper for listing copy, a card-reader hardware problem and a trivial Artfinder rule. Research ended three on free or cheap products: true-scale wall views (seeonwall.com's free plan and rivals launched July to November 2026), a free clause-level comparison of platforms' AI terms, and Artwork Archive's edition tracking. Review rescored the other two, which ship as provisional: n=8 Ship-Safe File (15) and n=9 Circuit Tax Calendar (12); 2 reviews, short of the target of 3 survivors because the pool ran out. Artist-only forums mostly refused this environment (WetCanvas, Painters Online, the Ceramic Arts Daily community and Saatchi Art's artist help answered HTTP 403), so most artist voices came from talk.folksy.com, a gallery owner's blog (reddotblog.com), Trustpilot and App Store reviews; the loudest were artists leaving Etsy over its AI terms (in force 2026-12-16). Both new ideas are Multi-week. This run's first push met the extra run of 11:19Z (n=5 to 7); its additions were applied again on top of that run, which it leaves unchanged, and Ship-Safe File takes the Creative & Prosumer slot that run freed."
   }
 }

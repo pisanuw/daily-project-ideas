@@ -323,9 +323,15 @@
       "group": "A",
       "name": "Incumbent review sites",
       "evidence": "complaint",
-      "status": "blocked",
-      "lastVerified": "2026-11-20",
+      "status": "ok",
+      "lastVerified": "2026-12-18",
       "paths": [
+        {
+          "url": "https://www.trustpilot.com/review/{domain}?page={N}",
+          "client": "webfetch",
+          "verified": "2026-12-18",
+          "result": "Dated reviews with each reviewer's own words, newest first; read through WebFetch in run 2026-12-18#2 (saatchiart.com, fineartamerica.com, bigcartel.com and artstorefronts.com gave usable pages; artfinder.com, society6.com and redbubble.com gave buyers' reviews only). No probeUrl: curl was not tried."
+        },
         {
           "url": "https://www.g2.com/products/{slug}/reviews",
           "client": "both",
@@ -347,8 +353,7 @@
           "probeDetail": "104947B"
         }
       ],
-      "notes": "G2 and Capterra block automated clients at the edge. This is the site's choice; do not try to work around it.",
-      "blockedBecause": "G2 and Capterra 403 both clients at the edge; that is the site's choice."
+      "notes": "G2 and Capterra block automated clients at the edge. This is the site's choice; do not try to work around it. 2026-12-18: Trustpilot review pages answer WebFetch with dated reviews, so A10 has a working path; G2 and Capterra still refuse. Separate sellers' reviews from buyers' (in December most are buyers)."
     },
     {
       "id": "A11",

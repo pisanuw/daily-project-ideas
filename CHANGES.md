@@ -871,3 +871,7 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-18 [doc] ideas/2026-12-18.json: extra run's Eye Duel (n=5) moved to Accessibility & Compliance, freeing a Creative & Prosumer slot for today's artists run
 
 2026-12-18 [doc] Run log 2026-12-18#2 completed with the WebFetch calls of its last nine subagent reports; handle-bearing URLs left out of it and of the extra run's entries in ideas/2026-12-18.json
+
+2026-12-18 [doc] Extra run (random sources A15 A17 B13 C1 B8; owner's artist direction) added 2 ideas to ideas/2026-12-18.json: Ship-Safe File (15, prov.), Circuit Tax Calendar (12, prov.)
+
+2026-12-18 [doc] ideas/sources.json: A10 gains a working Trustpilot review path (WebFetch) and moves from blocked to ok; G2 and Capterra still refuse

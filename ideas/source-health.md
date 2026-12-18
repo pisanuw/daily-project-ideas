@@ -1,6 +1,6 @@
 # Source health
 
-Generated 2026-12-18 from the last 45 days of `ideas/run-log.jsonl` (55 runs). Do not edit by hand: regenerate with `python3 scripts/source_health.py`.
+Generated 2026-12-18 from the last 45 days of `ideas/run-log.jsonl` (56 runs). Do not edit by hand: regenerate with `python3 scripts/source_health.py`.
 
 ## Do not spend searches here
 
@@ -9,7 +9,6 @@ Generated 2026-12-18 from the last 45 days of `ideas/run-log.jsonl` (55 runs). D
 | A7 Higher ed Reddit | Reddit returns 403, a 'Welcome to Reddit' interstitial, or 'Blocked' on every path tried; the keyed API path is dormant (no keys). |
 | A8 K-12 and learner Reddit | Reddit, same as A7; the keyed API path is dormant (no keys). |
 | A9 Direct-pay buyers | Reddit half blocked with A7; the Well-Trained Mind forum 403s; the keyed API path is dormant (no keys). |
-| A10 Incumbent review sites | G2 and Capterra 403 both clients at the edge; that is the site's choice. |
 | B3 Indie Hackers and Starter Story | indiehackers.com returns HTTP 403. |
 | B4 Founder subreddits | Reddit, same as A7; the keyed API path is dormant (no keys). |
 | B7 Product Hunt | producthunt.com returns HTTP 403 without an API key; the keyed API path waits for the token and for Product Hunt's written permission for commercial use. |
@@ -29,8 +28,8 @@ Generated 2026-12-18 from the last 45 days of `ideas/run-log.jsonl` (55 runs). D
 | C10 Change events: shutdowns, price rises, removed free tiers | mandate | ok | 12 | no verified path |
 | A3 Open-source teaching tools | complaint | ok | 10 | `curl: https://api.github.com/search/issues?q={q}+is%3Aissue+state%3Aopen+sort%3Areactions&per_page=10` |
 | A12 Ask HN and HN comments | complaint | ok | 9 | `webfetch: https://hn.algolia.com/api/v1/search_by_date?query={q}&tags=comment&hitsPerPage=20` |
+| C8 Trade news | mandate | ok-curl | 8 | `curl: https://www.edsurge.com/news` |
 | A11 Accessibility practitioners | complaint | ok-curl | 6 | `webfetch: https://webaim.org/discussion/archives` |
-| C8 Trade news | mandate | ok-curl | 6 | `curl: https://www.edsurge.com/news` |
 | A14 Plugin and add-on support forums | complaint | ok | 4 | `webfetch: https://wordpress.org/support/plugin/{slug}/` |
 | A15 No-code automation communities | complaint | ok | 4 | `webfetch: https://community.make.com/search.json?q={q}+after%3A{YYYY-MM-DD}` |
 | A17 Lobsters | complaint | ok | 4 | `both: https://lobste.rs/t/{tag}.json?page={N}` |
@@ -43,6 +42,7 @@ Generated 2026-12-18 from the last 45 days of `ideas/run-log.jsonl` (55 runs). D
 | A6 Edtech app and extension reviews | complaint | ok-curl | 1 | `webfetch: https://chromewebstore.google.com/detail/{slug}/{id}/reviews` |
 | B9 Freelance build requests | spend | ok-curl | 1 | `curl: https://www.freelancer.com/api/projects/0.1/projects/active/?query={q}&limit=20&full_description=true` |
 | A1 LMS idea boards | complaint | ok-curl | 0 | `curl: https://community.instructure.com/en/instructure/discussion/{id}/{slug}` |
+| A10 Incumbent review sites | complaint | ok | 0 | `webfetch: https://www.trustpilot.com/review/{domain}?page={N}` |
 | B10 WordPress plugin market data | spend | ok | 0 | `webfetch: https://api.wordpress.org/plugins/info/1.2/?action=query_plugins&request[search]={q}&request[per_page]=10` |
 | B13 Work-app and IDE marketplaces | spend | ok | 0 | `curl: https://workspace.google.com/marketplace/search/{q}` |
 | B2 AppSumo | spend | ok | 0 | `webfetch: https://appsumo.com/software/{category}/` |
@@ -63,6 +63,8 @@ These sources are not on the avoid list, because at least one of their paths wor
 | A1 LMS idea boards | ok-curl | `https://community.instructure.com/t5/forums/searchpage/tab/message?q=gradebook` | http_403 (236353B) | 1 |
 | A1 LMS idea boards | ok-curl | `https://moodle.atlassian.net/rest/api/2/search?jql=project%3DMDL&maxResults=3` | http_410 (218B) | 1 |
 | A4 GitHub Education and Classroom discussions | unknown | `https://api.github.com/search/issues?q=repo%3Acommunity%2Fcommunity+classroom&per_page=5` | http_422 (177B (twice, first was http_422)) | 0 |
+| A10 Incumbent review sites | ok | `https://www.g2.com/products/gradescope/reviews` | http_403 (1881B) | 0 |
+| A10 Incumbent review sites | ok | `https://www.capterra.com/p/165473/Gradescope/reviews/` | http_404 (104947B) | 0 |
 | A16 Vendor feature-request boards | ok-curl | `https://forums.wildapricot.com/ (wishlist and suggestion pages)` | timeout (no status (curl exit 3) (twice, first was timeout)) | 1 |
 | C2 Education and computing research | ok | `https://api.openalex.org/works?search=computing%20education&per-page=5&sort=publication_date:desc` | http_429 (827B (twice, first was http_429)) | 1 |
 
@@ -70,40 +72,41 @@ These sources are not on the avoid list, because at least one of their paths wor
 
 | Host | usable/tried | Outcomes | Last usable |
 |---|---|---|---|
-| www.freelancer.com | 1540/1621 | empty 78, http_404 2, ok 1540, redirect 1 | 2026-12-18 |
-| community.squareup.com | 694/852 | empty 137, http_403 2, http_404 16, http_5xx 3, ok 694 | 2026-12-18 |
-| hn.algolia.com | 776/852 | empty 74, http_5xx 1, ok 776, redirect 1 | 2026-12-18 |
-| apps.shopify.com | 700/836 | allowlist 1, empty 78, http_404 43, http_429 11, ok 700, redirect 3 | 2026-12-18 |
-| community.shopify.com | 713/803 | empty 34, http_404 1, http_429 54, ok 713, redirect 1 | 2026-12-18 |
-| api.github.com | 534/618 | empty 21, environment 12, http_403 27, http_404 20, http_429 3, http_5xx 1, ok 534 | 2026-12-18 |
-| github.com | 575/598 | empty 6, environment 2, http_403 11, http_404 3, http_5xx 1, ok 575 | 2026-12-18 |
+| www.freelancer.com | 1548/1631 | empty 80, http_404 2, ok 1548, redirect 1 | 2026-12-18 |
+| hn.algolia.com | 786/862 | empty 74, http_5xx 1, ok 786, redirect 1 | 2026-12-18 |
+| apps.shopify.com | 723/860 | allowlist 1, empty 78, http_404 44, http_429 11, ok 723, redirect 3 | 2026-12-18 |
+| community.squareup.com | 695/854 | empty 137, http_403 2, http_404 17, http_5xx 3, ok 695 | 2026-12-18 |
+| community.shopify.com | 727/823 | empty 36, http_404 1, http_429 58, ok 727, redirect 1 | 2026-12-18 |
+| api.github.com | 536/622 | empty 23, environment 12, http_403 27, http_404 20, http_429 3, http_5xx 1, ok 536 | 2026-12-18 |
+| github.com | 576/599 | empty 6, environment 2, http_403 11, http_404 3, http_5xx 1, ok 576 | 2026-12-18 |
 | productideas.xero.com | 479/505 | empty 18, http_404 3, http_5xx 3, ok 479, redirect 2 | 2026-12-18 |
-| squareup.com | 281/366 | empty 22, http_429 56, ok 281, redirect 7 | 2026-12-18 |
-| wordpress.org | 333/338 | empty 2, http_404 3, ok 333 | 2026-12-16 |
-| api.stackexchange.com | 255/312 | allowlist 20, empty 35, http_404 1, ok 255, redirect 1 | 2026-12-18 |
-| developer.squareup.com | 250/278 | empty 5, http_404 20, ok 250, redirect 3 | 2026-12-18 |
-| itunes.apple.com | 146/232 | empty 86, ok 146 | 2026-12-18 |
+| squareup.com | 283/369 | empty 22, http_429 57, ok 283, redirect 7 | 2026-12-18 |
+| wordpress.org | 340/345 | empty 2, http_404 3, ok 340 | 2026-12-18 |
+| api.stackexchange.com | 258/315 | allowlist 20, empty 35, http_404 1, ok 258, redirect 1 | 2026-12-18 |
+| developer.squareup.com | 250/279 | empty 5, http_404 20, ok 250, redirect 4 | 2026-12-18 |
+| itunes.apple.com | 175/262 | empty 87, ok 175 | 2026-12-18 |
 | www.federalregister.gov | 131/169 | empty 11, http_429 1, ok 131, redirect 26 | 2026-12-18 |
-| community.n8n.io | 158/160 | empty 2, ok 158 | 2026-12-16 |
+| community.n8n.io | 159/161 | empty 2, ok 159 | 2026-12-18 |
 | intfiction.org | 141/146 | empty 4, http_404 1, ok 141 | 2026-12-18 |
 | forum.manager.io | 121/138 | allowlist 1, empty 15, http_404 1, ok 121 | 2026-12-17 |
 | quickbooks.intuit.com | 111/125 | empty 5, http_404 3, http_5xx 1, ok 111, timeout 5 | 2026-12-17 |
 | community.blackbaud.com | 103/115 | empty 5, http_403 7, ok 103 | 2026-12-12 |
 | developer.apple.com | 99/107 | empty 7, http_429 1, ok 99 | 2026-12-16 |
+| workspace.google.com | 95/100 | empty 1, http_404 4, ok 95 | 2026-12-18 |
 | forum.invoiceninja.com | 95/99 | empty 4, ok 95 | 2026-12-10 |
 | shopify.dev | 99/99 | ok 99 | 2026-12-16 |
-| workspace.google.com | 93/98 | empty 1, http_404 4, ok 93 | 2026-12-18 |
-| community.make.com | 80/93 | empty 7, http_404 5, http_429 1, ok 80 | 2026-12-10 |
+| community.make.com | 82/95 | empty 7, http_404 5, http_429 1, ok 82 | 2026-12-18 |
+| talk.folksy.com | 80/88 | empty 8, ok 80 | 2026-12-18 |
 | apps.xero.com | 60/87 | empty 24, http_404 3, ok 60 | 2026-12-18 |
 | forum.ghost.org | 80/83 | empty 3, ok 80 | 2026-12-16 |
 | developer.xero.com | 38/80 | empty 40, environment 1, http_404 1, ok 38 | 2026-12-17 |
 | community.calendly.com | 72/78 | empty 4, http_404 1, ok 72, timeout 1 | 2026-11-21 |
 | feedback.zeffy.com | 73/78 | http_404 5, ok 73 | 2026-12-17 |
+| help.shopify.com | 78/78 | ok 78 | 2026-12-18 |
 | community.myob.com | 67/77 | empty 7, ok 67, redirect 3 | 2026-12-18 |
-| help.shopify.com | 77/77 | ok 77 | 2026-12-14 |
 | raw.githubusercontent.com | 73/77 | empty 1, http_404 3, ok 73 | 2026-12-18 |
+| apps.apple.com | 69/76 | http_404 6, http_429 1, ok 69 | 2026-12-18 |
 | forum.snap.berkeley.edu | 71/73 | empty 2, ok 71 | 2026-12-18 |
-| apps.apple.com | 65/72 | http_404 6, http_429 1, ok 65 | 2026-12-18 |
 | www.gov.uk | 68/70 | http_404 2, ok 68 | 2026-12-17 |
 | zapier.com | 60/70 | http_404 9, http_5xx 1, ok 60 | 2026-12-18 |
 | ideas.gohighlevel.com | 62/65 | http_403 3, ok 62 | 2026-12-18 |
@@ -111,15 +114,14 @@ These sources are not on the avoid list, because at least one of their paths wor
 | community.glowforge.com | 57/62 | empty 5, ok 57 | 2026-12-18 |
 | community.shopify.dev | 62/62 | ok 62 | 2026-12-07 |
 | docs.github.com | 61/62 | http_404 1, ok 61 | 2026-12-18 |
-| talk.folksy.com | 60/62 | empty 2, ok 60 | 2026-12-18 |
 | itch.io | 55/61 | empty 4, http_403 1, http_429 1, ok 55 | 2026-12-18 |
 | forum.posit.co | 56/60 | empty 4, ok 56 | 2026-12-18 |
 | forum.cursor.com | 54/55 | empty 1, ok 54 | 2026-12-18 |
 | www.peopleperhour.com | 24/52 | empty 28, ok 24 | 2026-12-17 |
 | api.wordpress.org | 50/51 | empty 1, ok 50 | 2026-12-08 |
+| lobste.rs | 51/51 | ok 51 | 2026-12-18 |
 | boulevard.uservoice.com | 48/49 | http_404 1, ok 48 | 2026-12-18 |
 | highlevel.canny.io | 49/49 | ok 49 | 2026-12-17 |
-| lobste.rs | 49/49 | ok 49 | 2026-12-18 |
 | workiz.canny.io | 47/49 | empty 1, http_404 1, ok 47 | 2026-12-17 |
 | appsumo.com | 48/48 | ok 48 | 2026-12-15 |
 | news.ycombinator.com | 48/48 | ok 48 | 2026-12-18 |
@@ -133,6 +135,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | forum.intervals.icu | 40/40 | ok 40 | 2026-12-08 |
 | intercom.help | 32/40 | http_404 8, ok 32 | 2026-12-18 |
 | localsearchforum.com | 39/40 | http_404 1, ok 39 | 2026-12-18 |
+| www.reddit.com | 0/40 | allowlist 13, http_403 27 | never |
 | docs.stripe.com | 39/39 | ok 39 | 2026-12-14 |
 | help.kajabi.com | 29/38 | http_404 9, ok 29 | 2026-12-15 |
 | plugins.jetbrains.com | 36/38 | empty 2, ok 36 | 2026-12-16 |
@@ -147,15 +150,14 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.teacherspayteachers.com | 34/35 | http_404 1, ok 34 | 2026-12-18 |
 | groups.google.com | 34/34 | ok 34 | 2026-12-18 |
 | supabase.com | 34/34 | ok 34 | 2026-12-18 |
-| www.reddit.com | 0/34 | allowlist 12, http_403 22 | never |
 | community.toggl.com | 33/33 | ok 33 | 2026-12-10 |
 | marketplace.atlassian.com | 32/33 | empty 1, ok 32 | 2026-12-16 |
+| community.etsy.com | 12/32 | allowlist 1, empty 13, http_404 6, ok 12 | 2026-12-18 |
+| forum.bubble.io | 31/32 | empty 1, ok 31 | 2026-12-18 |
 | docs.lovable.dev | 31/31 | ok 31 | 2026-12-17 |
-| forum.bubble.io | 30/31 | empty 1, ok 30 | 2026-12-16 |
 | help.gohighlevel.com | 28/31 | http_404 2, ok 28, redirect 1 | 2026-12-17 |
 | api.regulations.gov | 15/30 | empty 7, environment 2, http_429 6, ok 15 | 2026-12-07 |
 | community.adobe.com | 29/30 | empty 1, ok 29 | 2026-12-13 |
-| community.etsy.com | 11/30 | allowlist 1, empty 13, http_404 5, ok 11 | 2026-12-01 |
 | discuss.frappe.io | 29/30 | empty 1, ok 29 | 2026-12-12 |
 | forum.makecode.com | 30/30 | ok 30 | 2026-12-18 |
 | forums.wildapricot.com | 29/30 | http_5xx 1, ok 29 | 2026-12-16 |
@@ -186,15 +188,15 @@ These sources are not on the avoid list, because at least one of their paths wor
 | buttondown.com | 18/19 | http_404 1, ok 18 | 2026-12-18 |
 | support.withodyssey.com | 17/19 | http_404 2, ok 17 | 2026-12-01 |
 | www.myob.com | 17/19 | empty 2, ok 17 | 2026-12-18 |
+| www.valueaddedresource.net | 19/19 | ok 19 | 2026-12-18 |
 | blackbaudk12.ideas.aha.io | 18/18 | ok 18 | 2026-12-12 |
 | calendly.com | 15/18 | empty 3, ok 15 | 2026-11-25 |
+| developer.wordpress.org | 18/18 | ok 18 | 2026-12-18 |
 | forum.notarycafe.com | 18/18 | ok 18 | 2026-12-17 |
 | support.taxjar.com | 14/18 | http_404 4, ok 14 | 2026-12-14 |
-| www.valueaddedresource.net | 18/18 | ok 18 | 2026-11-30 |
 | accessible.org | 17/17 | ok 17 | 2026-12-12 |
 | community.honeybook.com | 16/17 | http_403 1, ok 16 | 2026-12-10 |
 | dev.to | 15/17 | http_404 2, ok 15 | 2026-12-18 |
-| developer.wordpress.org | 17/17 | ok 17 | 2026-12-16 |
 | www.manager.io | 12/17 | empty 2, http_404 3, ok 12 | 2026-12-12 |
 | www.workiz.com | 16/17 | http_404 1, ok 16 | 2026-12-11 |
 | ask.gibbonedu.org | 16/16 | ok 16 | 2026-12-12 |
@@ -222,6 +224,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | joinblvd.com | 13/13 | ok 13 | 2026-12-18 |
 | karbonhq.com | 13/13 | ok 13 | 2026-12-01 |
 | pub.dev | 13/13 | ok 13 | 2026-12-11 |
+| www.avalara.com | 12/13 | http_404 1, ok 12 | 2026-12-18 |
 | www.faire.com | 8/13 | http_403 5, ok 8 | 2026-12-13 |
 | www.producthunt.com | 12/13 | http_404 1, ok 12 | 2026-12-17 |
 | community.zapier.com | 6/12 | empty 5, http_404 1, ok 6 | 2026-12-01 |
@@ -237,9 +240,10 @@ These sources are not on the avoid list, because at least one of their paths wor
 | support.boulevard.io | 12/12 | ok 12 | 2026-12-18 |
 | teachngo.frill.co | 12/12 | ok 12 | 2026-12-12 |
 | www.3playmedia.com | 11/12 | http_404 1, ok 11 | 2026-12-17 |
-| www.avalara.com | 11/12 | http_404 1, ok 11 | 2026-11-26 |
+| www.etsy.com | 0/12 | http_403 12 | never |
 | www.hhs.gov | 0/12 | http_403 12 | never |
 | www.shopify.com | 12/12 | ok 12 | 2026-12-14 |
+| craftybase.com | 7/11 | ok 7, redirect 4 | 2026-12-18 |
 | docs.lemonsqueezy.com | 11/11 | ok 11 | 2026-12-16 |
 | docs.posit.co | 11/11 | ok 11 | 2026-12-01 |
 | eet.gov.cz | 10/11 | http_404 1, ok 10 | 2026-12-14 |
@@ -249,6 +253,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | h5p.org | 11/11 | ok 11 | 2026-12-18 |
 | help.zoho.com | 4/11 | empty 7, ok 4 | 2026-12-16 |
 | lists.w3.org | 10/11 | http_404 1, ok 10 | 2026-12-13 |
+| printify.com | 11/11 | ok 11 | 2026-12-18 |
 | support.wix.com | 9/11 | http_404 2, ok 9 | 2026-12-04 |
 | wooninjas.com | 10/11 | empty 1, ok 10 | 2026-12-15 |
 | www.deque.com | 10/11 | http_404 1, ok 10 | 2026-12-13 |
@@ -257,27 +262,27 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.idealist.org | 1/11 | http_404 10, ok 1 | 2026-11-07 |
 | www.ukbusinessforums.co.uk | 9/11 | empty 2, ok 9 | 2026-11-28 |
 | api.nsf.gov | 10/10 | ok 10 | 2026-11-25 |
+| cdtfa.ca.gov | 10/10 | ok 10 | 2026-12-18 |
 | clickfunnels.canny.io | 8/10 | empty 2, ok 8 | 2026-12-15 |
 | colorblindgames.com | 10/10 | ok 10 | 2026-12-11 |
 | community.aarp.org | 9/10 | empty 1, ok 9 | 2026-12-18 |
 | community.articulate.com | 0/10 | http_403 10 | never |
 | community.ebay.com | 9/10 | empty 1, ok 9 | 2026-11-30 |
 | community.vercel.com | 3/10 | empty 7, ok 3 | 2026-12-16 |
-| craftybase.com | 6/10 | ok 6, redirect 4 | 2026-12-06 |
 | developers.thumbtack.com | 8/10 | empty 1, http_404 1, ok 8 | 2026-12-11 |
 | digital-strategy.ec.europa.eu | 10/10 | ok 10 | 2026-12-09 |
 | docs.prairielearn.com | 9/10 | http_404 1, ok 9 | 2026-12-09 |
 | grants.nih.gov | 9/10 | ok 9, redirect 1 | 2026-11-25 |
 | kb.rockend.com | 8/10 | http_404 2, ok 8 | 2026-12-05 |
 | moodle.org | 0/10 | http_403 10 | never |
-| printify.com | 10/10 | ok 10 | 2026-11-29 |
+| payhip.com | 10/10 | ok 10 | 2026-12-18 |
+| support.pirateship.com | 9/10 | http_404 1, ok 9 | 2026-12-18 |
+| trustpilot.com | 5/10 | empty 5, ok 5 | 2026-12-18 |
 | www.ada.gov | 10/10 | ok 10 | 2026-12-16 |
-| www.etsy.com | 0/10 | http_403 10 | never |
 | www.higheredjobs.com | 0/10 | empty 10 | never |
 | www.mumsnet.com | 10/10 | ok 10 | 2026-12-18 |
 | www.nyc.gov | 10/10 | ok 10 | 2026-12-12 |
 | afb.org | 9/9 | ok 9 | 2026-12-18 |
-| cdtfa.ca.gov | 9/9 | ok 9 | 2026-11-23 |
 | community.d2l.com | 7/9 | empty 2, ok 7 | 2026-12-02 |
 | community.getjobber.com | 0/9 | http_403 9 | never |
 | community.givebutter.com | 9/9 | ok 9 | 2026-12-16 |
@@ -286,11 +291,12 @@ These sources are not on the avoid list, because at least one of their paths wor
 | cseducators.stackexchange.com | 5/9 | allowlist 2, http_403 2, ok 5 | 2026-12-01 |
 | developers.printify.com | 9/9 | ok 9 | 2026-11-29 |
 | forum.audiogames.net | 0/9 | http_403 9 | never |
+| forum.wixstudio.com | 7/9 | empty 2, ok 7 | 2026-12-18 |
 | gethelp.wildapricot.com | 5/9 | empty 4, ok 5 | 2026-11-07 |
 | ghost.org | 9/9 | ok 9 | 2026-12-13 |
 | logic-puzzles-online.com | 9/9 | ok 9 | 2026-12-18 |
-| payhip.com | 9/9 | ok 9 | 2026-12-17 |
 | rarepike.com | 8/9 | empty 1, ok 8 | 2026-12-18 |
+| reddotblog.com | 9/9 | ok 9 | 2026-12-18 |
 | sigcse.org | 9/9 | ok 9 | 2026-12-17 |
 | submit.shutterstock.com | 7/9 | empty 1, http_404 1, ok 7 | 2026-12-13 |
 | techcommunity.microsoft.com | 9/9 | ok 9 | 2026-12-17 |
@@ -298,12 +304,13 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.articulate.com | 9/9 | ok 9 | 2026-12-15 |
 | www.bookeo.com | 9/9 | ok 9 | 2026-11-28 |
 | www.icaew.com | 7/9 | empty 2, ok 7 | 2026-12-10 |
+| www.trustpilot.com | 8/9 | http_403 1, ok 8 | 2026-12-18 |
 | api.openalex.org | 1/8 | http_429 7, ok 1 | 2026-11-25 |
 | code.claude.com | 8/8 | ok 8 | 2026-12-18 |
 | community.atlassian.com | 8/8 | ok 8 | 2026-12-16 |
 | developer.workiz.com | 5/8 | empty 1, http_404 2, ok 5 | 2026-12-10 |
 | docs.givebutter.com | 6/8 | http_404 2, ok 6 | 2026-12-16 |
-| forum.wixstudio.com | 7/8 | empty 1, ok 7 | 2026-12-18 |
+| forum.squarespace.com | 0/8 | empty 1, http_403 7 | never |
 | help.givebutter.com | 8/8 | ok 8 | 2026-12-16 |
 | help.systeme.io | 7/8 | empty 1, ok 7 | 2026-12-08 |
 | help.vimeo.com | 8/8 | ok 8 | 2026-12-15 |
@@ -312,6 +319,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | pricingsaas.com | 8/8 | ok 8 | 2026-12-15 |
 | square.com | 1/8 | ok 1, redirect 7 | 2026-11-19 |
 | support.stripe.com | 7/8 | empty 1, ok 7 | 2026-12-13 |
+| tax.colorado.gov | 8/8 | ok 8 | 2026-12-18 |
 | vercel.com | 8/8 | ok 8 | 2026-12-17 |
 | webfiles-sc1.blackbaud.com | 8/8 | ok 8 | 2026-12-05 |
 | www.adobe.com | 6/8 | http_404 2, ok 6 | 2026-12-08 |
@@ -325,7 +333,6 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.legislation.gov.uk | 6/8 | empty 2, ok 6 | 2026-12-14 |
 | www.prairielearn.com | 8/8 | ok 8 | 2026-12-01 |
 | www.tax990.com | 7/8 | http_404 1, ok 7 | 2026-12-05 |
-| www.trustpilot.com | 7/8 | http_403 1, ok 7 | 2026-12-11 |
 | www.upwork.com | 0/8 | http_403 8 | never |
 | www.w3.org | 8/8 | ok 8 | 2026-12-15 |
 | accessibe.com | 7/7 | ok 7 | 2026-12-04 |
@@ -341,11 +348,11 @@ These sources are not on the avoid list, because at least one of their paths wor
 | easyaftercare.greenrope.com | 7/7 | ok 7 | 2026-12-18 |
 | elearning.adobe.com | 5/7 | empty 1, http_403 1, ok 5 | 2026-12-08 |
 | fly.io | 5/7 | ok 5, redirect 2 | 2026-11-18 |
-| forum.squarespace.com | 0/7 | empty 1, http_403 6 | never |
 | givebutter.com | 7/7 | ok 7 | 2026-12-16 |
 | help.klaviyo.com | 7/7 | ok 7 | 2026-12-18 |
 | localgiving.org | 7/7 | ok 7 | 2026-11-28 |
 | makeitfable.com | 5/7 | empty 2, ok 5 | 2026-12-10 |
+| seedfund.nsf.gov | 3/7 | http_404 4, ok 3 | 2026-11-06 |
 | support.toasttab.com | 7/7 | ok 7 | 2026-12-17 |
 | teachworks.featureupvote.com | 0/7 | http_403 7 | never |
 | thesector.com.au | 4/7 | empty 3, ok 4 | 2026-12-12 |
@@ -370,6 +377,8 @@ These sources are not on the avoid list, because at least one of their paths wor
 | advocacy.sba.gov | 0/6 | http_403 6 | never |
 | alternativeto.net | 5/6 | http_403 1, ok 5 | 2026-12-04 |
 | apcentral.collegeboard.org | 6/6 | ok 6 | 2026-12-02 |
+| arstechnica.com | 3/6 | allowlist 3, ok 3 | 2026-12-18 |
+| artfairinsiders.com | 6/6 | ok 6 | 2026-12-18 |
 | blog.bambulab.com | 6/6 | ok 6 | 2026-12-06 |
 | community.mainwp.com | 6/6 | ok 6 | 2026-11-25 |
 | community.monzo.com | 5/6 | empty 1, ok 5 | 2026-12-17 |
@@ -396,17 +405,16 @@ These sources are not on the avoid list, because at least one of their paths wor
 | puzzling.stackexchange.com | 1/6 | allowlist 5, ok 1 | 2026-12-18 |
 | qcsalon.net | 3/6 | http_403 2, ok 3, timeout 1 | 2026-12-18 |
 | recon.systemoverload.org | 4/6 | empty 2, ok 4 | 2026-12-15 |
-| seedfund.nsf.gov | 3/6 | http_404 3, ok 3 | 2026-11-06 |
 | sites.google.com | 6/6 | ok 6 | 2026-12-18 |
 | stacker.com | 6/6 | ok 6 | 2026-12-04 |
 | stocksmith.io | 6/6 | ok 6 | 2026-11-29 |
-| support.pirateship.com | 6/6 | ok 6 | 2026-12-13 |
 | support.thinkific.com | 2/6 | http_403 4, ok 2 | 2026-12-01 |
 | talonvoice.com | 5/6 | ok 5, redirect 1 | 2026-12-11 |
 | taxcloud.com | 6/6 | ok 6 | 2026-11-23 |
 | unpkg.com | 6/6 | ok 6 | 2026-12-15 |
 | vimeo.com | 4/6 | empty 2, ok 4 | 2026-12-15 |
 | www.accessibilitychecker.org | 6/6 | ok 6 | 2026-12-06 |
+| www.alura.io | 6/6 | ok 6 | 2026-12-18 |
 | www.ce-go.com | 6/6 | ok 6 | 2026-11-24 |
 | www.classmarker.com | 5/6 | empty 1, ok 5 | 2026-12-01 |
 | www.edsurge.com | 5/6 | empty 1, ok 5 | 2026-12-15 |
@@ -465,6 +473,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | downloads.wordpress.org | 5/5 | ok 5 | 2026-11-18 |
 | educationfreedom.texas.gov | 5/5 | ok 5 | 2026-12-01 |
 | engineering.toggl.com | 5/5 | ok 5 | 2026-11-19 |
+| etsy.com | 1/5 | http_403 4, ok 1 | 2026-11-29 |
 | everybody.codes | 2/5 | empty 3, ok 2 | 2026-12-01 |
 | forum.omeka.org | 5/5 | ok 5 | 2026-11-28 |
 | forum.typst.app | 5/5 | ok 5 | 2026-12-18 |
@@ -474,6 +483,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | grantsights.com | 5/5 | ok 5 | 2026-11-28 |
 | h5p.com | 5/5 | ok 5 | 2026-12-15 |
 | hackceleration.com | 5/5 | ok 5 | 2026-12-01 |
+| help.artworkarchive.com | 5/5 | ok 5 | 2026-12-18 |
 | help.codehs.com | 4/5 | ok 4, redirect 1 | 2026-12-02 |
 | help.getjobber.com | 4/5 | http_403 1, ok 4 | 2026-12-04 |
 | help.portal.io | 5/5 | ok 5 | 2026-12-04 |
@@ -489,6 +499,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | moodle.atlassian.net | 4/5 | http_404 1, ok 4 | 2026-12-08 |
 | n8n.io | 5/5 | ok 5 | 2026-11-20 |
 | nsw.gov.au | 5/5 | ok 5 | 2026-12-12 |
+| nventory.io | 5/5 | ok 5 | 2026-12-18 |
 | open-vsx.org | 5/5 | ok 5 | 2026-12-18 |
 | pac.pdf-accessibility.org | 5/5 | ok 5 | 2026-12-12 |
 | par.nsf.gov | 4/5 | environment 1, ok 4 | 2026-12-01 |
@@ -498,6 +509,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | punchpass.com | 5/5 | ok 5 | 2026-12-01 |
 | quarto.org | 3/5 | ok 3, redirect 2 | 2026-12-16 |
 | ramp.com | 5/5 | ok 5 | 2026-11-29 |
+| reddit.com | 0/5 | allowlist 5 | never |
 | roadmap.systeme.io | 4/5 | empty 1, ok 4 | 2026-12-08 |
 | sourceforge.net | 4/5 | http_403 1, ok 4 | 2026-12-18 |
 | standardcompute.com | 5/5 | ok 5 | 2026-12-01 |
@@ -505,7 +517,6 @@ These sources are not on the avoid list, because at least one of their paths wor
 | support.gusto.com | 2/5 | http_403 3, ok 2 | 2026-12-17 |
 | support.microsoft.com | 5/5 | ok 5 | 2026-12-14 |
 | support.tax990.com | 1/5 | empty 2, ok 1, redirect 2 | 2026-12-05 |
-| tax.colorado.gov | 5/5 | ok 5 | 2026-11-23 |
 | tex.stackexchange.com | 3/5 | allowlist 1, http_403 1, ok 3 | 2026-12-17 |
 | thelatexlab.com | 5/5 | ok 5 | 2026-12-01 |
 | toggl.com | 5/5 | ok 5 | 2026-11-19 |
@@ -517,7 +528,6 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.360giving.org | 1/5 | http_404 4, ok 1 | 2026-11-28 |
 | www.aapc.com | 5/5 | ok 5 | 2026-11-28 |
 | www.airbnb.com | 5/5 | ok 5 | 2026-11-23 |
-| www.alura.io | 5/5 | ok 5 | 2026-12-06 |
 | www.breathehr.com | 4/5 | http_404 1, ok 4 | 2026-11-21 |
 | www.cbp.gov | 5/5 | ok 5 | 2026-12-07 |
 | www.cdtfa.ca.gov | 5/5 | ok 5 | 2026-11-23 |
@@ -558,7 +568,10 @@ These sources are not on the avoid list, because at least one of their paths wor
 | appconnect.labs.ringcentral.com | 4/4 | ok 4 | 2026-12-01 |
 | approvalmax.com | 4/4 | ok 4 | 2026-12-10 |
 | apps.make.com | 4/4 | ok 4 | 2026-12-16 |
+| artplacer.com | 4/4 | ok 4 | 2026-12-18 |
+| artworkarchive.com | 0/4 | http_403 4 | never |
 | astalty.com.au | 4/4 | ok 4 | 2026-11-21 |
+| beancount.io | 4/4 | ok 4 | 2026-12-18 |
 | blog.insightfulaccountant.com | 4/4 | ok 4 | 2026-11-19 |
 | cartmango.com | 4/4 | ok 4 | 2026-12-15 |
 | cleanupowl.com | 3/4 | http_404 1, ok 3 | 2026-11-26 |
@@ -615,8 +628,8 @@ These sources are not on the avoid list, because at least one of their paths wor
 | militaryphs.org | 4/4 | ok 4 | 2026-11-24 |
 | moneyminder.com | 4/4 | ok 4 | 2026-11-24 |
 | mykidreports.com | 4/4 | ok 4 | 2026-12-05 |
-| nventory.io | 4/4 | ok 4 | 2026-11-29 |
 | pensions.gov.scot | 4/4 | ok 4 | 2026-12-12 |
+| petapixel.com | 2/4 | http_403 2, ok 2 | 2026-11-24 |
 | pope.tech | 4/4 | ok 4 | 2026-12-04 |
 | poweredbyrkd.com | 0/4 | environment 3, timeout 1 | never |
 | pressprimer.com | 3/4 | empty 1, ok 3 | 2026-11-21 |
@@ -637,6 +650,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | wp-umbrella.com | 4/4 | ok 4 | 2026-12-16 |
 | www.accaglobal.com | 4/4 | ok 4 | 2026-11-23 |
 | www.appointmentreminders.com | 2/4 | empty 1, http_404 1, ok 2 | 2026-12-04 |
+| www.artworkarchive.com | 0/4 | http_403 4 | never |
 | www.biggerpockets.com | 4/4 | ok 4 | 2026-11-26 |
 | www.canva.com | 0/4 | http_403 4 | never |
 | www.chargeflow.io | 4/4 | ok 4 | 2026-12-13 |
@@ -697,13 +711,13 @@ These sources are not on the avoid list, because at least one of their paths wor
 | appfoundation.io | 3/3 | ok 3 | 2026-12-16 |
 | apply.workable.com | 0/3 | http_404 3 | never |
 | archdesk.com | 3/3 | ok 3 | 2026-11-23 |
-| beancount.io | 3/3 | ok 3 | 2026-11-18 |
 | betterstack.com | 3/3 | ok 3 | 2026-12-04 |
 | blackbaud.com | 3/3 | ok 3 | 2026-12-12 |
 | blenderartists.org | 3/3 | ok 3 | 2026-11-22 |
 | blog.pythonanywhere.com | 3/3 | ok 3 | 2026-12-16 |
 | blog.taxbandits.com | 3/3 | ok 3 | 2026-12-05 |
 | boardgamegeek.com | 0/3 | http_403 3 | never |
+| boothinventory.com | 3/3 | ok 3 | 2026-12-18 |
 | business.gov.au | 2/3 | http_404 1, ok 2 | 2026-11-28 |
 | cal.com | 3/3 | ok 3 | 2026-11-20 |
 | carveco.com | 2/3 | http_404 1, ok 2 | 2026-12-05 |
@@ -714,6 +728,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | community.udemy.com | 2/3 | empty 1, ok 2 | 2026-12-13 |
 | community.xero.com | 0/3 | environment 3 | never |
 | communitycenter.airbnb.com | 1/3 | empty 2, ok 1 | 2026-11-30 |
+| conductatlas.com | 3/3 | ok 3 | 2026-12-18 |
 | connect.oeglobal.org | 3/3 | ok 3 | 2026-12-15 |
 | control-c.com | 2/3 | empty 1, ok 2 | 2026-12-10 |
 | cs.brown.edu | 3/3 | ok 3 | 2026-12-14 |
@@ -735,14 +750,16 @@ These sources are not on the avoid list, because at least one of their paths wor
 | doublehq.com | 3/3 | ok 3 | 2026-11-26 |
 | downtownflagstaff.org | 3/3 | ok 3 | 2026-12-04 |
 | downtownyonge.com | 3/3 | ok 3 | 2026-12-04 |
+| easyship.com | 3/3 | ok 3 | 2026-12-18 |
 | education.apple.com | 3/3 | ok 3 | 2026-12-18 |
 | elearning.lcc.edu | 3/3 | ok 3 | 2026-12-17 |
 | elfsight.com | 3/3 | ok 3 | 2026-11-27 |
 | en.freetobook.com | 3/3 | ok 3 | 2026-11-23 |
 | estimate.vet | 3/3 | ok 3 | 2026-12-11 |
-| etsy.com | 1/3 | http_403 2, ok 1 | 2026-11-29 |
 | eur-lex.europa.eu | 0/3 | empty 3 | never |
 | eventective.com | 3/3 | ok 3 | 2026-12-01 |
+| faso.helpjuice.com | 3/3 | ok 3 | 2026-12-18 |
+| fedex.com | 0/3 | http_403 3 | never |
 | feedback.hoa-express.com | 3/3 | ok 3 | 2026-12-12 |
 | feedback.kajabi.com | 0/3 | allowlist 1, empty 2 | never |
 | feedback.tithe.ly | 0/3 | empty 1, http_404 2 | never |
@@ -791,7 +808,6 @@ These sources are not on the avoid list, because at least one of their paths wor
 | patient-protect.com | 3/3 | ok 3 | 2026-11-28 |
 | pdfix.net | 3/3 | ok 3 | 2026-12-08 |
 | pe.usps.com | 3/3 | ok 3 | 2026-11-29 |
-| petapixel.com | 2/3 | http_403 1, ok 2 | 2026-11-24 |
 | play.google.com | 1/3 | empty 2, ok 1 | 2026-12-18 |
 | playwright.dev | 3/3 | ok 3 | 2026-12-15 |
 | pmhnphiring.com | 0/3 | http_429 3 | never |
@@ -822,6 +838,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | studentprivacy.ed.gov | 2/3 | http_404 1, ok 2 | 2026-12-09 |
 | support.approvalmax.com | 3/3 | ok 3 | 2026-12-10 |
 | support.bookeo.com | 0/3 | http_403 3 | never |
+| support.cohart.com | 3/3 | ok 3 | 2026-12-18 |
 | support.expenseplus.co.uk | 3/3 | ok 3 | 2026-11-21 |
 | support.getharvest.com | 0/3 | http_403 3 | never |
 | support.printful.com | 0/3 | environment 3 | never |
@@ -832,6 +849,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | techradar.com | 2/3 | empty 1, ok 2 | 2026-11-18 |
 | termly.io | 3/3 | ok 3 | 2026-11-24 |
 | testparty.ai | 3/3 | ok 3 | 2026-11-26 |
+| thecraftmap.com | 3/3 | ok 3 | 2026-12-18 |
 | threesixtygiving.org | 0/3 | redirect 3 | never |
 | tildes.net | 3/3 | ok 3 | 2026-12-18 |
 | toolradar.com | 3/3 | ok 3 | 2026-11-29 |
@@ -963,8 +981,11 @@ These sources are not on the avoid list, because at least one of their paths wor
 | app.thetutor.link | 2/2 | ok 2 | 2026-11-03 |
 | apps.odoo.com | 1/2 | http_403 1, ok 1 | 2026-11-12 |
 | arcade.makecode.com | 2/2 | ok 2 | 2026-12-13 |
-| arstechnica.com | 1/2 | allowlist 1, ok 1 | 2026-11-29 |
+| arta.io | 2/2 | ok 2 | 2026-12-18 |
+| artcalcs.pages.dev | 0/2 | redirect 2 | never |
+| artcalcs.uk | 0/2 | http_403 2 | never |
 | articulate.com | 0/2 | redirect 2 | never |
+| artlogic.net | 2/2 | ok 2 | 2026-12-18 |
 | assistant.posit.co | 2/2 | ok 2 | 2026-12-01 |
 | ast-grep.github.io | 2/2 | ok 2 | 2026-12-05 |
 | atg.wa.gov | 2/2 | ok 2 | 2026-11-20 |
@@ -993,6 +1014,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | cancelflow.dev | 2/2 | ok 2 | 2026-11-25 |
 | caniuse.com | 2/2 | ok 2 | 2026-12-18 |
 | caplaw.org | 2/2 | ok 2 | 2026-11-28 |
+| capterra.com | 0/2 | http_403 2 | never |
 | cardiff.gov.uk | 0/2 | http_403 2 | never |
 | careers-page.com | 0/2 | http_404 2 | never |
 | case.edu | 2/2 | ok 2 | 2026-12-01 |
@@ -1020,6 +1042,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | commons.libretexts.org | 0/2 | empty 2 | never |
 | community.airtable.com | 2/2 | ok 2 | 2026-12-12 |
 | community.canvaslms.com | 0/2 | http_5xx 1, redirect 1 | never |
+| community.ceramicartsdaily.org | 0/2 | http_403 2 | never |
 | community.coda.io | 0/2 | redirect 2 | never |
 | community.flutterflow.io | 2/2 | ok 2 | 2026-12-02 |
 | community.learningequality.org | 2/2 | ok 2 | 2026-11-28 |
@@ -1046,6 +1069,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | craevidence.com | 2/2 | ok 2 | 2026-11-11 |
 | cran.r-universe.dev | 0/2 | http_403 2 | never |
 | cratehq.ai | 2/2 | ok 2 | 2026-12-03 |
+| creativebloq.com | 2/2 | ok 2 | 2026-12-18 |
 | crowdedfinance.com | 2/2 | ok 2 | 2026-12-05 |
 | crtc.gc.ca | 0/2 | http_403 2 | never |
 | csper.io | 0/2 | empty 2 | never |
@@ -1084,6 +1108,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | docs.toggl.com | 2/2 | ok 2 | 2026-11-19 |
 | dodona.be | 2/2 | ok 2 | 2026-11-25 |
 | dominknow.com | 2/2 | ok 2 | 2026-12-15 |
+| dor.wa.gov | 2/2 | ok 2 | 2026-12-18 |
 | downtowncs.com | 2/2 | ok 2 | 2026-12-04 |
 | dreamlit.ai | 2/2 | ok 2 | 2026-12-09 |
 | dvoorhees.com | 2/2 | ok 2 | 2026-11-18 |
@@ -1122,8 +1147,10 @@ These sources are not on the avoid list, because at least one of their paths wor
 | fleksa.com | 2/2 | ok 2 | 2026-12-04 |
 | flsenate.gov | 2/2 | ok 2 | 2026-12-04 |
 | flyingfish.ie | 2/2 | ok 2 | 2026-11-03 |
+| folio.procreate.com | 0/2 | http_404 2 | never |
 | formreceipt.com | 2/2 | ok 2 | 2026-12-04 |
 | formtester365.com | 2/2 | ok 2 | 2026-12-04 |
+| fortune.com | 2/2 | ok 2 | 2026-12-18 |
 | forum.boardgamearena.com | 1/2 | empty 1, ok 1 | 2026-12-18 |
 | forum.dolibarr.org | 0/2 | environment 1, timeout 1 | never |
 | forum.figma.com | 2/2 | ok 2 | 2026-11-29 |
@@ -1131,6 +1158,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | forum.juce.com | 2/2 | ok 2 | 2026-11-25 |
 | forum.mautic.org | 2/2 | ok 2 | 2026-11-03 |
 | forum.nachi.org | 2/2 | ok 2 | 2026-12-17 |
+| forum.svslearn.com | 0/2 | http_5xx 2 | never |
 | forum.vassalengine.org | 2/2 | ok 2 | 2026-12-18 |
 | forums.ea.com | 0/2 | http_403 2 | never |
 | forums.online-go.com | 1/2 | empty 1, ok 1 | 2026-12-18 |
@@ -1156,6 +1184,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | gloriafood.foodamigos.io | 2/2 | ok 2 | 2026-12-04 |
 | gofreight.com | 2/2 | ok 2 | 2026-12-07 |
 | goldenvolunteer.com | 2/2 | ok 2 | 2026-12-12 |
+| gov.uk | 2/2 | ok 2 | 2026-12-18 |
 | governmentjobs.com | 0/2 | http_5xx 2 | never |
 | grad.uic.edu | 2/2 | ok 2 | 2026-12-01 |
 | grad.unm.edu | 2/2 | ok 2 | 2026-12-01 |
@@ -1179,6 +1208,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | help.grantnav.threesixtygiving.org | 0/2 | redirect 2 | never |
 | help.h5p.com | 0/2 | http_403 2 | never |
 | help.helloaudio.fm | 2/2 | ok 2 | 2026-12-08 |
+| help.instagram.com | 0/2 | empty 1, http_404 1 | never |
 | help.inventora.com | 2/2 | ok 2 | 2026-11-22 |
 | help.karbonhq.com | 0/2 | http_404 2 | never |
 | help.momence.com | 2/2 | ok 2 | 2026-11-23 |
@@ -1226,6 +1256,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | konzertmeister.app | 2/2 | ok 2 | 2026-12-01 |
 | kostenlose-erechnung.de | 2/2 | ok 2 | 2026-11-11 |
 | kourses.com | 2/2 | ok 2 | 2026-12-08 |
+| krita-artists.org | 2/2 | ok 2 | 2026-12-18 |
 | labyrinthinc.com | 2/2 | ok 2 | 2026-11-07 |
 | lancashire.gov.uk | 0/2 | http_403 2 | never |
 | leaderboarded.com | 2/2 | ok 2 | 2026-12-01 |
@@ -1240,6 +1271,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | lifterlms.com | 2/2 | ok 2 | 2026-12-01 |
 | llllllll.co | 0/2 | http_403 2 | never |
 | lootlocker.com | 2/2 | ok 2 | 2026-12-16 |
+| madegooddesigns.com | 2/2 | ok 2 | 2026-12-18 |
 | magazine.artstation.com | 0/2 | http_403 2 | never |
 | mage-people.com | 1/2 | http_404 1, ok 1 | 2026-11-06 |
 | make.wordpress.org | 2/2 | ok 2 | 2026-12-01 |
@@ -1254,6 +1286,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | mileagewise.com | 2/2 | ok 2 | 2026-12-06 |
 | mng.quest | 2/2 | ok 2 | 2026-12-16 |
 | modernretail.co.uk | 1/2 | empty 1, ok 1 | 2026-12-14 |
+| momaa.org | 1/2 | http_404 1, ok 1 | 2026-12-18 |
 | mrcvs.co.uk | 2/2 | ok 2 | 2026-12-11 |
 | mydesigns.io | 2/2 | ok 2 | 2026-11-29 |
 | nation.cymru | 2/2 | ok 2 | 2026-11-23 |
@@ -1280,6 +1313,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | playkyper.com | 2/2 | ok 2 | 2026-12-18 |
 | pmc.ncbi.nlm.nih.gov | 2/2 | ok 2 | 2026-12-18 |
 | portal.io | 2/2 | ok 2 | 2026-12-04 |
+| printondemandbusiness.com | 2/2 | ok 2 | 2026-12-18 |
 | privacy.a4l.org | 1/2 | empty 1, ok 1 | 2026-12-18 |
 | proposia.ai | 2/2 | ok 2 | 2026-11-24 |
 | pros.weddingpro.com | 2/2 | ok 2 | 2026-12-01 |
@@ -1305,6 +1339,8 @@ These sources are not on the avoid list, because at least one of their paths wor
 | servicehub.passgallery.com | 2/2 | ok 2 | 2026-11-08 |
 | sherpa-online.com | 1/2 | http_403 1, ok 1 | 2026-12-15 |
 | shiftcare.com | 2/2 | ok 2 | 2026-11-21 |
+| shipandinsure.com | 2/2 | ok 2 | 2026-12-18 |
+| shopify.com | 2/2 | ok 2 | 2026-12-18 |
 | sigcse2026.sigcse.org | 2/2 | ok 2 | 2026-11-25 |
 | silktide.com | 2/2 | ok 2 | 2026-12-02 |
 | simplyk.canny.io | 2/2 | ok 2 | 2026-12-01 |
@@ -1386,7 +1422,6 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.americorpsoig.gov | 2/2 | ok 2 | 2026-11-24 |
 | www.aol.com | 0/2 | http_404 2 | never |
 | www.artstation.com | 0/2 | http_403 2 | never |
-| www.artworkarchive.com | 0/2 | http_403 2 | never |
 | www.atlassian.com | 2/2 | ok 2 | 2026-12-17 |
 | www.avail.co | 1/2 | allowlist 1, ok 1 | 2026-11-13 |
 | www.avatarfleet.com | 1/2 | http_5xx 1, ok 1 | 2026-11-17 |
@@ -1430,6 +1465,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.dextrous.com.au | 0/2 | empty 2 | never |
 | www.digicert.com | 2/2 | ok 2 | 2026-11-25 |
 | www.diligent.com | 2/2 | ok 2 | 2026-11-28 |
+| www.diyphotography.net | 0/2 | empty 2 | never |
 | www.dndbeyond.com | 2/2 | ok 2 | 2026-12-18 |
 | www.downtowncs.com | 2/2 | ok 2 | 2026-12-04 |
 | www.downtowngreensboro.org | 2/2 | ok 2 | 2026-12-04 |
@@ -1506,6 +1542,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.onlinejobs.ph | 2/2 | ok 2 | 2026-11-10 |
 | www.oracle.com | 1/2 | http_403 1, ok 1 | 2026-12-04 |
 | www.overdriveonline.com | 0/2 | http_403 2 | never |
+| www.painters-online.co.uk | 0/2 | http_403 2 | never |
 | www.pandadoc.com | 1/2 | http_404 1, ok 1 | 2026-12-04 |
 | www.patriotsoftware.com | 1/2 | http_404 1, ok 1 | 2026-11-12 |
 | www.paylocity.com | 0/2 | empty 2 | never |
@@ -1556,8 +1593,10 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.talkingretail.com | 2/2 | ok 2 | 2026-12-14 |
 | www.tanda.co | 2/2 | ok 2 | 2026-11-16 |
 | www.taxbandits.com | 2/2 | ok 2 | 2026-11-14 |
+| www.taxjar.com | 2/2 | ok 2 | 2026-12-18 |
 | www.teacharcade.com | 2/2 | ok 2 | 2026-12-01 |
 | www.teachngo.com | 2/2 | ok 2 | 2026-11-24 |
+| www.thecraftmap.com | 2/2 | ok 2 | 2026-12-18 |
 | www.theprintspace.co.uk | 2/2 | ok 2 | 2026-11-22 |
 | www.theregister.com | 1/2 | ok 1, redirect 1 | 2026-11-25 |
 | www.tide.co | 1/2 | empty 1, ok 1 | 2026-12-10 |
@@ -1580,6 +1619,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.volunteerbadge.com | 2/2 | ok 2 | 2026-11-24 |
 | www.wawsome.com | 2/2 | ok 2 | 2026-12-04 |
 | www.wellnessliving.com | 2/2 | ok 2 | 2026-12-15 |
+| www.wetcanvas.com | 0/2 | http_403 2 | never |
 | www.widewail.com | 2/2 | ok 2 | 2026-12-18 |
 | www.withassured.com | 2/2 | ok 2 | 2026-12-05 |
 | www.wsbtv.com | 2/2 | ok 2 | 2026-12-04 |
@@ -1667,6 +1707,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | api.geekdo.com | 0/1 | http_404 1 | never |
 | api.parliament.uk | 1/1 | ok 1 | 2026-11-30 |
 | api.quickfile.co.uk | 1/1 | ok 1 | 2026-12-17 |
+| api.tosdr.org | 0/1 | http_5xx 1 | never |
 | api.www.sbir.gov | 0/1 | http_403 1 | never |
 | app.breezechms.com | 1/1 | ok 1 | 2026-11-28 |
 | app.fs.gov.cz | 1/1 | ok 1 | 2026-12-14 |
@@ -1686,7 +1727,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | ark.sudovanilla.org | 0/1 | http_5xx 1 | never |
 | arketa.com | 1/1 | ok 1 | 2026-11-23 |
 | arrivy.com | 1/1 | ok 1 | 2026-11-13 |
-| artfairinsiders.com | 1/1 | ok 1 | 2026-11-22 |
+| artcloud.com | 0/1 | redirect 1 | never |
 | ary.wordpress.org | 1/1 | ok 1 | 2026-12-01 |
 | asbfeo.gov.au | 1/1 | ok 1 | 2026-11-20 |
 | ash.org.uk | 1/1 | ok 1 | 2026-12-14 |
@@ -1741,6 +1782,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | blog.n8n.io | 1/1 | ok 1 | 2026-12-16 |
 | blog.openreplay.com | 1/1 | ok 1 | 2026-12-15 |
 | blog.petpooja.com | 1/1 | ok 1 | 2026-11-23 |
+| blog.promise.legal | 1/1 | ok 1 | 2026-12-18 |
 | blog.protrainings.com | 1/1 | ok 1 | 2026-11-24 |
 | blog.report-uri.com | 1/1 | ok 1 | 2026-11-04 |
 | blog.squarespace.com | 0/1 | redirect 1 | never |
@@ -1800,7 +1842,6 @@ These sources are not on the avoid list, because at least one of their paths wor
 | capawesome.io | 1/1 | ok 1 | 2026-11-30 |
 | capitol.texas.gov | 1/1 | ok 1 | 2026-12-01 |
 | capsulecrm.com | 1/1 | ok 1 | 2026-12-13 |
-| capterra.com | 0/1 | http_403 1 | never |
 | cardgames.io | 1/1 | ok 1 | 2026-12-18 |
 | cardinalatwork.stanford.edu | 1/1 | ok 1 | 2026-11-28 |
 | cardioid-lettuce-dkpp.squarespace.com | 0/1 | http_404 1 | never |
@@ -1876,6 +1917,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | codio.com | 0/1 | empty 1 | never |
 | coefficient.io | 1/1 | ok 1 | 2026-11-24 |
 | coffeewp.dev | 0/1 | http_403 1 | never |
+| cohart.com | 1/1 | ok 1 | 2026-12-18 |
 | colorado.edu | 1/1 | ok 1 | 2026-12-01 |
 | coloradosun.com | 1/1 | ok 1 | 2026-11-06 |
 | colororacle.org | 1/1 | ok 1 | 2026-12-11 |
@@ -1923,6 +1965,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | community.typeform.com | 1/1 | ok 1 | 2026-12-10 |
 | community.usa.canon.com | 0/1 | redirect 1 | never |
 | community.vcvrack.com | 1/1 | ok 1 | 2026-12-18 |
+| community.zazzle.com | 1/1 | ok 1 | 2026-12-18 |
 | companycam.com | 1/1 | ok 1 | 2026-12-13 |
 | conalyz.com | 0/1 | empty 1 | never |
 | connect.baiesukkel.co.za | 1/1 | ok 1 | 2026-12-08 |
@@ -1981,6 +2024,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | dev.math4u.vsb.cz | 0/1 | http_5xx 1 | never |
 | developer-specs.company-information.service.gov.uk | 1/1 | ok 1 | 2026-12-10 |
 | developer.atlassian.com | 1/1 | ok 1 | 2026-12-16 |
+| developer.avalara.com | 0/1 | empty 1 | never |
 | developer.blackbaud.com | 0/1 | http_403 1 | never |
 | developer.candid.org | 1/1 | ok 1 | 2026-11-07 |
 | developer.chrome.com | 1/1 | ok 1 | 2026-12-13 |
@@ -2082,7 +2126,6 @@ These sources are not on the avoid list, because at least one of their paths wor
 | donationmanager.co.nz | 1/1 | ok 1 | 2026-11-07 |
 | donorseek.com | 1/1 | ok 1 | 2026-11-07 |
 | dor.mo.gov | 1/1 | ok 1 | 2026-11-26 |
-| dor.wa.gov | 1/1 | ok 1 | 2026-11-07 |
 | dotcombot.com | 1/1 | ok 1 | 2026-12-13 |
 | dotgolf.freshdesk.com | 0/1 | http_404 1 | never |
 | downloads.nbcc.org | 0/1 | http_5xx 1 | never |
@@ -2098,9 +2141,9 @@ These sources are not on the avoid list, because at least one of their paths wor
 | easydmarc.com | 1/1 | ok 1 | 2026-11-25 |
 | easypractice.net | 1/1 | ok 1 | 2026-12-04 |
 | easyreadstandard.org | 1/1 | ok 1 | 2026-12-14 |
-| easyship.com | 1/1 | ok 1 | 2026-11-08 |
 | ecampusontario.pressbooks.pub | 0/1 | http_403 1 | never |
 | ecom-tools.de | 1/1 | ok 1 | 2026-11-22 |
+| ecomm.design | 1/1 | ok 1 | 2026-12-18 |
 | ecommerceceo.com | 1/1 | ok 1 | 2026-11-29 |
 | economie.gouv.fr | 0/1 | http_403 1 | never |
 | ecosio.com | 0/1 | http_403 1 | never |
@@ -2180,11 +2223,13 @@ These sources are not on the avoid list, because at least one of their paths wor
 | fightspam-combattrelepourriel.ised-isde.canada.ca | 1/1 | ok 1 | 2026-11-24 |
 | figsflow.com | 1/1 | ok 1 | 2026-12-10 |
 | fileinfo.com | 1/1 | ok 1 | 2026-12-08 |
+| filexfer.ups.com | 1/1 | ok 1 | 2026-12-18 |
 | financial-cents.com | 1/1 | ok 1 | 2026-12-03 |
 | financnisprava.gov.cz | 1/1 | ok 1 | 2026-12-14 |
 | findstack.com | 0/1 | http_403 1 | never |
 | finitestate.io | 0/1 | timeout 1 | never |
 | fisherphillips.com | 1/1 | ok 1 | 2026-12-17 |
+| fitsmallbusiness.com | 0/1 | http_403 1 | never |
 | fiveoak.com | 1/1 | ok 1 | 2026-12-18 |
 | fivestarping.com | 1/1 | ok 1 | 2026-12-18 |
 | flowingdata.com | 0/1 | http_403 1 | never |
@@ -2250,6 +2295,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | genially.com | 1/1 | ok 1 | 2026-12-03 |
 | get.menufy.com | 1/1 | ok 1 | 2026-12-04 |
 | get.zenmaid.com | 1/1 | ok 1 | 2026-12-17 |
+| getapp.com | 0/1 | http_403 1 | never |
 | getbcs.com | 1/1 | ok 1 | 2026-11-12 |
 | getesapaid.com | 1/1 | ok 1 | 2026-11-10 |
 | getholdings.com | 0/1 | http_404 1 | never |
@@ -2277,9 +2323,9 @@ These sources are not on the avoid list, because at least one of their paths wor
 | goodstrata.com.au | 1/1 | ok 1 | 2026-12-12 |
 | googleapis.github.io | 1/1 | ok 1 | 2026-11-27 |
 | googlesamples.github.io | 1/1 | ok 1 | 2026-12-11 |
+| goshippo.com | 1/1 | ok 1 | 2026-12-18 |
 | gosnappy.io | 1/1 | ok 1 | 2026-12-04 |
 | gotranscript.com | 1/1 | ok 1 | 2026-11-10 |
-| gov.uk | 1/1 | ok 1 | 2026-12-12 |
 | govably.com | 1/1 | ok 1 | 2026-11-28 |
 | governancedocs.com | 1/1 | ok 1 | 2026-11-23 |
 | grabreceipts.com | 1/1 | ok 1 | 2026-12-03 |
@@ -2325,7 +2371,8 @@ These sources are not on the avoid list, because at least one of their paths wor
 | help.amilia.com | 1/1 | ok 1 | 2026-11-28 |
 | help.apprenticeships.education.gov.uk | 0/1 | http_403 1 | never |
 | help.archive.org | 1/1 | ok 1 | 2026-11-24 |
-| help.artworkarchive.com | 1/1 | ok 1 | 2026-11-22 |
+| help.artgalleria.com | 1/1 | ok 1 | 2026-12-18 |
+| help.artplacer.com | 1/1 | ok 1 | 2026-12-18 |
 | help.athenahealth.com | 1/1 | ok 1 | 2026-11-28 |
 | help.buildern.com | 1/1 | ok 1 | 2026-11-23 |
 | help.buildpass.ai | 1/1 | ok 1 | 2026-11-12 |
@@ -2472,12 +2519,12 @@ These sources are not on the avoid list, because at least one of their paths wor
 | keygen.sh | 1/1 | ok 1 | 2026-11-29 |
 | kidsafe.com | 1/1 | ok 1 | 2026-11-24 |
 | kidsontheyard.com | 1/1 | ok 1 | 2026-12-01 |
+| kittl.com | 1/1 | ok 1 | 2026-12-18 |
 | kiwix.lema.org | 0/1 | http_403 1 | never |
 | knowki.app | 1/1 | ok 1 | 2026-12-17 |
 | knowledge.kaltura.com | 1/1 | ok 1 | 2026-12-17 |
 | knowledge.redcrossfirstaidtraining.co.uk | 1/1 | ok 1 | 2026-11-24 |
 | kotaku.com | 1/1 | ok 1 | 2026-12-06 |
-| krita-artists.org | 1/1 | ok 1 | 2026-11-22 |
 | ktslaw.com | 1/1 | ok 1 | 2026-12-01 |
 | kulqiz.pages.dev | 1/1 | ok 1 | 2026-11-18 |
 | kuriko.dev | 1/1 | ok 1 | 2026-12-17 |
@@ -2677,6 +2724,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | openfontlicense.org | 1/1 | ok 1 | 2026-12-18 |
 | opensource.org | 1/1 | ok 1 | 2026-12-12 |
 | openstax.org | 1/1 | ok 1 | 2026-12-08 |
+| opentermsarchive.org | 1/1 | ok 1 | 2026-12-18 |
 | opfpd.specialdistrict.org | 0/1 | http_404 1 | never |
 | ora.stanford.edu | 1/1 | ok 1 | 2026-11-11 |
 | orchid.ganoksin.com | 1/1 | ok 1 | 2026-11-08 |
@@ -2692,6 +2740,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | pages.twilio.com | 1/1 | ok 1 | 2026-11-12 |
 | paidnice.com | 1/1 | ok 1 | 2026-12-12 |
 | paizo.com | 0/1 | http_403 1 | never |
+| parcelpath.com | 1/1 | ok 1 | 2026-12-18 |
 | parseur.com | 1/1 | ok 1 | 2026-11-19 |
 | partners.employmenthero.com | 0/1 | http_403 1 | never |
 | partners.nicejob.com | 1/1 | ok 1 | 2026-11-20 |
@@ -2753,6 +2802,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | prerelease.quarto.org | 1/1 | ok 1 | 2026-12-02 |
 | pressreleases.responsesource.com | 1/1 | ok 1 | 2026-11-28 |
 | pricebook.digital | 1/1 | ok 1 | 2026-11-13 |
+| priceyourpainting.substack.com | 1/1 | ok 1 | 2026-12-18 |
 | primarycare.northeastlondon.icb.nhs.uk | 1/1 | ok 1 | 2026-12-03 |
 | printavo.canny.io | 1/1 | ok 1 | 2026-11-30 |
 | privacylawmap.com | 1/1 | ok 1 | 2026-11-24 |
@@ -2798,7 +2848,6 @@ These sources are not on the avoid list, because at least one of their paths wor
 | rebookt.store | 1/1 | ok 1 | 2026-12-11 |
 | recipal.com | 1/1 | ok 1 | 2026-11-06 |
 | reclaim.ai | 1/1 | ok 1 | 2026-12-04 |
-| reddit.com | 0/1 | allowlist 1 | never |
 | redirect.github.com | 0/1 | redirect 1 | never |
 | region.com.au | 1/1 | ok 1 | 2026-11-20 |
 | registry.threesixtygiving.org | 1/1 | ok 1 | 2026-11-28 |
@@ -2859,8 +2908,10 @@ These sources are not on the avoid list, because at least one of their paths wor
 | seal.ics.uci.edu | 1/1 | ok 1 | 2026-12-11 |
 | secure-media.collegeboard.org | 1/1 | ok 1 | 2026-12-01 |
 | secure.clearbooks.co.uk | 0/1 | http_403 1 | never |
+| seeonwall.com | 1/1 | ok 1 | 2026-12-18 |
 | sekrd.com | 1/1 | ok 1 | 2026-12-02 |
 | sellercentral.amazon.com | 1/1 | ok 1 | 2026-11-30 |
+| sellers.artfinder.com | 1/1 | ok 1 | 2026-12-18 |
 | senders.yahooinc.com | 1/1 | ok 1 | 2026-11-25 |
 | senderz-website.pages.dev | 1/1 | ok 1 | 2026-11-04 |
 | sendowl.knowledgeowl.com | 0/1 | redirect 1 | never |
@@ -2876,12 +2927,12 @@ These sources are not on the avoid list, because at least one of their paths wor
 | setmore.canny.io | 0/1 | http_404 1 | never |
 | sfstandard.com | 1/1 | ok 1 | 2026-12-11 |
 | shipday.com | 1/1 | ok 1 | 2026-12-09 |
+| shipsurance.com | 1/1 | ok 1 | 2026-12-18 |
 | shiptheory.com | 1/1 | ok 1 | 2026-11-22 |
 | shootproof.community | 0/1 | environment 1 | never |
 | shop.app | 0/1 | redirect 1 | never |
 | shop.com | 1/1 | ok 1 | 2026-11-27 |
 | shop.zaparoo.com | 1/1 | ok 1 | 2026-12-13 |
-| shopify.com | 1/1 | ok 1 | 2026-12-13 |
 | sickgaming.net | 1/1 | ok 1 | 2026-11-22 |
 | simpleboards.dev | 0/1 | empty 1 | never |
 | simplify.jobs | 1/1 | ok 1 | 2026-11-25 |
@@ -2966,6 +3017,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | support.glofox.com | 0/1 | http_403 1 | never |
 | support.gocardless.com | 1/1 | ok 1 | 2026-11-20 |
 | support.goosechase.com | 1/1 | ok 1 | 2026-12-10 |
+| support.goshippo.com | 0/1 | http_403 1 | never |
 | support.hubdoc.com | 0/1 | http_403 1 | never |
 | support.lightyear.cloud | 0/1 | http_403 1 | never |
 | support.moodle.com | 1/1 | ok 1 | 2026-12-08 |
@@ -2975,6 +3027,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | support.populiweb.com | 0/1 | http_403 1 | never |
 | support.punchpass.com | 1/1 | ok 1 | 2026-11-18 |
 | support.saasant.com | 1/1 | ok 1 | 2026-11-05 |
+| support.saatchiart.com | 0/1 | http_403 1 | never |
 | support.schedulista.com | 1/1 | ok 1 | 2026-12-04 |
 | support.smoobu.com | 0/1 | http_403 1 | never |
 | support.spectora.com | 1/1 | ok 1 | 2026-12-07 |
@@ -3008,6 +3061,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | taxation-customs.ec.europa.eu | 1/1 | ok 1 | 2026-11-22 |
 | taxdome.com | 0/1 | http_403 1 | never |
 | taxformcalculator.com | 1/1 | ok 1 | 2026-12-05 |
+| taxjar.com | 1/1 | ok 1 | 2026-12-18 |
 | taxscape.deloitte.com | 0/1 | http_404 1 | never |
 | td.usd.edu | 1/1 | ok 1 | 2026-12-01 |
 | tdl.org | 1/1 | ok 1 | 2026-12-01 |
@@ -3053,6 +3107,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | tonsofskills.com | 1/1 | ok 1 | 2026-11-18 |
 | topaihubs.com | 1/1 | ok 1 | 2026-11-18 |
 | toptechtidbits.com | 1/1 | ok 1 | 2026-12-18 |
+| tosdr.org | 0/1 | http_404 1 | never |
 | tothecent.app | 1/1 | ok 1 | 2026-11-05 |
 | touch-mapper.org | 0/1 | empty 1 | never |
 | touch-sight.vercel.app | 1/1 | ok 1 | 2026-12-05 |
@@ -3072,7 +3127,6 @@ These sources are not on the avoid list, because at least one of their paths wor
 | triviamaker.com | 1/1 | ok 1 | 2026-12-01 |
 | truckspotting.com | 0/1 | http_5xx 1 | never |
 | trucktrax.com | 0/1 | empty 1 | never |
-| trustpilot.com | 1/1 | ok 1 | 2026-12-01 |
 | trustradius.com | 0/1 | http_403 1 | never |
 | truto.one | 1/1 | ok 1 | 2026-11-19 |
 | turfnet.com | 0/1 | http_404 1 | never |
@@ -3089,6 +3143,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | updates.shootproof.com | 0/1 | redirect 1 | never |
 | upflow.io | 1/1 | ok 1 | 2026-11-19 |
 | upheadsgame.com | 1/1 | ok 1 | 2026-12-18 |
+| ups.com | 0/1 | http_403 1 | never |
 | us.prairietest.com:443 | 1/1 | ok 1 | 2026-11-25 |
 | usacustomsclearance.com | 1/1 | ok 1 | 2026-12-07 |
 | useauteur.com | 1/1 | ok 1 | 2026-11-23 |
@@ -3097,6 +3152,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | usemechanic.com | 0/1 | redirect 1 | never |
 | userflow.com | 0/1 | redirect 1 | never |
 | userway.org | 1/1 | ok 1 | 2026-11-07 |
+| uship.com | 1/1 | ok 1 | 2026-12-18 |
 | ustechautomations.com | 1/1 | ok 1 | 2026-12-18 |
 | v0.app | 1/1 | ok 1 | 2026-12-04 |
 | vagaro.com | 1/1 | ok 1 | 2026-11-12 |
@@ -3125,6 +3181,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | viperscout.com | 0/1 | empty 1 | never |
 | virtualbadge.io | 1/1 | ok 1 | 2026-11-10 |
 | vision-calibrator.pages.dev | 1/1 | ok 1 | 2026-12-18 |
+| visualping.io | 1/1 | ok 1 | 2026-12-18 |
 | vivere.dev | 1/1 | ok 1 | 2026-11-04 |
 | vletools.com | 0/1 | empty 1 | never |
 | voice-ai.canny.io | 0/1 | http_404 1 | never |
@@ -3150,6 +3207,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | webrun.ai | 1/1 | ok 1 | 2026-12-10 |
 | webyes.com | 1/1 | ok 1 | 2026-12-01 |
 | weddinghero.ca | 1/1 | ok 1 | 2026-12-01 |
+| wetcanvas.com | 0/1 | http_403 1 | never |
 | wezterm.org | 1/1 | ok 1 | 2026-12-11 |
 | wiesbadencommunityspousesclub.wildapricot.org | 0/1 | redirect 1 | never |
 | wiki.team102.org | 1/1 | ok 1 | 2026-12-15 |
@@ -3159,6 +3217,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | wise.com | 1/1 | ok 1 | 2026-12-07 |
 | wisernotify.com | 1/1 | ok 1 | 2026-12-13 |
 | withodyssey.com | 1/1 | ok 1 | 2026-12-01 |
+| wix.com | 1/1 | ok 1 | 2026-12-18 |
 | wordstream.com | 0/1 | empty 1 | never |
 | workbright.com | 1/1 | ok 1 | 2026-12-14 |
 | workiz.com | 1/1 | ok 1 | 2026-12-10 |
@@ -3218,6 +3277,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.arketa.com | 1/1 | ok 1 | 2026-11-18 |
 | www.arlo.co | 1/1 | ok 1 | 2026-11-24 |
 | www.arnoldporter.com | 1/1 | ok 1 | 2026-11-28 |
+| www.artstorefronts.com | 1/1 | ok 1 | 2026-12-18 |
 | www.ashurstperkinscoie.com | 0/1 | http_404 1 | never |
 | www.askvera.co.uk | 0/1 | environment 1 | never |
 | www.asset.accountant | 0/1 | empty 1 | never |
@@ -3355,7 +3415,6 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.digitala11y.com | 1/1 | ok 1 | 2026-11-30 |
 | www.digitaltransactions.net | 1/1 | ok 1 | 2026-11-20 |
 | www.digitaltrends.com | 1/1 | ok 1 | 2026-12-03 |
-| www.diyphotography.net | 0/1 | empty 1 | never |
 | www.dlapiper.com | 1/1 | ok 1 | 2026-11-25 |
 | www.dli.pa.gov | 0/1 | redirect 1 | never |
 | www.dmca.com | 1/1 | ok 1 | 2026-11-25 |
@@ -3367,6 +3426,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.dshs.texas.gov | 1/1 | ok 1 | 2026-12-12 |
 | www.duanemorris.com | 1/1 | ok 1 | 2026-11-07 |
 | www.eastsuffolk.gov.uk | 0/1 | http_404 1 | never |
+| www.easyship.com | 1/1 | ok 1 | 2026-12-18 |
 | www.ebay.com | 0/1 | http_403 1 | never |
 | www.ebglaw.com | 1/1 | ok 1 | 2026-12-05 |
 | www.ebnerstolz.de | 1/1 | ok 1 | 2026-11-22 |
@@ -3400,6 +3460,7 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.ezschoolapps.com | 0/1 | http_403 1 | never |
 | www.facebook.com | 1/1 | ok 1 | 2026-11-06 |
 | www.famliclock.com | 1/1 | ok 1 | 2026-12-17 |
+| www.faso.com | 0/1 | http_403 1 | never |
 | www.feinberg.northwestern.edu | 1/1 | ok 1 | 2026-11-11 |
 | www.feldesman.com | 1/1 | ok 1 | 2026-11-07 |
 | www.fieldproxy.ai | 1/1 | ok 1 | 2026-12-11 |
@@ -3752,7 +3813,6 @@ These sources are not on the avoid list, because at least one of their paths wor
 | www.target.com | 1/1 | ok 1 | 2026-12-01 |
 | www.tavrn.ai | 1/1 | ok 1 | 2026-11-28 |
 | www.tawk.to | 1/1 | ok 1 | 2026-12-04 |
-| www.taxjar.com | 1/1 | ok 1 | 2026-12-14 |
 | www.taylorwessing.com | 0/1 | http_403 1 | never |
 | www.tdlr.texas.gov | 1/1 | ok 1 | 2026-11-28 |
 | www.teachable.com | 1/1 | ok 1 | 2026-11-24 |
@@ -3872,8 +3932,8 @@ These sources are not on the avoid list, because at least one of their paths wor
 
 | Gate condition | Candidates lost |
 |---|---|
-| totalBelowMin | 1020 |
-| rejectRule | 137 |
+| totalBelowMin | 1030 |
+| rejectRule | 142 |
 | reviewKill | 65 |
 | noRecentEvidence | 9 |
 | evidenceCountBelow2 | 0 |
@@ -3886,7 +3946,7 @@ The largest row is the one to argue about before changing anything else.
 
 ## Funnel over the window
 
-candidates 1242 -> passedRejectRules 1105 -> passedGate 12 -> reviewKilled 69 -> validated 1 -> provisional 193 -> watchlist 73
+candidates 1257 -> passedRejectRules 1115 -> passedGate 12 -> reviewKilled 69 -> validated 1 -> provisional 195 -> watchlist 78
 
 ## Runs that produced nothing
 
