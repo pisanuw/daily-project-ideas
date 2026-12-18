@@ -1,0 +1,1393 @@
+{
+  "date": "2026-12-18",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Credit-Aware Remittances for MYOB: every supplier credit note by its number, and invoices cleared by credit, on the remittance",
+      "slug": "credit-aware-remittances-for-myob",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Keeps the logo, business details, per-supplier remittance settings and the log of every remittance sent.",
+          "connected": "Reads MYOB supplier payments, bills and debit settlements through MYOB's API with the user's own sign-in.",
+          "unattended": "A scheduled job picks up new supplier payments and emails their remittances, or queues them for approval.",
+          "engine": "Rebuilds which supplier credits settled which bills for each payment from debit-settlement records that carry no payment link, including invoices cleared entirely by a credit.",
+          "shared": "The business makes the remittance and the supplier's accounts team receives it."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and preview",
+          "delivers": "Sign in with multi-factor authentication, connect a MYOB file and open a recent supplier payment to see a remittance preview listing its bills with the supplier's invoice numbers.",
+          "acceptance": "A sandbox payment covering 3 bills shows 3 lines whose amounts add up to the amount paid; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Credits engine",
+          "delivers": "Each payment shows the credit notes applied to its bills, with the supplier's numbers and amounts, including invoices cleared entirely by a credit.",
+          "acceptance": "The fixture (invoice 500, credit 150, payment 350) renders exactly those three figures, and an invoice offset entirely by a credit appears as its own line."
+        },
+        {
+          "n": 3,
+          "title": "Branded PDF",
+          "delivers": "Upload a logo and footer and download the remittance as a PDF.",
+          "acceptance": "The PDF shows the logo and every invoice and credit with its number, and its total equals the payment."
+        },
+        {
+          "n": 4,
+          "title": "Send and log",
+          "delivers": "Email the PDF to the supplier's remittance address with reply-to set to the business, and resend from the log.",
+          "acceptance": "The test inbox receives the PDF; the log shows time, recipient and items, with a second entry after a resend."
+        },
+        {
+          "n": 5,
+          "title": "Unattended sending",
+          "delivers": "New payments are emailed automatically or queued for approval per supplier, with a daily digest.",
+          "acceptance": "A new sandbox payment is sent within one job cycle with no user action and is not sent again on the next cycle."
+        },
+        {
+          "n": 6,
+          "title": "MYOB security pass",
+          "delivers": "Encrypted refresh tokens with the key kept apart, an audit log, enforced multi-factor sign-in, and data deleted on disconnect.",
+          "acceptance": "Each item on MYOB's security requirements page maps to a passing check."
+        },
+        {
+          "n": 7,
+          "title": "Polish",
+          "delivers": "Owner README, phone layout, accessibility pass and a walkthrough test.",
+          "acceptance": "A new user connects the sandbox and sends a remittance by following only the README; an automated accessibility check reports no serious issues."
+        }
+      ],
+      "summary": "For Australian and New Zealand businesses on MYOB that pay a supplier's statement at month end: remittances that list every invoice and every supplier credit note by its own number, including invoices cleared entirely by a credit, so the supplier can apply the payment first time.",
+      "public": {
+        "summary": "Sends your suppliers remittance advices that show exactly which invoices and credit notes each payment covers, so they apply it right the first time.",
+        "problem": "You pay a supplier's whole statement, invoices less credits, but the remittance your accounting software sends shows only net amounts and leaves out invoices cleared by a credit. The supplier cannot match it, holds or misapplies the payment, and you end up typing explanations into emails by hand.",
+        "forWhom": "Accounts staff, bookkeepers and owners of small businesses on MYOB who pay suppliers by bank transfer.",
+        "benefits": [
+          "Every invoice and credit note listed by the supplier's own number",
+          "Suppliers apply payments first time",
+          "No more hand-typed payment explanations",
+          "Your logo on every remittance",
+          "A log of every remittance sent"
+        ]
+      },
+      "problemStatement": "MYOB remittance advices show only net amounts per invoice: supplier credit note numbers are missing, invoices cleared entirely by a credit do not appear, and MYOB Business browser users cannot customise the form, so suppliers 'insist that we have to show how everything is offset before they can process our payment'. MYOB staff confirmed on 2026-12-10 that there is no way to add credit notes.",
+      "description": "The business connects MYOB with its own sign-in. For each supplier payment the app reads the bills paid and the supplier credits applied to them (from MYOB's debit-settlement records, matched to the payment by bill and date because settlements carry no payment link), and renders a branded PDF that lists every invoice and credit note by the supplier's own number, including invoices cleared entirely by a credit. It emails the PDF to the supplier's accounts address with reply-to set to the business, keeps a sent log with resend, and can send new payments automatically or queue them for approval.",
+      "targetCustomer": "Accounts staff and bookkeepers at small Australian and New Zealand businesses on MYOB Business or AccountRight who pay suppliers' statements with credits by bank transfer, especially MYOB Business browser users who cannot customise remittance forms.",
+      "buyer": "The business owner or finance manager, from the software budget, or a bookkeeper for client files.",
+      "whyNow": "MYOB moved users to the browser product, whose remittance form cannot be customised (MYOB staff, 2026-07-20), and staff confirmed again on 2026-12-10 that credit notes cannot be shown; Xero users already pay AUD 50 a month for this job through Batchly.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.myob.com/discussion/843720/how-can-utilised-credit-notes-be-shown-on-remittance-advices",
+          "source": "community.myob.com",
+          "author": "poster H",
+          "date": "2026-12-10",
+          "kind": "complaint",
+          "summary": "Accounts staff: a large supplier 'insist[s] that we have to show how everything is offset before they can process our payment', and invoices cleared by credits do not appear; poster G (2026-09-29): '10 years of MYOB and the problem is still the same'; MYOB staff the same day: no way to add credit notes to remittance advice."
+        },
+        {
+          "url": "https://community.myob.com/discussion/914877/remittance-advice-doesnt-list-invoices-credit-paid-to-supplier",
+          "source": "community.myob.com",
+          "author": "poster A",
+          "date": "2026-06-02",
+          "kind": "complaint",
+          "summary": "Accounts staff paying a major supplier about 35 invoices and credits a month: the remittance shows 2 invoices and 1 credit with no reference number, so suppliers would have 'NO IDEA what I was paying for' (the same account asked in 878017 in 2024)."
+        },
+        {
+          "url": "https://community.myob.com/discussion/922992/remittance",
+          "source": "community.myob.com",
+          "author": "poster B",
+          "date": "2026-08-17",
+          "kind": "complaint",
+          "summary": "Business user wants credit notes and invoices shown on the remittance; staff: 'The supplier credit note number may not appear separately on the remittance.'"
+        },
+        {
+          "url": "https://community.myob.com/discussion/864593/applying-credits-to-a-supplier-payment",
+          "source": "community.myob.com",
+          "author": "poster K",
+          "date": "2025-09-07",
+          "kind": "complaint",
+          "summary": "MYOB Business owner cannot make the remittance show invoices and credits, so does not send remittances at all 'because it won't make sense to my supplier' (thread 5,370 views)."
+        },
+        {
+          "url": "https://productideas.xero.com/forums/967139/suggestions/44961046",
+          "source": "productideas.xero.com",
+          "author": "unknown",
+          "date": "2026-12-02",
+          "kind": "complaint",
+          "summary": "On another platform, Xero users ask for remittances to list credit notes and the invoices they cover: 233 votes since 2015, latest comment 2026-12-02."
+        },
+        {
+          "url": "https://apps.xero.com/au/app/batchly",
+          "source": "apps.xero.com",
+          "author": "unknown",
+          "date": "2026-12-18",
+          "kind": "spend",
+          "summary": "Batchly sells branded remittance advice that 'shows credits or remaining balances' on Xero at AUD 50 a month, 9 reviews, 5.0 (read 2026-12-18)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "MYOB built-in remittance advice",
+          "url": "https://www.myob.com/au/support/myob-business/purchases/paying-bills/send-remittance-advices",
+          "price": "included in the subscription",
+          "gap": "MYOB Business browser users get the default template only; credit note numbers and invoices cleared by credit are missing."
+        },
+        {
+          "name": "WareConnect",
+          "url": "https://www.myob.com/au/apps/wareconnect",
+          "price": "$55/user/month",
+          "gap": "A full payables suite that emails remittances with batch payments; whether its remittances list credits is not stated."
+        },
+        {
+          "name": "Spenda",
+          "url": "https://www.myob.com/nz/apps/products/spenda",
+          "price": "unknown (30 days free)",
+          "gap": "Payables platform that emails remittances, AccountRight only; credit listing not stated."
+        },
+        {
+          "name": "Batchly (Xero only)",
+          "url": "https://apps.xero.com/au/app/batchly",
+          "price": "AUD 50/month",
+          "gap": "Does exactly this job, but only for Xero."
+        },
+        {
+          "name": "pay.com.au",
+          "url": "https://pay.com.au/myob-integration/",
+          "price": "unknown",
+          "gap": "Pays MYOB bills on its own platform; remittance content not stated."
+        }
+      ],
+      "keyFeatures": [
+        "Credit notes listed by the supplier's own number",
+        "Invoices cleared entirely by credit included",
+        "Branded PDF remittances",
+        "Automatic or approved sending with reply-to",
+        "Sent log with resend"
+      ],
+      "mvpScope": {
+        "features": [
+          "Connect one MYOB file",
+          "Credits engine for a payment",
+          "Branded PDF",
+          "Email and log"
+        ],
+        "outOfScope": [
+          "Paying suppliers",
+          "Batch bank files",
+          "Accounts-payable approvals",
+          "Other accounting systems"
+        ],
+        "buildEstimate": "about 7 build days"
+      },
+      "techStack": "React + Vite + Tailwind, Supabase (settings, logo, sent log), backend-hub on Render for MYOB OAuth, API polling and PDF rendering, a scheduled job, transactional email",
+      "pricing": {
+        "model": "Per company file subscription",
+        "pricePoint": "A$20/month per file",
+        "rationale": "Below Batchly's AUD 50 a month on Xero and WareConnect's $55 per user a month on MYOB, both of which bundle remittances into larger payables products."
+      },
+      "revenueSketch": "Estimate: 50 files at A$20 a month is A$1,000 a month, against MYOB's developer membership of $110 to $220 a month; break-even at about 6 to 11 paying files.",
+      "distribution": "A search-led landing page for problem queries ('MYOB remittance advice credit notes', 'MYOB supplier credit note number on remittance'), where the community threads rank; the MYOB Community does not tolerate excessive self-promotion (https://community.myob.com/discussion/874214/community-forum-guidelines), so no posting there; MYOB's marketplace listing needs the $630-a-month Premium tier and MYOB's review, so it is a later channel; Australian bookkeeper groups: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page, 'Remittances your suppliers can match, for MYOB', with a sample PDF (invoice 500, credit 150 with its number, paid 350, and an invoice cleared by a credit), a waitlist with an 'A$20 a month is fine' checkbox and an AccountRight or Business question; about A$150 of exact-match search ads in Australia over three weeks; optionally a free in-browser builder where a user pastes payment lines and gets the PDF, to measure use before paying MYOB's fee. No outreach and no posting in any evidence thread.",
+        "successCriteria": "At least 15 sign-ups or 5% of visitors, with at least a third accepting the price.",
+        "cost": "About 2 days and A$150."
+      },
+      "moat": "Small: the settlement-matching rules for MYOB's data and a careful, trusted remittance format. MYOB could close the gap itself.",
+      "compliance": [
+        "MYOB developer security requirements apply to every consumer of MYOB data: multi-factor sign-in, AES-encrypted refresh tokens with the key kept apart, TLS 1.2, encryption at rest, a year of immutable audit logs, hosting in a low-risk location such as Australia or New Zealand or notify MYOB.",
+        "Privacy: Australian Privacy Act and NZ Privacy Act 2020; supplier contacts and business financial data; deletion on disconnect.",
+        "Email: remittance emails are a common phishing lure, so SPF and DKIM on the sending domain, reply-to set to the business, and the PDF attached rather than a login link.",
+        "Accessibility: WCAG 2.2 AA for the web app; tagged PDFs where possible."
+      ],
+      "risks": [
+        {
+          "risk": "MYOB adds credit notes to its remittance form.",
+          "mitigation": "Keep the build small and monthly-priced; the automatic sending and sent log keep value after a native fix."
+        },
+        {
+          "risk": "Matching settlements to payments without a link mislabels a credit when bills are paid across several payments.",
+          "mitigation": "Read credits per bill exactly, use the date only for full offsets and split payments, show a preview before sending, and keep a sent log."
+        },
+        {
+          "risk": "Buyers who need remittances also want batch payments, which WareConnect and Spenda bundle.",
+          "mitigation": "Price far below the suites and target businesses that pay through their bank and only need the remittance right."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 3,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "Posters G and H (2026-09-29, 2026-12-10) and A (2026-06-02) describe suppliers refusing or misapplying payments (https://community.myob.com/discussion/843720/how-can-utilised-credit-notes-be-shown-on-remittance-advices), but views are low and two earlier labels were one account.",
+        "willingnessToPay": "Batchly sells the same job on Xero at AUD 50 a month (https://apps.xero.com/au/app/batchly) and WareConnect bundles remittances at $55 a user a month on MYOB (https://www.myob.com/au/apps/wareconnect); nobody shows paying for remittances alone.",
+        "reachability": "Self-serve search only: a MYOB marketplace listing needs the $630-a-month Premium tier (https://developer.myob.com/developer-program-details/) and the forum bans excessive self-promotion.",
+        "competitiveGap": "WareConnect and Spenda email remittances (https://www.myob.com/nz/apps/products/spenda) and AccountRight's free form shows credit amounts; unmet are credit note numbers, invoices cleared by credit and Business browser users.",
+        "feasibility": "Debit settlements link credits to bills but not to payments (https://developer.myob.com/api/myob-business-api/v2/purchase/debit_settlement/), so payment attribution needs a heuristic; developer membership costs $110 to $220 a month.",
+        "complianceBurden": "MYOB's mandatory security controls apply to every app (https://developer.myob.com/program/security-requirements/), but no certification is required."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 19 to 17: pain 4 to 3, competitiveGap 4 to 3. By the forum's user ids, two evidence labels (914877 and 878017) were one account, and two 2026 posts in 864593 complain about entering credits, not about remittances; about 8 people raised the remittance problem in three years, three of them in 2026, and views are modest. WareConnect ($55 a user a month, AccountRight, Business and Essentials) and Spenda already email remittances on MYOB, AccountRight's customised form shows credit amounts for free, and MYOB Business Pro's browser form cannot be customised (MYOB staff, 2026-07-20, thread 920837). The debit-settlement API links credits to bills exactly; only invoices cleared entirely by credit and split payments need the date heuristic. Not the same idea as Remittance Matcher for QuickBooks Online (2026-11-05, receiving side). Re-scoped to credit note numbers and invoices cleared by credit, for businesses that pay a supplier statement and for MYOB Business browser users."
+      },
+      "inspiredBy": "https://community.myob.com/discussion/843720/how-can-utilised-credit-notes-be-shown-on-remittance-advices",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 3 is below 4"
+        ],
+        "closedBy": "The landing-page test with a price checkbox, run before paying MYOB's developer fee, would show whether statement payers will pay A$20 a month for this alone; 15 sign-ups with a third accepting the price would support pain 4 and keep willingnessToPay at 3, still below the 22 needed for validated. Separate voices: about 8 accounts staff across three MYOB threads since 2023, three of them in 2026, plus 233 votes for the same want on Xero's board."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Share-a-Deck: kid-safe guessing-game decks on any topic, played from one link on a phone, a projector or printed cards",
+      "slug": "share-a-deck",
+      "category": "Creative & Prosumer",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Games & Puzzles",
+      "fun": true,
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": false,
+        "engine": false,
+        "shared": true,
+        "notes": {
+          "stateful": "A teacher or host keeps a library of saved decks and comes back to reuse and edit them.",
+          "shared": "One person makes a deck and sends a link; a class or a group of friends plays it without signing in."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Button charades slice",
+          "delivers": "Play a 60-second forehead-guessing round on a starter deck with Correct and Pass buttons, on a phone browser.",
+          "acceptance": "On iPhone Safari and Android Chrome a round shows words, counts Correct and Pass and ends with a score list; the site is live on its own address."
+        },
+        {
+          "n": 2,
+          "title": "Tilt scoring",
+          "delivers": "Tap Enable tilt, hold the phone to the forehead, tilt down for correct and up for pass; buttons stay available.",
+          "acceptance": "On iOS Safari after the permission tap, 10 deliberate tilts each register exactly once, the word reads upright with rotation lock on and off, and a refused permission falls back to buttons."
+        },
+        {
+          "n": 3,
+          "title": "Kid-safe deck from a topic",
+          "delivers": "Type a topic or paste a word list and get an editable deck, kid-safe by default, with a daily cap per visitor and per account.",
+          "acceptance": "'photosynthesis vocabulary, grade 5' returns at least 30 unique on-topic entries within 15 seconds; a blocked topic is refused; the cap is enforced."
+        },
+        {
+          "n": 4,
+          "title": "Save and share by link",
+          "delivers": "An adult signs in to save decks and shares a read-only link that anyone can play without signing in; a report button hides a deck for review.",
+          "acceptance": "A deck made on a laptop opens by link on a phone and plays; a reported deck is hidden; the owner can delete it."
+        },
+        {
+          "n": 5,
+          "title": "Projector, print and imposter modes",
+          "delivers": "Play the same deck on a projector (one word at a time for a class), print it as a card sheet for rooms where phones are banned, or play the imposter word game by passing one phone.",
+          "acceptance": "A shared deck plays in all three modes; the printed sheet fits 12 cards per A4 or Letter page; an imposter round deals exactly the chosen number of imposters and hides each role before the phone is passed."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Owner README, phone layout, accessibility pass (buttons always available, motion can be turned off, large text), privacy page, walkthrough test.",
+          "acceptance": "A first-time user makes a deck, shares it and plays one round on a phone without help; an automated accessibility check reports no serious issues."
+        }
+      ],
+      "summary": "For teachers, parents and party hosts: type a topic and get a kid-safe forehead-guessing deck that anyone plays free from one link, on a phone, on the classroom projector or as printed cards.",
+      "public": {
+        "summary": "Make a guessing-game deck on any topic in seconds and share one link your class, family or friends can play for free.",
+        "problem": "Your group loves the hold-the-phone-to-your-forehead guessing game, but the popular apps lock most decks behind purchases or a weekly subscription. You want a deck about this week's vocabulary, a film or your family, safe for children, and you want everyone to be able to play it, including in a classroom where phones are not allowed.",
+        "forWhom": "Teachers, parents and anyone who hosts game nights.",
+        "audience": "education",
+        "benefits": [
+          "A ready deck on any topic in seconds",
+          "One link that plays free, with no sign-in for players",
+          "Safe for children by default",
+          "Works on a phone, on a projector or as printed cards",
+          "Your decks are saved to reuse next time"
+        ]
+      },
+      "problemStatement": "Players of phone party word games complain, in dozens of recent App Store reviews, that the leading apps give 'only like 5 bad card packs' free and charge for the rest or '$9/week', and teachers buy topic-specific forehead-guessing vocabulary decks one by one; no free tool lets an adult make a kid-safe deck on any topic and share it by a link that plays on a phone, a projector or paper.",
+      "description": "A web app with no install. An adult types a topic or pastes a word list and gets an editable deck, kid-safe by default and capped per day. The deck is saved to their account and shared by a read-only link: anyone can play it without signing in, as forehead charades on a phone (tilt after iPhone Safari's permission tap, with buttons always available), one word at a time on a classroom projector, or as a printable card sheet for rooms where phones are banned. The same deck also plays as the imposter word game by passing one phone. Shared decks carry a report button and the owner can delete them.",
+      "targetCustomer": "K-12 and language teachers who run vocabulary review games, parents and hosts of family or party game nights.",
+      "buyer": "Mostly nobody: it is a free fun tool. A teacher's or host's personal card for an optional supporter plan with more generations and saved decks.",
+      "whyNow": "Imposter word games became an App Store craze in 2025 and 2026 (one app released in May 2025 has 104,025 ratings), forehead-charades apps moved decks behind weekly subscriptions that 2026 reviewers complain about, and 33 US states had school cellphone bans by March 2026, so a classroom version must also run on a projector or paper.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=623592465/sortby=mostrecent/json",
+          "source": "itunes.apple.com (App Store reviews)",
+          "author": "posters A to U (21 separate reviewers)",
+          "date": "2026-12-14",
+          "kind": "complaint",
+          "summary": "Of the leading forehead-charades app's 50 newest US reviews (2026-10-18 to 2026-12-14), 21 complain about paying for decks or weekly charges ('They dont give you enough categories you have to buy more to actually have fun', '8.99 per week') and 3 or 4 about stale or lost decks; one reviewer played it in class."
+        },
+        {
+          "url": "https://itunes.apple.com/us/rss/customerreviews/id=1424246763/sortBy=mostRecent/json",
+          "source": "itunes.apple.com (App Store reviews)",
+          "author": "posters V and on (about 20 separate reviewers)",
+          "date": "2026-12-06",
+          "kind": "complaint",
+          "summary": "Of Charades: Headbands' 50 newest US reviews (2026-08-20 to 2026-12-13), about 20 complain about the paywall or a weekly subscription ('Who is paying $9/week or $40/year for this game?', 'I'm not paying for something I can do better for free'); many reviewers are children."
+        },
+        {
+          "url": "https://itunes.apple.com/search?term=charades+party+game&entity=software&country=us&limit=12",
+          "source": "itunes.apple.com (App Store search)",
+          "author": "unknown",
+          "date": "2026-12-18",
+          "kind": "spend",
+          "summary": "Paid-tier charades apps carry 140,383, 41,952 and 11,230 ratings (read 2026-12-18; the listing has no post date)."
+        },
+        {
+          "url": "https://itunes.apple.com/search?term=imposter+party+game&entity=software&country=us&limit=12",
+          "source": "itunes.apple.com (App Store search)",
+          "author": "unknown",
+          "date": "2026-12-18",
+          "kind": "spend",
+          "summary": "Imposter Game – Party Edition, released 2025-05-18, has 104,025 ratings and sells premium decks; 7 of 8 other imposter apps charge for packs or subscriptions (read 2026-12-18)."
+        },
+        {
+          "url": "https://www.teacherspayteachers.com/browse?search=heads%20up%20vocabulary%20game",
+          "source": "teacherspayteachers.com",
+          "author": "unknown",
+          "date": "2026-12-18",
+          "kind": "spend",
+          "summary": "690+ paid classroom forehead-guessing vocabulary decks at $2.00 to $9.95, played as slides or printed cards (read 2026-12-18; results show no dates)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "UpHeads (upheadsgame.com)",
+          "url": "https://upheadsgame.com/",
+          "price": "free",
+          "gap": "Every category unlocked, tilt, own words and a kid deck in the browser, but no generated decks and no share link."
+        },
+        {
+          "name": "CardYard",
+          "url": "https://www.cardyard.ai/heads-up-alternative",
+          "price": "2 free rounds a day; Premium $2.99 first month then $4.99/month or $39.99 lifetime (https://www.cardyard.ai/premium)",
+          "gap": "AI decks from any theme with iPhone tilt and an imposter mode, but decks stay on the device, no share links, custom imposter themes are Premium, 18+ decks and no classroom or kid-safe angle."
+        },
+        {
+          "name": "Imposter Game AI (impostergame.ai)",
+          "url": "https://impostergame.ai/",
+          "price": "free",
+          "gap": "Generates imposter words from a theme; imposter only, no deck sharing, no charades."
+        },
+        {
+          "name": "Edithly PDF to Heads Up",
+          "url": "https://edithly.com/tools/pdf-to-heads-up-game/",
+          "price": "free to try; 5 free conversions a month",
+          "gap": "Turns a PDF into a classroom deck; no tilt, no share link."
+        },
+        {
+          "name": "Classroomscreen Heads Up template",
+          "url": "https://classroomscreen.com/templates/heads-up",
+          "price": "free template",
+          "gap": "Whiteboard version with the teacher's own list; no generation and no phone play."
+        },
+        {
+          "name": "Guess the Word! Charades Game (iOS)",
+          "url": "https://itunes.apple.com/lookup?id=1269130452,6717574139,6738036109,6744620114&country=us",
+          "price": "free with 5 AI categories, then Pro (price unknown)",
+          "gap": "Native app with 28,265 ratings that generates topic decks; no web version and no share links."
+        },
+        {
+          "name": "The leading forehead-charades app",
+          "url": "https://itunes.apple.com/search?term=charades+party+game&entity=software&country=us&limit=12",
+          "price": "unknown on the store page; reviewers report decks at $10 to $20 and $8.99 a week",
+          "gap": "Decks locked behind purchases and subscriptions; no deck on any topic."
+        }
+      ],
+      "keyFeatures": [
+        "Kid-safe deck from any topic or pasted list",
+        "Share link that plays without sign-in",
+        "Tilt or button play on a phone",
+        "Projector and printable card modes",
+        "Imposter word game from the same deck",
+        "Report and delete for shared decks"
+      ],
+      "mvpScope": {
+        "features": [
+          "Deck from a topic with a kid-safe filter and a daily cap",
+          "Save and share by link",
+          "Phone play with tilt and buttons",
+          "Projector and print modes"
+        ],
+        "outOfScope": [
+          "Online multiplayer rooms",
+          "Native apps",
+          "Paid deck store",
+          "Student accounts"
+        ],
+        "buildEstimate": "about 6 build days"
+      },
+      "techStack": "React + Vite + Tailwind, Supabase (sign-in for adults, saved decks with public read by share slug), the LLM gateway with a per-visitor cap, DeviceOrientation API",
+      "pricing": {
+        "model": "Free to play; optional supporter plan for adults who make many decks",
+        "pricePoint": "free; supporter about $3/month",
+        "rationale": "Reviewers refuse to pay for decks, so play must be free; a supporter plan only covers generation costs, below CardYard Premium at $4.99 a month."
+      },
+      "revenueSketch": "Estimate: if 5,000 adults a month make a deck and 1% take a $3 supporter plan, about $150 a month, roughly covering model costs. It is a reach-and-goodwill project, not a revenue line.",
+      "distribution": "Search for teacher and party queries ('vocabulary guessing game for class', 'forehead charades with your own words'); a Show HN once a no-signup version works (Show HN rules read: 'something you've made that other people can play with', no landing pages, no asking friends to upvote); a free Teachers Pay Teachers listing pointing to the tool (rule unknown: check before posting); itch.io free HTML5 listing (rule unknown: check before posting).",
+      "validationTest": {
+        "method": "Publish a one-page 'type a topic, get a class deck' generator that plays immediately with buttons and offers a fake-door 'Share this deck' and 'Print cards' button; drive traffic with a small search-ad test on generic queries only (no trademarks), such as 'vocabulary guessing game for class' and 'forehead charades your own words'. No outreach.",
+        "successCriteria": "At least 25% of ad visitors generate a deck and at least 10% click Share or Print within 7 days.",
+        "cost": "About 2 build days and $50 to $100 of ads."
+      },
+      "moat": "Thin: the generator is easy to copy. What is harder to copy is a library of shared kid-safe class decks and being the free tool teachers already link to.",
+      "compliance": [
+        "COPPA: players never sign in and no identifiers beyond internal operations are kept; only adults make accounts, behind an age gate; a child could type names into the topic box, so unsaved decks are not stored.",
+        "Content safety: kid-safe generation by default, a blocked-topic list and an output filter; shared decks need a report button, takedown and owner delete.",
+        "Accessibility: WCAG 2.5.4 Motion Actuation needs a non-motion alternative and a way to turn motion off; buttons are always available.",
+        "Trademark: never use the leading app's name in the product, ads or search copy."
+      ],
+      "risks": [
+        {
+          "risk": "Free web versions already cover most of the job (all decks unlocked, AI decks behind a paywall, free AI imposter words), so few people need a new one.",
+          "mitigation": "Lead with the uncovered part: kid-safe decks shared by link that also play on a projector and paper for classrooms; measure it with the share and print fake doors before building more."
+        },
+        {
+          "risk": "Generated decks for children can drift into unsafe content, and public links host what adults type.",
+          "mitigation": "Kid-safe default, blocked topics, output filter, report button and takedown; no free-text chat."
+        },
+        {
+          "risk": "Generation costs grow with free use.",
+          "mitigation": "Per-visitor and per-account daily caps through the LLM gateway; typed and pasted decks cost nothing."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 1,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "21 of 50 and about 20 of 50 recent reviews complain about deck paywalls (https://itunes.apple.com/us/rss/customerreviews/page=1/id=623592465/sortby=mostrecent/json), but free web versions already relieve it (https://upheadsgame.com/).",
+        "willingnessToPay": "Teachers pay $2 to $9.95 for topic decks (https://www.teacherspayteachers.com/browse?search=heads%20up%20vocabulary%20game) and CardYard sells AI decks at $4.99 a month (https://www.cardyard.ai/premium), but the complainers refuse to pay (https://itunes.apple.com/us/rss/customerreviews/id=1424246763/sortBy=mostRecent/json); not held against a fun idea.",
+        "reachability": "Self-serve: a Show HN fits a no-signup game (https://news.ycombinator.com/showhn.html), but search for free web versions is crowded (https://upheadsgame.com/, https://www.cardyard.ai/heads-up-alternative).",
+        "competitiveGap": "CardYard (https://www.cardyard.ai/heads-up-alternative), impostergame.ai (https://impostergame.ai/) and Edithly (https://edithly.com/tools/pdf-to-heads-up-game/) cover generation; only kid-safe decks shared by link with projector and print modes are uncovered.",
+        "feasibility": "Browser tilt already ships on iPhone (https://upheadsgame.com/); iOS needs a permission tap (https://developer.mozilla.org/en-US/docs/Web/API/DeviceOrientationEvent/requestPermission_static) and cannot lock orientation (https://caniuse.com/mdn-api_screenorientation_lock).",
+        "complianceBurden": "Children play, so no player accounts or identifiers (https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions), plus moderation of shared decks."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 19-20 to 17: pain 4 to 3, willingnessToPay 4 to 3, competitiveGap 2 to 1. The reviewer re-read both App Store feeds (independent, recent players, many of them children) and found free browser answers to the paywall complaint: UpHeads with every category unlocked and tilt, impostergame.ai with free AI imposter words, CardYard with AI decks and tilt behind a $4.99 Premium, Edithly's free classroom PDF-to-deck tool and a 28,265-rating iOS app that generates topic decks. The HN party-platform thread first cited was dropped as misread (the pack-after-pack criticism was the developer's own). Classroom forehead games are played with printed cards or slides, and 33 states had school phone bans by March 2026, so the idea was re-scoped to kid-safe decks shared by link that play on a phone, a projector or paper, with the imposter game as a second mode and generation capped per account."
+      },
+      "inspiredBy": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=623592465/sortby=mostrecent/json",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 3 is below 4"
+        ],
+        "closedBy": "The validation test's Share and Print fake doors measure whether shared, classroom-ready decks are wanted beyond free web charades; 10% or more clicking Share or Print would support pain 4 and competitiveGap 2, still below 22, so it stays a provisional fun idea. Separate voices: about 40 App Store reviewers across two unrelated apps (21 and about 20), all on one site; no request was found on a second site (Lemmy, Tildes and Hacker News were searched), and the Hacker News thread first cited was dropped as misread. It does not clear the owner's 18 December bar of clearly higher quality than the pool, because free web versions already cover most of the job."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Due-Date Guard for MYOB Business Bills: supplier terms applied to COD, undated and hand-keyed bills before the payment run",
+      "slug": "due-date-guard-for-myob-business-bills",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps each supplier's terms, a change log with undo and the settings for one company file.",
+          "connected": "Reads and rewrites MYOB Business bill terms and reads supplier cards through MYOB's API with the user's own sign-in.",
+          "unattended": "A scheduled check finds new unpaid bills, corrects or flags their due dates and emails a digest.",
+          "engine": "Due-date rules for n days, end of month plus n, a day of the month, a day after end of month, COD and prepaid, across month ends and leap years, converted to MYOB's day-count terms."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and read",
+          "delivers": "Sign in, connect MYOB, pick a company file and see open bills with supplier, date, terms and due date.",
+          "acceptance": "Against the sandbox file, the bill count and due dates match MYOB's purchases list; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Supplier terms book",
+          "delivers": "Set terms per supplier (all six MYOB term types), pre-filled from terms already on AccountRight supplier cards.",
+          "acceptance": "Terms save and reload, and a supplier whose card has terms shows them pre-filled."
+        },
+        {
+          "n": 3,
+          "title": "Rules engine and dry run",
+          "delivers": "See which open bills have a due date that does not match the supplier's terms and what it should be, with nothing written.",
+          "acceptance": "Unit tests pass for every term type across month ends and February; a seeded COD bill with a 30-day due date is flagged; a bill whose uploaded due date already matches is left alone."
+        },
+        {
+          "n": 4,
+          "title": "Fix with undo",
+          "delivers": "Fix one or several bills; the app rewrites the bill's terms, logs the old values and can restore them.",
+          "acceptance": "After a fix MYOB shows the new due date with lines, amounts and tax unchanged; undo restores the old terms."
+        },
+        {
+          "n": 5,
+          "title": "Scheduled guard and digest",
+          "delivers": "Leave it running: it corrects new unpaid bills, or only suggests fixes, and emails a list of changes.",
+          "acceptance": "A bill entered with the wrong terms in the sandbox is corrected or flagged by the next run and appears once in the email."
+        },
+        {
+          "n": 6,
+          "title": "Upcoming payments view",
+          "delivers": "See payments due by true due date per week, overdue bills highlighted, with a CSV export.",
+          "acceptance": "Weekly totals match the sum of open bills in the sandbox."
+        },
+        {
+          "n": 7,
+          "title": "Polish",
+          "delivers": "Owner README, phone layout, accessibility pass, privacy note, disconnect and delete, walkthrough test.",
+          "acceptance": "A walkthrough test runs from connect to a fixed bill; an automated accessibility check reports no serious issues."
+        }
+      ],
+      "summary": "For small businesses on MYOB Business in Australia and New Zealand: a low-cost guard that applies each supplier's payment terms to new bills that MYOB leaves on cash-on-delivery or the file default, so no bill is paid late or early by mistake.",
+      "public": {
+        "summary": "Keeps the due date on every supplier bill in MYOB right, so you pay each supplier on their terms and never miss one by accident.",
+        "problem": "You know which suppliers give you 30 days, end of month or cash on delivery, but MYOB's browser version does not apply those terms to new bills. Bills land on the wrong due date, you fix them one by one, and when one slips through a payment is missed until the supplier chases you.",
+        "forWhom": "Owners, office staff and bookkeepers of small businesses that enter supplier bills in MYOB Business.",
+        "benefits": [
+          "Each supplier's terms applied to new bills automatically",
+          "No more fixing due dates bill by bill",
+          "A weekly list of what changed",
+          "A clear view of what is due each week",
+          "Undo any change with one click"
+        ]
+      },
+      "problemStatement": "MYOB Business does not apply saved supplier payment terms to new bills, so bills default to COD or the file's default; staff change the terms 'on every single invoice', and a COD bill given a 30-day due date went unpaid until the supplier chased. MYOB staff confirmed on 2026-10-06 that there is no option and no timeframe.",
+      "description": "The owner or bookkeeper connects MYOB Business with their own sign-in and picks a company file. The app keeps each supplier's terms, pre-filled from AccountRight supplier cards where they exist. A scheduled check compares each new unpaid bill's due date with the supplier's terms and, in suggest-only or auto-fix mode, rewrites the bill's terms through MYOB's API (the due date itself is read-only, so terms are written and MYOB recomputes it). Bills whose uploaded due date already matches are left alone. Every change is logged with undo, a digest email lists what changed, and an upcoming-payments view shows what is truly due each week.",
+      "targetCustomer": "Office staff and bookkeepers of small Australian and New Zealand businesses who enter supplier bills in MYOB Business Lite, Pro or AccountRight in the browser.",
+      "buyer": "The business owner, from the software budget, or the bookkeeper for their clients' files.",
+      "whyNow": "MYOB moved its users to the browser product and launched a new Uploads flow in October 2026, but supplier terms still do not reach bills; staff re-opened the request for votes on 2026-10-08 with no timeframe.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.myob.com/discussion/924501/incorrect-due-date-displayed-on-cod-supplier-bills",
+          "source": "community.myob.com",
+          "author": "poster A",
+          "date": "2026-09-16",
+          "kind": "complaint",
+          "summary": "A COD supplier invoice was uploaded and given a 30-day due date and went unpaid until the supplier chased; MYOB staff: 'supplier-specific payment terms can't be saved in the supplier card in MYOB Business'."
+        },
+        {
+          "url": "https://community.myob.com/discussion/925037/supplier-payment-terms-on-supplier-card-ignored",
+          "source": "community.myob.com",
+          "author": "poster B",
+          "date": "2026-10-01",
+          "kind": "complaint",
+          "summary": "Staff processing dozens of supplier invoices after 15 years on the desktop product: every bill defaults to COD and card terms are ignored; MYOB staff 2026-10-06: 'There is currently no option to set default payment terms for purchases' and no timeframe."
+        },
+        {
+          "url": "https://community.myob.com/discussion/925313/supplier-payment-terms-online-accountright",
+          "source": "community.myob.com",
+          "author": "poster I",
+          "date": "2026-10-07",
+          "kind": "complaint",
+          "summary": "AccountRight user working in the browser changes terms on every invoice; a second user replied on 2026-10-21 that the details are saved only in the desktop version; staff re-opened the request for votes."
+        },
+        {
+          "url": "https://community.myob.com/discussion/883931/set-bill-default-due-date",
+          "source": "community.myob.com",
+          "author": "poster C",
+          "date": "2026-07-14",
+          "kind": "complaint",
+          "summary": "'Why has this not been introduced as an option. Surely its an easy add on that over time would save me hours.'"
+        },
+        {
+          "url": "https://community.myob.com/discussion/853050/supplier-payment-terms",
+          "source": "community.myob.com",
+          "author": "poster D",
+          "date": "2025-12-12",
+          "kind": "complaint",
+          "summary": "Thread of 1,581 views and 24 comments since 2024-01-10 with at least ten distinct users: 'this STILL has not been addressed'."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "MYOB Uploads (bill capture)",
+          "url": "https://community.myob.com/discussion/925299/a-simpler-way-to-upload-review-and-record-documents",
+          "price": "included in the subscription",
+          "gap": "Reads most due dates off the invoice, but COD, undated and misread invoices and hand-keyed bills still fall back to the default."
+        },
+        {
+          "name": "Lightyear",
+          "url": "https://www.lightyear.cloud/pricing",
+          "price": "from $209/month (125 credits)",
+          "gap": "Per-supplier due-date options including due on receipt for COD, for AccountRight files in desktop or browser; priced for higher-volume payables teams; Lite and Pro support unverified."
+        },
+        {
+          "name": "Ocerra",
+          "url": "https://www.myob.com/au/apps/Ocerra",
+          "price": "from A$250/month (https://www.ocerra.com/pricing)",
+          "gap": "Calculates due dates from supplier terms for AccountRight; priced for 400+ documents a month."
+        },
+        {
+          "name": "Dext Prepare",
+          "url": "https://dext.com/au/pricing/prepare-direct",
+          "price": "A$403/year",
+          "gap": "Supplier rules can set a default due date for bills that pass through Dext; options and MYOB Business support unverified."
+        },
+        {
+          "name": "AccountRight desktop app",
+          "url": "https://community.myob.com/discussion/855352/default-due-date-for-bills-entered",
+          "price": "included with AccountRight",
+          "gap": "Applies card terms on the desktop, but users now work in the browser and Lite and Pro have no desktop app."
+        }
+      ],
+      "keyFeatures": [
+        "Per-supplier terms book, pre-filled from supplier cards",
+        "Suggest-only or auto-fix mode",
+        "Change log with undo",
+        "Weekly digest email",
+        "Upcoming payments by true due date"
+      ],
+      "mvpScope": {
+        "features": [
+          "Connect one MYOB file",
+          "Terms book",
+          "Dry-run list of wrong due dates",
+          "Fix with undo"
+        ],
+        "outOfScope": [
+          "Paying bills",
+          "Approval workflows",
+          "Bill capture from PDFs",
+          "Other accounting systems"
+        ],
+        "buildEstimate": "about 7 build days"
+      },
+      "techStack": "React + Vite + Tailwind, Supabase (terms, change log), backend-hub on Render for MYOB OAuth and API calls, a scheduled job, transactional email",
+      "pricing": {
+        "model": "Per company file subscription",
+        "pricePoint": "A$12/month per file",
+        "rationale": "Far below Lightyear (from $209 a month) and Ocerra (from A$250 a month), which do much more; the job is narrow, so the price must be too."
+      },
+      "revenueSketch": "Estimate: 60 files at A$12 a month is about A$720 a month, against MYOB's developer membership of about $110 a month; break-even is about 9 to 11 paying files.",
+      "distribution": "A search-led landing page for problem queries ('MYOB supplier payment terms', 'MYOB Business bill due date') where the community threads rank; the MYOB Community forum does not tolerate excessive self-promotion (guidelines read at https://community.myob.com/discussion/874214/community-forum-guidelines), so no posting there; MYOB's marketplace listing needs the $630-a-month Premium tier and at least 5 users, so it is a later channel; Australian and New Zealand bookkeeper groups: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A one-page landing page, 'Supplier terms for MYOB Business', with a waitlist that asks bills per month, the share of suppliers not on the default terms and whether A$12 a month is acceptable; about A$150 of exact-match search ads in Australia and New Zealand over two weeks. No outreach and no posting in any evidence thread.",
+        "successCriteria": "At least 15 waitlist sign-ups, at least a third accepting the price.",
+        "cost": "About 1 day and A$150."
+      },
+      "moat": "Small: a narrow add-on that MYOB could make redundant. Its value is being cheap, careful with writes (undo, suggest-only) and quick to set up.",
+      "compliance": [
+        "MYOB developer terms: minimum data fields, the Developer Security Requirements (MFA, encrypted refresh tokens, audit logs), data residency in low-risk locations such as Australia or New Zealand or notify MYOB, 24-hour incident notice.",
+        "Privacy: Australian Privacy Act and NZ Privacy Act 2020; request only the purchases and supplier scopes.",
+        "Liability: the app writes to financial records, so suggest-only mode, a change log and undo are required.",
+        "Accessibility: WCAG 2.2 AA for the web app."
+      ],
+      "risks": [
+        {
+          "risk": "MYOB ships supplier terms in the browser product, as it did for customer terms.",
+          "mitigation": "Keep the build small, price it monthly, and keep the upcoming-payments view and digest as value that outlasts a native fix."
+        },
+        {
+          "risk": "Nobody pays: posters expect MYOB to fix it for free.",
+          "mitigation": "Run the landing-page test with a price question before paying for MYOB developer access."
+        },
+        {
+          "risk": "A full rewrite of a bill through the API could disturb lines or tax.",
+          "mitigation": "Rewrite only the terms with the bill's own row versions, verify after each write, and offer suggest-only mode by default."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 3,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "Five distinct complainants within 180 days, one with a missed payment (https://community.myob.com/discussion/924501/incorrect-due-date-displayed-on-cod-supplier-bills), but Uploads already reads most due dates (https://community.myob.com/discussion/925299/a-simpler-way-to-upload-review-and-record-documents).",
+        "willingnessToPay": "No payment evidence; posters expect MYOB to fix it (https://community.myob.com/discussion/925037/supplier-payment-terms-on-supplier-card-ignored), and the tools that do it cost $209 to A$250 a month (https://www.lightyear.cloud/pricing).",
+        "reachability": "Self-serve search only; a marketplace listing needs the $630-a-month tier (https://developer.myob.com/what-is-the-developer-program/).",
+        "competitiveGap": "Ocerra (https://ocerra.freshdesk.com/support/solutions/articles/60001635503-using-the-calculate-due-date-by-vendor-control-parameter) and Lightyear (https://www.lightyear.cloud/company-blog/feature-release-november-2022) do it for AccountRight files; open are the low price and Lite and Pro files.",
+        "feasibility": "Bill terms are writable by PUT but the whole bill must be rewritten (https://developer.myob.com/api/myob-business-api/v2/purchase/bill/bill_service/), and dates must become day counts (https://community.myob.com/discussion/880466/how-to-add-the-due-date-when-posting-an-myob-invoice-from-the-api).",
+        "complianceBurden": "MYOB developer terms on security, data residency and 24-hour incident notice (https://developer.myob.com/program/terms-conditions/business-api-tandcs/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 19 to 16: pain 4 to 3, willingnessToPay 3 to 2, competitiveGap 4 to 3. MYOB's Uploads already reads most due dates off invoices (the strongest complainant said so on MYOB's Uploads post of 2026-10-19), so the pain is concentrated in COD, undated or misread invoices and hand-keyed bills. Lightyear (from $209 a month) and Ocerra (from A$250 a month) already apply per-supplier terms to AccountRight files, including in the browser, and AccountRight's desktop app applies card terms free. Five distinct complainants within 180 days, all business users; none mentions paying for a tool. MYOB re-opened the request for votes on 2026-10-08 and has shipped nothing to 9 December 2026. Re-scoped to a low-cost due-date guard for Lite, Pro and browser AccountRight files that leaves bills alone when the uploaded due date already matches. No published idea covers MYOB or supplier terms."
+      },
+      "inspiredBy": "https://community.myob.com/discussion/924501/incorrect-due-date-displayed-on-cod-supplier-bills",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The landing-page test with a price question, run before paying MYOB's developer fee, would show whether anyone pays A$12 a month; 15 sign-ups with a third accepting the price would raise willingnessToPay to 3, still below 22. Separate voices: five distinct business users within 180 days and at least ten more since 2024, all on MYOB's community."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Open Table: Hearts and Spades that blind, low-vision and sighted family members play together from one link, in any browser",
+      "slug": "open-table-accessible-card-games",
+      "category": "Accessibility & Compliance",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "fun": true,
+      "wildcard": true,
+      "wildcardReason": "It joins the owner's two strongest interests, accessibility and game development: a screen-reader-first card table with paced announcements that sighted relatives can join from a link, on Windows, Android and Chromebooks where the one app that does this today (Card World, Apple only) does not run.",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Players keep accounts with saved stats and private table links they come back to.",
+          "engine": "The rules and scoring of Hearts and Spades, bot strategy, and a queue that paces announcements so screen readers do not drop or merge them.",
+          "shared": "One player sends a link and blind and sighted friends play at the same table."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Hearts against bots",
+          "delivers": "Play a full hand of Hearts against three bots in the browser using only the keyboard, with every card and trick announced.",
+          "acceptance": "With NVDA and Firefox every card played and every trick winner is announced and the hand finishes; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Private tables by link",
+          "delivers": "Create a table, share a link, and play with friends while bots fill empty seats; guests join with no account.",
+          "acceptance": "Two browsers on different devices finish a hand together, a guest joins from the link without signing up, and an empty seat gets a bot."
+        },
+        {
+          "n": 3,
+          "title": "Sighted parity and large print",
+          "delivers": "A visual card table with a high-contrast theme, large print and a visible announcement log.",
+          "acceptance": "axe finds no serious issues, contrast is at least 7:1 in the high-contrast theme, and a sighted tester finishes a hand with no instructions."
+        },
+        {
+          "n": 4,
+          "title": "Spades on the shared engine",
+          "delivers": "Pick Hearts or Spades, with bidding and partnerships for Spades.",
+          "acceptance": "Rules tests for Spades bidding and scoring pass and a full game against bots finishes."
+        },
+        {
+          "n": 5,
+          "title": "Accounts and stats",
+          "delivers": "Sign in to see wins and losses for each game on any device.",
+          "acceptance": "A finished game appears in the stats on a second device."
+        },
+        {
+          "n": 6,
+          "title": "Screen-reader test matrix",
+          "delivers": "Players on NVDA, JAWS, VoiceOver on macOS and iOS, and TalkBack hear every event.",
+          "acceptance": "A scripted test hand passes on all five combinations and the results are recorded."
+        },
+        {
+          "n": 7,
+          "title": "Polish",
+          "delivers": "README, phone layout, accessibility pass, privacy page, walkthrough test.",
+          "acceptance": "A new user completes the walkthrough on a phone with a screen reader."
+        }
+      ],
+      "summary": "For households and friend groups where some players are blind or low-vision: Hearts and Spades at one table in any browser, announced clearly to screen readers and drawn clearly for sighted players, joined from a link with bots filling seats.",
+      "public": {
+        "summary": "Play Hearts and Spades with family and friends at one table, whether you use a screen reader, large print or just your eyes, on any device.",
+        "problem": "You or someone in your family is blind or has low vision, and the card games you used to play together are now apart: the accessible game rooms are built for screen-reader users only, the ordinary card sites do not work with a screen reader, and the one app that does both runs only on Apple devices. Your relatives should not need to install anything or learn keyboard shortcuts to sit down with you.",
+        "forWhom": "Blind and low-vision card players and the sighted relatives and friends they want to play with.",
+        "benefits": [
+          "One table for screen-reader, large-print and sighted players",
+          "Join from a link with no install and no sign-up",
+          "Bots fill empty seats",
+          "Works on Windows, Android, Chromebooks, Macs and iPhones",
+          "Clear spoken announcements that do not run together"
+        ]
+      },
+      "problemStatement": "Blind players who want to play cards with sighted family online must choose between blind-first rooms that draw no card table (QuentinC's Playroom), sighted card sites with no screen-reader support (Rare Pike, CardGames.io), or Card World, which shares a table but runs only on Apple devices.",
+      "description": "A browser table for public-domain card games, Hearts first and Spades second, built screen-reader-first with paced live-region announcements, full keyboard play and a reviewable history, and equally clear for sighted players with a drawn table, high contrast and large print. A player creates a private table and sends a link; guests join without an account, and bots fill empty seats. Saved stats need an account. There is no chat, only canned phrases, and no model call.",
+      "targetCustomer": "Blind and low-vision card players and their sighted relatives and friends, especially households on Windows, Android and Chromebooks.",
+      "buyer": "Mostly nobody: free to play. Possibly an optional supporter plan paid by players or families.",
+      "whyNow": "Card World (April 2026) showed demand for one table where blind and sighted players share a game, with 361 ratings, but only on Apple devices; live-region behaviour across screen readers was measured again in January 2026, so the design constraints are known.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://apps.apple.com/us/app/id6758811569",
+          "source": "apps.apple.com",
+          "author": "poster I",
+          "date": "2026-07-31",
+          "kind": "complaint",
+          "summary": "Card World, where 'Blind, visually impaired, and sighted players can share the same table' (Apple devices only, Gold $3.99, All Access $7.99, 361 ratings, 4.8): a reviewer asks for free bot play instead of gems, poster J (2026-07-07) asks for more card games, and poster K, who lost their sight, says it made Rummy 500 easy to play again."
+        },
+        {
+          "url": "https://play.google.com/store/apps/details?id=net.blindgamers.tableex&hl=en_US",
+          "source": "play.google.com",
+          "author": "poster G",
+          "date": "2026-06-26",
+          "kind": "complaint",
+          "summary": "On TableEx, a free audio-first card platform for blind players (10K+ downloads), a player asks for profile stats and for Monopoly to 'speek the last move'; poster H (2026-12-14) praises not having to pay."
+        },
+        {
+          "url": "https://qcsalon.net/",
+          "source": "qcsalon.net",
+          "author": "unknown",
+          "date": "2026-12-18",
+          "kind": "complaint",
+          "summary": "QuentinC's Playroom, a free blind-first game room with Hearts, Spades and Cribbage, has 27,485 registered players (read 2026-12-18), showing how many blind players play cards online; it draws no card table for sighted friends."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "QuentinC's Playroom",
+          "url": "https://qcsalon.net/",
+          "price": "free (donations)",
+          "gap": "Blind-first web client with private tables and bots, but no drawn card table; sighted guests must register and learn keyboard shortcuts."
+        },
+        {
+          "name": "Card World - Family Fun",
+          "url": "https://apps.apple.com/us/app/id6758811569",
+          "price": "free; Gold $3.99, All Access $7.99, gems",
+          "gap": "Shares one table between blind and sighted players with Hearts and Cribbage, but only on iPhone, iPad, Mac and Vision."
+        },
+        {
+          "name": "Rare Pike",
+          "url": "https://rarepike.com/hearts/",
+          "price": "free with ads",
+          "gap": "Hearts, Spades and Cribbage with bots and friend links in the browser, but no live regions or keyboard play in its Hearts page or script."
+        },
+        {
+          "name": "CardGames.io",
+          "url": "https://cardgames.io/hearts/",
+          "price": "free with ads",
+          "gap": "No screen-reader or keyboard support seen."
+        },
+        {
+          "name": "TableEx",
+          "url": "https://play.google.com/store/apps/details?id=net.blindgamers.tableex&hl=en_US",
+          "price": "free with ads",
+          "gap": "Audio-first Spades and more on Android, iPhone and Windows; no browser and no drawn table described."
+        },
+        {
+          "name": "RS Games",
+          "url": "https://rsgames.org/",
+          "price": "free (some iOS games paid, amount unknown)",
+          "gap": "Speech-only clients and a text web client; no trick-taking games and no visual table."
+        }
+      ],
+      "keyFeatures": [
+        "Paced screen-reader announcements with a reviewable history",
+        "Drawn card table with high contrast and large print",
+        "Private tables by link, guests without accounts",
+        "Bots that fill empty seats",
+        "Hearts and Spades on one engine"
+      ],
+      "mvpScope": {
+        "features": [
+          "Hearts against bots",
+          "Private tables by link",
+          "Visual table with high contrast",
+          "Spades"
+        ],
+        "outOfScope": [
+          "Chat",
+          "Ranked matchmaking",
+          "Native apps",
+          "Trademarked games"
+        ],
+        "buildEstimate": "about 7 build days"
+      },
+      "techStack": "React + Vite + Tailwind, Supabase (accounts, stats, table records), a WebSocket turn relay on backend-hub, ARIA live regions with a paced announcement queue",
+      "pricing": {
+        "model": "Free; optional supporter plan",
+        "pricePoint": "free; supporter about $3/month",
+        "rationale": "Free rivals (QuentinC's Playroom, TableEx, RS Games) anchor the price at zero; Card World's Gold at $3.99 shows the ceiling for an optional plan."
+      },
+      "revenueSketch": "Estimate: negligible revenue; 1,000 monthly players with 2% supporters at $3 is $60 a month. It is a showcase of accessible game design, not a revenue line.",
+      "distribution": "Top Tech Tidbits' game directory for disabled players ('Know a game that should be here? Submit it with our short form', read at https://toptechtidbits.com/directories/game-directory/); a free HTML5 listing on itch.io under the Blind friendly and card-game tags (quality guidelines read: no unrelated tags, self-promotion only on the release announcements board); AppleVis and forum.audiogames.net: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "Ship the Hearts-against-bots slice free on itch.io under the Blind friendly and card-game tags with a waitlist link for private tables with friends, and submit it to the Top Tech Tidbits directory. No outreach to anyone in the evidence.",
+        "successCriteria": "50 browser plays and 15 waitlist sign-ups in 30 days.",
+        "cost": "About 2 build days and no money."
+      },
+      "moat": "The paced-announcement design tested across five screen readers, and sighted parity that blind-first rooms do not offer; both are slow to copy well.",
+      "compliance": [
+        "Accessibility: WCAG 2.2 AA is the product itself; announcements must be tested on NVDA, JAWS, VoiceOver and TalkBack, which is ongoing work.",
+        "COPPA: a general-audience site with no chat and no data collected from children; guests play without accounts.",
+        "Privacy: an account, a display name and stats only; privacy page and deletion.",
+        "Trademarks: public-domain games only, no trademarked game names."
+      ],
+      "risks": [
+        {
+          "risk": "Rare Pike adds live regions and keyboard play to its free tables, or Card World comes to Android or the web.",
+          "mitigation": "Ship the Hearts slice early and lead on tested screen-reader quality and guest links."
+        },
+        {
+          "risk": "Live regions behave differently in each screen reader, so fast bot play is dropped or merged.",
+          "mitigation": "Pace bot turns, announce each trick as one message, keep a history reachable by key, and test five combinations before launch."
+        },
+        {
+          "risk": "The audience is small and expects free games.",
+          "mitigation": "Treat it as a showcase of accessible game design; keep running costs to the shared platform."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "Direct asks are for more games and spoken last moves inside free apps (https://play.google.com/store/apps/details?id=net.blindgamers.tableex&hl=en_US, https://apps.apple.com/us/app/id6758811569); the Hacker News items first found are about other kinds of games.",
+        "willingnessToPay": "A reviewer praises paying nothing (https://play.google.com/store/apps/details?id=net.blindgamers.tableex&hl=en_US) and another resents gems (https://apps.apple.com/us/app/id6758811569); free rivals anchor the price at zero (https://qcsalon.net/).",
+        "reachability": "Self-serve: the Top Tech Tidbits game directory takes submissions (https://toptechtidbits.com/directories/game-directory/) and itch.io has a Blind friendly card-game tag (https://itch.io/games/accessibility-blind/tag-card-game).",
+        "competitiveGap": "QuentinC's Playroom draws no card table (https://qcsalon.net/), Rare Pike's Hearts has no screen-reader hooks (https://rarepike.com/hearts/), and Card World is Apple only (https://apps.apple.com/us/app/id6758811569).",
+        "feasibility": "Live regions behave differently in each screen reader, so announcements need pacing and a five-way test matrix (https://adrianroselli.com/2026/01/live-region-support.html).",
+        "complianceBurden": "No chat, no payments and no model call; the burden is testing across screen readers (https://adrianroselli.com/2026/01/live-region-support.html)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review, rescored from 18 to 16: pain 3 to 2, willingnessToPay 3 to 2. No free tool does the whole job: QuentinC's Playroom is free in a browser with Hearts, Spades and Cribbage but draws graphics only for chess, connect four, reversi, backgammon and battleship, and guests need an account and keyboard shortcuts; Rare Pike's free Hearts tables with bots and friend links have no live regions, roles or keyboard handling in the page or script; Card World does the whole job but only on Apple devices, and is adding games fast. The Hacker News comments first cited are about other kinds of games, not mixed tables. An open-source accessibility-first board-game engine exists with no hosted product. Re-scoped to mixed blind and sighted households on Windows, Android and Chromebooks, guests joining by link with no account, Hearts first and Spades second (Card World lacks Spades), and Checkers dropped."
+      },
+      "inspiredBy": "https://apps.apple.com/us/app/id6758811569",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 2 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The itch.io listing of the Hearts slice with a waitlist for private tables measures use without outreach; 50 plays and 15 sign-ups in 30 days would support pain 3, still far below 22. Separate voices: five or six players across two app-store pages (TableEx and Card World), none stating the play-with-sighted-family want directly; the market (27,485 Playroom players, Card World's 361 ratings) is the stronger sign. It does not clear the owner's 18 December bar for fun ideas; it ships as the wildcard because it fits the owner's interests in accessibility and games."
+      }
+    }
+  ],
+  "runNotes": {
+    "weekday": "Friday",
+    "domainLens": "Small business, customer-facing: local services, trades, clinics, restaurants, retail, their websites and bookings",
+    "focusSources": [
+      "A13 Discourse forums, any niche",
+      "B11 Freelance job boards",
+      "C8 Trade news"
+    ],
+    "searches": [
+      "community.shopify.com board game cafe store event tickets tournament booking problem 2026",
+      "escape room owner booking software complaint waiver 2026 forum",
+      "community.squareup.com waiver booking party venue appointments request feature 2026",
+      "trading card game store owner tournament registration software frustrated Shopify POS 2026",
+      "escape room industry news 2026 booking platform fees operators change",
+      "family entertainment center trade news 2026 new law ticket pricing all-in fees amusement",
+      "pub quiz host trivia night scoring software too expensive alternative 2026",
+      "MYOB remittance advice credits applied supplier logo customise 2026",
+      "MYOB Business bills supplier payment terms not applied default due date EOM 2026",
+      "MYOB schedule invoice email send later specific time 2026",
+      "2026 state junk fee law restaurants service charge disclosure … Colorado Massachusetts",
+      "bowling center OR arcade OR \"family entertainment\" operators 2026 trade magazine waiver party booking software complaint switching",
+      "nail salon OR dental clinic owner online booking no-show deposit complaint forum 2026 …",
+      "MYOB add-on app remittance advice supplier payment notification automated credits listed",
+      "MYOB Business idea exchange \"schedule\" invoice email send date time requested",
+      "Ocerra MYOB Business supplier payment terms due date bills automation",
+      "site:community.squareup.com escape room OR arcade OR \"game cafe\" OR \"paint your own\" OR pottery booking 2026",
+      "site:community.shopify.com board game cafe OR \"game store\" OR \"pottery studio\" OR \"escape room\" 2026 bookings help",
+      "Shopify Discourse `search.json",
+      "Freelancer: \"escape room\"",
+      "Freelancer: \"trivia quiz app\"",
+      "Freelancer: \"tournament bracket\"",
+      "Freelancer: \"MYOB\"",
+      "Federal Register: \"unfair or deceptive fees\"",
+      "Ask HN\" games without ads kids 2026\"",
+      "secret code cipher games website for kids recommendations 2026",
+      "is there a game\" OR \"wish there was a game\" teach math strategy Nim browser students 2026\"",
+      "treasure hunt clue generator for kids birthday cipher puzzles printable app",
+      "ask_hn \"game\"",
+      "ask_hn \"kids\"",
+      "comments \"wish there was a game\"",
+      "ask_hn \"puzzle\"",
+      "comments \"games without ads\"",
+      "stories \"solitaire\"",
+      "ask_hn and comments \"board game\"",
+      "stories and comments \"treasure hunt kids\"",
+      "comments \"cipher son daughter\"",
+      "softwarerecs q=game, window",
+      "matheducators q=game, window",
+      "cseducators q=game, window",
+      "boardgames q=app, window",
+      "matheducators q=cryptography, all time",
+      "cseducators q=cipher, all time",
+      "softwarerecs q=puzzle, all time",
+      "softwarerecs tagged=game q=ads, all time",
+      "Search \"microsoft solitaire collection\"",
+      "itch.io community \"is there a game\" OR \"looking for a game\" 2026",
+      "itch.io board \"request a game\" OR \"game idea\" \"I wish there was\" browser game",
+      "site:lexaloffle.com/bbs \"wish\" tool pico-8 2026",
+      "forum.godotengine.org \"is there a tool\" OR \"wish there was\" web browser tool for game makers 2026",
+      "forum.snap.berkeley.edu classroom game students want 2026",
+      "free alternative to Tabletop Simulator for board game prototyping browser 2026",
+      "itch.io/t \"is there any\" tool OR website \"for making\" game 2026",
+      "Wildcard, accessibility",
+      "Wildcard, developer tools",
+      "tildes.net \"Starting a video game creation club\"",
+      "online party game website shutting down 2026 alternative players",
+      "forums.foundryvtt.com feature request 2026 module wish",
+      "Teachers Pay Teachers digital escape room best seller reviews",
+      "shutting down\" 2026 puzzle OR trivia OR \"word game\" website players \"where do we go",
+      "Kahoot free plan player limit 2026 teachers alternative complaints",
+      "board game score keeper app subscription ads complaint \"just want\" 2026",
+      "Tabletopia OR Roll20 OR \"Board Game Arena\" 2026 price increase free tier removed players angry",
+      "Etsy murder mystery party game printable bestseller reviews",
+      "discontinued\" OR \"shutting down\" OR \"no longer free\" 2026 jigsaw OR crossword maker OR \"word search maker\" OR \"game maker\" site teachers families alternative\"",
+      "virtual tabletop OR \"map maker\" OR \"card maker\" shutting down 2026 users looking for alternative",
+      "forum.vassalengine.org browser version web play request",
+      "Tabletop Simulator 2.0 AI backlash reviews December 2026",
+      "teachers upset 2026 Blooket OR Gimkit OR Wordwall OR \"Boom Cards\" OR Wayground price increase free version limits",
+      "Pogo.com shutting down EA 2026 players alternatives",
+      "free heads up style charades game in browser no app custom word list",
+      "MYOB remittance advice app email suppliers invoices credits listed",
+      "MYOB Business API supplier payment endpoint Purchase/SupplierPayment Lines",
+      "MYOB developer API key registration app partner program requirements security review fee 2026",
+      "MYOB app marketplace accounts payable remittance advice automation app supplier payments",
+      "Spenda accounts payable pricing per month remittance MYOB",
+      "\"MYOB\" remittance advice add-on \"credit notes\" supplier payment app Australia",
+      "MYOB idea \"remittance advice\" \"credit note\" show supplier debits votes",
+      "whirlpool forum MYOB remittance advice credit notes not showing supplier",
+      "MYOB Business integration \"remittance\" bills payment platform ... Lightyear OR pay.com.au OR Airwallex",
+      "\"Remittance Go\" OR Batchly OR RemitClear remittance advice app MYOB support pricing",
+      "site:myob.com/au/apps remittance advice suppliers",
+      "upwork OR freelancer \"MYOB\" \"remittance advice\" customise template job credit notes",
+      "MYOB Community guidelines rules advertising self-promotion third-party apps posting",
+      "Batchly Xero app remittance advice credit notes batch payments",
+      "developer.myob.com security requirements DSPANZ multi-factor authentication app partners",
+      "MYOB Business API purchase bill due date terms update",
+      "MYOB Business supplier payment terms bills app automatically due date",
+      "MYOB Business supplier payment terms idea roadmap 'payment terms' supplier card",
+      "MYOB developer API key new scopes 2025 sme-purchases partner program requirements",
+      "Ocerra MYOB Business pricing accounts payable automation due date supplier terms",
+      "Lightyear supplier default payment terms due date MYOB Business bills",
+      "Dext Prepare supplier rules due date payment terms MYOB Business publish",
+      "myob.com apps bills accounts payable 'MYOB Business' supplier terms due date automation app",
+      "'MYOB Business' bills 'due date' supplier terms review OR forum -site:…",
+      "whirlpool forums MYOB Business supplier payment terms bills due date",
+      "MYOB Business Lite Pro 'supplier terms' OR 'payment terms' bills missing feature bookkeeper blog 2026",
+      "MYOB Business new features release notes 2026 bills supplier payment terms",
+      "myob.com/au/apps Lightyear OR Dext 'MYOB Business' works with bills",
+      "developer.myob.com myob-business-api OData $filter LastModified query bills",
+      "MYOB Community guidelines promotion self-promotion advertising rules community.myob.com",
+      "Dext Prepare Australia pricing per month AUD Business plan MYOB",
+      "'MYOB Business' bills data entry job due dates supplier terms bookkeeper hire upwork OR airtasker OR seek",
+      "accessible card games blind and sighted play together online browser screen reader",
+      "Open Table\" accessible card games blind\"",
+      "AppA11y \"Card World\" OR \"Game World\" accessible games Android web blind sighted",
+      "cardgames.io screen reader accessibility NVDA VoiceOver hearts spades",
+      "QuentinC Playroom qcsalon web client sighted players graphics private table bots",
+      "blind player wants to play cards online with sighted family friends accessible 2026`, blocking Reddit, AppleVis and forum.audiogames.net",
+      "lemmy OR tildes blind screen reader \"card games\" play with sighted",
+      "aria-live regions not working reliably NVDA JAWS VoiceOver injected dynamically known issues",
+      "blind \"screen reader\" \"card games\" online \"sighted friends\" OR \"sighted family\" 2026 forum OR mastodon OR lemmy OR discussion",
+      "free online heads up charades browser no app custom words tilt phone",
+      "imposter word game online free browser pass the phone custom categories",
+      "heads up\" game web app play in browser free AI generated deck any topic\"",
+      "imposter game online free website custom words AI category generator no download",
+      "ClueUp.Fun heads up guessing game free create decks",
+      "AI Charades HUB\" free deck generator\"",
+      "forehead charades web app works in Safari tilt to score no download free",
+      "heads up\" charades online browser game HTML5 \"no app\" phone forehead play now\"",
+      "imposter word game browser \"custom words\" free pass and play one phone web",
+      "Heads Up app parent review too expensive decks Common Sense Media",
+      "AI imposter word generator free online custom topic",
+      "heads up charades word generator any topic AI free browser share link",
+      "vocabulary heads up game generator for teachers free online custom word list",
+      "imposter word game online free custom AI category generate words play in browser pass the phone",
+      "forehead charades web app no download tilt phone browser custom deck share link",
+      "Wordwall heads up template OR \"heads up\" game maker classroom vocabulary online",
+      "heads up\" style game website AI generate deck any topic free no app play on phone browser\" (extended)",
+      "imposter game website \"any topic\" AI words free online who is the imposter custom category\" (extended)\"",
+      "create custom heads up deck online share link friends play browser free ...",
+      "impostergame.ai AI word generator free sign up limits pricing",
+      "states school cellphone ban bell-to-bell 2026 how many states",
+      "MYOB Business browser supplier payment terms bills default due date 2026",
+      "Dext Prepare supplier rules due date payment terms MYOB Business",
+      "ApprovalMax OR Hubdoc OR Lightyear MYOB Business bill due date supplier terms integration",
+      "MYOB Business upload bills extract due date ... help.myob.com bills uploaded",
+      "MYOB Business what's new release notes November December 2026 bills suppliers",
+      "Hubdoc MYOB integration bills due date 2026 OR ApprovalMax MYOB integration",
+      "MYOB Business browser recurring bill template supplier payment terms saved recurring bill due date",
+      "accessible online Hearts card game screen reader play with sighted friends browser",
+      "QuentinC Playroom sighted players visual interface web client cards",
+      "Rare Pike card games blind screen reader review",
+      "PlayAural open-source audio-first multiplayer gaming platform web",
+      "blind and sighted players same table online card game browser accessible 2026",
+      "accessible Spades Euchre Cribbage online multiplayer screen reader NVDA VoiceOver web",
+      "AppA11y Card World Game World Android web browser blind sighted play together",
+      "forum.audiogames.net play card games with sighted friends family online 2026",
+      "\"AudioGameAccess\" card games iPhone Mac online tables sighted friends",
+      "qcsalon.net \"improved graphics\" web client cards display sighted",
+      "open source screen reader accessible multiplayer card game web aria-live hearts spades blind sighted github",
+      "\"PlayAural\" github OR web client games list",
+      "PlayAural audiogames forum topic Hearts Spades web version Web Speech API",
+      "MYOB remittance advice credit notes applied app suppliers",
+      "Lightyear MYOB supplier payments remittance advice",
+      "MYOB Business \"pay suppliers\" remittance advice email bank transfer",
+      "pay.com.au remittance advice suppliers MYOB bills credit notes",
+      "AccountRight customise remittance advice form \"debits\" applied field supplier credit",
+      "batch pay suppliers MYOB app remittance advice Lessn OR ApprovalMax OR Batchly OR Zahlen",
+      "myob.com apps remittance advice …\" (limited to myob.com)\"",
+      "Spenda accounts payable pricing per month MYOB AccountRight remittance",
+      "MYOB API \"DebitSettlement\" purchase endpoint fields",
+      "HN Algolia ask_hn: game (last 12 months)",
+      "HN Algolia comments: \"wish there was a game\"",
+      "HN Algolia stories: kid make game",
+      "HN Algolia comments: jackbox",
+      "HN Algolia stories: party game, points over 20",
+      "HN Algolia comments: blind accessible game",
+      "Lemmy posts: wish there was a game",
+      "Lemmy posts: party games",
+      "Lemmy comments: jackbox",
+      "Tildes: wish there was a game",
+      "Tildes: party games",
+      "GitHub issues by reactions: game, created in the last 12 months",
+      "GitHub issues by reactions: p5.js web editor and lichess requests",
+      "puzzle hunt hosting software small hunt organizers looking for platform 2026",
+      "site:news.ycombinator.com create your own chess variant play online with friends",
+      "\"escape room\" at home DIY birthday party make your own puzzles kit app forum 2026",
+      "iTunes search: accessible card games blind (spend pass, accessible table games)",
+      "Freelancer API: board game cafe (spend pass, venue memberships)",
+      "Freelancer API: menu service charge pricing (spend pass, all-in price display)",
+      "game jam hosting platform paid plan feedback ratings tool for jam organizers 2026 (spend pass, jam feedback rounds)"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://forums.foundryvtt.com/search.json?q=wish+after%3A2025-12-18",
+        "reason": "Refused by the session's own network (environment, getaddrinfo ENOTFOUND); not a site block."
+      },
+      {
+        "url": "https://www.applevis.com/comment/221683",
+        "reason": "HTTP 403 from AppleVis; title suggests a blind parent asking for games to play with sighted kids."
+      },
+      {
+        "url": "https://www.applevis.com/comment/214754",
+        "reason": "HTTP 403 from AppleVis."
+      },
+      {
+        "url": "https://www.etsy.com/shop/GuiltyGames",
+        "reason": "HTTP 403 from Etsy; murder-mystery kit sales figures seen only in snippets and not used."
+      },
+      {
+        "url": "https://forums.ea.com/blog/pogo-game-info-hub-en/important-update-three-pogo-games-sunsetting-april-2/13043912",
+        "reason": "HTTP 403 from forums.ea.com; Pogo game retirements in 2026 unverified."
+      },
+      {
+        "url": "https://clueup.fun/",
+        "reason": "Challenge page ('Please wait while your request is being verified'); a snippet claims free decks on any topic."
+      },
+      {
+        "url": "https://www.windowslatest.com/2026/12/09/solitaire-was-free-from-windows-3-0-to-windows-7-now-it-shows-mattress-ads-on-windows-11-and-wants-19-99-a-year-to-go-ad-free-on-one-pc-and-some-paying-players-say-ads-came-back/",
+        "reason": "Not fetched; the claim that paying players see ads again is unverified."
+      },
+      {
+        "url": "https://www.recordinglaw.com/news/florida-restaurant-junk-fee-law-sb-606/",
+        "reason": "Search snippet only (Florida SB 606, restaurant service-charge disclosure from 2026-07-01); not fetched."
+      },
+      {
+        "url": "https://community.myob.com/idea/accountrightideas/forms-remittance-advice---list-credits-line-by-line/163758",
+        "reason": "Redirect to MYOB's sign-in; vote count unknown."
+      },
+      {
+        "url": "https://community.myob.com/idea/myob-business-ideasexchange/supplier-payment-terms-in-contact-card/853049",
+        "reason": "Redirect to MYOB's sign-in; vote count unknown."
+      },
+      {
+        "url": "https://support.hubdoc.com/hc/en-us/articles/16695798673933-Set-due-dates-for-suppliers",
+        "reason": "HTTP 403; Hubdoc's per-supplier due dates and MYOB support unverified."
+      },
+      {
+        "url": "https://pay.com.au/wp-content/uploads/2026/07/PAYAU_MYOB-Integration-Guide-26-V1.pdf",
+        "reason": "Challenge page; whether pay.com.au remittances list credits is unknown."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Calm, ad-free classic games for an older relative or a child",
+        "total": 21,
+        "reason": "Fun. The strongest audience found (a 567-point, 383-comment HN thread of 2026-12-09 on Windows Solitaire's ads and $19.99 a year), but research in the main session ended it: free ad-free web solitaire already does the job for the same people (2026 Show HN launches Solitaire.Free, Overdesigned Simple Solitaire and Play Senior Games; 98.js.org)."
+      },
+      {
+        "title": "Party games on one screen with phones as controllers, for mixed-age families",
+        "total": 20,
+        "reason": "Fun. About 24 voices in a 437-point Show HN thread, but research in the main session ended it: Gaming Couch, the platform of that thread, is free and does the same job for the same families, and AirConsole and open-source Homegames exist."
+      },
+      {
+        "title": "Event tickets that arrive and check-in that works, for venues on Shopify",
+        "total": 18,
+        "reason": "Five merchants' 1 and 2 star reviews of one ticketing app, but the niche is crowded (Evey, Ticket Spot, Experiences, Bookable) and the complaint is one vendor's service quality."
+      },
+      {
+        "title": "Fair feedback rounds for game-jam hosts",
+        "total": 18,
+        "reason": "Fun and an owner interest (developer tools for game makers); rate-for-rate threads are entrants promoting their own games, and itch.io's built-in jam rating already serves hosts."
+      },
+      {
+        "title": "All-in price display check for restaurants and venues",
+        "total": 17,
+        "reason": "Mandate only (Illinois junk fee act, a law-firm alert of 2026-05-29, outside the 180-day floor), no owner complaint, no payment evidence."
+      },
+      {
+        "title": "Per-person private bookings for escape rooms on Square",
+        "total": 17,
+        "reason": "The only complaint is from 2025-10 (fails the floor), and Bookeo and Resova already serve escape rooms."
+      },
+      {
+        "title": "Memberships and cover charges for board-game cafés on Square",
+        "total": 17,
+        "reason": "Evidence from 2025-05 and 2026-01 (fails the floor); membership apps already answer in the thread."
+      },
+      {
+        "title": "A kid's first game in an afternoon",
+        "total": 16,
+        "reason": "Fun. Three parents in two HN threads ask which tool to use, not for a missing one; Scratch, MakeCode, GDevelop and PICO-8 serve it."
+      },
+      {
+        "title": "Remote co-op browser game for a parent and child",
+        "total": 16,
+        "reason": "Fun. One voice."
+      },
+      {
+        "title": "Strategy maths games for class (Nim, Sim, Dots and Boxes)",
+        "total": 16,
+        "reason": "Fun. One asker on Math Educators Stack Exchange; free browser Nim games exist."
+      },
+      {
+        "title": "Board-game table helper and practice opponent",
+        "total": 14,
+        "reason": "Fun. About five scattered voices, and it would lean on commercial games' rules text."
+      },
+      {
+        "title": "Browser 3D virtual tabletop after Project Sigil's shutdown",
+        "total": 14,
+        "reason": "Fun. Not a one-person build, crowded (Foundry, Roll20, Owlbear Rodeo), and no fetched voice in the window asks for something new."
+      },
+      {
+        "title": "VASSAL wargame modules in a browser or on an iPad",
+        "total": 11,
+        "reason": "Fun. Builders dominate the one thread (2 demand voices of 7), and it depends on commercial wargame modules."
+      }
+    ],
+    "watchlist": [
+      {
+        "title": "Escape Room Maker for Any Lesson",
+        "targetCustomer": "K-12 teachers who buy digital escape rooms as review games.",
+        "problemStatement": "Teachers buy fixed, single-topic digital escape rooms at $3 to $8 each (31,000+ listings; one store has 12,815 ratings) built on self-checking Google Forms; a maker for any lesson would replace them.",
+        "total": 20,
+        "missedGate": "Fun idea with spend only: no complaint or request, just satisfied buyers; free builders (Genially, Flippity, Lockee, Puzzel.org) not checked; not researched or reviewed, because three ideas had survived review. Does not clear the owner's 18 December bar for fun ideas.",
+        "evidence": [
+          "https://www.teacherspayteachers.com/browse?search=digital%20escape%20room",
+          "https://www.teacherspayteachers.com/Store/The-Great-Classroom-Escape",
+          "https://www.teacherspayteachers.com/Product/Holidays-Around-the-World-Christmas-Escape-Room-Printable-Digital-Activity-6287252"
+        ],
+        "firstSeen": "2026-12-18"
+      },
+      {
+        "title": "Send-Later for MYOB Invoices",
+        "targetCustomer": "MYOB users who prepare invoices outside business hours.",
+        "problemStatement": "MYOB cannot send a one-off invoice at a chosen day and time; staff confirm there is no auto-send, while Xero shipped it in July 2026.",
+        "total": 19,
+        "missedGate": "Re-researched this run: one new voice on MYOB's ideas exchange (a small-business owner, 2026-05-30, idea 902943) but votes stay low (score 2) and there is still no payment evidence; not reviewed, because three ideas had survived review.",
+        "evidence": [
+          "https://community.myob.com/discussion/925709/share-send-email-invoice-at-a-designated-time",
+          "https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/44960947-email-settings-specify-date-time-to-send-transac?page=16",
+          "https://community.myob.com/discussion/902943/share-send-email-invoice-at-a-designated-time"
+        ],
+        "firstSeen": "2026-12-17"
+      },
+      {
+        "title": "Job margin report from spreadsheets for small field-service businesses",
+        "targetCustomer": "Field-service firms whose job and invoice data lives in Excel or CSV files.",
+        "problemStatement": "Owners want margin by job, customer and service type plus unpaid invoices, and pay freelancers to build dashboards because the data sits in spreadsheets.",
+        "total": 19,
+        "missedGate": "No complaint (one paid job only, 2026-12-17) and Jobber and Housecall Pro reports not checked; not researched or reviewed this run.",
+        "evidence": [
+          "https://www.freelancer.com/projects/business-analysis/Power-Profitability-Dashboard"
+        ],
+        "firstSeen": "2026-12-17"
+      },
+      {
+        "title": "Secret Codes for Kids: cipher play and encrypted treasure-hunt letters",
+        "targetCustomer": "Parents of 8 to 12-year-olds who invent codes and ciphers.",
+        "problemStatement": "A parent's Ask HN about cryptography for a 10-year-old (90 points, 82 comments, 56 commenters) drew people describing playing historical ciphers as games and encrypted treasure-hunt letters; the NSA's CryptoKids site is gone.",
+        "total": 19,
+        "missedGate": "Fun idea resting on one thread that asked for books; no payment evidence; not researched or reviewed. Does not clear the owner's bar of many unrelated voices.",
+        "evidence": [
+          "https://news.ycombinator.com/item?id=50347425"
+        ],
+        "firstSeen": "2026-12-18"
+      },
+      {
+        "title": "Ask-the-Suspect Mysteries in the Browser",
+        "targetCustomer": "Players of detective and deduction games.",
+        "problemStatement": "A Show HN of an AI-suspect detective app (129 points, 76 comments) drew 13 commenters wanting more, a voice-only mode and a browser version, and 22 objecting to model-written cases.",
+        "total": 19,
+        "missedGate": "Fun idea resting on one maker's thread, where most commenters push back on model-written content; no payment evidence; not researched or reviewed.",
+        "evidence": [
+          "https://news.ycombinator.com/item?id=50358352"
+        ],
+        "firstSeen": "2026-12-18"
+      }
+    ],
+    "caveats": "No idea cleared the quality gate: all three regular ideas and the wildcard ship as provisional, and every one was rescored down in review; none was killed. Fun ideas, as the owner asked on 18 December 2026 (relayed by PManager): this run made about 64 fun searches in places the rotation had not used for fun (Ask HN and HN comments, Stack Exchange sites for software recommendations, board games, puzzling, game development and maths and CS teaching, itch.io boards and jams, the Godot, PICO-8 and VASSAL forums, Lemmy and Tildes, GitHub issues of open-source games, App Store reviews of party, puzzle and card apps, Steam discussions, Board Game Arena's forum, Teachers Pay Teachers, and shutdown news); Reddit, BoardGameGeek, Etsy and AppleVis refused this environment, and forums.foundryvtt.com was refused by the session's network. It looked at 14 fun candidates. One cleared the bar on separate voices: paywalled party word games (about 40 App Store reviewers in four months across two apps), shipped as n=2, Share-a-Deck, at 17; but review found free web versions covering most of the job (all decks unlocked, free AI imposter words, AI charades decks behind a paywall), so its competitive gap is 1 and it does not clear the owner's bar of clearly higher quality than the pool; it ships because the routine ships at least one fun idea that survives review. The wildcard, Open Table (n=4, 16), is fun too and falls short of the bar on voices. The other 12 fell short: calm ad-free classics (the strongest audience, a 567-point HN thread, but free ad-free web solitaire exists); phone-controller party games (about 24 voices in one thread, but the free platform of that thread does the job); a classroom escape-room maker (strong Teachers Pay Teachers spend, no complaint; watchlist); kids' cipher play (one 90-point thread; watchlist); ask-the-suspect mysteries (one maker's thread, most commenters against model-written cases; watchlist); jam feedback rounds (itch.io covers it); a kid's first game (free tools serve it); parent-and-child co-op (one voice); classroom Nim games (one asker); a board-game table helper (few voices, commercial rules text); a 3D tabletop (not a one-person build); VASSAL in a browser (builders, commercial modules). The honest finding is that the fun wants with the most voices are already served free on the web. Small business: the owner asked for fewer small-business projects; two of the three regular ideas are small-business tools (n=1 and n=3, both MYOB payables add-ons) because they were the only other candidates to survive review, and the routine needs at least one. They share a customer (MYOB accounts staff) but solve different problems, could share one MYOB connection and developer membership, and Picker may weigh them as one. Constraint not met: no Weekend MVP among the selected ideas; every survivor is Multi-week. Seven candidates went to research (four by subagents, two ended by the main session on evidence the gatherers had fetched, and the wildcard by a subagent), and four were reviewed (three regular and the wildcard). Some evidence pages show no date (App Store search results, Teachers Pay Teachers results, qcsalon.net's player count); their read date, 2026-12-18, is recorded and said so in the summary. Apple's review feeds were intermittently empty at the source; the Headbands feed was read through an alternative feed URL that returned 50 entries. The gatherers' first brief gave a wrong 12-month filter for HN Algolia (two years); the gatherers used the correct one. Two evidence labels in the remittance idea were one account (found in review) and are recorded as one poster."
+  }
+}

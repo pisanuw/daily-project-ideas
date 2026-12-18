@@ -863,3 +863,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 
 2026-12-17 [doc] Studio: Lewis Structure Alt Text (claude-built-apps, live since November) added to studio.json apps with its image and thumbnail, so hintwise.org counts the same 77 apps as the claude-built-apps README (owner: standardize the numbers)
 2026-12-17 [code] scripts/smoke_pages.js: the Apps page's search checks (?q=shop, students, teachers) now expect exactly the apps an independent matcher finds in apps-data.js (the page's documented search fields), not counts fixed at main 0751611, which AI for Professors broke; same 5, 4 and 1 at c9b9d37
+
+2026-12-18 [doc] Created ideas/2026-12-18.json (schemaVersion 3, 4 ideas): MYOB Remittances (17, prov.), Share-a-Deck (17, prov.), MYOB Due-Date Guard (16, prov.), Open Table (16, prov., wildcard)

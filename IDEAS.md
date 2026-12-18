@@ -792,3 +792,7 @@
 | 2026-12-17 | FAMLI Quarter File for Maryland Employers Who Run Their Own Payroll | Accessibility & Compliance | Multi-week | 16 | provisional |  |
 | 2026-12-17 | Agent-Built Tool Register: owners, data and review dates for the tools staff build with coding agents | Developer Tool | Multi-week | 15 | provisional |  |
 | 2026-12-17 | Look-Here Finder: re-narration lists for lecture videos that point at what they never say | Accessibility & Compliance | Multi-week | 18 | provisional, wildcard |  |
+| 2026-12-18 | Credit-Aware Remittances for MYOB: every supplier credit note by its number, and invoices cleared by credit, on the remittance | Small Business Ops | Multi-week | 17 | provisional |  |
+| 2026-12-18 | Share-a-Deck: kid-safe guessing-game decks on any topic, played from one link on a phone, a projector or printed cards | Creative & Prosumer | Multi-week | 17 | provisional |  |
+| 2026-12-18 | Due-Date Guard for MYOB Business Bills: supplier terms applied to COD, undated and hand-keyed bills before the payment run | Small Business Ops | Multi-week | 16 | provisional |  |
+| 2026-12-18 | Open Table: Hearts and Spades that blind, low-vision and sighted family members play together from one link, in any browser | Accessibility & Compliance | Multi-week | 16 | provisional, wildcard |  |
