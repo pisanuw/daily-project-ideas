@@ -875,3 +875,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-18 [doc] Extra run (random sources A15 A17 B13 C1 B8; owner's artist direction) added 2 ideas to ideas/2026-12-18.json: Ship-Safe File (15, prov.), Circuit Tax Calendar (12, prov.)
 
 2026-12-18 [doc] ideas/sources.json: A10 gains a working Trustpilot review path (WebFetch) and moves from blocked to ok; G2 and Capterra still refuse
+
+2026-12-19 [doc] Term Puzzle Season launched: implemented.json entry finished (implementedOn 2026-12-19), studio.json entry (educators, learners; Games & Puzzles; game), Studio image from demo.gif frame 6 (the streak board) instead of the default frame 4
