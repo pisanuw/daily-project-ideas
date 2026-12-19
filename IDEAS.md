@@ -801,3 +801,8 @@
 | 2026-12-18 | Post-Visit Aftercare Emails for Boulevard Med Spas: the director's per-service instructions after checkout, a day-1 check-in and a note on the client record, month to month | Micro-SaaS | Multi-week | 14 | provisional |  |
 | 2026-12-18 | Ship-Safe File: declared values, packing photos and claim packets for painters who send work to galleries and shows | Creative & Prosumer | Multi-week | 15 | provisional |  |
 | 2026-12-18 | Circuit Tax Calendar: licence dates and per-state sales tax worksheets for artists who sell at fairs in several states | Micro-SaaS | Multi-week | 12 | provisional |  |
+| 2026-12-19 | Vetting File: prior-employer inquiries, head sign-off and CTC clocks for California private schools | Accessibility & Compliance | Multi-week | 17 | provisional |  |
+| 2026-12-19 | Accessible Handoff Check for freelance layout designers | Creative & Prosumer | Multi-week | 16 | provisional |  |
+| 2026-12-19 | Unit Statements for QuickBooks: quarterly phantom-unit values your key staff can see | Small Business Ops | Multi-week | 15 | provisional |  |
+| 2026-12-19 | Automatic Payment Receipts for MYOB Business in the Browser | Small Business Ops | Multi-week | 14 | provisional |  |
+| 2026-12-19 | Forced Colors Walk: Windows contrast-theme evidence for each page and state, kept per client | Accessibility & Compliance | Multi-week | 17 | provisional, wildcard |  |
