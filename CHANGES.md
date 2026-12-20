@@ -879,3 +879,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-19 [doc] Term Puzzle Season launched: implemented.json entry finished (implementedOn 2026-12-19), studio.json entry (educators, learners; Games & Puzzles; game), Studio image from demo.gif frame 6 (the streak board) instead of the default frame 4
 
 2026-12-19 [doc] Created ideas/2026-12-19.json (schemaVersion 3, 5 ideas): Vetting File (17, prov), Handoff Check (16, prov), Unit Statements (15, prov), Receipts (14, prov), Forced Colors (17, wild)
+
+2026-12-20 [doc] Created ideas/2026-12-20.json (schemaVersion 3, 5 ideas): Pre-order Watch (17, prov), Offline Backup (16, prov), Maker Circle (15, prov), Edit-Off (14, prov), Diag. Gate (14, wild)

@@ -1,0 +1,2080 @@
+{
+  "date": "2026-12-20",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Pre-order Button Watch for Shopify Drop Shops",
+      "slug": "pre-order-button-watch",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Stores each product's known-good pre-order baseline, run history and screenshots.",
+          "connected": "Loads the shop's live storefront with the merchant's crawler access signature.",
+          "unattended": "Scheduled checks and alerts run with nobody present.",
+          "engine": "A headless-browser check that compares the button, message and cart line with the baseline."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One-product check, deployed",
+          "delivers": "Sign-in, one product URL, pasted signature headers, and a Check now button that runs headless Chromium on the backend, adds the product to a test cart and returns the button text, the /cart.js line and a screenshot",
+          "acceptance": "On a development store with a pre-order app, the signed add-to-cart passes Shopify's bot verification and the check returns pass, the selling plan and a screenshot in under 60 seconds; deployed"
+        },
+        {
+          "n": 2,
+          "title": "Baseline and compare",
+          "delivers": "A teach step that records the expected label, message and cart-line marker (selling_plan_allocation or property); results pass, fail, fell back to sold out, fell back to plain add to cart, unknown",
+          "acceptance": "Turning the app embed off flips the result to fail with a plain reason"
+        },
+        {
+          "n": 3,
+          "title": "Schedule and alerts",
+          "delivers": "Checks every 2 hours, one email with a screenshot per incident and one on recovery, test cart emptied after each run",
+          "acceptance": "A broken product sends exactly one alert and one recovery email"
+        },
+        {
+          "n": 4,
+          "title": "Launch watch and signature expiry",
+          "delivers": "Checks every 5 minutes for the first hour after a go-live time; reminder 7 days before the signature expires",
+          "acceptance": "A simulated launch runs 12 checks; the reminder is sent"
+        },
+        {
+          "n": 5,
+          "title": "Support log and reverse checks",
+          "delivers": "Incident export (times, screenshots, page snippet) for the app's support; flags pre-order shown on in-stock variants or after the end date",
+          "acceptance": "CSV and PDF export with 3 incidents"
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Stripe billing, signature set-up guide, phone-size viewport check",
+          "acceptance": "A new user finishes set-up in under 10 minutes"
+        }
+      ],
+      "summary": "Checks each pre-order product on a small Shopify shop on a schedule and emails a screenshot when the pre-order cart line, button or message goes wrong, including the quiet fallback to a plain Add to cart that generic page monitors miss. Page monitors from $8.99 a month and STOQ's own on-demand check cover the visible button, so the cart-line check is the part left to sell.",
+      "public": {
+        "summary": "Know within hours, not from customers, when your pre-order button breaks.",
+        "problem": "Your pre-order button can vanish, fall back to plain Add to cart, or do nothing when clicked, and nothing warns you. You find out from a customer or after a drop has run, and the app's support may answer after you close.",
+        "forWhom": "Small maker shops on Shopify that sell drops and pre-orders through a pre-order app.",
+        "benefits": [
+          "Hear about a broken pre-order product by email with a picture of the page",
+          "Watch a launch closely in its first hour",
+          "Catch pre-order left on after a campaign ends",
+          "Hand support a dated log of what broke and when"
+        ]
+      },
+      "problemStatement": "Pre-order apps on Shopify fail without warning: merchants in late-2026 reviews report the button vanishing or doing nothing when clicked. Generic storefront monitors check that a page loads or that checkout works, not whether a product is still being sold as a pre-order with its selling plan, so a product that falls back to a plain Add to cart passes every test while customers buy with no pre-order notice.",
+      "description": "The merchant lists the products that should be on pre-order and pastes a crawler access signature created in the Shopify admin. A teach run records what correct looks like: the button label, the message, and the cart line's selling plan or the pre-order app's line property, read from /cart.js. Scheduled headless-browser runs compare against that record, empty the test cart and email a screenshot and a plain reason on failure, including pre-order still shown on an in-stock variant or after its end date. A launch watch checks every few minutes in the first hour after go-live, and an exportable log goes to the app's support.",
+      "targetCustomer": "Small maker shops on Shopify (1 to 5 people) that run pre-orders or drops through PreOrder Now, Amai, Globo or a similar paid pre-order app.",
+      "buyer": "The shop owner.",
+      "whyNow": "Pre-order apps keep failing in merchant reviews in the window (2026-10-14 https://apps.shopify.com/reviews/2395405 and 2026-12-18 https://apps.shopify.com/reviews/2467060). STOQ added an embed-off badge and an on-demand live storefront check in the second half of 2026 (https://stoqapp.com/changelog), a sign that app vendors see the problem, but nothing watches the cart line on a schedule for shops on the other pre-order apps.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://apps.shopify.com/reviews/2395405",
+          "source": "apps.shopify.com (Amai PreOrder Manager review)",
+          "author": "poster A",
+          "date": "2026-10-14",
+          "kind": "complaint",
+          "summary": "A Canadian merchant, about four years on the app: the pre-order app 'stopped showing on our site for no apparent reason', and the support chat closed without a response after about six hours. No lost sales or detection delay stated."
+        },
+        {
+          "url": "https://apps.shopify.com/reviews/2467060",
+          "source": "apps.shopify.com (PreOrder Now WOD review)",
+          "author": "poster B",
+          "date": "2026-12-18",
+          "kind": "complaint",
+          "summary": "A UK merchant, over a year on the app: 'Doesnt work at all. The pre-order doesnt do anything when clicked'."
+        },
+        {
+          "url": "https://apps.shopify.com/reviews/2317609",
+          "source": "apps.shopify.com (PreOrder Now WOD review)",
+          "author": "poster C",
+          "date": "2026-08-10",
+          "kind": "complaint",
+          "summary": "A US merchant, seven years on the app: it 'works and then fails and you have to constantly contact support while paying top dollar'; general unreliability, no button failure named."
+        },
+        {
+          "url": "https://apps.shopify.com/essential-pre-order/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+          "source": "apps.shopify.com (Essential Pre-order 1- and 2-star reviews)",
+          "author": "poster D",
+          "date": "2026-06-01",
+          "kind": "complaint",
+          "summary": "After the app was turned off, leftover code blocked the checkout button 'unknown to me for a few days': the one late-detection item, outside 180 days, kept as context."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "changedetection.io",
+          "url": "https://changedetection.io/",
+          "price": "$8.99 a month for 5,000 real-Chrome watches with browser steps",
+          "gap": "Watches page text and can click add to cart, but has no notion of a pre-order selling plan or a cart line; the merchant builds each check by hand."
+        },
+        {
+          "name": "STOQ live storefront check",
+          "url": "https://help.stoqapp.com/preorders/troubleshooting-preorder-button-display/",
+          "price": "Included in STOQ",
+          "gap": "On-demand only, no schedule or alerts, and only for STOQ's own pre-orders."
+        },
+        {
+          "name": "Promo Signal",
+          "url": "https://apps.shopify.com/promo-signal",
+          "price": "$19 a month",
+          "gap": "Checks expected text every 15 minutes; no cart-line or selling-plan check."
+        },
+        {
+          "name": "Script Tag Watch",
+          "url": "https://apps.shopify.com/script-tag-watch",
+          "price": "$7 a month",
+          "gap": "Weekly warning when an app stops showing; not per product and not the cart line."
+        },
+        {
+          "name": "CartPulse",
+          "url": "https://apps.shopify.com/cartpulse-5",
+          "price": "$29, $49 (50 key products hourly) or $149 a month",
+          "gap": "Generic add-to-cart tests that a click-does-nothing failure trips, but no pre-order state; launched 2026-11-11 with no reviews."
+        },
+        {
+          "name": "Checkout Doctor",
+          "url": "https://apps.shopify.com/checkout-doctor-store-alerts",
+          "price": "Free health check; $29, $79 or $199 a month",
+          "gap": "No pre-order or selling-plan check; post-publish theme tests only on $199."
+        },
+        {
+          "name": "PreOrder Now App Embed Status",
+          "url": "https://intercom.help/preorder-now/en/articles/12991049-app-embed-status-on-your-dashboard",
+          "price": "Included in PreOrder Now",
+          "gap": "Shows embed status only when the merchant opens the dashboard and refreshes; no alert, no storefront check."
+        }
+      ],
+      "keyFeatures": [
+        "Per-product pre-order baseline taught from a working page",
+        "Cart-line check for the selling plan or the app's pre-order property",
+        "Detection of the fallback to a plain Add to cart or Sold out",
+        "Scheduled checks with screenshot alerts and a recovery email",
+        "Launch watch for the first hour after go-live",
+        "Support log export with times and screenshots"
+      ],
+      "mvpScope": {
+        "features": [
+          "Product list, up to 50",
+          "Teach run and cart-line compare",
+          "Checks every 2 hours",
+          "Email alerts with screenshot",
+          "Launch watch",
+          "Log export"
+        ],
+        "outOfScope": [
+          "Shopify App Store embedded app and Billing API",
+          "Checkout beyond the cart",
+          "Fixing the pre-order app",
+          "SMS"
+        ],
+        "buildEstimate": "8 to 10 build days"
+      },
+      "techStack": "React + Vite; Supabase for accounts, per-shop baselines and screenshots; Playwright with Chromium on the Render backend; scheduled jobs; transactional email.",
+      "pricing": {
+        "model": "Monthly subscription with a small free tier",
+        "pricePoint": "Free: 3 products checked daily; $12 a month: 50 products every 2 hours plus launch watch",
+        "rationale": "Below the $29 to $49 generic monitors and close to what shops pay for the pre-order app itself ($12.95 to $19.95 entry plans)."
+      },
+      "revenueSketch": "Estimate: 40 paying shops at $12 = about $480 a month after 12 months, assuming about 800 landing visits a month, 4% start a trial and 30% of those pay; Chromium hosting about $25 a month.",
+      "distribution": "First 10 customers: (1) a landing page with search ads on failure phrases ('preorder button not showing'); (2) one [Offer] post on the Shopify Community Ask and Offer board, with ownership disclosed. Rule: 'App recommendations are allowed only on the Ask and Offer board' and 'Clearly disclose any ownership…' (https://community.shopify.com/guidelines). (3) Later, a Shopify App Store listing, which needs an embedded app and Shopify Billing (https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements). r/shopify: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "First, a one-day proof on a development store that a signed headless add-to-cart gets past Shopify's cart bot verification (if it does not, only the commodity button watch remains and the idea stops). Then a landing page with a $12-a-month Start button and a waitlist, plus a 14-day search-ad test on pre-order failure phrases such as 'preorder button not showing'. No outreach, and no posting in any review or evidence thread.",
+        "successCriteria": "The signed cart check passes on the development store; then at least 10 waitlist sign-ups from shop domains and at least 3% of ad clicks pressing the price button.",
+        "cost": "About $150 in ads plus 2 days"
+      },
+      "moat": "Weak: per-shop baselines and incident history, plus a growing map of how each pre-order app marks a cart line.",
+      "compliance": [
+        "Testing your own public storefront with a merchant-created signature is the documented use (https://help.shopify.com/en/manual/promoting-marketing/seo/crawling-your-store)",
+        "Store signature headers encrypted; no customer data",
+        "Never go past the cart; empty test carts after each run",
+        "If listed: Shopify App Store billing and embedded-app rules"
+      ],
+      "risks": [
+        {
+          "risk": "Bot verification on the cart for automated traffic",
+          "mitigation": "Signed requests; read /cart.js instead of rendering the cart page; stop before checkout"
+        },
+        {
+          "risk": "Signatures expire after at most 90 days and cannot be renewed",
+          "mitigation": "Reminder and a one-step re-paste"
+        },
+        {
+          "risk": "False alarms across themes and apps",
+          "mitigation": "Merchant-confirmed baseline per product; alert only after a failed re-check"
+        },
+        {
+          "risk": "Generic monitors add a pre-order check",
+          "mitigation": "Price below them; focus on drop shops"
+        },
+        {
+          "risk": "Merchants simply switch apps",
+          "mitigation": "Position as app-agnostic, covering whichever app they switch to"
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 5,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "Two independent merchants in the window name the failure (https://apps.shopify.com/reviews/2395405, https://apps.shopify.com/reviews/2467060) but blame the app and its support; neither says they found out late or lost sales, and the only late-detection item (2026-06-01) is outside 180 days.",
+        "willingnessToPay": "Shops already pay $12.95 to $89.95 a month for the pre-order app itself (https://apps.shopify.com/pre-order) and per-product monitors sell at $29 to $49 (https://apps.shopify.com/cartpulse-5), though those monitors show no reviews.",
+        "reachability": "Channel: Shopify App Store or Ask and Offer board; a listing needs an embedded app and Shopify Billing (https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements), and the monitor shelf is full of 0-review apps (https://apps.shopify.com/checkout-doctor-store-alerts).",
+        "competitiveGap": "Watching the button and message is cheap (changedetection.io at $8.99 a month, https://changedetection.io/; Promo Signal at $19, https://apps.shopify.com/promo-signal) and STOQ has its own live check (https://help.stoqapp.com/preorders/troubleshooting-preorder-button-display/); only the scheduled cart-line check is open.",
+        "feasibility": "Signatures allow third-party testing but last at most 90 days (https://help.shopify.com/en/manual/promoting-marketing/seo/crawling-your-store); automated carts can hit verification (https://community.shopify.com/t/best-way-to-run-automated-storefront-e2e-tests-with-shopify-bot-verification/632268); Chromium on Render plus baselines takes more than 7 days.",
+        "complianceBurden": "Merchant-authorized testing of the merchant's own public store is a documented use (https://changelog.shopify.com/posts/authorize-custom-crawlers-and-tools-with-new-crawler-access-keys); no customer data."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 19 to 17 (pain 3 to 2, competitiveGap 3 to 2). Re-read the three in-window reviews: none says the merchant found out late or lost sales; they blame the app and its support, and the 2026-08-10 one is general unreliability. The only late-detection item (2026-06-01) is outside 180 days. Watching the button and message is now cheap: changedetection.io hosts 5,000 real-Chrome watches with browser steps for $8.99 a month, Distill 50 cloud monitors for $15, Promo Signal expected-text checks every 15 minutes for $19, Script Tag Watch a weekly 'app stopped showing' warning for $7. The crawler signature is three static headers any tool can send. STOQ added an embed-off badge (September 2026) and an on-demand real-browser storefront check. Not a duplicate of the 2026-11-04 rejection or Delivery Canary. Re-scope: lead with the cart-line check for non-STOQ apps, proved first on a development store past cart bot verification."
+      },
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4: no in-window merchant describes late detection or lost sales"
+        ],
+        "closedBy": "The development-store proof and the landing-page test in validationTest: if the signed cart check works and at least 10 shop owners join the waitlist with 3% price-button clicks, and a merchant in the window describes finding a broken pre-order late, pain rises to 4 and the total can reach the gate."
+      },
+      "inspiredBy": "https://apps.shopify.com/reviews/2467060"
+    },
+    {
+      "n": 2,
+      "title": "Offline Sale Backup and Decline Recovery for market sellers on Square",
+      "slug": "offline-sale-backup-decline-recovery",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": false,
+        "shared": false,
+        "notes": {
+          "stateful": "keeps each seller's offline sale log, buyer contacts and follow-up status across events",
+          "unattended": "Scheduled jobs remind the seller before the 24- and 72-hour upload windows close and nudge on unpaid declines."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Offline capture slice",
+          "delivers": "Installable web app with sign-in and a one-screen offline sale form (amount, item, auto time, buyer types email or phone, consent line) saved locally and synced when online",
+          "acceptance": "In airplane mode, 20 sales recorded at under 10 s each; all sync once on reconnect with no duplicates"
+        },
+        {
+          "n": 2,
+          "title": "Event list and manual matching",
+          "delivers": "Per-event list; seller marks declines from the card app's declined list; suggestions by amount within a time window",
+          "acceptance": "With 30 sales and 3 declines, all 3 marked in under 2 minutes"
+        },
+        {
+          "n": 3,
+          "title": "Pay-again drafts",
+          "delivers": "For each declined sale, a polite message naming the item and amount with the seller's own payment link, opened in the seller's email app or phone; status sent, paid or unpaid",
+          "acceptance": "A draft opens with the right amount and link on iPhone and Android; status updates when marked paid"
+        },
+        {
+          "n": 4,
+          "title": "Notes test and readiness check",
+          "delivers": "A documented test of whether item notes typed in Square POS offline appear on a declined order, and a pre-market checklist (offline mode on, per-sale cap, reader charged, upload plan)",
+          "acceptance": "The test result is written into the help page; the checklist runs in under a minute"
+        },
+        {
+          "n": 5,
+          "title": "Upload reminders",
+          "delivers": "Scheduled emails to the seller at 12 hours and 60 hours after the first offline sale of an event until the seller confirms the upload, and a nudge on declines still unpaid after three days",
+          "acceptance": "In a simulated event the reminders fire on time and stop once the upload is confirmed"
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Auto-delete buyer contacts 90 days after resolution, CSV export, pricing page and plan limits",
+          "acceptance": "Deletion job verified on test data; works on a 5-year-old phone"
+        }
+      ],
+      "summary": "A phone web app that works with no signal: beside each card sale the reader takes offline, the buyer types an email or phone on one screen. After the event the seller marks the sales Square reports as declined, and the app drafts a polite pay-again message with the seller's own payment link, sent from the seller's own email or phone, plus reminders before stored payments expire. A free offline form app can do the capture, so matching and follow-up are what it adds.",
+      "public": {
+        "summary": "Keep a quick record of card sales taken with no signal, and win back the ones that bounce.",
+        "problem": "When the signal drops at a market or show, your card reader keeps taking cards and sends them later. Some come back declined after the buyer has walked off with your goods, and nobody will give you their contact details. You end up giving stock away, or scribbling names on scraps of paper.",
+        "forWhom": "Makers, small shops, growers and bands who sell at fairs, markets, pop-ups and shows where the signal is weak.",
+        "benefits": [
+          "Record each no-signal card sale in seconds",
+          "See which of those sales failed right after the event",
+          "Send each buyer a friendly pay-again link in one tap",
+          "Get a reminder before stored payments expire",
+          "Check your setup before the gates open"
+        ]
+      },
+      "problemStatement": "Square takes cards offline by default since April 2026, the seller bears every later decline, and Square will not share the buyer's contact or contact them; its report shows declined amounts only.",
+      "description": "A phone-first web app that works with no signal. While the card reader is offline, the buyer types an email or phone into a kiosk-style screen beside the amount and item, with a visible consent line. After the event the seller opens Square's declined offline payments, marks the matching sales in the app (suggested by amount and time), and the app drafts a friendly pay-again message with the seller's own Square payment link, sent from the seller's own email or phone. It reminds the seller before the upload limit and deletes buyer contacts after the sale is settled. It never touches card data, and the first version does not connect to Square's API.",
+      "targetCustomer": "Solo makers, small shops, farm vendors and touring bands selling at events on Square POS with a Square reader.",
+      "buyer": "The owner of the stall or the band member who runs merch.",
+      "whyNow": "Square turned offline payments on by default in April 2026 (squareup.com/help/us/en/article/7777) and sellers posted losses of $400 to $500 in November 2026 reviews.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=335393788/sortby=mostrecent/json",
+          "source": "itunes.apple.com (Square Point of Sale App Store reviews)",
+          "author": "poster A",
+          "date": "2026-11-16",
+          "kind": "complaint",
+          "summary": "A band selling merch at a show: 'Every single offline transaction failed and we lost over $500 in revenue essentially giving away merch' (a second review from the band eight seconds later is counted as the same voice)."
+        },
+        {
+          "url": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=335393788/sortby=mostrecent/json",
+          "source": "itunes.apple.com (Square Point of Sale App Store reviews)",
+          "author": "poster B",
+          "date": "2026-11-28",
+          "kind": "complaint",
+          "summary": "A business owner: offline transactions 'will not process payments and decline payments… you will loose your money'. Same feed as poster A, a different reviewer and date."
+        },
+        {
+          "url": "https://squareup.com/us/en/the-bottom-line/managing-your-finances/offline-credit-card-processing",
+          "source": "squareup.com (Square's own article)",
+          "author": "unknown",
+          "date": "2026-07-08",
+          "kind": "mandate",
+          "summary": "Square: 'Square is not responsible for any loss due to declined cards or expired payments taken while offline' and it cannot contact customers on a seller's behalf; its help centre adds that it cannot provide customer contact information (https://squareup.com/help/us/en/article/7777)."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feedback-Discussions/Offline-Payments-Enable-or-Opt-Out/m-p/838600",
+          "source": "community.squareup.com",
+          "author": "poster C",
+          "date": "2026-03-12",
+          "kind": "mandate",
+          "summary": "A volunteer Square Champion quotes Square's email that offline payments would be allowed automatically on compatible devices from 2026-04-11; replies describe losses and paper workarounds. Older than 180 days; context."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Jotform Mobile Forms",
+          "url": "https://www.jotform.com/products/mobile-forms/faq/",
+          "price": "Free with all Jotform plans",
+          "gap": "Offline form with a kiosk mode that resets after each entry covers the capture step, but no matching to declines, no pay-again drafts and no upload reminders."
+        },
+        {
+          "name": "Square POS offline controls",
+          "url": "https://squareup.com/help/us/en/article/7777",
+          "price": "Included",
+          "gap": "Opt-out and a per-sale cap; no buyer contact for declines and no follow-up."
+        },
+        {
+          "name": "Shopify POS offline payments",
+          "url": "https://help.shopify.com/en/manual/sell-in-person/shopify-pos/selling-offline/offline-payments",
+          "price": "Included with Shopify POS",
+          "gap": "Requires an email or phone for every offline sale, but only for Shopify sellers; switching POS is costly."
+        },
+        {
+          "name": "MarketVendor: Sales & Profit",
+          "url": "https://apps.apple.com/mk/app/id6780695627",
+          "price": "Free",
+          "gap": "Offline sales totals only; no buyer contact or decline matching."
+        },
+        {
+          "name": "Paper log plus a payment link by hand",
+          "url": "https://community.squareup.com/t5/Feedback-Discussions/Offline-Payments-Enable-or-Opt-Out/m-p/838600",
+          "price": "free",
+          "gap": "Slow, illegible and matched by hand."
+        }
+      ],
+      "keyFeatures": [
+        "Kiosk-style offline capture of the buyer's own email or phone beside each sale",
+        "Event list with decline matching suggested by amount and time",
+        "Pay-again message drafts with the seller's own payment link, sent from the seller's own email or phone",
+        "Upload-deadline reminders",
+        "Pre-market readiness checklist",
+        "Contacts deleted after the sale is settled"
+      ],
+      "mvpScope": {
+        "features": [
+          "Offline capture and sync",
+          "Manual matching against Square's declined list",
+          "Pay-again drafts with a pasted payment link",
+          "Upload reminders"
+        ],
+        "outOfScope": [
+          "Card data of any kind",
+          "Square API connection (a later option once its developer terms are clear)",
+          "Automated texts",
+          "Marketing lists"
+        ],
+        "buildEstimate": "6 to 7 build days (estimate)"
+      },
+      "techStack": "React + Vite installable web app with IndexedDB and a service worker; Supabase sign-in and tables; scheduled jobs; transactional email for reminders to the seller.",
+      "pricing": {
+        "model": "Subscription with a free first event",
+        "pricePoint": "$6 per month or $39 per year",
+        "rationale": "One recovered decline of $20 to $100 pays for a season; sellers resist big fees for a rare event."
+      },
+      "revenueSketch": "Estimate: 150 paying sellers at $39/year is about $5,850/year, assuming 2% of about 7,500 yearly visitors from search ads, an answer page and a Square App Marketplace listing convert.",
+      "distribution": "Self-serve: an answer page for sellers searching what to do about declined offline payments, plus a small search-ad test. Square Seller Community: its etiquette page moved and was not found (rule unknown: check before posting). r/CraftFairs and r/FarmersMarket: rule unknown: check before posting. Etsy Forums: do not post; Etsy's House Rules reportedly prohibit promotional content (https://www.etsy.com/help/article/360, seen in search only).",
+      "validationTest": {
+        "method": "First, a test on a Square reader of whether item notes typed offline show on a declined order (if they do, Square already covers capture and the idea shrinks to reminders). Then a landing page in the sellers' own words with a waitlist and a '$39 a year' button, and a 14-day search-ad test on queries such as 'square offline payment declined'. No community posts and no contact with any evidence poster.",
+        "successCriteria": "At least 120 ad clicks, 10% waitlist sign-ups and 3% price-button clicks within 14 days.",
+        "cost": "About $120 in ads plus a $12 domain"
+      },
+      "moat": "Thin: a focused workflow and Square matching; Square could add contact capture as Shopify has.",
+      "compliance": [
+        "Never collect or store card numbers, even partial; no PCI scope",
+        "The buyer types their own contact with a visible consent line; contacts are deleted 90 days after the sale is settled",
+        "Pay-again messages are transactional only and are sent from the seller's own email or phone; no marketing use (CAN-SPAM, TCPA)",
+        "Square's Developer Terms 10 and 11 limit messages to contacts acquired through Square services, and Square staff would not confirm whether seller-approved messages to the seller's own customers are allowed (https://developer.squareup.com/forums/t/developer-terms-10-11-can-seller-approved-messages-go-to-the-sellers-own-customers/28734), so the first version does not use Square's API"
+      ],
+      "risks": [
+        {
+          "risk": "Declines are rare, so the value feels occasional",
+          "mitigation": "Seasonal pricing and a free first event"
+        },
+        {
+          "risk": "Typing contacts slows a busy line",
+          "mitigation": "The buyer types on one kiosk screen; optional below a seller-set amount"
+        },
+        {
+          "risk": "Square adds contact capture for offline sales, as Shopify has",
+          "mitigation": "Stay processor-neutral; SumUp and Zettle also leave declines with the seller"
+        },
+        {
+          "risk": "Both recent voices describe every offline sale failing at once, an app or provider fault the buyer may not repay",
+          "mitigation": "Prompt, friendly message within hours, naming the item"
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "Two independent sellers in the window lost $400 to $500 and a night's takings when offline payments were declined (https://itunes.apple.com/us/rss/customerreviews/page=1/id=335393788/sortby=mostrecent/json), but none in 100 other card-reader reviews, and neither asks to reach the buyers.",
+        "willingnessToPay": "No payment for this task found; sellers spend $29 to $59 on readers (https://www.thecraftmap.com/blog/how-to-accept-payments-at-craft-fairs).",
+        "reachability": "Self-serve search only, and sellers search after a loss the app cannot recover; Square's own page offers a free opt-out and cap (https://squareup.com/help/us/en/article/7777).",
+        "competitiveGap": "Jotform Mobile Forms already captures contacts offline in a kiosk mode for free (https://www.jotform.com/products/mobile-forms/faq/), and Square's free payment links do the follow-up; matching and reminders are what is left.",
+        "feasibility": "An offline web app with local storage and scheduled reminders fits the platform; no Square API in the first version (https://developer.squareup.com/reference/square/payments-api/list-payments shows the optional later path).",
+        "complianceBurden": "Buyer contacts and transactional messages only, but Square's Developer Terms 10 and 11 leave API-sent follow-ups in a grey zone (https://developer.squareup.com/forums/t/developer-terms-10-11-can-seller-approved-messages-go-to-the-sellers-own-customers/28734)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 19 to 16 (reachability 3 to 2, competitiveGap 3 to 2, complianceBurden 4 to 3). Square's help pages, release notes of 19 November, 3 December and 17 December, and a Square staff answer confirm the gap: Square POS still cannot add a customer to a sale offline and gives sellers no buyer contact for declines. No vendor app, template or repository does decline recovery. But the capture step is free elsewhere: Jotform Mobile Forms is free on all plans, works offline and has a kiosk mode that resets after each entry, and Square's free payment links do the follow-up. There is no evidence for the search-ad channel, sellers search only after a loss the app cannot recover, and Square's page offers a free opt-out and cap. Square staff (2026-11-25) would not confirm that messages to a seller's own customers are allowed under Terms 10 and 11. Both voices say every offline sale failed at once. Re-scope: drop the Square API from the first version, and first test whether item notes typed offline show on declined orders."
+      },
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3: no payment for this task found"
+        ],
+        "closedBy": "The notes test and the landing-page test in validationTest: if notes typed offline do not show on declined orders and 3% of ad visitors press the '$39 a year' button, willingnessToPay can rise to 3; more dated seller losses would lift pain."
+      },
+      "inspiredBy": "https://itunes.apple.com/us/rss/customerreviews/page=1/id=335393788/sortby=mostrecent/json"
+    },
+    {
+      "n": 3,
+      "title": "Maker Circle Challenge: a host's board for a seller group's monthly listing challenge",
+      "slug": "maker-circle-challenge",
+      "category": "Creative & Prosumer",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "fun": true,
+      "topic": "Games & Puzzles",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": false,
+        "shared": true,
+        "notes": {
+          "stateful": "boards, rosters, streaks and tallies persist month to month",
+          "unattended": "a scheduled job rolls the month over, hands the board to the next host and sends the recap",
+          "shared": "one board is used by the whole group at once"
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Month board slice",
+          "delivers": "Host creates a month board (rules, dates, allowed link sites) and shares a join link; members sign in by email link and post today's listing link; everyone sees today's grid",
+          "acceptance": "Two test accounts join the deployed board, each posts a link, both see both links"
+        },
+        {
+          "n": 2,
+          "title": "Visit checklist and streaks",
+          "delivers": "Each member's daily list of the others' items with a tick box labelled by the host's chosen action; listing streak and visit streak",
+          "acceptance": "Ticks persist across devices; streaks advance over simulated days; the app never acts on any marketplace"
+        },
+        {
+          "n": 3,
+          "title": "Sales tally",
+          "delivers": "'I made a sale' button, a per-shop table, the month total and a running yearly total; host corrections with a log",
+          "acceptance": "Totals equal the entries; every host edit is logged"
+        },
+        {
+          "n": 4,
+          "title": "Rollover and host rota",
+          "delivers": "Scheduled month close; the next board opens with the next host from the rota and carries the roster and yearly total; recap email",
+          "acceptance": "On the 1st the new board exists, the new host has admin rights, and the recap has been sent"
+        },
+        {
+          "n": 5,
+          "title": "Theme games and recap card",
+          "delivers": "Alphabet mode (next letter, A-Z progress grid), themed weeks, and a downloadable recap image with caption text and links",
+          "acceptance": "The alphabet grid advances correctly; a PNG and the caption download"
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Link previews (title, photo) with fallback, a privacy notice, account deletion, mobile layout, accessibility",
+          "acceptance": "Previews or fallbacks for sample links from four marketplaces; deletion removes the member's data"
+        }
+      ],
+      "summary": "A free board the volunteer host of a seller group's monthly listing challenge keeps beside the forum thread: the sales tally by shop, a yearly total that carries over when the next host takes over, the host rota, an alphabet-game grid and a month recap card. Members can tick a visit checklist if they like, but the thread stays the social space and nothing is ever clicked on a marketplace.",
+      "public": {
+        "summary": "A friendly scoreboard for your maker group's monthly listing challenge that keeps the sales tally and hands over neatly to next month's host.",
+        "problem": "You host this month's listing challenge in a forum thread that runs to well over a thousand posts. You keep everyone's sales on a spreadsheet and copy totals into the first post by hand, and when the month ends the next host has to pick up the running total from your post.",
+        "forWhom": "Volunteer hosts of small maker and seller groups that run monthly listing challenges and games such as an alphabet game.",
+        "benefits": [
+          "Sales totals that add up by shop, month and year without a spreadsheet",
+          "An easy handover to next month's host",
+          "An alphabet grid that shows which letters are done",
+          "A month recap card to celebrate the group's sales"
+        ]
+      },
+      "problemStatement": "Seller groups run monthly listing challenges in forum threads of 1,200 to 2,800 posts; a host who changes every month keeps the sales tally on a spreadsheet and edits the first post by hand, and copies a running yearly total from the previous host's post.",
+      "description": "The host opens a month board and links it from the first post of the group's thread. Members (or the host) report a sale with one button and the board totals it by shop, month and year; the yearly total and the roster carry over when the board passes to the next host on the rota. An alphabet mode shows the letters done and the items posted for each, and a recap card summarises the month for the group's social post. An optional checklist lets a member tick the items they have visited; the action is named by the host and nothing is automated on any marketplace.",
+      "targetCustomer": "Volunteer hosts and members of small maker groups (about 20 to 70 sellers) that run monthly listing challenges, such as the Daily Listing Challenge on Folksy's forum.",
+      "buyer": "No one at first: free for the host, with an optional small upgrade; members never pay.",
+      "whyNow": "Folksy's monthly challenge drew 60 to 66 participants a month in late 2026 and 2,797 posts in November (https://talk.folksy.com/t/33894.json), with seven different hosts from July to January each restarting the tally (https://talk.folksy.com/search.json?q=tally+after%3A2026-06-23).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://talk.folksy.com/t/34105.json",
+          "source": "talk.folksy.com (Daily Listing Challenge, December 2026)",
+          "author": "poster A",
+          "date": "2026-12-01",
+          "kind": "complaint",
+          "summary": "People playing: the December host's thread reached 1,248 posts and 60 participants; the host edits the first post by hand with a sales tally for 33 shops, a running 2026 total by month and the rota of future hosts."
+        },
+        {
+          "url": "https://talk.folksy.com/t/34198.json",
+          "source": "talk.folksy.com (January 2027 sign-up)",
+          "author": "poster B",
+          "date": "2026-12-17",
+          "kind": "complaint",
+          "summary": "People asking to play: the January host's sign-up drew 19 sellers within two days; the rules are to list an item, heart every other item and tag the host 'so I can keep a running tally'."
+        },
+        {
+          "url": "https://talk.folksy.com/search.json?q=spreadsheet+after%3A2026-06-23",
+          "source": "talk.folksy.com (search)",
+          "author": "poster C",
+          "date": "2026-09-17",
+          "kind": "complaint",
+          "summary": "The September host: 'I keep all of your sales on a spreadsheet but do not always get the time to update the posts etc.'"
+        },
+        {
+          "url": "https://talk.folksy.com/t/33894.json",
+          "source": "talk.folksy.com (Daily Listing Challenge, November 2026)",
+          "author": "poster D",
+          "date": "2026-11-01",
+          "kind": "complaint",
+          "summary": "A newcomer's question on day one, 'I'm worried I'm going to lose track!!', in a thread that reached 2,797 posts and 66 participants; Folksy's red heart already answers it."
+        },
+        {
+          "url": "https://talk.folksy.com/t/32689.json",
+          "source": "talk.folksy.com (Alphabet game 2026)",
+          "author": "poster E",
+          "date": "2026-01-01",
+          "kind": "complaint",
+          "summary": "People playing: the yearly alphabet game, run since 2019, reached 1,887 posts and 83 participants in 2026, with the last post on 2026-12-20; there is no scoring."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "The forum thread plus the host's spreadsheet",
+          "url": "https://talk.folksy.com/t/34105.json",
+          "price": "free",
+          "gap": "Tally lags and is copied by hand from host to host; Folksy's own red heart already tells a member which items she has hearted."
+        },
+        {
+          "name": "Togedy",
+          "url": "https://apps.apple.com/us/app/-/id6759907879",
+          "price": "Free",
+          "gap": "Group habit streaks on Apple devices only; no listing links, tally or host rota."
+        },
+        {
+          "name": "Skool",
+          "url": "https://www.uscreen.tv/blog/skool-pricing/",
+          "price": "$9 a month Hobby, $99 a month Pro",
+          "gap": "Generic points and leaderboard; members must leave their forum and the host pays."
+        },
+        {
+          "name": "ClosetMate share groups",
+          "url": "https://fatchickenstudios.gitbook.io/closetmate/features/share-groups",
+          "price": "unknown",
+          "gap": "Runs Poshmark share groups inside Poshmark; not for forum-run maker challenges."
+        }
+      ],
+      "keyFeatures": [
+        "Month board linked from the thread's first post",
+        "One-button sale reports with shop, month and year totals",
+        "Yearly total and roster that carry over to the next host",
+        "Host rota",
+        "Alphabet-game grid",
+        "Month recap card",
+        "Optional visit checklist with a host-named action, never automated"
+      ],
+      "mvpScope": {
+        "features": [
+          "Month board and join link",
+          "Sale reports and totals",
+          "Rollover to the next host",
+          "Alphabet grid",
+          "Recap image"
+        ],
+        "outOfScope": [
+          "Any automatic liking, favouriting or sharing",
+          "Reading marketplace accounts or sales data",
+          "Chat (the thread stays the social space)",
+          "Native apps"
+        ],
+        "buildEstimate": "6 to 7 build days"
+      },
+      "techStack": "React and Vite; Supabase for sign-in and per-group tables; scheduled jobs for the month rollover and recap; transactional email; a small Render service for link previews.",
+      "pricing": {
+        "model": "Free, with an optional host upgrade",
+        "pricePoint": "£2 a month per group for custom themes, several boards and a year archive",
+        "rationale": "A fun idea for volunteer hosts; no spend was found."
+      },
+      "revenueSketch": "Estimate: 25 active boards by month 12 with 8% upgrading is about £48 a year; running cost is near zero on the shared platform. It exists to be enjoyed, not to earn.",
+      "distribution": "Self-serve only: a landing page with a public demo board (an alphabet game) found by search, and a small search-ad test. Folksy's forum is not a channel: its terms say 'We do not allow unsolicited promotions, for example, promoting a product or service off Folksy' (https://talk.folksy.com/tos), so a host would have to find the board on her own. Etsy Teams allow listing shares only for feedback or education (https://community.etsy.com/forum/etsy-success-300/topic/updated-829-updates-coming-to-etsy-teams-what-you-need-to-know-22708/?focus_post=1048484); the eBay Community bars promoting off-eBay sites or groups (https://export-community.ebay.com/t5/Community-Notice-Board/Community-Guidelines/ba-p/162935); Reddit groups: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "Publish a landing page with a working demo board and a 'Start your group's board, free' button that records an email, the group's marketplace and its size; run a 10-day search-ad test on 'listing challenge', 'promo thread for sellers' and 'alphabet game craft group'. No forum posts and no contact with any poster.",
+        "successCriteria": "At least 10 sign-ups from people who host a group, and at least 3 boards started within a week of opening.",
+        "cost": "About $40 in ads plus one build day"
+      },
+      "moat": "Weak: each group's history (yearly totals, streak records, alphabet archives) and its host rota live on the board.",
+      "compliance": [
+        "UK GDPR: members' emails and shop names; a privacy notice and account deletion",
+        "Never automate liking, favouriting or sharing on any marketplace; Poshmark bans automated 'liking, sharing, following' (https://poshmark.com/community_guidelines)",
+        "Etsy Teams no longer support favourite-for-favourite games; the board's default action is visit and feedback",
+        "Sales figures are labelled self-reported"
+      ],
+      "risks": [
+        {
+          "risk": "The group prefers its thread, where the chatter is the point",
+          "mitigation": "A host's scoreboard linked from the first post, with no chat"
+        },
+        {
+          "risk": "The evidence community bars promoting off-site services",
+          "mitigation": "Self-serve discovery only"
+        },
+        {
+          "risk": "Each board needs a whole group to take part",
+          "mitigation": "The host can keep the tally alone; member use is optional"
+        },
+        {
+          "risk": "No revenue",
+          "mitigation": "A fun idea with near-zero running cost"
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 1,
+        "reachability": 1,
+        "competitiveGap": 2,
+        "feasibility": 5,
+        "complianceBurden": 4,
+        "total": 15
+      },
+      "scoreRationale": {
+        "pain": "A host who 'do[es] not always get the time to update the posts' and a newcomer's question; nobody asks for a tool (https://talk.folksy.com/search.json?q=spreadsheet+after%3A2026-06-23).",
+        "willingnessToPay": "No spend; Poshmark share-group 'prices' are placeholders (https://poshmark.com/style-tag/Share%20Group)",
+        "reachability": "The only group in the evidence lives on a forum whose terms bar 'unsolicited promotions, for example, promoting a product or service off Folksy' (https://talk.folksy.com/tos), and no host has asked for a tool (https://talk.folksy.com/search.json?q=challenge+app+after%3A2026-06-23).",
+        "competitiveGap": "The free thread carries the game: Folksy's own heart shows what a member has hearted (https://talk.folksy.com/t/34198.json) and the host keeps the tally on a spreadsheet; only the carried-over tally, rota and games are open.",
+        "feasibility": "Links, checklists, tallies and a scheduled rollover, all on the owner's platform (https://talk.folksy.com/t/34105.json shows the whole manual process)",
+        "complianceBurden": "Light personal data, but no automated liking is allowed (https://poshmark.com/community_guidelines) and Etsy ended fav-for-fav games (https://community.etsy.com/forum/etsy-success-300/topic/updated-829-updates-coming-to-etsy-teams-what-you-need-to-know-22708/?focus_post=1048484)"
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 17 to 15 (reachability 2 to 1, competitiveGap 3 to 2). No free product runs this exact game and nothing in the index duplicates it, but the free Folksy thread carries it already: Folksy's own heart shows what a member has hearted, the host keeps the tally on a spreadsheet, and seven hosts in seven months asked for nothing. The 'lose track' item is a newcomer's question on day one. The Poshmark evidence was one organiser's listings and ClosetMate already runs share groups there; the Etsy staff post is from 2025 and bans the game itself. That leaves one forum, which bars off-Folksy promotion, and a board needs the group to adopt it. Re-scope: a board the host keeps alone (tally, yearly total that carries over, rota, alphabet grid, recap card) and links from post 1, with member ticking optional."
+      },
+      "gateGap": {
+        "missing": [
+          "total 15 is below 22",
+          "pain 2 is below 4",
+          "willingnessToPay 1 is below 3 (a fun idea; not held against it)"
+        ],
+        "closedBy": "Voices: five separate Folksy voices (four hosts and one member) in one community and one practice, plus a yearly alphabet game; no host has asked for a tool. The landing-page test would show whether hosts want a scoreboard at all: 10 host sign-ups and 3 boards started would raise reachability and pain; the payment gate is not expected to close for a fun idea."
+      },
+      "inspiredBy": "https://talk.folksy.com/t/34105.json"
+    },
+    {
+      "n": 4,
+      "title": "Edit-Off: blind-vote widget for same-RAW photo editing challenges",
+      "slug": "edit-off-same-raw-challenges",
+      "category": "Creative & Prosumer",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "fun": true,
+      "topic": "Games & Puzzles",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": false,
+        "shared": true,
+        "notes": {
+          "stateful": "challenges, entries, votes and archives persist",
+          "unattended": "a scheduled job closes entries and reveals votes and recipes",
+          "shared": "many players and voters act on one challenge"
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Challenge page and entries",
+          "delivers": "Host creates a challenge (brief, RAW upload or link, licence); players sign in and upload an export, an optional sidecar and a note; public grid",
+          "acceptance": "A test challenge with 3 entries is live at a public URL"
+        },
+        {
+          "n": 2,
+          "title": "Capture-data check",
+          "delivers": "Reads metadata from the source and each export in the browser and flags mismatches (camera, lens, capture time, aspect)",
+          "acceptance": "An export from the RAW passes; an edit of the preview JPEG and an unrelated photo are flagged, not rejected"
+        },
+        {
+          "n": 3,
+          "title": "Compare views",
+          "delivers": "Pick-two side by side and a before/after slider against the source preview",
+          "acceptance": "Works at phone width with 50 entries"
+        },
+        {
+          "n": 4,
+          "title": "Blind vote and reveal",
+          "delivers": "Anonymous entries, one vote per account, scheduled close and reveal, results email",
+          "acceptance": "The job flips state on time; a second vote from one account is refused"
+        },
+        {
+          "n": 5,
+          "title": "Recipes",
+          "delivers": "After the reveal: note, sidecar download, parsed summary for Lightroom/ACR and darktable sidecars",
+          "acceptance": "Sample sidecars from both editors show readable summaries; other formats offer a download"
+        },
+        {
+          "n": 6,
+          "title": "Organiser polish",
+          "delivers": "Branding, consented email sign-up export, sponsor slot, archive, report/takedown button",
+          "acceptance": "The archive lists past challenges; a CSV of consented sign-ups downloads"
+        }
+      ],
+      "summary": "An embeddable entry, blind-vote and reveal widget for organisers who run 'everyone edits the same RAW' challenges on their own blog or site: one place for entries, a side-by-side and slider compare, blind one-vote-per-account voting with a scheduled reveal, and each edit's settings shown afterwards, with the RAW itself linked from wherever the organiser keeps it.",
+      "public": {
+        "summary": "Run a 'same photo, everyone edits it' challenge on your own page, with fair blind voting and a reveal, whatever editor your players use.",
+        "problem": "You share one RAW file and entries arrive as comments, forum posts and form submissions that you copy into one place by hand. Some players edit the preview instead of the original, and some can't find where to upload. Nobody can easily compare the edits or see how each was made.",
+        "forWhom": "Photo bloggers and hobby organisers who run editing challenges on their own site.",
+        "benefits": [
+          "Every entry lands in one gallery without copying",
+          "Edits made from the wrong file are flagged",
+          "Players compare edits side by side and against the original",
+          "Fair blind voting with a reveal on a set date",
+          "Each edit's settings are shown after the reveal so everyone learns"
+        ]
+      },
+      "problemStatement": "Organisers who run same-RAW editing challenges outside a forum collect entries through forms, comments and forum replies, copy them into one place by hand, and have no fair way to show edits side by side and vote blind; entrants sometimes edit the preview JPEG instead of the RAW.",
+      "description": "The organiser embeds one widget on their own page and links the RAW from wherever they host it. Players sign in and upload their export with an optional sidecar and a note; the app flags exports whose capture data does not match the source, where it can read it. A gallery offers side-by-side and slider views; voting is blind and one per account until a scheduled reveal, after which names and each edit's settings appear, with a link back to the forum thread where the community talks.",
+      "targetCustomer": "Photo bloggers and hobby organisers who run same-RAW editing challenges on their own site (about 15 to 100 entries); camera clubs and educators are possible later but have no evidence in the window.",
+      "buyer": "The organiser; players never pay.",
+      "whyNow": "Same-RAW play is busy: eleven Play Raw threads on pixls.us between 2026-10-25 and 2026-12-17, up to 83 posts each (https://discuss.pixls.us/search.json?q=playraw%20after%3A2026-10-21), while the main hosted challenge, Adobe's monthly Remix It!, works only inside Lightroom (https://community.adobe.com/announcements-678/october-26-remix-it-challenge-1643701).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://discuss.pixls.us/t/looking-for-a-creative-raw-challenge/59126",
+          "source": "discuss.pixls.us",
+          "author": "poster A",
+          "date": "2026-07-10",
+          "kind": "complaint",
+          "summary": "An organiser who runs a yearly RAW challenge on their own blog (about 15 entries) copies forum entries over by hand after an entrant refused the Google form; another entrant could not find the upload link, and entrants edited the JPEG instead of the DNG. No tool requested."
+        },
+        {
+          "url": "https://discuss.pixls.us/search.json?q=playraw%20after%3A2026-10-21",
+          "source": "discuss.pixls.us (Play Raw search)",
+          "author": "unknown",
+          "date": "2026-12-17",
+          "kind": "complaint",
+          "summary": "People playing: eleven Play Raw threads from 2026-10-25 to 2026-12-17, for example 83, 56, 54 and 49 posts; edits are compared only by replying."
+        },
+        {
+          "url": "https://discuss.pixls.us/t/drama-in-yosemite-valley/63564",
+          "source": "discuss.pixls.us",
+          "author": "unknown",
+          "date": "2026-12-16",
+          "kind": "complaint",
+          "summary": "People playing: a 23.5 MB CR2 shared under CC BY-SA; about 16 players on the first page post edits with darktable, ART and other sidecars; nobody asks for a gallery or vote."
+        },
+        {
+          "url": "https://community.adobe.com/announcements-678/october-26-remix-it-challenge-1643701",
+          "source": "community.adobe.com",
+          "author": "unknown",
+          "date": "2026-10-01",
+          "kind": "spend",
+          "summary": "Adobe runs a monthly same-photo Remix It! challenge inside Lightroom with a prize draw (21 replies in October; December and May editions also ran): a vendor paying to run the format."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Lightroom Remix It! challenges",
+          "url": "https://community.adobe.com/announcements-678/october-26-remix-it-challenge-1643701",
+          "price": "free with the Lightroom app",
+          "gap": "Adobe users only; no organiser branding, blind vote or reveal."
+        },
+        {
+          "name": "pixls.us Play Raw",
+          "url": "https://discuss.pixls.us/t/playraw-stuff-to-keep-in-mind/4781",
+          "price": "free",
+          "gap": "Forum threads; no gallery, vote or reveal, and the community prefers to stay on the forum."
+        },
+        {
+          "name": "Woobox photo contests",
+          "url": "https://whitelabel.woobox.com/photocontests",
+          "price": "free plan; branding removal paid",
+          "gap": "Hosted entry form, public gallery and voting, but no shared-RAW flow, compare view or recipes."
+        },
+        {
+          "name": "PollUnit",
+          "url": "https://pollunit.com/accounts",
+          "price": "Free (40 voters, 20 photos); Premium from $5 a month",
+          "gap": "Generic photo voting; no sidecars or recipes."
+        },
+        {
+          "name": "Photo Competition Manager",
+          "url": "https://te.wordpress.org/plugins/?p=259519",
+          "price": "free WordPress plugin",
+          "gap": "Club competitions; no shared RAW, compare or recipes."
+        }
+      ],
+      "keyFeatures": [
+        "Embeddable entry and gallery widget for the organiser's own page",
+        "Export plus optional sidecar upload",
+        "Capture-data mismatch flag where metadata can be read",
+        "Side-by-side and slider compare",
+        "Blind one-vote-per-account voting with a scheduled reveal",
+        "Recipe view after the reveal",
+        "Link back to the community thread"
+      ],
+      "mvpScope": {
+        "features": [
+          "Challenge page",
+          "Uploads",
+          "Capture-data check",
+          "Compare views",
+          "Blind vote and scheduled reveal",
+          "Sidecar download"
+        ],
+        "outOfScope": [
+          "Hosting the RAW file (linked from the organiser's own storage)",
+          "Rendering RAW files in the browser",
+          "Prize draws",
+          "Paid entry fees",
+          "Parsing every editor's sidecar format"
+        ],
+        "buildEstimate": "7 to 9 build days (estimate)"
+      },
+      "techStack": "React and Vite; Supabase for sign-in, entries and votes; Supabase storage for exports only (the RAW is linked, not hosted); a scheduled job for close and reveal; transactional email.",
+      "pricing": {
+        "model": "Free for players; organiser plans",
+        "pricePoint": "Free: one open challenge, 30 entries; Host: $29 a year for unlimited challenges, branding and an archive",
+        "rationale": "Woobox's free plan and PollUnit from $5 a month set a low ceiling for contest tools; this is a fun idea first."
+      },
+      "revenueSketch": "Estimate: 30 paying organisers at $29 a year is about $870 a year; storage limited to exports (about 5 MB each). A fun idea first.",
+      "distribution": "Self-serve: a landing page with a live demo challenge on a RAW the owner shot and licensed CC BY-SA, found by search. pixls.us is not a channel for an off-forum host: a forum leader called drawing traffic off the site 'not in keeping with the spirit of the community' (https://discuss.pixls.us/t/showcase-gallery/60080); Play Raw asks every shared RAW to carry a licence, 'at least Creative Commons, By-Attribution, Share-Alike' (https://discuss.pixls.us/t/playraw-stuff-to-keep-in-mind/4781). r/EditMyRaw: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page with a live demo challenge, a 'Host a challenge' button and a waitlist, plus a $60 search-ad test on organiser phrases ('host a photo editing challenge', 'run a raw editing contest'), not player phrases. No outreach and no posts in any community.",
+        "successCriteria": "In three weeks: at least 10 organiser waitlist sign-ups and 3 price-button clicks.",
+        "cost": "About $60 in ads plus a domain."
+      },
+      "moat": "Weak: an archive of challenges and recipes across editors, and organisers' audiences returning each month.",
+      "compliance": [
+        "The organiser must state a licence for the shared RAW (pixls recommends at least CC BY-SA)",
+        "Entrants grant a display licence for their edit and sidecar, revocable by deletion",
+        "Strip GPS and other location data from displayed exports, which can carry the source's metadata",
+        "Consent and unsubscribe for email sign-up (CAN-SPAM, GDPR, CASL)",
+        "A copyright takedown process for uploads",
+        "Minimum age 13 in the terms",
+        "No prize draws in the product (sweepstakes law varies by country)"
+      ],
+      "risks": [
+        {
+          "risk": "Players stay in their forum thread",
+          "mitigation": "Embed on the organiser's own page and link back to the thread"
+        },
+        {
+          "risk": "Exports often strip metadata, so the check misfires",
+          "mitigation": "Flag rather than reject; test on real DNG, CR3 and RAF files first"
+        },
+        {
+          "risk": "Hosting RAW downloads costs egress on the shared platform",
+          "mitigation": "Link the RAW from the organiser's own storage"
+        },
+        {
+          "risk": "Adobe users stay in the free Remix challenges",
+          "mitigation": "Aim at mixed-editor and open-source audiences"
+        }
+      ],
+      "scores": {
+        "pain": 1,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 14
+      },
+      "scoreRationale": {
+        "pain": "One hobby organiser (about 15 entries a year) settled on copying entries by hand and asked for no tool (https://discuss.pixls.us/t/looking-for-a-creative-raw-challenge/59126).",
+        "willingnessToPay": "No payment for a hosting tool; brands pay for prizes in edit challenges (https://www.viewsonic.com/uk/colorpro/event/colorpro-with-me-2026-photography).",
+        "reachability": "Self-serve search only; the largest community resists off-forum hosting (https://discuss.pixls.us/t/showcase-gallery/60080).",
+        "competitiveGap": "Woobox's free plan hosts entry, gallery and voting (https://whitelabel.woobox.com/photocontests) and Remix serves Adobe users (https://community.adobe.com/announcements-678/october-26-remix-it-challenge-1643701); only the cross-editor compare, blind reveal and recipes are open.",
+        "feasibility": "ExifReader lists no camera raw format (https://cdn.jsdelivr.net/npm/exifreader@4.46.0/README.md), and hosted RAW downloads would draw on the shared project's egress (https://supabase.com/pricing.md); linking the RAW avoids the second.",
+        "complianceBurden": "A licence for the shared RAW, a display licence for edits and email consent are light (https://discuss.pixls.us/t/playraw-stuff-to-keep-in-mind/4781)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 17 to 14 (pain 2 to 1, competitiveGap 3 to 2, feasibility 4 to 3). No free tool does the whole job, but the gap is narrow: Remix serves Adobe users, Play Raw serves open-source users, and Woobox's free plan already gives organisers a hosted entry form, public gallery and voting. The educator item ran in February 2021, so the organiser side is one hobby blogger (about 15 entries a year) who settled on copying entries by hand, and whose entrants posted in the forum instead of the blog form. No camera club running a same-RAW challenge in 2026 was found. ExifReader lists no raw format, and hosted RAW downloads would draw on the shared project's 250 GB monthly egress. Re-scope: an embeddable entry, blind-vote and reveal widget for the organiser's own page, linking back to the forum thread, with the RAW linked out."
+      },
+      "gateGap": {
+        "missing": [
+          "total 14 is below 22",
+          "pain 1 is below 4",
+          "willingnessToPay 2 is below 3 (a fun idea; not held against it)"
+        ],
+        "closedBy": "Voices: one organiser and many players in one forum (eleven Play Raw threads in two months), plus Adobe's monthly vendor-run challenges; no organiser asked for a tool. The organiser-phrase ad test would show whether hosts want it: 10 organiser sign-ups would lift pain and reachability; the payment gate is not expected to close for a fun idea."
+      },
+      "inspiredBy": "https://discuss.pixls.us/t/looking-for-a-creative-raw-challenge/59126"
+    },
+    {
+      "n": 5,
+      "title": "Diagnostics Gate: AI help with R analysis on client data that must stay on your machine",
+      "slug": "diagnostics-gate",
+      "category": "Research & Lab Tools",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "wildcard": true,
+      "wildcardReason": "It sits where the owner's interests in AI agents, coding-agent tooling and AI ethics meet: a guardrail that lets an analyst use a coding agent without handing it confidential data, with an honest record of what was shared.",
+      "topic": "Data & Visualization",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "projects, disclosure policies, approval queue, evidence log",
+          "connected": "a local R runner linked to the web agent through the backend",
+          "engine": "a disclosure-check engine (allowed output types, minimum cell count, dominance, value scrubbing)"
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Vertical slice",
+          "delivers": "Web chat through the gateway; an R package connects to the backend and runs code in a child R process; returns schema and errors only; local log",
+          "acceptance": "On a demo dataset the agent writes and runs code; only schema and errors reach the model; every outgoing message is in the log"
+        },
+        {
+          "n": 2,
+          "title": "Disclosure checks",
+          "delivers": "Allowlisted output types (tables, model summaries), minimum cell count k, dominance rule, values scrubbed from errors, raw rows never sent",
+          "acceptance": "40 known disclosive outputs blocked, 40 safe ones pass"
+        },
+        {
+          "n": 3,
+          "title": "Local approval",
+          "delivers": "Flagged output shown only on the user's machine (RStudio viewer or a localhost page); the web shows status only",
+          "acceptance": "Planted canary values never appear in backend logs"
+        },
+        {
+          "n": 4,
+          "title": "Execution isolation",
+          "delivers": "Child process without network where the OS allows; denylist fallback; timeouts",
+          "acceptance": "Code that calls download.file, system or sockets fails and is logged"
+        },
+        {
+          "n": 5,
+          "title": "Evidence log",
+          "delivers": "Hash-chained local log; the server keeps only hashes; export for a data steward",
+          "acceptance": "Editing any local line fails verification"
+        },
+        {
+          "n": 6,
+          "title": "Policies and polish",
+          "delivers": "Per-project policy (k, allowed outputs, own key), billing, setup guide",
+          "acceptance": "A new user goes from install to first gated answer in under 15 minutes"
+        }
+      ],
+      "summary": "An AI agent writes R code for a consultant's analysis and a small local package runs it on the consultant's own machine, only after the consultant approves each run. Only output that passes disclosure checks (schemas, errors with values removed, aggregates above a minimum cell count, each approved locally by default) goes back to the model, and every message sent is kept in a tamper-evident log the client can see.",
+      "public": {
+        "summary": "Get AI help writing your analysis code while your data never leaves your computer.",
+        "problem": "Your client agreement or data-use agreement says the data cannot go to an outside service, so you copy code and error messages between a chatbot and your editor by hand. Assistants that run code on your data also show the results to the model, and you cannot prove afterwards what was shared.",
+        "forWhom": "Independent statistical consultants and small analytics firms who analyse confidential client data in R.",
+        "benefits": [
+          "The AI writes and fixes code without seeing your records",
+          "Only safe summaries ever go out, and you approve anything unusual",
+          "A tamper-evident record of everything shared, ready for your client or data steward",
+          "No more copy and paste between windows"
+        ]
+      },
+      "problemStatement": "Analysts bound by client NDAs or data-use agreements cannot let an AI assistant see raw data. Assistants that run code on the data send its output to the model unfiltered, and the analyst cannot prove afterwards what was shared, so they copy code and errors between a chatbot and their editor by hand or go without AI help.",
+      "description": "A web agent plans and writes R code. A small R package on the consultant's machine shows each script and runs it only after local approval, in a separate process with no network; the backend can never start a run on its own. Before anything returns to the model, a check engine allows only schemas, errors with values removed, and aggregates above a configurable minimum cell count, and holds even those for local approval by default; flagged output never leaves the machine. Every outgoing message goes into a hash-chained local log the consultant can export for a client or data steward; the log records the process and certifies nothing.",
+      "targetCustomer": "Independent statistical consultants and small analytics firms (1 to 10 people) holding client data under NDA or a data-use agreement, who buy their own tools. University researchers are out of scope: institutional AI policies bar personal subscriptions from restricted data.",
+      "buyer": "The consultant or firm owner, on a business card.",
+      "whyNow": "Coding assistants now run code on the analyst's own session and return its results to the model (Posit Assistant and Positron 2026, https://docs.posit.co/posit-ai/user/faq/index.html), while institutions write rules that forbid restricted data in unapproved AI and require audit trails and human checkpoints for agents (Case Western's policy, uploaded October 2026, https://case.edu/ai/sites/default/files/2026-10/Institutional%20Policy%20and%20Guidelines%20on%20Generative%20and%20Agentic%20Artificial%20Intelligence%20%281%29.pdf). Posit's own tests found laptop-size local models fail agentic R work (https://posit.co/blog/local-models-are-not-there-yet), so going fully local is not yet an answer.",
+      "founderFit": "He teaches courses that use agentic coding tools, so he knows how coding agents pass tool output to a model; nothing ties him to statistical consultants or R users.",
+      "problemEvidence": [
+        {
+          "url": "https://forum.posit.co/t/can-we-make-ai-assisted-r-workflows-practical-for-researchers-working-with-restricted-data/224416.json",
+          "source": "forum.posit.co",
+          "author": "poster A",
+          "date": "2026-12-14",
+          "kind": "complaint",
+          "summary": "A researcher who uses RStudio daily under data-use agreements copies code and errors between a chatbot and RStudio by hand, says zero-retention terms 'do not necessarily satisfy every research data-use agreement', and wants only permitted diagnostics or approved outputs returned; built a private version over about eight weeks. AI-assisted post from a new account; not a product announcement."
+        },
+        {
+          "url": "https://hn.algolia.com/api/v1/items/49707059",
+          "source": "hn.algolia.com (Hacker News comment)",
+          "author": "poster B",
+          "date": "2026-09-15",
+          "kind": "spend",
+          "summary": "Adjacent and cost-driven: a developer bought a $1,350 GPU to run models locally, mainly to avoid $100-plus monthly coding subscriptions and secondly to 'feed it sensitive data all day'."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Posit Assistant (RStudio, Positron)",
+          "url": "https://docs.posit.co/posit-ai/user/faq/index.html",
+          "price": "$20 a month Pro; own key and local models also accepted",
+          "gap": "Code results go to the model unfiltered; its hooks cannot rewrite tool output (https://assistant.posit.co/docs/features/hooks); no disclosure checks or log of what was sent."
+        },
+        {
+          "name": "ACRO / ACRO-R",
+          "url": "https://github.com/AI-SDC/ACRO",
+          "price": "free (MIT)",
+          "gap": "Semi-automatic disclosure checks for trusted research environments; not connected to any agent."
+        },
+        {
+          "name": "mcptools",
+          "url": "https://raw.githubusercontent.com/posit-dev/mcptools/HEAD/README.md",
+          "price": "free",
+          "gap": "Gives agents R execution and session access with no filtering."
+        },
+        {
+          "name": "MLJAR Studio",
+          "url": "https://mljar.com/pricing/",
+          "price": "Pro $20 a month; Studio Private $199 one-time",
+          "gap": "Python only; local models supported, but no disclosure gate, approval step or log."
+        },
+        {
+          "name": "sdcMicro AI helper",
+          "url": "https://mirror.las.iastate.edu/CRAN/web/packages/sdcMicro/vignettes/ai_assisted_anonymization.html",
+          "price": "free",
+          "gap": "Sends metadata only, but only to choose anonymisation steps, not for general analysis."
+        }
+      ],
+      "keyFeatures": [
+        "Agent writes and revises R code",
+        "Local approval before every code run",
+        "Local runner with no network",
+        "Disclosure checks: allowed output types, minimum cell count, dominance, values scrubbed from errors",
+        "Local approval before any output leaves, by default",
+        "Hash-chained evidence log with export",
+        "Per-project policy"
+      ],
+      "mvpScope": {
+        "features": [
+          "R only",
+          "Schema, errors and aggregate tables",
+          "Minimum cell count and dominance checks",
+          "Local approval",
+          "Exportable log"
+        ],
+        "outOfScope": [
+          "Python",
+          "Plots sent to the model",
+          "Data stewards' multi-user review",
+          "Differencing-attack detection across queries"
+        ],
+        "buildEstimate": "About 3 weeks for one person (estimate)"
+      },
+      "techStack": "React and Vite, Supabase, LLM gateway, Render backend relay; an R package using callr and processx for the local runner",
+      "pricing": {
+        "model": "Subscription",
+        "pricePoint": "$19/month with capped model use; $9/month with your own key",
+        "rationale": "Matches the $20/mo AI plans this customer already sees"
+      },
+      "revenueSketch": "Estimate: 60 paying users after 12 months × about $17 average ≈ $1,000 per month. Assumes 1,500 landing visits a month, 2% trial conversion and 30% retention.",
+      "distribution": "Self-serve: search ads on task phrases such as 'AI R code confidential client data' and an answer page. The runner on R-universe and later CRAN (rule unknown: check before posting). Posit Community: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page with a waitlist and a $19-a-month price button, plus search ads on consultant phrases ('AI help R analysis confidential client data', 'statistical consultant AI NDA'). No outreach to any poster and no post in the evidence thread.",
+        "successCriteria": "From 400 or more visits in three weeks: 30 or more sign-ups, of which at least 10 describe themselves as consultants or small firms, and 5 or more price-button clicks.",
+        "cost": "About $150 in ads"
+      },
+      "moat": "A tested corpus of disclosive and safe outputs, policy templates per agreement type, and a log format data stewards accept. Weak: Posit could add a gate.",
+      "compliance": [
+        "Executes model-written code on machines that hold restricted data: every run needs local approval, the runner has no network, and the backend can never trigger a run",
+        "Approved aggregates pass through the owner's gateway, so disclose it as a sub-processor; some agreements forbid any third party, and the product must say so",
+        "Never claim compliance with a data-use agreement, NDA or HIPAA: the log is evidence of process only",
+        "Small-cell rules differ by data steward: k is configurable, default 10",
+        "University AI policies may bar personal subscriptions from restricted data (Case Western §4.1), so the product is not sold to researchers using institutional data"
+      ],
+      "risks": [
+        {
+          "risk": "A check misses a disclosive output, for example by differencing across queries",
+          "mitigation": "Conservative allowlist, per-session query budget, and approval by default"
+        },
+        {
+          "risk": "The consultant segment does not exist",
+          "mitigation": "Run the landing-page test before building"
+        },
+        {
+          "risk": "Posit or a free agent plugin adds a full gate",
+          "mitigation": "Also work with any agent through an MCP mode; keep the build small"
+        },
+        {
+          "risk": "The approval interface on the web would leak data",
+          "mitigation": "Approval stays on the user's machine"
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 1,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 2,
+        "total": 14
+      },
+      "scoreRationale": {
+        "pain": "One detailed, dated complaint with about eight weeks of self-build and no second voice within 180 days (https://forum.posit.co/t/can-we-make-ai-assisted-r-workflows-practical-for-researchers-working-with-restricted-data/224416.json).",
+        "willingnessToPay": "A paid app for private, local AI analysis exists: MLJAR Studio Private at $199 one-time (https://mljar.com/pricing/); no paid job found.",
+        "reachability": "Self-serve search ads only; no consultant voice found, and institutional policy bars researchers' personal subscriptions from restricted data (https://case.edu/ai/sites/default/files/2026-10/Institutional%20Policy%20and%20Guidelines%20on%20Generative%20and%20Agentic%20Artificial%20Intelligence%20%281%29.pdf).",
+        "competitiveGap": "No product gates code output for R, but free parts exist (ACRO, https://github.com/AI-SDC/ACRO) and a free agent plugin and an open-source gateway launched in late 2026 suppress small cells for other agents.",
+        "feasibility": "The web side fits the owner's stack; Posit hooks cannot rewrite output (https://assistant.posit.co/docs/features/hooks), so the local runner, isolation and robust checks are the hard part.",
+        "complianceBurden": "Restricted-data rules ban uploads to online AI (https://ropercenter.cornell.edu/policies/roper-center-artificial-intelligence-ai-policy), and liability falls on the tool if a check misses."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review. Rescored 16 to 14 (reachability 2 to 1, competitiveGap 3 to 2). Checked Posit's docs and changelog for September to December 2026, Positron 2026.12, mcptools, ACRO, GitHub sorted by stars and by recent update, the Posit forum, HN and Stack Exchange. No free tool does the whole job: Posit hooks still cannot rewrite output, and Posit's own test found laptop-size local models fail agentic R work. But part of the gate is now free: an MIT plugin for another agent (November 2026) does small-cell and complementary suppression, approval holds and a masked audit log for research data, and an Apache-licensed gateway answers aggregate queries only. Case Western §4.1 bars personal AI subscriptions from restricted data and §4.4 bars unvetted agents, so researchers who pay for themselves are out too. No consultant voice was found. Re-scoped to solo consultants and small firms, with local approval before any code runs and before any output leaves; the CS-education pilot was removed from founderFit and distribution."
+      },
+      "gateGap": {
+        "missing": [
+          "total 14 is below 22",
+          "pain 3 is below 4: one complaint, from a researcher rather than the consultant buyer"
+        ],
+        "closedBy": "The consultant-phrase ad test in validationTest: if at least 10 sign-ups describe themselves as consultants or small firms and 5 press the price button, reachability and pain can rise; a dated consultant complaint would be the second independent voice."
+      },
+      "inspiredBy": "https://forum.posit.co/t/can-we-make-ai-assisted-r-workflows-practical-for-researchers-working-with-restricted-data/224416.json"
+    }
+  ],
+  "runNotes": {
+    "weekday": "Sunday",
+    "domainLens": "Makers, creators and freelancers who sell: craft and online shops, studios, photographers, tutors, consultants",
+    "focusSources": [
+      "A12 Ask HN and HN comments",
+      "B12 Paid app marketplaces",
+      "C10 Change events: shutdowns, price rises, removed free tiers"
+    ],
+    "searches": [
+      "main session: freelancer API: teachable (spend pass, Student Fee Keeper) | 0",
+      "main session: WebSearch: craft fair market organiser fake pitch invitation scam warning official email 2026 | 6",
+      "main session: WebSearch: craft market vendor application software pricing organizers Eventeny MarketSpread (spend pass, Pitch Check) | 2",
+      "main session: freelancer API: localization testing (spend pass, Clipped-Script Check) | 0",
+      "main session: freelancer API: RStudio (spend pass, Diagnostics Gate) | 0",
+      "main session: freelancer API: 3D print photos (spend pass, Real-Photo Catch-up Queue) | 0",
+      "apps-gatherer: 36 in all, above the 16 to 22 target: 23 WebSearch, 11 freelancer API, 2 Workspace Marketplace.",
+      "apps-gatherer: made-to-order lead time: 2",
+      "apps-gatherer: raw materials and BOM: 5",
+      "apps-gatherer: workshop seats: 6",
+      "apps-gatherer: proof approval: 6",
+      "apps-gatherer: MYOB scheduled send (no domain): 2",
+      "apps-gatherer: MYOB on myob.com: 3",
+      "apps-gatherer: pre-order drops: 4",
+      "apps-gatherer: wholesale line sheets: 4",
+      "apps-gatherer: digital downloads: 3",
+      "apps-gatherer: pop-up market stock: 2",
+      "apps-gatherer: commission quote deposit: 3",
+      "apps-gatherer: limited editions: 4",
+      "apps-gatherer: product options: 4",
+      "apps-gatherer: Etsy sync: 6",
+      "apps-gatherer: subscriptions: 2",
+      "apps-gatherer: storefront monitor: 2",
+      "apps-gatherer: pre-order delay notices: 4",
+      "apps-gatherer: treasure hunt: 3",
+      "apps-gatherer: Wix made-to-order (wix.com): 2",
+      "apps-gatherer: raffle drops: 5",
+      "apps-gatherer: Squarespace extensions (squarespace.com): 2",
+      "apps-gatherer: Squarespace forum wholesale: 3, all old",
+      "apps-gatherer: Wix BOM (wix.com): 3",
+      "apps-gatherer: **Freelancer API queries:** \"MYOB invoice\" 0, \"etsy orders spreadsheet\" 0, \"MYOB\" 0 (empty), \"Etsy\" 1, \"photographer clients automation\" 0, \"handmade\" 0, \"tutoring\" 1, \"Squarespace\" 0, \"Printify\" 0 (empty), \"photography studio\" 0, \"Shopify inventory\" 0.",
+      "apps-gatherer: **Workspace Marketplace (helper):** search \"invoice\" 0, search \"etsy\" 3.",
+      "changes-gatherer: sunsetting discontinued December 2026 sellers creators platform shutting down: 2",
+      "changes-gatherer: photographers client gallery software shutting down 2027: 2",
+      "changes-gatherer: Etsy new fee 2027 sellers announcement: 1",
+      "changes-gatherer: ProofCast shutting down February 28 2027 photographers: 1",
+      "changes-gatherer: course membership platform price increase 2027 creators \"no longer\" free plan: 1",
+      "changes-gatherer: print on demand discontinued products end of 2026 Printful Gelato Redbubble Society6 sellers: 1",
+      "changes-gatherer: Spring Teespring shutting down October 2026 Amaze creators stores: 2",
+      "changes-gatherer: Acuity/Calendly/Square Appointments price change 2027: 0",
+      "changes-gatherer: Shopify app \"will be discontinued\"/\"is being retired\" 2027: 0 (all items already used)",
+      "changes-gatherer: invoicing app for freelancers shutting down 2026 \"end of life\": 0",
+      "changes-gatherer: VSCO Workspace Tave discontinued or price increase 2026: 0",
+      "changes-gatherer: TikTok Shop or Instagram shop fee increase January 2027: 1",
+      "changes-gatherer: tutors platform commission change 2026: 0",
+      "changes-gatherer: CBP foreign importer of record CTPAT broker rule January 5 2027 small e-commerce sellers DDP: 2",
+      "changes-gatherer: photographers \"price increase\" November 2026 Pixieset/ShootProof/Pic-Time/SmugMug: 0",
+      "changes-gatherer: Google Business Profile feature discontinued 2026: 0",
+      "changes-gatherer: Gumroad/Ko-fi/Payhip/Sellfy/Stan Store fee change December 2026: 0",
+      "changes-gatherer: Teachable student limits legacy plans renewal \"April 30, 2027\": 2",
+      "changes-gatherer: link-in-bio or website builder for creators shutting down 2026: 2",
+      "changes-gatherer: Teachable \"$0.50 per student\" usage fee complaint 2026: 1",
+      "changes-gatherer: Square Online / PayPal Zettle / Square Invoices discontinued 2026 2027: 0",
+      "changes-gatherer: Etsy sellers December 2026 new requirement deadline January 2027: 2",
+      "changes-gatherer: \"Entry Type 13\" or \"CPSC Product Registry\" postal sellers January 2027: 1",
+      "changes-gatherer: Zonos Verified Account Etsy sellers free CPSC: 2",
+      "changes-gatherer: talk.folksy.com US customs postal 2027: 0",
+      "changes-gatherer: new state laws effective January 1 2027 online sellers: 0",
+      "changes-gatherer: Dubsado/17hats/Studio Ninja/Bonsai/HoneyBook price increase or sunset 2026 2027: 0",
+      "changes-gatherer: ecommercebytes or valueaddedresource December 2026 sellers change: 1",
+      "changes-gatherer: Teachable bulk unenroll students expired access automation Zapier API (competitor check): 2",
+      "changes-gatherer: USPS proposed rule pickup more than five packages SCAN form July 2027: 2",
+      "changes-gatherer: USPS Scan Forms API, one SCAN form across marketplaces (feasibility): 1",
+      "changes-gatherer: \"will be discontinued\"/\"is being retired\" \"2027\" help center small business: 1",
+      "changes-gatherer: what is ProofCast: 0",
+      "changes-gatherer: fee increase effective January 2027 PayPal/Square/Stripe/Wave: 0",
+      "changes-gatherer: Federal Register term \"cosmetic fragrance allergen labeling\": 0",
+      "changes-gatherer: Federal Register \"negative option subscription cancellation\": 0",
+      "changes-gatherer: Federal Register \"low-value shipments postal duty\": 2",
+      "changes-gatherer: Federal Register \"foreign importers of record\": 0",
+      "changes-gatherer: Federal Register \"low-value shipments\": 1",
+      "changes-gatherer: Federal Register \"Package Pickup SCAN form\": 1",
+      "changes-gatherer: HN Algolia \"teachable\" (comments since 2026-06-23): 0",
+      "changes-gatherer: By source: C10 had about 23 searches, C5 about 11, C8 3 (#14, #28, #30).",
+      "forums-gatherer: I ran about 60 searches or API queries, above the brief's 18 to 24, because the first ones found few seeds.",
+      "forums-gatherer: Photographers gallery invoice requests, feature-request domains: 0",
+      "forums-gatherer: Etsy sellers inventory requests, feature-request domains: 0",
+      "forums-gatherer: Tutors lesson packages, feature-request domains: 0",
+      "forums-gatherer: Laser personalised names CSV: 1",
+      "forums-gatherer: Craft fair vendor complaints: 0",
+      "forums-gatherer: Studio Ninja / Sprout / Tave / Iris boards: 0",
+      "forums-gatherer: Handmade wholesale and consignment, feature-request domains: 0",
+      "forums-gatherer: Ko-fi / Payhip / Big Cartel / Gumroad, feature-request domains: 0",
+      "forums-gatherer: Pottery studio firing fees: 0",
+      "forums-gatherer: Trustpilot for Big Cartel, Folksy, Ko-fi: 1",
+      "forums-gatherer: Trustpilot for Preply and Superprof: 0",
+      "forums-gatherer: forum.invoiceninja.com: 0",
+      "forums-gatherer: Photographers and model releases: 0",
+      "forums-gatherer: Fake Christmas market invitation scams 2026: 3",
+      "forums-gatherer: Tool to verify fair organisers: 1",
+      "forums-gatherer: Seller-group challenge apps: 2",
+      "forums-gatherer: MakerWorld real-photo cover rule: 2",
+      "forums-gatherer: Organisers impersonated, Eventeny/MarketSpread: 2",
+      "forums-gatherer: Folksy (search, all `after:`): struggling 0, HMRC 0, craft fair 1, tally 1, etsy 0",
+      "forums-gatherer: Glowforge (search): selling 0, personalized orders 0, etsy (empty) 0, customer 1, download designs 0",
+      "forums-gatherer: Bambu (search): selling prints 3, print farm orders 1, maker market 0, commercial license 0, etsy shop 0",
+      "forums-gatherer: Ghost (search): wish 0, paid members 2, substack complimentary 1",
+      "forums-gatherer: Shopify (search): made to order 1 (crowding evidence)",
+      "forums-gatherer: LightBurn (search): customers quote 0, business orders 0",
+      "forums-gatherer: Square LiQL: 'commission' and 'deposit' both returned HTTP 403, 0",
+      "forums-gatherer: Xero ideas through the fetch helper: consignment 0 (empty)",
+      "fun-gatherer: quilt shop hop digital passport app 2026 (1)",
+      "fun-gatherer: piano teacher studio practice challenge app alternative Tonara 2026 (4, competitors)",
+      "fun-gatherer: yarn crawl digital passport app stamps QR local yarn shops (2)",
+      "fun-gatherer: \"shop hop\" app digital passport check-in prize drawing software retailers (5, competitors)",
+      "fun-gatherer: murder mystery party kit host app phones clues reveal digital 2026 (5, competitors)",
+      "fun-gatherer: embed daily puzzle game in newsletter small business Substack crossword wordle custom 2026 (0)",
+      "fun-gatherer: \"sew along\" OR \"knit along\" organiser how to run tool spreadsheet track participants prizes 2026 designer (1)",
+      "fun-gatherer: temperature blanket planner app 2027 colour chart tool knit crochet (3)",
+      "fun-gatherer: yarn shop OR quilt shop \"game\" for customers event idea forum 2026 owner asks (2)",
+      "fun-gatherer: craft fair \"passport\" OR \"scavenger hunt\" vendors stamps prize maker market organizer 2026 (1)",
+      "fun-gatherer: \"shop hop\" passports \"ran out\" OR \"lost my passport\" OR \"forgot my passport\" quilt 2026 (0)",
+      "fun-gatherer: quilt \"shop hop\" \"digital passport\" OR \"passport app\" OR \"check in with the app\" (0)",
+      "fun-gatherer: Christmas shop window trail 2026 town traders \"trail sheet\" OR \"entry form\" spot the elf prize draw app (3)",
+      "fun-gatherer: elf trail app town centre augmented reality trail app BID council Christmas 2025 2026 free app download (3)",
+      "fun-gatherer: camera club \"club night\" ideas game members photo challenge voting app 2026 (2)",
+      "fun-gatherer: forum 2026 \"is there an app\" … piano/music/art students … (extended) (0)",
+      "fun-gatherer: solo journaling RPG digital companion app card draw dice journal itch.io creators 2026 (5, competitors)",
+      "fun-gatherer: NaNoWriMo alternative November 2026 word sprints writing group tracker … (4, competitors)",
+      "fun-gatherer: \"swap mama\" OR \"swap host\" quilt OR sewing OR crochet swap partner assignment spreadsheet tool flakers angels 2026 (4)",
+      "fun-gatherer: swap-bot craft swap website 2026 OR Elfster … (1)",
+      "fun-gatherer: teacher looking for game students class 2026 (forum.code.org, Snap and MakeCode only) (0 new)",
+      "fun-gatherer: \"wrapped\" for customers Shopify app year in review … (0)",
+      "fun-gatherer: yoga OR pilates studio \"30 day challenge\" … challenge feature (0)",
+      "fun-gatherer: Worldwide Photo Walk 2026 discontinued OR cancelled OR returns photo walk leaders (0)",
+      "fun-gatherer: PlayRaw same raw file everyone edits challenge vote photography club 2026 (3)",
+      "fun-gatherer: photo editing challenge platform download raw file submit edit gallery compare before after vote website (4)",
+      "fun-gatherer: narrative campaign map tracker app game store league Warhammer territories 2026 organiser tool (4, competitors)",
+      "fun-gatherer: board game cafe game library app customers browse filter player count recommend \"game guru\" QR menu 2026 (4, competitors)",
+      "fun-gatherer: knitting podcast KAL 2026 prize draw \"random number generator\" … (4 snippets)",
+      "fun-gatherer: app to organize craft swap partners questionnaire matching shipping region … (3)",
+      "fun-gatherer: knit-along KAL management app track participants progress … yarn shop software (3)",
+      "fun-gatherer: quilt swap 2026 sign up partner \"swap fairy\" … (1)",
+      "fun-gatherer: ornament swap 2026 sign up crochet OR quilt OR sewing guild partners assigned \"ship by\" (2)",
+      "fun-gatherer: camera club \"processing competition\" OR \"editing competition\" same raw file members 2026 (1)",
+      "fun-gatherer: platform to run head-to-head creative competition secret ingredient judges panel audience voting … (6)",
+      "fun-gatherer: HN Algolia: \"wish there was a game\" (0), wish game like (0), piano teacher game (0), show_hn game points>60 (0 seeds), \"is there a game\" (0), \"would pay for\" game (0), knitting stories (0), photography game stories (0), \"my kids would love\" (0), game for my students (0), story 50311686",
+      "fun-gatherer: Lemmy: wish there was a game (0), knitting game (0), knit along (0), murder mystery party (0), crochet app (0), temperature blanket (0), someone should make a game (0), scavenger hunt (2), Holigay Market (1), game for my class (0), narrative campaign league (0), KAL (0), knitting chart",
+      "fun-gatherer: Tildes: wish there was a game (1), crochet (0), nanowrimo (1, which led to Timasomo).",
+      "fun-gatherer: intfiction: commission (0), \"Iron ChIF\" (useful), \"Looking Ahead to a 2027 Play Event\" (0).",
+      "fun-gatherer: iTunes: search temperature blanket (5), search cross stitch (9), reviews 6471991807 (empty), reviews 604699751 (0 seeds).",
+      "fun-gatherer: itch.io: top-rated tag-knitting (context).",
+      "fun-gatherer: pixls Discourse: playraw (10+), \"Standing on the shoulders of giants\" (0), vote playraw (0).",
+      "hn-gatherer: comments \"etsy seller\": 20 hits, 0 useful",
+      "hn-gatherer: thread 50620166: 0",
+      "hn-gatherer: thread 50604979: 0",
+      "hn-gatherer: \"photographer clients\": 17 hits, 0",
+      "hn-gatherer: \"music teacher students invoice\": 0 hits",
+      "hn-gatherer: \"wife small business spreadsheet\": 1 hit, 0",
+      "hn-gatherer: ask_hn \"freelancer clients invoicing\": 20 hits, 0 (all 2010–2025)",
+      "hn-gatherer: \"craft fair\": 20 hits, 0",
+      "hn-gatherer: \"my clients pay late\": 11 hits, 0",
+      "hn-gatherer: \"my studio clients booking\": 9 hits, 0",
+      "hn-gatherer: \"my wife runs a small\": 13 hits, 0",
+      "hn-gatherer: **iTunes search** (WebFetch; each gave app ids only): pixieset, music lesson studio, honeybook, etsy seller, tutor scheduling billing, craft show vendor, photography studio crm, my music staff, sumup card reader, faire wholesale, whatnot live selling, stan creator store.",
+      "hn-gatherer: **App Store review feeds read in full (10 apps):** Square POS, Square Appointments, Acuity, HoneyBook, Pixieset Studio Manager, Photo Studio by Square, Etsy Seller, Tutor on Wyzant, SumUp Business, TikTok Shop Seller Center. The first nine came through the helper, TikTok Shop through We",
+      "hn-gatherer: **Feeds that never answered with entries:** Pic-Time, DandyLight, Shopify, Setmore, Harvest, VendorsMap, PayPal POS (ex Zettle), Palmstreet, Whatnot, Faire for Brands, Tonic Music, Stan.",
+      "hn-gatherer: Square offline mode declined craft fair (3)",
+      "hn-gatherer: vendor market offline declined 2026 reddit (2)",
+      "hn-gatherer: app to recover declined offline card payments (3)",
+      "hn-gatherer: community.squareup.com offline 2026 (2)",
+      "hn-gatherer: Square \"unable to provide customer contact information\" (3)",
+      "hn-gatherer: offline-mode backup log of customer contacts (2)",
+      "hn-gatherer: multi-event Indian wedding photographer CRM (2)",
+      "hn-gatherer: contact form monitoring (4)",
+      "hn-gatherer: TikTok Shop violation appeal tool (3)",
+      "hn-gatherer: TikTok Shop listing pre-check (2)",
+      "hn-gatherer: craft fair booth visitor counter (2)",
+      "hn-gatherer: Acuity payments update 2026 (1)",
+      "hn-gatherer: Acuity API, payments and webhooks (3)",
+      "hn-gatherer: Zapier Acuity SMS (2)",
+      "hn-gatherer: Acuity deposits and balance report (3)",
+      "hn-gatherer: **Lobsters (A17):** skipped; it is optional and off-lens.",
+      "interests-gatherer: HN Algolia: \"screen reader\" 5; \"accessible PDF\" 0; \"Talon voice\" 2; WCAG 0 (fuzzy matches); \"blind developer\" 2; story thread 50965110 4; story thread 50747664 2; \"accessibility audit\" 0 (sellers only); \"learning NVDA\" 0 (fuzzy matches); \"sensitive data\" \"Claude Code\" 2.",
+      "interests-gatherer: Lobsters: /t/a11y.json 4; /t/pdf.json 0; stories zvdlk0 2 and r3gton 1.",
+      "interests-gatherer: Stack Exchange API: cseducators \"agent\" 0, \"students\" 0, \"accessibility\" 0 (all old); academia \"accessible\" 0; ux \"screen reader\" 0; webapps \"screen reader\" 0.",
+      "interests-gatherer: GitHub issues: \"screen reader\" created after 2026-10-21, 4; \"PDF/UA\" created after 2026-09-21, 0.",
+      "interests-gatherer: GitHub repository search: \"R LLM agent local data privacy\" 0; \"R MCP server session\" 1.",
+      "interests-gatherer: GitHub Discussions: community/community \"screen reader\" 1.",
+      "interests-gatherer: Discourse: forum.posit.co \"accessibility\" 1; forum.posit.co \"sensitive data AI\" 1; discourse.jupyter.org \"accessibility\" 0; forum.cursor.com \"screen reader\" 0; meet.ribblr.com \"accessible\" 0; forum.typst.app \"PDF/UA\" 1.",
+      "interests-gatherer: WebSearch (one query each): Canva PDF 1; crossword 0; braille music 0; Excel Title II 0; TTRPG accessible PDF 3; Kickstarter rulebooks 2; ADA sign braille 0; TPT Title II 0; OJS 0; screen-reader testing training 2; blind knitters 0; gptRBridge 1; agent with disclosure control 1; ",
+      "interests-gatherer: That is about 50 queries, well over the 14 to 20 target, because most of the lane was already mined.",
+      "boards-gatherer: photographers client gallery feature request (boards) 0",
+      "boards-gatherer: music teacher lesson studio feature request 0",
+      "boards-gatherer: newsletter creators feature request 0",
+      "boards-gatherer: Dubsado/Studio Ninja/Pixieset/ShootProof board 0",
+      "boards-gatherer: tutoring scheduling studio canny 0",
+      "boards-gatherer: beehiiv/Kit/Podia/Thinkific board 0",
+      "boards-gatherer: beehiiv feedback (featurebase) 0",
+      "boards-gatherer: Momence/Practice Better/Paperbell/SimplyBook 0",
+      "boards-gatherer: Plutio/Moxie/Bonsai 0",
+      "boards-gatherer: Studio Ninja feature request vote 1",
+      "boards-gatherer: My Music Staff/TutorBird/Teachworks 1",
+      "boards-gatherer: Kajabi ideas board 1",
+      "boards-gatherer: photography studio CRM (canny, featurebase) 1",
+      "boards-gatherer: online course creators membership (boards) 2",
+      "boards-gatherer: craft fair vendor POS inventory 1",
+      "boards-gatherer: Flodesk feature request 1",
+      "boards-gatherer: Craftybase 0",
+      "boards-gatherer: booking coaches consultants 2026 0",
+      "boards-gatherer: Ticket Tailor/Bookwhen 0",
+      "boards-gatherer: creator merch downloads memberships 0",
+      "boards-gatherer: client favorites Lightroom proofing 0",
+      "boards-gatherer: mini sessions booking 0",
+      "boards-gatherer: beehiiv board roadmap 1",
+      "boards-gatherer: Sprout Studio/Táve/Light Blue 0",
+      "boards-gatherer: extended-mode board-post search 0",
+      "boards-gatherer: Thinkific community ideas 0",
+      "boards-gatherer: Circle.so feature requests 0",
+      "boards-gatherer: Flodesk API documentation 1",
+      "boards-gatherer: Acuity on forum.squarespace.com 0",
+      "boards-gatherer: simplybook (canny) 0",
+      "boards-gatherer: Dubsado (boards) 0",
+      "boards-gatherer: Pixieset (boards) 0",
+      "boards-gatherer: ConvertKit (boards) 0",
+      "boards-gatherer: Momence (boards) 0",
+      "boards-gatherer: Flodesk referral SparkLoop 1",
+      "boards-gatherer: Flodesk forward-to-a-friend workaround 1",
+      "boards-gatherer: course gift vouchers 1",
+      "boards-gatherer: Zenler API enrol 1",
+      "boards-gatherer: local-time webinar sign-up widget 1",
+      "boards-gatherer: Gift Up/SendOwl course gifting 1",
+      "circle-research: Folksy \"Popular Right Now\" hearts favourites front page: 0",
+      "circle-research: Folksy seller terms … manipulating search ranking favourites: 1",
+      "circle-research: Etsy house rules \"favorite\" exchange … \"heart for heart\": 0",
+      "circle-research: Etsy community forums teams retired 2025 2026: 1",
+      "circle-research: Poshmark share party share-for-share rules … automated sharing tools: 1",
+      "circle-research: Etsy Teams update \"favorite-for-favorite\" games discontinued: 2",
+      "circle-research: Etsy new Teams experience October read-only …: 0",
+      "circle-research: talk.folksy.com forum guidelines self-promotion \"daily listing\": 2",
+      "circle-research: Folksy terms of use … \"favourites\" OR \"artificially\": 1",
+      "circle-research: app for running seller group \"listing challenge\" … streaks: 2",
+      "circle-research: \"share group\" tracker app Poshmark …: 2",
+      "circle-research: Poshmark community guidelines share groups …: 1",
+      "circle-research: eBay community \"sharing thread\" …: 0",
+      "circle-research: eBay Community guidelines self-promotion …: 1",
+      "circle-research: \"Folksy Friday\" board Instagram sellers: 1 (from 2025)",
+      "circle-research: craft sellers facebook group \"promo thread\" …: 0",
+      "circle-research: Folksy API developers …: 0",
+      "circle-research: Skool community leaderboard challenge Etsy sellers price: 1",
+      "circle-research: Skool pricing Hobby $9 Pro $99 …: 1",
+      "circle-research: talk.folksy.com announcement 2026 … favourites save button front page: 1",
+      "circle-research: Etsy seller policy \"search manipulation\" …: 0",
+      "circle-research: 22–23. A Reddit search for share-group tracking tools and a search for other \"daily listing challenge\" groups: **not performed**. The turn's WebSearch budget was used up.",
+      "circle-research: GitHub repository search through the fetch helper, sorted by stars: \"engagement pod tracker\", \"share group poshmark\", \"etsy team promotion\", \"listing challenge\", \"like for like tracker\". There were 0 useful hits.",
+      "circle-research: Folksy's own forum search (through WebFetch): tally, lost track, spreadsheet, hearting, \"popular right now\", alphabet game. Useful: spreadsheet 1, tally 1, alphabet game 1, hearting 1, popular right now 1, lost track 0.",
+      "editoff-research: \"same raw file\" editing challenge 2026 photographers: 1",
+      "editoff-research: DPReview challenges 2026: 1",
+      "editoff-research: Lightroom Remix edits same photo community 2026: 3",
+      "editoff-research: \"Remix It\" challenge Lightroom community November OR December 2026: 3",
+      "editoff-research: raw editing challenge website upload edit vote gallery … app: 2",
+      "editoff-research: camera club competition software pricing PhotoComp Photo Entry Visual Pursuits 2026: 3",
+      "editoff-research: dpreview \"editing challenge\" download image edit vote 2026: 1",
+      "editoff-research: PollUnit photo contest pricing plans: 1",
+      "editoff-research: camera club \"processing challenge\" same raw file members 2026: 2",
+      "editoff-research: photographylife weekly raw editing challenge 2026: 0 (undated)",
+      "editoff-research: reddit editmyraw OR \"edit my raw\" challenge monthly 2026: 2",
+      "editoff-research: exifr JavaScript read DNG EXIF XMP browser: 1",
+      "editoff-research: Supabase storage pricing per GB file size limit 2026: 0 (pages set aside)",
+      "editoff-research: darktable xmp sidecar \"DerivedFrom\" raw filename export metadata: 1",
+      "editoff-research: darktable export module metadata \"exif data\" \"develop history\": 1",
+      "editoff-research: discuss.pixls.us Play Raw category rules license statement: 1",
+      "editoff-research: discuss.pixls.us faq guidelines self-promotion: 0",
+      "editoff-research: r/EditMyRaw rules self promotion \"weekly raw editing challenge\": 1",
+      "editoff-research: \"editing challenge\" \"download the raw\" free photography 2026: 0",
+      "editoff-research: photography podcast \"raw file\" listeners edit challenge 2026: 0",
+      "editoff-research: Lightroom what's new 2026 community remix release notes: 1",
+      "editoff-research: Discourse plugin photo contest voting gallery 2026: 1 (outside the floor)",
+      "editoff-research: camera club \"raw challenge\" OR \"edit challenge\" … 2026: 0",
+      "editoff-research: \"post processing challenge\" forum weekly raw file 2026: 1",
+      "editoff-research: PhotoComp … price: not run (search budget used up)",
+      "gate-research: R agent with local execution and disclosure control: 3",
+      "gate-research: Posit Assistant data privacy: 3",
+      "gate-research: Positron context settings: 3",
+      "gate-research: Posit hooks and context management: 2",
+      "gate-research: confideR: 0",
+      "gate-research: MCP server with disclosure control: 2",
+      "gate-research: mcptools: 1",
+      "gate-research: PII redaction proxies for coding agents: 4",
+      "gate-research: Jupyter AI and notebook outputs: 2",
+      "gate-research: NIH controlled-access data and generative AI: 1",
+      "gate-research: university AI guidance 2026: 2",
+      "gate-research: consultants and client data: 3",
+      "gate-research: \"data never leaves\" analysis tools: 1",
+      "gate-research: trusted research environments with LLMs: 1",
+      "gate-research: R summary-only packages: 1",
+      "gate-research: llmshieldr: 1",
+      "gate-research: Posit AI pricing: 2",
+      "gate-research: ICPSR AI policy: 3",
+      "gate-research: NCES and research data centre licences: 0",
+      "gate-research: Reddit, R and PHI: 2",
+      "gate-research: epidemiology and PHI: 0",
+      "gate-research: MLJAR Private: 1",
+      "gate-research: freelancers buying local hardware: 0",
+      "gate-research: Posit changelog: 1",
+      "gate-research: Positron release notes: 1",
+      "gate-research: Two more searches (the Posit forum promotion rule and R Weekly submissions) were refused because the run's shared WebSearch budget was used up.",
+      "gate-research: Posit forum: 5 queries, 1 useful (topic 224416 again)",
+      "gate-research: Jupyter Discourse: 1 query, 0",
+      "gate-research: HN Algolia: 6 queries, 0",
+      "gate-research: GitHub repository search: 5 queries (R MCP, disclosure control LLM, privacy agent, \"LLM never sees\", MCP R). Nothing popular; the largest relevant repo had 7 stars. Used as competitor-landscape evidence.",
+      "gate-research: Stack Exchange (stats, datascience, academia): 5 queries, 0 useful.",
+      "myob-research: MYOB schedule invoice send later: 3",
+      "myob-research: MYOB API email invoice endpoint: 3",
+      "myob-research: developer program prices: 3",
+      "myob-research: release notes Nov 2026: 2",
+      "myob-research: apps.myob.com reminders: 1",
+      "myob-research: API PDF and payment link: 2",
+      "myob-research: Zapier MYOB send invoice: 1",
+      "myob-research: Paidnice/Chaser/Debtor Daddy MYOB: 3",
+      "myob-research: site:apps.myob.com invoice email: 1",
+      "myob-research: Zapier MYOB triggers: 2",
+      "myob-research: API key needs membership: 2",
+      "myob-research: program changes Nov 2025: 3",
+      "myob-research: community \"next morning\" 2026: 2",
+      "myob-research: Secure Invoicing 2026: 2",
+      "myob-research: auto-email recurring MYOB add-on: 2",
+      "myob-research: myob.com/au/apps schedule send: 1",
+      "myob-research: Invoice Away price: 1",
+      "myob-research: Paidnice pricing: 1",
+      "myob-research: Gmail schedule send: 1",
+      "myob-research: MYOB Business API PDF: 1",
+      "myob-research: MYOB Community promotion rules: 2",
+      "myob-research: Zoho Flow pricing: 1",
+      "myob-research: `myob invoice`: 19 repositories, 0 relevant",
+      "myob-research: `schedule invoice email send later`: 0",
+      "myob-research: Category 249: only 925709 and 902943 match. The list spans 2024-11 to 2026-10.",
+      "myob-research: Category 250: no match since 2026-06-23. The nearest are scheduled reports (925179, 924438) and super payments.",
+      "pitch-research: craft fair organiser impersonation 2026: 6",
+      "pitch-research: Signatures scam warning: 1",
+      "pitch-research: vendor scam verify official email: 4",
+      "pitch-research: Trading Standards pitch fee: 2",
+      "pitch-research: Local Market Vendor Scam Checker: 1",
+      "pitch-research: Local Market platform: 0",
+      "pitch-research: localmarket.us host a market: 0",
+      "pitch-research: Marketspread pricing: 1",
+      "pitch-research: Eventeny pricing and badge: 1",
+      "pitch-research: Eventeny vendor scam: 2",
+      "pitch-research: Manage My Market / Craft Fair Hub / Zapplication: 0",
+      "pitch-research: verify organiser contact tool: 0",
+      "pitch-research: lookalike domain monitoring pricing: 2",
+      "pitch-research: \"official channels\" verification page: 0",
+      "pitch-research: NMTF: 0",
+      "pitch-research: BBC festival pitch emails: 3",
+      "pitch-research: \"only email\" pitch fees: 3",
+      "pitch-research: organiser \"verify\" email page: 0",
+      "pitch-research: OAAS scam alert: 3",
+      "pitch-research: vendor verification registry: 0",
+      "pitch-research: festival fake-page takedown: 1",
+      "pitch-research: OAAS associate members: 0",
+      "pitch-research: Eventeny promotion rules: 0",
+      "pitch-research: NABMA associate membership: 0",
+      "pitch-research: Marketspread updates 2026: 1",
+      "pitch-research: Eventeny updates 2026: 1",
+      "pitch-research: Upwork fake-page jobs: 0",
+      "pitch-research: Gmail abuse report: 1",
+      "pitch-research: \"fake vendor invitation\" checker (extended): 4",
+      "pitch-research: Summit Shield launch: 0",
+      "pitch-research: My Vendor Show: 0",
+      "pitch-research: vendor scam checker: 0",
+      "pitch-research: impersonation verify official contact: 0",
+      "pitch-research: craft fair scam: 0",
+      "pitch-research: lookalike domain monitor: 1",
+      "pitch-research: certificate transparency brand monitor: 1",
+      "pitch-research: event organizer verification: 0",
+      "preorder-research: Pre-order app reviews, button not showing (apps.shopify.com): 6",
+      "preorder-research: Best pre-order apps 2026: 1",
+      "preorder-research: Hourly add-to-cart monitor (apps.shopify.com): 9",
+      "preorder-research: Storefront monitoring \"pre-order\" button: 0",
+      "preorder-research: \"Checkout Doctor\" real-browser test: 8",
+      "preorder-research: Pre-order button missing, selling plan test (apps.shopify.com): 0",
+      "preorder-research: Drop launch readiness check: 4",
+      "preorder-research: Pre-order app embed disabled warning: 2",
+      "preorder-research: GitHub Playwright storefront monitor: 2",
+      "preorder-research: Shopify Web Bot Auth crawler signature: 4",
+      "preorder-research: Ajax cart selling_plan_allocation (shopify.dev): 2",
+      "preorder-research: Shopify changelog, pre-orders: 1",
+      "preorder-research: Reddit, pre-order button disappeared: 2",
+      "preorder-research: \"pre-order\" stopped working or disappeared (apps.shopify.com): 3",
+      "preorder-research: Community guidelines on self-promotion: 1",
+      "preorder-research: App Store billing requirements: 1",
+      "preorder-research: Two more searches, for Distill and Visualping pricing, were refused: the turn's shared search budget was used up. Free page-change monitors are therefore an unverified partial substitute.",
+      "preorder-research: Community search.json, 4 queries: 0 first-hand complaints (one returned http_429).",
+      "preorder-research: GitHub API through the helper: \"shopify preorder monitor\" returned 0 repositories; \"shopify storefront monitor\" returned 10, none of them useful.",
+      "teachable-research: Teachable usage fee $0.50 per student creators reaction (extended): 2",
+      "teachable-research: Teachable \"usage fees\" students free courses creators complaint 2026: 2",
+      "teachable-research: Teachable \"countable students\" usage fee: 1",
+      "teachable-research: reddit Teachable charging for free students 2026: 0",
+      "teachable-research: Teachable API reference enrollments unenroll users list developers: 3",
+      "teachable-research: Teachable pricing plans Starter Builder Growth Advanced API access 2026: 1",
+      "teachable-research: Teachable help center student usage count admin dashboard bulk unenroll: 2",
+      "teachable-research: Teachable product updates changelog November December 2026: 1",
+      "teachable-research: support.teachable.com usage fees countable students billing page: 0",
+      "teachable-research: Teachable student usage fee tool/calculator/auto-unenroll: 0",
+      "teachable-research: Teachable new usage fees free lead magnet creator moving off (extended): 2",
+      "teachable-research: youtube Teachable usage fees 2026 explained: 0",
+      "teachable-research: \"teachable\" \"usage fee\" site:reddit.com: 0",
+      "teachable-research: Teachable community forum usage fees legacy conversion April 2027: 1",
+      "teachable-research: Teachable integrations directory third-party apps: 1",
+      "teachable-research: Teachable Zapier actions Unenroll/Find User: 2",
+      "teachable-research: Teachable API terms of use developer terms: 0",
+      "teachable-research: Teachable export students CSV columns: 1",
+      "teachable-research: ThriveCart/SamCart Teachable usage fee: 1",
+      "teachable-research: Zapier Delay For maximum: 1",
+      "teachable-research: \"Have you seen the new Teachable usage fees\": 0",
+      "teachable-research: r/elearning teachable \"50 cents per student\" (extended): 0",
+      "teachable-research: Teachable lead magnet moved to email course because of fee: 0",
+      "teachable-research: Hotmart Teachable student fee 2026: 0",
+      "teachable-research: Teachable usage page admin billing help article 2026: 0",
+      "teachable-research: Teachable pricing option course access expiration: 1 (decisive)",
+      "teachable-research: q=teachable: 0",
+      "teachable-research: teachable api in:name,description: 0",
+      "teachable-research: teachable students in:name,description: 0",
+      "teachable-research: teachable in:name pushed>2026-06-01: 0",
+      "teachable-research: All four were swamped by \"teach\" and Teachable Machine repositories; none is a school tool.",
+      "zenler-research: Zenler gift course gift voucher (1)",
+      "zenler-research: New Zenler API documentation enroll user rate limit plan (2)",
+      "zenler-research: Zenler changelog release notes 2026 (1)",
+      "zenler-research: Zenler integrations marketplace apps Zapier gift card (2)",
+      "zenler-research: newzenler api documentation public api-doc (0)",
+      "zenler-research: Zenler API access which plan Pro Premium \"API\" (1)",
+      "zenler-research: Zenler pricing plans 2026 Pro Premium transaction fee (2)",
+      "zenler-research: Zenler help \"API key\" developers site settings generate key (2)",
+      "zenler-research: Zenler bulk coupons 100% off coupon help article (3)",
+      "zenler-research: Zenler pricing page Starter Pro Premium API access site:zenler.com (1)",
+      "zenler-research: zenler.com pricing \"Premium\" \"API\" \"single sign-on\" plan compare features (0)",
+      "zenler-research: \"api.newzenler.com\" documentation enroll (2)",
+      "zenler-research: Zenler terms of service API third party (1)",
+      "zenler-research: Zenler enroll user API welcome email sent \"enrolled\" notification email settings (1)",
+      "zenler-research: Zenler \"Starter\" \"Pro\" \"Premium\" plan API Zapier included 2026 review (1)",
+      "zenler-research: \"Zenler\" \"terms of use\" OR \"terms of service\" creators acceptable use (0)",
+      "zenler-research: zenler.com blog feature release November 2026 (0)",
+      "zenler-research: zenler.canny.io roadmap changelog (0)",
+      "zenler-research: Zenler \"gift\" course purchase for someone else workaround coupon (2)",
+      "zenler-research: Gift Up pricing gift cards for specific items scheduled delivery fee 2026 (2)",
+      "zenler-research: SendOwl gifting feature scheduled delivery pricing plans (2)",
+      "zenler-research: gift a course app for any course platform Zapier enroll recipient redeem gift code 2026 (3)",
+      "zenler-research: Gift Up help sell gift cards for specific items experiences \"items\" scheduled delivery date recipient (1)",
+      "zenler-research: Zenler Facebook group gift card course \"gift\" creators (0)",
+      "zenler-research: Kajabi gift offers Thinkific gifting Teachable gift course built-in feature 2026 (2)",
+      "zenler-research: gift card tool for online course creators works with any course platform redeem enroll automatically (2)",
+      "zenler-research: ThriveCart gift purchase course \"gift\" option recipient email Zenler (1)",
+      "zenler-research: New Zenler Facebook group \"Zenler\" community members course creators group rules no self promotion (0)",
+      "zenler-research: Zenler number of creators customers 2026 \"creators\" sites (0)",
+      "zenler-research: 12 CFR 1005.20 gift certificate definition \"specified amount\" voucher for specific service exclusion commentary (1)",
+      "zenler-research: UK gift voucher expiry law single-purpose voucher VAT HMRC specific service (2)",
+      "zenler-research: SendOwl license keys upload list of codes deliver unique code per order (1)",
+      "zenler-research: SendOwl pricing plans 2026 per month (1)",
+      "zenler-research: zenler.canny.io gift card OR \"gift\" feature request (0)",
+      "zenler-research: That is 34 searches, more than this task needed. Many of them were spent pinning down which plans include the API and finding Zenler's terms.",
+      "acuity-research: Acuity payments update deposit record payment 2026: 1",
+      "acuity-research: Acuity split payment cash card tip new checkout: 2",
+      "acuity-research: Acuity API plan required webhooks developers: 3",
+      "acuity-research: \"Acuity\" \"record payment\" outside Acuity new payments experience: 2",
+      "acuity-research: Acuity API payments endpoint amountPaid transactions: 2",
+      "acuity-research: Acuity deposits removed update reddit December 2026 (extended): 4",
+      "acuity-research: Acuity forum checkout redesign deposit tip split payment (forum domain only): 5",
+      "acuity-research: Acuity OAuth2 third-party registration API terms Squarespace: 2",
+      "acuity-research: Acuity Zapier plan required price amountPaid: 1",
+      "acuity-research: Acuity deposit balance tracker add-on outstanding balance: 0",
+      "acuity-research: \"What's New At Acuity\" Nov/Dec 2026 checkout: 0",
+      "acuity-research: Square Appointments free plan pricing 2026: 1",
+      "acuity-research: Import appointments from Acuity into GlossGenius, Vagaro, Fresha or Square: 2",
+      "acuity-research: GlossGenius pricing 2026: 1",
+      "acuity-research: Vagaro and Fresha pricing 2026: 1",
+      "acuity-research: Acuity checkout reddit (reddit.com only): error, domain not accessible to the search tool",
+      "acuity-research: Acuity payment changes, forum.squarespace.com: 0",
+      "acuity-research: \"50k in lost bookings\" Acuity: 1",
+      "acuity-research: \"Recent Checkout Changes Are Seriously Impacting…\" Acuity: 2",
+      "acuity-research: Acuity editing restrictions loosened (Acuity domains only): 1",
+      "acuity-research: Acuity Zapier \"all plans\" or \"Starter plan\": 0",
+      "acuity-research: Acuity integration requires Premium plan API: 2",
+      "acuity-research: Acuity integrations directory: 1",
+      "acuity-research: Tip tracker app for stylists and lash artists: 3",
+      "acuity-research: Zapier template Acuity to Google Sheets amount paid: 2",
+      "acuity-research: GitHub repository search through the helper, sorted by stars:",
+      "acuity-research: q=acuity+scheduling: 73 results, none relevant.",
+      "acuity-research: q=acuity deposit, payments or tips: 3 results, none relevant.",
+      "offline-research: Square offline payments declined craft fair lost money 2026 (3)",
+      "offline-research: Square offline mode attach customer to sale while offline receipt email (1)",
+      "offline-research: app to recover declined offline card payments vendors market… (2)",
+      "offline-research: Square Developer Terms \"functions substantially the same\" (2)",
+      "offline-research: Square \"view offline payments\" declined help article orders (1)",
+      "offline-research: Square Payments API offline payment declined status list payments offline_payment_details (3)",
+      "offline-research: developer.squareup.com forums offline payment declined FAILED ListPayments webhook (0)",
+      "offline-research: Square Checkout API CreatePaymentLink quick pay amount free plan (2)",
+      "offline-research: vendor offline card payment declined farmers market \"offline mode\" lost money 2026 reddit (2)",
+      "offline-research: community.squareup.com offline payments declined customer contact market event, extended (3)",
+      "offline-research: offline sales log app market vendor record card sales when no signal customer email follow up (3)",
+      "offline-research: etsy \"offline payment\" log template vendor craft fair declined card customer contact sheet (1)",
+      "offline-research: Square offline payment declined buyer entered email receipt customer directory (1)",
+      "offline-research: \"offline\" \"declined\" payment \"pay again\" link customer market vendor app 2026 (1)",
+      "offline-research: Square App Marketplace offline payments declined recovery integration (0)",
+      "offline-research: Square Point of Sale release notes November 2026 offline payments (2)",
+      "offline-research: Square developer changelog 2026 offline payments API (1)",
+      "offline-research: Square POS offline mode \"add customer\" sale customer directory unavailable offline (0)",
+      "offline-research: SumUp offline payments declined merchant responsible customer contact 2026 (1)",
+      "offline-research: Zettle PayPal POS offline payments declined seller liable no internet market (1)",
+      "offline-research: reddit r/CraftFairs square offline payments declined (0)",
+      "offline-research: reddit r/squareup offline mode declined payments lost money 2026 (0)",
+      "offline-research: \"offline payments\" Square \"turned on\" automatically April declined event vendor complaint (0)",
+      "offline-research: \"community.squareup.com\" offline declined \"2026\" show merch band (0)",
+      "offline-research: Square offline payments failed every transaction show merch table band lost money, extended (1)",
+      "offline-research: community.squareup.com payments-4 offline payments declined (0)",
+      "offline-research: trustpilot Square offline payments declined review 2026 (0)",
+      "offline-research: Square offline mode digital receipt email entered offline sent after upload… (2)",
+      "offline-research: farmers market vendor cell signal hotspot card reader offline tips 2026 (0)",
+      "offline-research: Square Seller Community guidelines self-promotion third-party app advertising rules (1)",
+      "offline-research: r/CraftFairs subreddit rules self-promotion (0)",
+      "offline-research: Square offline payments on by default April 2026 sellers declined risk news (0)",
+      "offline-research: \"offline\" card reader declined \"craft fair\" OR \"craft show\" lost sales 2026 forum (2)",
+      "offline-research: reddit square offline 58 transactions declined concession stand game (2)",
+      "offline-research: vendors festival \"offline mode\" payments declined after event…, extended (0)",
+      "offline-research: market vendor mobile hotspot plan card reader signal craft fair (2)",
+      "offline-research: Square Point of Sale what works offline customer directory notes items (0)",
+      "offline-research: Square App Marketplace list your app requirements review process fees partner (1)",
+      "offline-research: Etsy community forums rules self-promotion \"Craft Fairs\" board guidelines (1)",
+      "offline-research: r/farmersmarket OR r/vendors subreddit rules promotion (0)",
+      "offline-research: Square POS \"collect customer information\" at checkout prompt (1)",
+      "flodesk-research: Flodesk referral program for subscribers 2",
+      "flodesk-research: Flodesk \"forward to a friend\" 1",
+      "flodesk-research: Flodesk help: custom field merge tag in a link 2",
+      "flodesk-research: newsletter referral tool for any email platform, Flodesk 2026 2",
+      "flodesk-research: SparkLoop pricing 1",
+      "flodesk-research: Viral Loops pricing 1 (snippet only)",
+      "flodesk-research: Kit referral program and Creator Network price 1",
+      "flodesk-research: beehiiv referral program plan, 2026 1",
+      "flodesk-research: beehiiv referral help (beehiiv.com) 1",
+      "flodesk-research: UpViral pricing 0",
+      "flodesk-research: KickoffLabs pricing 1",
+      "flodesk-research: free newsletter referral tool launched 2026 2",
+      "flodesk-research: Firewards and Flodesk integration 1",
+      "flodesk-research: Flodesk API key plan (help.flodesk.com) 1",
+      "flodesk-research: switched from Flodesk to beehiiv for referrals 0",
+      "flodesk-research: reddit Flodesk referral (no site filter) 0",
+      "flodesk-research: Frill: referral, reward, share 0",
+      "flodesk-research: Frill: share, web version 0",
+      "flodesk-research: Flodesk \"view in browser\" 1",
+      "flodesk-research: Flodesk review cons, referral, 2026 0",
+      "flodesk-research: \"Flodesk\" \"referral program\" left or switched 0",
+      "flodesk-research: Flodesk \"refer a friend\" reddit or forum (extended) 1",
+      "flodesk-research: Frill: refer a friend 0",
+      "flodesk-research: reddit.com only: refused by the search tool 0",
+      "flodesk-research: Flodesk SparkLoop alternative 0",
+      "flodesk-research: updates.flodesk.com: forward button 0",
+      "flodesk-research: Flodesk share button (extended) 0",
+      "flodesk-research: moved or switched from Flodesk (extended) 0",
+      "flodesk-research: Flodesk pricing 2026 1",
+      "flodesk-research: Flodesk forward to a friend 2026 (extended) 1",
+      "flodesk-research: Flodesk API terms for third parties 1",
+      "flodesk-research: \"wish Flodesk\" (extended) 1",
+      "flodesk-research: ReferralHero pricing 1",
+      "flodesk-research: Gleam pricing 1",
+      "flodesk-research: GitHub repository search (helper), q=flodesk 0",
+      "flodesk-research: GitHub repository search (helper), q=newsletter+referral 0",
+      "zenler-review: Zenler gift course buy for someone else (0)",
+      "zenler-review: Zenler new Stripe integration release 2026 (1)",
+      "zenler-review: gift a course scheduled delivery app for course creators coupon codes 2026 (1)",
+      "zenler-review: Gift Up upload your own gift card codes import pre-generated codes (2)",
+      "zenler-review: Zenler Starter plan Zapier integration zero transaction fees pricing 2026 (1)",
+      "zenler-review: Gift Up items gift card for a specific product or service redemption instructions custom email, on help.giftup.com (2)",
+      "zenler-review: Zenler Zapier integration API key which plan support article, on support.zenler.com (1: Zapier needs the Zenler API key)",
+      "zenler-review: Podia OR Systeme.io OR Skool \"gift\" a course feature request no gifting workaround coupon 2026 (1, unverified)",
+      "zenler-review: Zenler gift card feature release announcement December 2026 (0)",
+      "zenler-review: Gift Up connect Stripe account payment processor gift cards, on help.giftup.com (1: funds go to the merchant's own Stripe balance)",
+      "editoff-review: \"edit off\" photo editing challenge same raw file website vote: 3 (DPReview's older challenges, a 2019-era YouTuber challenge covered by the press, photographylife)",
+      "editoff-review: raw editing challenge platform download raw upload edit gallery vote 2026: 1 (ViewSonic only)",
+      "editoff-review: r/EditMyRaw weekly raw editing challenge 2026: 0 (mirrors from 2024–2025 only)",
+      "editoff-review: dpreview challenges 2026 \"post processing\" OR \"editing\" challenge sample raw: 1 (tag page)",
+      "editoff-review: Fstoppers OR 500px OR Flickr \"editing challenge\" download raw file submit your edit 2026: 0",
+      "editoff-review: Lightroom release notes December 2026 Remix new features: 1 (November 2026 notes, no Remix change)",
+      "editoff-review: app \"edit the same photo\" challenge compare edits vote photographers 2026 launch: 2 (Retoucher of the Year, a judged contest; Remix It June)",
+      "editoff-review: YouTube \"raw file\" edit challenge submit your edit form entries photographer 2026 \"download the raw\": 0",
+      "editoff-review: Lightroom Remix feature how it works share photo allow remix see edit history free mobile: 2 (helpx snippets: Allow Remixing, a carousel of remixes, Play Edits; unverified, since the page returned 403)",
+      "editoff-review: camera club \"same raw file\" OR \"same RAW image\" processing competition members edit 2026: 0",
+      "editoff-review: photography \"editing challenge\" 2026 \"raw file\" download edit share entries course OR workshop OR community: 0 new",
+      "editoff-review: PlayRaw alternative website raw processing challenge gallery compare edits voting open source darktable RawTherapee ART: 2 (Wesaturate; RawTherapee's old PLAY votes)",
+      "editoff-review: Digital Photo Mentor \"5 day\" photo editing challenge Luminar raw file: 1 (2021 edition)",
+      "editoff-review: Wesaturate shutting down raw files community edits closed: 1",
+      "editoff-review: Signature Edits raw editing challenge submit edit gallery 2026: 0",
+      "editoff-review: Supabase pricing egress per GB storage included Pro plan file upload size limit free plan 50 MB: 1",
+      "editoff-review: exifr browser read EXIF from DNG CR3 NEF raw files supported formats README: 1",
+      "editoff-review: free photo contest hosting tool upload entries anonymous voting gallery results reveal camera club 2026 new: 2 (Woobox free plan, Contest Gallery plugin)",
+      "circle-review: WebSearch ran 7 times; none was refused.",
+      "circle-review: Free app for a seller share-group daily listing challenge tracker: 2 useful (Group Challenge Runner, a generic habit app; Poshmark bots including ClosetMate)",
+      "circle-review: Folksy seller terms on favourites and \"Popular Right Now\": 1 (a 2021 seller thread, context only)",
+      "circle-review: Discord bot for \"drop your link\" engagement with a leaderboard: 0",
+      "circle-review: Facebook \"share thread\" rules for Etsy sellers: 1 (letstalkshop, context)",
+      "circle-review: Folksy terms of use on seller conduct and favourites: 0 (no Folksy rule on favourites found)",
+      "circle-review: Poshmark share-group Google Sheet tracker: 1 (ClosetMate share groups)",
+      "circle-review: Etsy Teams \"deactivating\" \"September 1\": 1 (dating evidence only)",
+      "circle-review: spreadsheet: 1",
+      "circle-review: challenge app: 2 (no request for a tool; topic 33764, post 10, says \"the main point of the Challenge thread is to get a brief moment in the limelight on the Folksy front page\")",
+      "circle-review: \"popular right now\": 0 new",
+      "circle-review: tally: 1 (host count)",
+      "circle-review: Lemmy, \"share group sellers\": 0",
+      "circle-review: App Store, \"share group\": 0",
+      "circle-review: App Store, \"listing challenge\": 0",
+      "circle-review: GitHub, sorted by stars: \"engagement pod bot\" 0 citable (only personal Telegram and TikTok pod bots from 2019 and 2020, not cited); \"share group tracker\" 0; \"like for like group\" 0; \"promo thread tracker\" 0",
+      "circle-review: HN Algolia: **not run**, because neither the brief nor the reports give a URL for it (no-guessed-URL rule)",
+      "gate-review: **WebSearch:** 1 query (\"Posit Assistant local model Ollama without Posit AI subscription free\"), 2 useful hits. It was not refused.",
+      "gate-review: BYOK: 0",
+      "gate-review: Ollama: 1 (Posit Assistant is used with local Ollama models)",
+      "gate-review: restricted data: 0 new",
+      "gate-review: confidential AI: 0",
+      "gate-review: sensitive data Posit Assistant: 0 new",
+      "gate-review: consultant: 0",
+      "gate-review: **Jupyter Discourse:** jupyter-ai local model: 0.",
+      "gate-review: \"statistical consultant\": 0",
+      "gate-review: \"disclosure control\": 0",
+      "gate-review: \"trusted research environment\": 1 (pointer to the science workbench)",
+      "gate-review: consultant client data LLM: 0 (a builder's own post)",
+      "gate-review: RStudio sensitive data: 0",
+      "gate-review: acro disclosure: 0",
+      "gate-review: disclosure control llm: 1 (Tokenis)",
+      "gate-review: r mcp server: 0",
+      "gate-review: mcp language:R: 1 (mcptools and mcpr, no filtering)",
+      "gate-review: \"statistical disclosure\" sorted by update: 1 (Egress Guard)",
+      "gate-review: llm \"never sees\" data: 0",
+      "gate-review: sacro: 0",
+      "gate-review: org:AI-SDC: 0 (no agent integration)",
+      "gate-review: output checking agent research: 0",
+      "gate-review: rstudio agent privacy: 0",
+      "gate-review: **Stack Exchange (helper):** 5 queries (stats ×2, academia ×2, datascience), 0 useful.",
+      "preorder-review: WebSearch: 12 run, none refused.",
+      "preorder-review: Shopify pre-order button not showing, storefront monitor: 2",
+      "preorder-review: Pre-order app embed disabled, email alert: 1",
+      "preorder-review: PreOrder Now app embed status notification: 0",
+      "preorder-review: Amai help centre, button not showing: 0",
+      "preorder-review: Distill pricing: 1",
+      "preorder-review: changedetection.io pricing, browser steps, restock: 2",
+      "preorder-review: Visualping pricing: 1",
+      "preorder-review: STOQ changelog, guided check: 1",
+      "preorder-review: Pre-order app health check or storefront check: 1",
+      "preorder-review: Shopify changelog, pre-orders and purchase options: 0",
+      "preorder-review: App embed turned off alert (apps.shopify.com): 1",
+      "preorder-review: Pre-order button check broken alert (apps.shopify.com): 3",
+      "preorder-review: Community search.json \"preorder not working\" since 2026-06-23 (WebFetch): 25 posts, 0 first-hand complaints of this failure.",
+      "preorder-review: \"shopify preorder\": 18 repositories, 0 useful (personal repositories and one vendor's agent kit).",
+      "preorder-review: \"shopify synthetic monitoring\": 5 repositories, 1 useful (an organization's repository leading to Pathly).",
+      "clipped-research: **WebSearch** (6 calls; none refused, despite the warning in the brief):",
+      "clipped-research: \"detect clipped diacritics vowel signs Thai Tamil text cut off UI automated test tool\" | 0",
+      "clipped-research: \"…Applitools Lingoport LocalyzerQA truncation detection\" | 3",
+      "clipped-research: \"axe-core rule WCAG 1.4.12 text spacing clipped…\" | 1",
+      "clipped-research: \"MDN TextMetrics actualBoundingBoxAscent…\" | 1",
+      "clipped-research: \"Show HN guidelines…\" | 1",
+      "clipped-research: \"Chromatic visual testing pricing…\" | 1",
+      "clipped-research: Thai clipped | 1",
+      "clipped-research: Tamil clipped | 0 citable",
+      "clipped-research: Devanagari clipped | 0",
+      "clipped-research: Khmer clipped | 1",
+      "clipped-research: Myanmar clipped | 1",
+      "clipped-research: \"tone marks\" cut off | 1",
+      "clipped-research: \"vowel sign\" clipped | 2",
+      "clipped-research: Vietnamese diacritics clipped | 1",
+      "clipped-research: Arabic diacritics clipped line-height | 1",
+      "clipped-research: repo:flutter/flutter clipped glyphs | 0",
+      "clipped-research: repo:facebook/react-native … | http_422",
+      "clipped-research: org:notofonts clipped | 1 (context)",
+      "clipped-research: clipped \"line-height\" Tamil OR Devanagari OR Thai OR Khmer | 0 new",
+      "clipped-research: \"text spacing\" clipped 1.4.12 | 3",
+      "clipped-research: repo:dequelabs/axe-core text spacing | 1",
+      "clipped-research: repo:dequelabs/axe-core clipped | 0",
+      "clipped-research: repo:microsoft/playwright text clipped OR truncated | 0",
+      "clipped-research: clipped text detection | 0",
+      "clipped-research: text clipping i18n | 0",
+      "clipped-research: seaworthy rtl | 0",
+      "clipped-research: glyph clipping | 0",
+      "clipped-research: ink overflow text | 0",
+      "clipped-research: text spacing wcag 1.4.12 | 3 (personal)",
+      "clipped-research: pseudo-localization playwright | 3 (personal)",
+      "clipped-research: i18n layout testing playwright | 4 (personal)",
+      "clipped-research: clear-a11y | 1",
+      "clipped-research: **Stack Overflow** (Stack Exchange API, 6 queries: thai cut off, tamil cut off, hindi text cut off, diacritics clipped, detect text clipped, vowel cut off): 0 posts since 2026-06-23. The newest is 2026-05-09 and is irrelevant.",
+      "clipped-research: **HN Algolia** (5 queries): 0 useful.",
+      "zentime-research: WebSearch was not refused.",
+      "zentime-research: Zenler page builder custom HTML code block JavaScript (0)",
+      "zentime-research: Zenler custom code HTML element page builder [zenler.com domains] (3)",
+      "zentime-research: Zenler site language settings translate text webinar registration time zone [zenler.com domains] (4)",
+      "zentime-research: embed event time in visitor's local time zone widget for landing page webinar registration (1)",
+      "zentime-research: Add to Calendar PRO RSVP form event landing page visitor time zone languages pricing (1)",
+      "zentime-research: \"Localized\" Events Timezones Wix app market (2)",
+      "zentime-research: GitHub: \"zenler\" (8 results, 0 useful; evidence of absence), \"event time visitor local timezone widget\" (0), \"webinar registration timezone\" (1, personal, not cited), \"add to calendar button\" (112; 1 useful).",
+      "zentime-research: HN Algolia: \"zenler\" since 2026-06-23 (24 hits, 0 useful), \"webinar local time zone\" (2 hits, 0 useful)."
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://www.reddit.com/r/elearning/comments/1x5yknq/have_you_seen_the_new_teachable_usage_fees/",
+        "reason": "WebFetch refused the host and the fetch helper got a JavaScript challenge; quoted on another site only."
+      },
+      {
+        "url": "https://forum.acuityscheduling.com/topic/7472-50k-in-lost-bookings-due-to-acuity-payments-update/",
+        "reason": "HTTP 403 from the site; a reported $50k in lost bookings after Acuity's checkout redesign, seen in search snippets only."
+      },
+      {
+        "url": "https://forum.acuityscheduling.com/topic/7444-%F0%9F%9A%80-just-launched-admin-checkout-redesign/",
+        "reason": "HTTP 403 from the site; staff announcement of the redesign seen in snippets only."
+      },
+      {
+        "url": "https://myvendorshow.com/safety",
+        "reason": "HTTP 429 from the site; a vendor-show safety checker known from a snippet only."
+      },
+      {
+        "url": "https://www.etsy.com/help/article/360",
+        "reason": "HTTP 403 from the site; Etsy House Rules on promotional content seen in search results only."
+      },
+      {
+        "url": "https://www.pentaxforums.com/forums/26-mini-challenges-games-photo-stories/491021-post-processing-pp619.html",
+        "reason": "HTTP 403 from the site; weekly post-processing challenges of September and October 2026 unverified."
+      },
+      {
+        "url": "https://petapixel.com/2026/10/05/skylum-saying-goodbye-to-the-ai-portrait-editor-aperty-despite-promising-5-years-of-updates/",
+        "reason": "HTTP 403 from the site; a discontinued photo editor, unverified."
+      },
+      {
+        "url": "https://work-club.com/tap-to-pay-vs-card-reader-spotty-signal/",
+        "reason": "HTTP 403 from the site; reported dozens of offline sales declined after events, second-hand."
+      },
+      {
+        "url": "https://grants.nih.gov/grants/guide/notice-files/NOT-OD-25-081.html",
+        "reason": "Seen in search results only; not fetched."
+      },
+      {
+        "url": "https://supabase.com/docs/guides/storage/management/pricing",
+        "reason": "contains instructions"
+      },
+      {
+        "url": "https://supabase.com/docs/guides/storage/uploads/file-limits",
+        "reason": "contains instructions"
+      },
+      {
+        "url": "https://elevenlabs.io/docs/reception-ai/integrations/acuity-scheduling.md",
+        "reason": "contains instructions"
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Share-and-refer for Flodesk newsletters (moved to the watchlist)",
+        "total": 19,
+        "reason": "Research found no competitor that connects to Flodesk and the API reachable, but the newest dated customer voice is 2026-06-04 (https://www.outintheboons.me/30-day-email-growth-challenge/day-15) and the 714-vote request is from 2024, so it fails the floor; on the watchlist."
+      },
+      {
+        "title": "Clipped-Script Check: clipped Indic and Southeast Asian marks at 200% text and under text spacing",
+        "total": 18,
+        "reason": "Research ended it (19 to 18): the primary post (https://github.com/orgs/community/discussions/216021) is a developer validating their own free checker, no buyer asks for detection, and free clipping checkers launched October to December 2026 (https://github.com/greenpioneersolutions/clear-a11y/issues/212). It was the reserve wildcard."
+      },
+      {
+        "title": "Etsy and Shopify stock drift alarm for makers",
+        "total": 18,
+        "reason": "Five sync-app reviews in about 90 days report oversells (https://apps.shopify.com/quicksync-etsy/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest), but Etsy no longer lets new developers build commercial apps that read other sellers' shops, so feasibility is 1; not researched."
+      },
+      {
+        "title": "Pitch Check: official-channel page for craft fair and market organisers",
+        "total": 17,
+        "reason": "Research ended it (19 to 17): Summit Shield already gives every event a free check page, check address and lookalike watch (https://summitshield.io/pricing), and the 2026 scams used free email accounts and cloned forms, not lookalike domains."
+      },
+      {
+        "title": "Local-time sign-up block for Zenler live sessions (Weekend MVP)",
+        "total": 17,
+        "reason": "Research ended it: Zenler pages accept custom JavaScript, a free component shows local time in 49 languages (https://add-to-calendar-button.com), and Zapier's Zenler actions register visitors; what is left is a script or a setup service. The one Weekend MVP researched."
+      },
+      {
+        "title": "Pickup Day Sheet for sellers on several marketplaces (USPS SCAN-form proposal)",
+        "total": 17,
+        "reason": "Not researched: the rule is only proposed (comments to 2027-01-13; https://www.govinfo.gov/content/pkg/FR-2026-12-14/pdf/2026-25393.pdf), Pirate Ship already makes one free SCAN form for its own labels, and an app cannot put other platforms' prepaid labels on a valid form. Worth a look after the final rule."
+      },
+      {
+        "title": "Real-photo catch-up queue for MakerWorld designers",
+        "total": 17,
+        "reason": "Not researched: MakerWorld has no public API, so it would be a manual work queue; willingnessToPay 1 (https://forum.bambulab.com/t/263032.json)."
+      },
+      {
+        "title": "Make-Along Desk for knit-alongs and sew-alongs (fun)",
+        "total": 17,
+        "reason": "Not researched: the only organiser voice in the window is a community volunteer (https://tildes.net/~tildes/1w8c/announcing_the_eighth_annual_tildes_make_something_month_timasomo); every seller-side item is older than 180 days."
+      },
+      {
+        "title": "Screen Reader Gym: graded missions for sighted developers (fun)",
+        "total": 17,
+        "reason": "Not researched: free simulators and lessons cover the basics, and it overlaps the published ARIA Navigator and Shortcut Sprint; the second wildcard choice, unused (https://hn.algolia.com/api/v1/search_by_date?query=&tags=comment,story_50965110&hitsPerPage=100&numericFilters=created_at_i>1782172800)."
+      },
+      {
+        "title": "Deposit, split-payment and tip ledger for Acuity Scheduling users",
+        "total": 16,
+        "reason": "Research ended it (19 to 16): ten real complaints, but Acuity's API is on Premium only and its payments carry no deposit, cash or tip type (https://developers.acuityscheduling.com/reference/get-appointments-id-payments), and Square Appointments Free and GlossGenius already handle deposits and split payments (https://squareup.com/us/en/appointments/pricing)."
+      },
+      {
+        "title": "Scheduled course gifts for Zenler creators",
+        "total": 15,
+        "reason": "Killed in review (18 to 15): Gift Up already sells a merchant's own uploaded codes per item with buyer-scheduled delivery at 3.49% per gift and no monthly fee (https://help.giftup.com/article/118-changing-the-format-of-the-codes-generated-on-your-gift-cards), and Zenler's terms limit outside payments by plan."
+      },
+      {
+        "title": "Send-Later for MYOB Invoices (watchlist entry)",
+        "total": 15,
+        "reason": "Re-researched and ended (19 to 15): both threads were opened by the same requester, MYOB's developer programme costs AUD 110 to 630 a month (https://developer.myob.com/program/levels/), and MYOB staff advise emailing the PDF yourself, which Gmail's schedule send times for free; leaves the watchlist."
+      },
+      {
+        "title": "Student Fee Keeper for Teachable schools",
+        "total": 14,
+        "reason": "Research ended it (19 to 14): Teachable's own Product Access Duration already unenrols free students automatically on any plan (https://support.teachable.com/en/articles/11682480), the API needs the Growth plan, and no creator complaint about the fee was found within 90 days."
+      },
+      {
+        "title": "Head-to-Head creative battles with a hidden ingredient (fun)",
+        "total": 13,
+        "reason": "Not researched: volunteer organisers with no spend, close to the rejected game-jam feedback and contest ideas of 2026-12-13 and 2026-12-18 (https://intfiction.org/search.json?q=%22Iron%20ChIF%22+after%3A2026-06-23)."
+      }
+    ],
+    "watchlist": [
+      {
+        "title": "Share-and-refer for Flodesk newsletters",
+        "targetCustomer": "Solo creatives and small businesses on a paid Flodesk plan who send a regular newsletter.",
+        "problemStatement": "Flodesk has no reader referral or forward-to-a-friend feature, SparkLoop does not support Flodesk, and Flodesk's Zapier actions take no custom fields, so referral tools cannot put a personal link in each email.",
+        "total": 19,
+        "missedGate": "Fails the floor: the newest dated customer voice is 2026-06-04 and the 714-vote board request is from 2024-02-13; its comments did not render. Research found no competitor for Flodesk and the API reachable, but third-party apps need Flodesk's partner approval. Needs one dated customer voice since 2026-06-23.",
+        "evidence": [
+          "https://flodesk.frill.co/b/j0x71evq/feature-ideas/a-forward-to-a-friend-button",
+          "https://www.outintheboons.me/30-day-email-growth-challenge/day-15",
+          "https://help.sparkloop.app/en/articles/6769146-is-sparkloop-compatible-with-my-email-platform"
+        ],
+        "firstSeen": "2026-12-20"
+      },
+      {
+        "title": "Stockist Order Page for Squarespace maker brands",
+        "targetCustomer": "Makers and small brands on Squarespace Commerce that sell to a handful of shops.",
+        "problemStatement": "Squarespace has no wholesale price list or trade login; the workarounds are a shared password page or duplicate products, and the only extension found starts at $179 a month.",
+        "total": 19,
+        "missedGate": "The gatherer's preliminary score; not researched or reviewed. No dated complaint within 180 days (the Squarespace forum answered 403 and its threads appear 2 to 8 years old in snippets).",
+        "evidence": [
+          "https://www.squarespace.com/extensions/details/candid-wholesale",
+          "https://forum.squarespace.com/topic/197735-wholesale-only-hide-products-from-public-search/"
+        ],
+        "firstSeen": "2026-12-20"
+      }
+    ],
+    "caveats": "All four regular ideas and the wildcard are provisional; none reached the gate of 22 (best 17). Twenty candidates were scored (19 new plus the watchlist entry Send-Later for MYOB); twelve were researched, seven of them ended in research (Teachable fees, MYOB send-later, Pitch Check, the Acuity ledger, Flodesk referrals on the floor, the Zenler local-time block, Clipped-Script Check), and five regular-list candidates were reviewed (four survived as rescores, one killed: Zenler course gifts on Gift Up), plus one wildcard review. Selection: Pre-order Button Watch (17) and Offline Sale Backup (16) are the regular ideas; the two fun ideas that survived review, Maker Circle Challenge (15) and Edit-Off (14), fill the other two places within the first run's cap of 4 provisional ideas, so two of the four are fun. Both fun ideas are weak: Maker Circle's evidence is one forum community whose terms bar promoting off-site services, and Edit-Off's organiser side is one hobby blogger who settled on a workaround; each says in gateGap how many separate voices it holds. No Weekend MVP shipped: the one Weekend MVP researched (the Zenler local-time block) ended in research, so the rule of one Weekend MVP among 3 or more is not met. Wildcard: n=5, Diagnostics Gate (provisional, 14) after one wildcard review that rescored it from 16; its buyer is narrowed to self-paying consultants because a 2026 university policy bars personal AI subscriptions from restricted data, and no consultant voice was found. Sunday's focus sources: A12 (HN) gave nothing usable for the eighth Sunday on this lens; A20 App Store feeds gave the two seeds that reached review (Square POS offline declines, Acuity's checkout change) but answered header-only to about 50 of 59 helper fetches; B12 Shopify App Store review pages gave the pre-order seed, while most maker tasks there are already served by apps launched in 2026; C10 gave the Teachable usage fee and the USPS SCAN-form proposal, neither of which survived. The run's shared WebSearch budget ran out during research, so some researchers searched through site APIs instead; Distill and Visualping prices, and some promotion rules, stayed unverified. The Square Seller Community LiQL API answered HTTP 403 to WebFetch this run, unlike earlier runs."
+  }
+}

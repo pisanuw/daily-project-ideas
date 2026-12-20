@@ -806,3 +806,8 @@
 | 2026-12-19 | Unit Statements for QuickBooks: quarterly phantom-unit values your key staff can see | Small Business Ops | Multi-week | 15 | provisional |  |
 | 2026-12-19 | Automatic Payment Receipts for MYOB Business in the Browser | Small Business Ops | Multi-week | 14 | provisional |  |
 | 2026-12-19 | Forced Colors Walk: Windows contrast-theme evidence for each page and state, kept per client | Accessibility & Compliance | Multi-week | 17 | provisional, wildcard |  |
+| 2026-12-20 | Pre-order Button Watch for Shopify Drop Shops | Small Business Ops | Multi-week | 17 | provisional |  |
+| 2026-12-20 | Offline Sale Backup and Decline Recovery for market sellers on Square | Small Business Ops | Multi-week | 16 | provisional |  |
+| 2026-12-20 | Maker Circle Challenge: a host's board for a seller group's monthly listing challenge | Creative & Prosumer | Multi-week | 15 | provisional |  |
+| 2026-12-20 | Edit-Off: blind-vote widget for same-RAW photo editing challenges | Creative & Prosumer | Multi-week | 14 | provisional |  |
+| 2026-12-20 | Diagnostics Gate: AI help with R analysis on client data that must stay on your machine | Research & Lab Tools | Multi-week | 14 | provisional, wildcard |  |
