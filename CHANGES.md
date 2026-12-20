@@ -885,3 +885,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-20 [code] scripts/forum_search.py: searches Reddit through the Arctic Shift archive (PullPush fallback), Hacker News and Stack Exchange; paced, retried, no author names; tests in scripts/test_forum_search.py (owner: "build it here and push")
 
 2026-12-20 [doc] ideas/sources.json: A7, A8 and B4 (Reddit) move from blocked to ok-curl through scripts/forum_search.py; archive hits are leads only (owner)
+
+2026-12-20 [doc] Let Me Claude That launched: studio.json entry (learners; AI Literacy & Ethics; make; disclaimer in full), Studio image from a screenshot of the live home page (no demo.gif)
