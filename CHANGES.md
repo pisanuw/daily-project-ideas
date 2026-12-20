@@ -881,3 +881,7 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-19 [doc] Created ideas/2026-12-19.json (schemaVersion 3, 5 ideas): Vetting File (17, prov), Handoff Check (16, prov), Unit Statements (15, prov), Receipts (14, prov), Forced Colors (17, wild)
 
 2026-12-20 [doc] Created ideas/2026-12-20.json (schemaVersion 3, 5 ideas): Pre-order Watch (17, prov), Offline Backup (16, prov), Maker Circle (15, prov), Edit-Off (14, prov), Diag. Gate (14, wild)
+
+2026-12-20 [code] scripts/forum_search.py: searches Reddit through the Arctic Shift archive (PullPush fallback), Hacker News and Stack Exchange; paced, retried, no author names; tests in scripts/test_forum_search.py (owner: "build it here and push")
+
+2026-12-20 [doc] ideas/sources.json: A7, A8 and B4 (Reddit) move from blocked to ok-curl through scripts/forum_search.py; archive hits are leads only (owner)

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05",
+  "updated": "2026-12-20",
   "note": "Source catalog for ROUTINE.md. Every entry names a concrete access path, not just a brand, so a run does not have to rediscover how to reach a source. Status is empirical: it records what a fetch actually returned. scripts/source_health.py refreshes status from ideas/run-log.jsonl; sources.json is the hand-maintained baseline. Each path may carry probeUrl (a concrete URL with the placeholders filled in) and expect (a string that must appear in the body for the fetch to count as usable). scripts/probe_sources.py uses those two fields to re-measure the catalog, which is what to run after the run environment changes. Statuses depend on where the probe ran. The 2026-11-01 baseline was measured from a European residential IP and then re-measured by the routine from its US cloud environment; the two agreed on every source but two. Where they disagree, the routine's measurement is the one that matters, because that is where the daily run happens. Two known geography effects: HigherEdJobs (C4) serves a stub to non-US addresses, and the Chrome Web Store (A6) redirects European traffic to a consent wall that US traffic does not see. On 2026-11-25 A17 to A20 and B13 were added, B12 gained the Atlassian Marketplace REST paths, and A7, A8, A9, B4 and B7 gained keyed API paths (client keyed), all probed from PManager's cloud environment rather than the Finder's; both have full internet access.",
   "statusMeanings": {
     "ok": "A verified path returns usable, dated content through the WebFetch tool.",
@@ -202,9 +202,17 @@
       "group": "A",
       "name": "Higher ed Reddit",
       "evidence": "complaint",
-      "status": "blocked",
-      "lastVerified": "2026-11-20",
+      "status": "ok-curl",
+      "lastVerified": "2026-12-20",
       "paths": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit={sub}&after={YYYY-MM-DD}&limit=100",
+          "client": "curl",
+          "verified": "2026-12-20",
+          "result": "Added 2026-12-20 (owner: build a forum search and change the Finder rule). Run it through scripts/forum_search.py (python3 -I scripts/forum_search.py reddit --sub <sub> --query <words> --days 30 --json), never by hand: it lists the subreddit's posts and filters them locally (the archive's own post text search times out), searches comments in windows that halve on a timeout, falls back to PullPush (api.pullpush.io, often HTTP 429), paces requests and prints no author names. Arctic Shift is an unofficial archive: every hit is a lead labelled archive, and an idea needs at least one live or independent voice besides (ROUTINE.md, Reddit through the archives). Verified 2026-12-20 for r/Professors from PManager's cloud environment: posts of the last 7 days returned.",
+          "probeUrl": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Professors&limit=5",
+          "expect": "created_utc"
+        },
         {
           "url": "https://www.reddit.com/r/{sub}/top.json?t=month",
           "client": "webfetch",
@@ -249,17 +257,24 @@
           "result": "Added 2026-11-25 (owner: \"reddit ok\"). App-only OAuth: a token from https://www.reddit.com/api/v1/access_token (grant_type=client_credentials, the client id and secret as HTTP Basic auth), then the API at https://oauth.reddit.com. Dormant: the variables are not set. From PManager's environment on 2026-11-25 the token endpoint answered HTTP 401 JSON without credentials and oauth.reddit.com answered 403 without a token, so both hosts answer; nothing more could be tested. Example request for the keyed block: /r/Professors/new?limit=25."
         }
       ],
-      "notes": "Reddit is closed to this environment on every path tried. Treat r/Professors, r/AskAcademia, r/GradSchool, r/highereducation, r/instructionaldesign and r/edtech as unavailable. A past run cited reddit.sentinel-team.org as a mirror; that host serves a 'Reddit Sentiment Analyzer' app and 404s on subreddit paths, so it is not a mirror and must never be cited as evidence. 2026-11-25: a keyed path (app-only OAuth) waits for REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET and REDDIT_USER_AGENT; ROUTINE.md (Keyed APIs) says how a run uses it and promotes the source to ok-key. The same day the owner could not create an API app: www.reddit.com/prefs/apps redirected to the Devvit developer platform (developers.reddit.com), and old.reddit.com/prefs/apps answered \"Max clients have been reached\" after the human check, so the old-style app route may be closed. The path stays for if the owner gets keys later; until then the source is blocked as before.",
-      "blockedBecause": "Reddit returns 403, a 'Welcome to Reddit' interstitial, or 'Blocked' on every path tried; the keyed API path is dormant (no keys)."
+      "notes": "Reddit is closed to this environment on every path tried. Treat r/Professors, r/AskAcademia, r/GradSchool, r/highereducation, r/instructionaldesign and r/edtech as unavailable. A past run cited reddit.sentinel-team.org as a mirror; that host serves a 'Reddit Sentiment Analyzer' app and 404s on subreddit paths, so it is not a mirror and must never be cited as evidence. 2026-11-25: a keyed path (app-only OAuth) waits for REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET and REDDIT_USER_AGENT; ROUTINE.md (Keyed APIs) says how a run uses it and promotes the source to ok-key. The same day the owner could not create an API app: www.reddit.com/prefs/apps redirected to the Devvit developer platform (developers.reddit.com), and old.reddit.com/prefs/apps answered \"Max clients have been reached\" after the human check, so the old-style app route may be closed. The path stays for if the owner gets keys later; until then the source is blocked as before. 2026-12-20: reachable through the Arctic Shift archive with scripts/forum_search.py (first path); archive hits are leads only (owner, 20 Dec 2026). The other paths stay as the record of what Reddit itself refuses."
     },
     {
       "id": "A8",
       "group": "A",
       "name": "K-12 and learner Reddit",
       "evidence": "complaint",
-      "status": "blocked",
-      "lastVerified": "2026-11-20",
+      "status": "ok-curl",
+      "lastVerified": "2026-12-20",
       "paths": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit={sub}&after={YYYY-MM-DD}&limit=100",
+          "client": "curl",
+          "verified": "2026-12-20",
+          "result": "Added 2026-12-20 (owner: build a forum search and change the Finder rule). Run it through scripts/forum_search.py (python3 -I scripts/forum_search.py reddit --sub <sub> --query <words> --days 30 --json), never by hand: it lists the subreddit's posts and filters them locally (the archive's own post text search times out), searches comments in windows that halve on a timeout, falls back to PullPush (api.pullpush.io, often HTTP 429), paces requests and prints no author names. Arctic Shift is an unofficial archive: every hit is a lead labelled archive, and an idea needs at least one live or independent voice besides (ROUTINE.md, Reddit through the archives). Verified 2026-12-20 for r/Teachers from PManager's cloud environment: posts of the last 7 days returned.",
+          "probeUrl": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=Teachers&limit=5",
+          "expect": "created_utc"
+        },
         {
           "url": "https://old.reddit.com/r/Teachers/top/.json?t=month&limit=5",
           "client": "curl",
@@ -282,8 +297,7 @@
           "result": "Added 2026-11-25 (owner: \"reddit ok\"). App-only OAuth: a token from https://www.reddit.com/api/v1/access_token (grant_type=client_credentials, the client id and secret as HTTP Basic auth), then the API at https://oauth.reddit.com. Dormant: the variables are not set. From PManager's environment on 2026-11-25 the token endpoint answered HTTP 401 JSON without credentials and oauth.reddit.com answered 403 without a token, so both hosts answer; nothing more could be tested. Example request for the keyed block: /r/Teachers/new?limit=25."
         }
       ],
-      "notes": "Same block as A7. Replaced in the rotation by A13 and A14. 2026-11-25: a keyed path (app-only OAuth) waits for REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET and REDDIT_USER_AGENT; ROUTINE.md (Keyed APIs) says how a run uses it and promotes the source to ok-key. The same day the owner could not create an API app: www.reddit.com/prefs/apps redirected to the Devvit developer platform (developers.reddit.com), and old.reddit.com/prefs/apps answered \"Max clients have been reached\" after the human check, so the old-style app route may be closed. The path stays for if the owner gets keys later; until then the source is blocked as before.",
-      "blockedBecause": "Reddit, same as A7; the keyed API path is dormant (no keys)."
+      "notes": "Same block as A7. Replaced in the rotation by A13 and A14. 2026-11-25: a keyed path (app-only OAuth) waits for REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET and REDDIT_USER_AGENT; ROUTINE.md (Keyed APIs) says how a run uses it and promotes the source to ok-key. The same day the owner could not create an API app: www.reddit.com/prefs/apps redirected to the Devvit developer platform (developers.reddit.com), and old.reddit.com/prefs/apps answered \"Max clients have been reached\" after the human check, so the old-style app route may be closed. The path stays for if the owner gets keys later; until then the source is blocked as before. 2026-12-20: reachable through the Arctic Shift archive with scripts/forum_search.py (first path); archive hits are leads only (owner, 20 Dec 2026). The other paths stay as the record of what Reddit itself refuses."
     },
     {
       "id": "A9",
@@ -754,9 +768,17 @@
       "group": "B",
       "name": "Founder subreddits",
       "evidence": "spend",
-      "status": "blocked",
-      "lastVerified": "2026-11-20",
+      "status": "ok-curl",
+      "lastVerified": "2026-12-20",
       "paths": [
+        {
+          "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit={sub}&after={YYYY-MM-DD}&limit=100",
+          "client": "curl",
+          "verified": "2026-12-20",
+          "result": "Added 2026-12-20 (owner: build a forum search and change the Finder rule). Run it through scripts/forum_search.py (python3 -I scripts/forum_search.py reddit --sub <sub> --query <words> --days 30 --json), never by hand: it lists the subreddit's posts and filters them locally (the archive's own post text search times out), searches comments in windows that halve on a timeout, falls back to PullPush (api.pullpush.io, often HTTP 429), paces requests and prints no author names. Arctic Shift is an unofficial archive: every hit is a lead labelled archive, and an idea needs at least one live or independent voice besides (ROUTINE.md, Reddit through the archives). Verified 2026-12-20 for r/SaaS from PManager's cloud environment: posts of the last 7 days returned.",
+          "probeUrl": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=SaaS&limit=5",
+          "expect": "created_utc"
+        },
         {
           "url": "https://old.reddit.com/r/SaaS/top/.json?t=month&limit=5",
           "client": "curl",
@@ -779,8 +801,7 @@
           "result": "Added 2026-11-25 (owner: \"reddit ok\"). App-only OAuth: a token from https://www.reddit.com/api/v1/access_token (grant_type=client_credentials, the client id and secret as HTTP Basic auth), then the API at https://oauth.reddit.com. Dormant: the variables are not set. From PManager's environment on 2026-11-25 the token endpoint answered HTTP 401 JSON without credentials and oauth.reddit.com answered 403 without a token, so both hosts answer; nothing more could be tested. Example request for the keyed block: /r/SaaS/new?limit=25."
         }
       ],
-      "notes": "r/SaaS and r/microsaas are blocked with A7. ID kept so historical focusSources entries stay readable. 2026-11-25: a keyed path (app-only OAuth) waits for REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET and REDDIT_USER_AGENT; ROUTINE.md (Keyed APIs) says how a run uses it and promotes the source to ok-key. The same day the owner could not create an API app: www.reddit.com/prefs/apps redirected to the Devvit developer platform (developers.reddit.com), and old.reddit.com/prefs/apps answered \"Max clients have been reached\" after the human check, so the old-style app route may be closed. The path stays for if the owner gets keys later; until then the source is blocked as before.",
-      "blockedBecause": "Reddit, same as A7; the keyed API path is dormant (no keys)."
+      "notes": "r/SaaS and r/microsaas are blocked with A7. ID kept so historical focusSources entries stay readable. 2026-11-25: a keyed path (app-only OAuth) waits for REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET and REDDIT_USER_AGENT; ROUTINE.md (Keyed APIs) says how a run uses it and promotes the source to ok-key. The same day the owner could not create an API app: www.reddit.com/prefs/apps redirected to the Devvit developer platform (developers.reddit.com), and old.reddit.com/prefs/apps answered \"Max clients have been reached\" after the human check, so the old-style app route may be closed. The path stays for if the owner gets keys later; until then the source is blocked as before. 2026-12-20: reachable through the Arctic Shift archive with scripts/forum_search.py (first path); archive hits are leads only (owner, 20 Dec 2026). The other paths stay as the record of what Reddit itself refuses."
     },
     {
       "id": "B5",
