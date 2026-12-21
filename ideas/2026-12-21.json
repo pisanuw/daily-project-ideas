@@ -1,0 +1,1546 @@
+{
+  "date": "2026-12-21",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Junior Super Week Check for Xero Payroll AU",
+      "slug": "junior-super-week-check-xero-payroll-au",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps a dated check record per pay run and employee.",
+          "connected": "Reads employees, timesheets, pay runs and payslips from Xero Payroll AU.",
+          "unattended": "A daily job checks draft pay runs due soon and emails a warning.",
+          "engine": "A weekly-hours rule engine splits pay periods into weeks and tests each under-18 week."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and list juniors",
+          "delivers": "Read-only Xero Payroll AU connection; under-18 employees with age at each week of the last pay run, deployed",
+          "acceptance": "A demo Xero org connects and its juniors appear with correct ages"
+        },
+        {
+          "n": 2,
+          "title": "Weekly hours engine",
+          "delivers": "Splits weekly, fortnightly and monthly periods into weeks from timesheet lines; birthday mid-period; ordinary vs overtime toggle",
+          "acceptance": "30 unit-test cases give expected owed/not-owed weeks"
+        },
+        {
+          "n": 3,
+          "title": "Pay-run check",
+          "delivers": "Compares each junior week with the payslip's super lines; flags missing super and super not owed",
+          "acceptance": "All errors planted in a seeded demo org are flagged, none falsely"
+        },
+        {
+          "n": 4,
+          "title": "Dated record",
+          "delivers": "Per-pay-run record of hours, rule version and the user's sign-off; CSV export",
+          "acceptance": "A past check reopens unchanged after Xero data changes"
+        },
+        {
+          "n": 5,
+          "title": "Warning before pay day",
+          "delivers": "Daily job finds draft pay runs due within 3 days and emails flagged juniors",
+          "acceptance": "A planted over-30-hour week triggers one email"
+        },
+        {
+          "n": 6,
+          "title": "Polish and bookkeeper view",
+          "delivers": "Multi-org list for bookkeepers, onboarding, hours-source warnings, ATO links",
+          "acceptance": "One login shows 3 connected orgs with status"
+        }
+      ],
+      "summary": "Before each Xero pay run, checks every under-18 employee's hours week by week and flags juniors who are owed super but have none, or have super they are not owed, for cafés and shops that run their own payroll.",
+      "public": {
+        "summary": "A check before every pay run that tells you which junior staff are owed super this week, and which are not.",
+        "problem": "Your under-18 staff are owed super only in a week when they work more than 30 hours, and your payroll does not check. You either pay super you never owed, or miss it in a busy holiday week and find out later. Checking timesheets by hand each pay run is slow and easy to forget.",
+        "forWhom": "Owners and bookkeepers of Australian cafés, food outlets and shops with junior casual staff.",
+        "benefits": [
+          "Know before pay day which juniors are owed super",
+          "Stop paying super nobody was owed",
+          "Catch long holiday weeks before they turn into late super",
+          "A dated record of every check if anyone asks",
+          "Minutes per pay run instead of a timesheet hunt"
+        ]
+      },
+      "problemStatement": "Xero Payroll AU does not apply the rule that under-18s are owed super only for weeks over 30 hours, so employers either over-accrue or miss super and fix each pay run by hand.",
+      "description": "Connects read-only to Xero Payroll AU and finds employees under 18. For each pay run it splits hours into weeks, tests each week against the 30-hour rule and compares the result with the payslip's super lines. It flags missing super and super not owed, explains each flag with the hours, and keeps a dated record. A daily job emails a warning before a draft pay run is paid.",
+      "targetCustomer": "Owners and office managers of Australian cafés, takeaways and shops with junior casual staff who run Xero Payroll AU themselves, without a bookkeeper's practice tool; bookkeepers second.",
+      "buyer": "The owner, from the business's own budget; an outside bookkeeper paying per client is a secondary buyer.",
+      "whyNow": "Under Payday Super (from 1 July 2026) super must reach the fund within 7 business days of each payday, so a missed junior week becomes late super quickly (https://www.xero.com/au/guides/superannuation-obligations/); Xero says the fix is not on its immediate roadmap (2026-09-14); summer holidays bring juniors' longest weeks.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/45312331-au-payroll-ability-to-calculate-super-accruals-for-u18s-working-less-than-30hrs-wk",
+          "source": "productideas.xero.com",
+          "author": "poster A (role not stated)",
+          "date": "2026-09-21",
+          "kind": "complaint",
+          "summary": "On a 222-vote Accepted request, says Xero is effectively underpaying junior staff and that MYOB has handled the under-18 test for years; Xero's admin wrote on 2026-09-14 that it 'isn't on our immediate roadmap'."
+        },
+        {
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51952141-improvements-to-xero-payroll-functionality",
+          "source": "productideas.xero.com",
+          "author": "poster B (role not stated; reads like a payroll practitioner)",
+          "date": "2026-12-03",
+          "kind": "complaint",
+          "summary": "Among six payroll set-up gripes: 'super is calculated on all hours for employees under 18'; a Xero admin confirmed on 2026-12-07 that Xero does not apply the 30-hour test and pointed to the Accepted idea."
+        },
+        {
+          "url": "https://www.xero.com/au/guides/superannuation-obligations/",
+          "source": "xero.com",
+          "author": "unknown (Xero guide)",
+          "date": "2026-12-16",
+          "kind": "mandate",
+          "summary": "States that employees under 18 qualify for super only when they work more than 30 hours in a week, and that under Payday Super funds must receive super within 7 business days of payday."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Xero Payroll AU manual workaround",
+          "url": "https://digit.business/insights/people-payroll/xero-under-18-employee-super",
+          "price": "Included in the Xero plan",
+          "gap": "No age or hours test and no alert; the owner checks a report each week, or pays super by default for juniors near 30 hours."
+        },
+        {
+          "name": "XBert",
+          "url": "https://xbert.io/ai-generated-custom-xberts",
+          "price": "Free plan; paid seat and client plans, prices not shown",
+          "gap": "Plain-language custom alerts over Xero employee data for accounting practices could approximate it; no under-18 weekly test is listed, and owners without a practice do not have it."
+        },
+        {
+          "name": "BAS Ready",
+          "url": "https://apps.xero.com/au/app/bas-ready",
+          "price": "A$60 to A$200 a month",
+          "gap": "Checks super accrued against super payable, not who is eligible; sold to bookkeepers."
+        },
+        {
+          "name": "Switching to MYOB or QuickBooks",
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/45312331-au-payroll-ability-to-calculate-super-accruals-for-u18s-working-less-than-30hrs-wk",
+          "price": "unknown",
+          "gap": "Commenters say these apply the test natively, but it means leaving Xero."
+        }
+      ],
+      "keyFeatures": [
+        "Read-only Xero Payroll AU connection",
+        "Week-by-week 30-hour test with fortnightly split",
+        "Missing-super and super-not-owed flags per payslip",
+        "Dated check record and CSV export",
+        "Email warning before pay day",
+        "Bookkeeper multi-org list"
+      ],
+      "mvpScope": {
+        "features": [
+          "Xero connection",
+          "Weekly test from timesheet lines",
+          "Pay-run flags",
+          "Dated record",
+          "Pre-pay-day email"
+        ],
+        "outOfScope": [
+          "Writing or deleting super lines in Xero",
+          "Award rates",
+          "Super payments",
+          "Other payroll systems"
+        ],
+        "buildEstimate": "6 to 8 build days"
+      },
+      "techStack": "React and Vite, Supabase auth and tables, Render service for Xero OAuth, token refresh and Payroll AU API calls, scheduled job, transactional email.",
+      "pricing": {
+        "model": "Monthly per business; per-client plan for bookkeepers",
+        "pricePoint": "A$9 per month per business; A$4 per client per month for bookkeepers",
+        "rationale": "Below one junior's weekly super overpayment; well under practice tools such as BAS Ready."
+      },
+      "revenueSketch": "Estimate: 45 owner-run businesses at A$9 a month plus 5 bookkeeper clients is about A$425 a month after 12 months, inside Xero's Core developer tier of 50 connections (A$35 a month); more than 50 connections needs the Plus tier at A$245 a month with certification. Assumes the search-ad channel converts and Xero does not ship the check first.",
+      "distribution": "1) Landing page with a free junior-week calculator plus Australian search ads in the school holidays. 2) A Xero App Store listing only on the Plus developer tier with certification (https://developer.xero.com/pricing): rule unknown: check before listing. 3) Xero Central discussion boards: rule unknown: check before posting. 4) Bookkeepers serving café and retail clients, second. Never post in the Xero Product Ideas evidence threads.",
+      "validationTest": {
+        "method": "Landing page 'Check your juniors' super before each pay run' with a waitlist and an A$9/month start button; A$150 Google Ads in Australia over 3 weeks of the school holidays on queries such as 'under 18 super 30 hours' and 'xero super under 18'. No outreach; no evidence thread named.",
+        "successCriteria": "20 or more waitlist sign-ups and 5 or more price-button clicks, or a visitor-to-sign-up rate of 8% or more.",
+        "cost": "About A$170 (ads and domain)."
+      },
+      "moat": "A tested weekly-split rule engine for juniors plus a dated record per pay run; switching costs grow with the record.",
+      "compliance": [
+        "Privacy Act: dates of birth and pay data are personal information; store only what the check needs.",
+        "The Payroll AU employees scope also returns tax declarations; never store TFNs.",
+        "Flags are general information with ATO links, not advice; the user confirms each week.",
+        "Xero developer terms: App Store listing requires certification and a paid tier."
+      ],
+      "risks": [
+        {
+          "risk": "Xero adds a junior check, for example in its planned pay-run notifications.",
+          "mitigation": "Keep the build small; lead with the dated record and the bookkeeper view."
+        },
+        {
+          "risk": "Hours entered straight on payslips have no per-day split, so fortnights cannot be divided.",
+          "mitigation": "Use timesheet lines where present; otherwise ask the user for the week split and say so."
+        },
+        {
+          "risk": "Unclear whether overtime hours count toward the 30.",
+          "mitigation": "Show ordinary and total hours; the user picks the rule, and both appear in the record."
+        },
+        {
+          "risk": "XBert or a payroll add-on already covers it.",
+          "mitigation": "Verify before building; re-scope to owners without a practice tool."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 3,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "A 222-vote Accepted request with one comment inside 180 days and one omnibus voice inside 90 (https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51952141-improvements-to-xero-payroll-functionality); each mistake costs little, and a free workaround removes the compliance risk (https://digit.business/insights/people-payroll/xero-under-18-employee-super).",
+        "willingnessToPay": "No paid app or job for this check; commenters say they would switch to MYOB instead (https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/45312331-au-payroll-ability-to-calculate-super-accruals-for-u18s-working-less-than-30hrs-wk).",
+        "reachability": "Self-serve through search ads in the school holidays and later the Xero App Store on the Plus tier (https://developer.xero.com/pricing).",
+        "competitiveGap": "Not on Xero's roadmap, but XBert's custom alerts already read Xero employee data (https://xbert.io/the-xbert-ai-accounting-and-bookkeeping-prompt-community) and Xero plans a pay-run warnings section (https://blog.xero.com/accountants-bookkeepers/payday-super-xero-payroll-updates/).",
+        "feasibility": "The API exposes dates of birth, timesheets and payslip super lines (https://xeroapi.github.io/xero-node/payroll-au/index.html); hours keyed on payslips without timesheets cannot be split into weeks without asking the user.",
+        "complianceBurden": "Reads employees' dates of birth and pay, and the payroll scopes also return tax declarations that must never be stored (https://xeroapi.github.io/xero-node/payroll-au/index.html)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 20 to 18 (pain 4 to 3, competitiveGap 4 to 3). No product applies the weekly under-18 test inside Xero (XBert's listing, Payroller, Xero's 2026-12-15 Payroll AU post, GitHub; Deputy's and the ATO's pages refused the fetch). A new omnibus Xero idea of 2026-12-03 names the gap and Xero's admin confirmed it on 2026-12-07, the one voice inside 90 days; the main thread's 2026-06-08 comment is outside 180 days and was dropped, and the ATO page was a failed fetch, so the rule rests on Xero's 2026-12-16 guide. Each mistake is small and a free workaround (pay super by default for juniors near 30 hours) removes the compliance risk. XBert's plain-language custom alerts already read Xero employee data for practices, and Xero plans a pay-run warnings section. Re-scoped to owner-run cafés and shops without a practice tool, bookkeepers second; more than 50 connections need Xero's Plus tier. Not a duplicate of Fair Work Date Watch (dates, not super)."
+      },
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The landing page with an A$9-a-month start button and A$150 of school-holiday search ads: 20 sign-ups and 5 price clicks would be the first payment signal (willingnessToPay 3), and the free calculator's use would show how many owners hit a 30-hour week (pain)."
+      },
+      "inspiredBy": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/45312331-au-payroll-ability-to-calculate-super-accruals-for-u18s-working-less-than-30hrs-wk"
+    },
+    {
+      "n": 2,
+      "title": "Rulebook Cold Read: a structural check for board-game rulebook drafts",
+      "slug": "rulebook-cold-read",
+      "category": "Creative & Prosumer",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "smallBusiness": true,
+      "topic": "Games & Puzzles",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": false,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps every uploaded draft of a rulebook, its term ledger and the state of each issue (new, resolved, regressed, dismissed with a note).",
+          "engine": "Deterministic checks over the extracted text and term ledger: terms used before their definition, one component under several names, components never used, actions with no example, cross-references that point nowhere, and old names that survive a rename."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Upload and term ledger",
+          "delivers": "Sign in, upload a text-first draft (DOCX, a Google Docs export or Markdown), see the text with section anchors and a ledger of game terms with where each is first defined and first used.",
+          "acceptance": "On a 12-page sample, every bolded or capitalised term shows its definition and first-use positions; deployed and readable on a phone."
+        },
+        {
+          "n": 2,
+          "title": "Definition order and naming checks",
+          "delivers": "Flags terms used before they are defined, undefined terms, and one component called by several names.",
+          "acceptance": "A seeded sample with 4 planted naming faults has all 4 flagged with locations and no other flags."
+        },
+        {
+          "n": 3,
+          "title": "Coverage and cross-references",
+          "delivers": "Component list checked against the rules text, an example map for each turn action, and every 'see page or section' reference resolved.",
+          "acceptance": "After re-paginating the sample, every broken reference is flagged and no valid one is."
+        },
+        {
+          "n": 4,
+          "title": "Versions, issues and renames",
+          "delivers": "Re-upload a draft: stable issue IDs marked new, resolved or regressed; dismiss with a note; when a term is renamed, every place the old name survives is listed.",
+          "acceptance": "A second draft that fixes 2 issues and renames 1 term shows 2 resolved, keeps dismissed ones dismissed, and lists each surviving old name."
+        },
+        {
+          "n": 5,
+          "title": "Precision pass on real drafts",
+          "delivers": "Each check tuned on five hand-checked drafts, with a per-check switch and a plain explanation of every flag.",
+          "acceptance": "On the five drafts, at least 4 of every 5 flags are confirmed real by hand."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Checkout per game, deletion and privacy controls, a sample report on the landing page, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A test purchase unlocks checks; deleting a game removes its files and ledger; axe reports no serious issues."
+        }
+      ],
+      "summary": "A repeatable check that reads a board-game rulebook draft like a first-time player and lists undefined terms, renamed components, missing examples and broken references, draft after draft, without rewriting a word.",
+      "public": {
+        "summary": "Find out where a new player will get lost in your rulebook before your launch, and fix it draft by draft.",
+        "problem": "You have read your rules so often that you can no longer see the gaps. Strangers who agree to cold-read your rulebook are slow and inconsistent, and a paid edit costs a lot for every draft. Players then flip through pages mid-game looking for the one rule nobody explained.",
+        "forWhom": "Self-publishing board- and card-game designers and small publishers preparing a crowdfunding launch.",
+        "benefits": [
+          "See every term used before it is explained",
+          "Catch one component called by several names",
+          "Know which actions still lack an example",
+          "Track which problems each new draft fixed or brought back",
+          "Keep your own words: nothing is rewritten for you"
+        ]
+      },
+      "problemStatement": "Designers cannot see their own rulebook's gaps and rely on volunteer cold reads or one-off paid edits; rewriting tools invent rules and are distrusted in the hobby.",
+      "description": "The designer uploads a rulebook draft as DOCX, a Google Docs export or Markdown. The app extracts the text with section anchors, builds a ledger of game terms and components, and runs deterministic checks: terms used before they are defined, one component under several names, components never used in the rules, actions without examples, cross-references that point nowhere, and old names left behind after a rename. It never rewrites the text; a language model only suggests which words are game terms. Each re-upload is compared with the last, so issues show as new, resolved or regressed.",
+      "targetCustomer": "Self-publishing tabletop designers and one- to three-person publishers in the months before a crowdfunding launch.",
+      "buyer": "The designer or the owner of a small publishing studio, from the launch budget.",
+      "whyNow": "Designers preparing early-2027 crowdfunding launches are asking design forums for blind reads of their rulebooks this month, and a 2026 survey of designers found many already use AI on rulebooks while some say it made them worse, which leaves room for a check that never writes rules text.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.bgdf.com/node/24532",
+          "source": "bgdf.com (Board Game Designers Forum)",
+          "author": "poster A (game designer; the thread also holds two other designers' posts)",
+          "date": "2026-11-10",
+          "kind": "complaint",
+          "summary": "Live designer thread (posts 2026-10-03 to 2026-11-10): re-reading, proofing and revising the rulebook is the part of design they dislike most."
+        },
+        {
+          "url": "https://www.reddit.com/r/BoardgameDesign/comments/1yam5fc/",
+          "source": "reddit.com (via the Arctic Shift archive)",
+          "author": "poster B (small design team)",
+          "date": "2026-12-02",
+          "kind": "complaint",
+          "summary": "Asks whether a new player can learn their game from the rulebook; a same-day reply says components, setup and goal are missing up front."
+        },
+        {
+          "url": "https://www.reddit.com/r/tabletopgamedesign/comments/1ymtc4b/",
+          "source": "reddit.com (via the Arctic Shift archive)",
+          "author": "poster C (first-time designer)",
+          "date": "2026-12-17",
+          "kind": "complaint",
+          "summary": "Asks strangers to read the rulebook before an early-2027 crowdfunding launch."
+        },
+        {
+          "url": "https://www.reddit.com/r/boardgames/comments/1yl9v1m/",
+          "source": "reddit.com (via the Arctic Shift archive)",
+          "author": "poster D (player)",
+          "date": "2026-12-15",
+          "kind": "complaint",
+          "summary": "Cards introduce rules that the rulebook never explains."
+        },
+        {
+          "url": "https://herotime1.com/academy/design/rulebook-editing/",
+          "source": "herotime1.com",
+          "author": "unknown (editing service)",
+          "date": "undated",
+          "kind": "spend",
+          "summary": "Rulebook editing sold at $0.10 a word with two revisions included (page copyright 2026)."
+        },
+        {
+          "url": "https://entrogames.substack.com/p/rulebook-audit",
+          "source": "entrogames.substack.com",
+          "author": "poster E (designer-editor who sells the audit)",
+          "date": "2022-01-01",
+          "kind": "spend",
+          "summary": "A $39.99 one-off human 'Rulebook Audit' against 35 questions, report within a week; it includes a $40 editing credit."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Rulebook Audit (human)",
+          "url": "https://entrogames.substack.com/p/rulebook-audit",
+          "price": "$39.99 one-off, with a $40 editing credit",
+          "gap": "One read of one draft, a week's turnaround, no re-check across drafts; a lead-in to paid editing."
+        },
+        {
+          "name": "Hero Time rulebook editing",
+          "url": "https://herotime1.com/academy/design/rulebook-editing/",
+          "price": "$0.10 per word",
+          "gap": "An edit per draft, about $500 for a 5,000-word book; costly to repeat."
+        },
+        {
+          "name": "Playtestable",
+          "url": "https://playtestable.com",
+          "price": "$59.50 a month for the first year, then $119",
+          "gap": "Generates a rulebook from a game modelled in its own screens; does not check the designer's own text."
+        },
+        {
+          "name": "A free open-source rules compiler CLI (v0.1.0, personal repository, not linked)",
+          "url": "https://api.github.com/search/repositories?q=rulebook+board+game&sort=updated&per_page=20",
+          "price": "free",
+          "gap": "Flags undefined terms, rule order and unknown references and writes player aids, but only from rules written as JSON, not from a prose draft."
+        },
+        {
+          "name": "General chat assistants",
+          "url": "https://boardgamewire.com/index.php/2026/03/27/more-than-half-of-board-game-designers-in-ttgda-survey-have-used-generative-ai-in-their-work/",
+          "price": "free or subscription",
+          "gap": "Not reproducible, keep no ledger or history across drafts, and can invent rules."
+        }
+      ],
+      "keyFeatures": [
+        "Term ledger with definition and first-use positions",
+        "Naming-consistency and rename checks",
+        "Component and example coverage",
+        "Cross-reference check",
+        "Issue history across drafts (new, resolved, regressed)"
+      ],
+      "mvpScope": {
+        "features": [
+          "Upload of DOCX, Google Docs export or Markdown",
+          "Term ledger and the four checks",
+          "Issue list with locations",
+          "Re-upload diff with rename check"
+        ],
+        "outOfScope": [
+          "Rewriting or generating rules text",
+          "Heavily designed PDF layouts (text-first exports only)",
+          "A public rules reference page (dropped in review)",
+          "Teach scripts",
+          "Balance simulation"
+        ],
+        "buildEstimate": "About 3 weeks of build days (estimate), including a precision pass on real drafts"
+      },
+      "techStack": "React and Vite; the shared Supabase project for sign-in, drafts, ledger and issues; a Render service for DOCX and Markdown text extraction and the checks; the LLM gateway only to suggest candidate game terms, with deterministic checks on top.",
+      "pricing": {
+        "model": "Per game",
+        "pricePoint": "$29 per game for 90 days of unlimited re-checks; reference page hosting included",
+        "rationale": "Below the $39.99 one-off human audit and far below $0.10 a word, while allowing repeated drafts"
+      },
+      "revenueSketch": "Estimate only: 1,500 visitors a month from search and design communities at 2% conversion gives 30 games a month × $29 = about $870 a month. Assumes community posting is allowed and the Playtest Parlor overlap is small. I read no crowdfunding counts, so the market size is unknown.",
+      "distribution": "Search ads on 'rulebook editing' and 'rulebook review' to a landing page with a sample report on a self-written demo rulebook; BGDF's game-design forum, which let a developer's own tool thread run from October to December 2026 (https://www.bgdf.com/node/24542): rule unknown: check before posting; r/tabletopgamedesign and r/BoardgameDesign: rule unknown: check before posting (an archived game announcement there shows as removed, so promotion is moderated); BoardGameGeek's design forum: rule unknown: check before posting (it refused this run's fetch). Never post in an evidence thread.",
+      "validationTest": {
+        "method": "Landing page with a sample report on a self-written demo rulebook, a $29 pre-order button and a waitlist. Drive traffic with a $100 search-ad test on 'rulebook editing' and 'rulebook review'. No posts in evidence threads and no contact with posters.",
+        "successCriteria": "At least 300 visitors, a price-button click rate of 3% or more, and 5 or more pre-orders or 25 waitlist sign-ups within 3 weeks",
+        "cost": "About $100 of ads and one day to build the page"
+      },
+      "moat": "Saved per-game history (term ledger, drafts, issue states and dismissals) and checks that give the same located result every run; thin against a determined copier.",
+      "compliance": [
+        "Unpublished game text: private by default, no training on uploads, delete on request",
+        "Disclose where a language model suggests terms; the app never writes rulebook text",
+        "LLM provider data terms and a privacy notice for accounts",
+        "Accessible report pages (WCAG 2.2 AA)"
+      ],
+      "risks": [
+        {
+          "risk": "Playtest Parlor or Game Tribe Studio already does this",
+          "mitigation": "Read their pages before building; keep to the non-rewriting check and the draft-to-draft history"
+        },
+        {
+          "risk": "Free chat assistants feel good enough",
+          "mitigation": "Show reproducible, located issues and resolved or regressed tracking that a chat cannot keep"
+        },
+        {
+          "risk": "Too many false flags on real drafts",
+          "mitigation": "Milestone 5's precision pass on hand-checked drafts, a switch per check, and text-first uploads only"
+        },
+        {
+          "risk": "Designers distrust AI tools",
+          "mitigation": "Deterministic checks, no generated text, a plain explanation of each flag"
+        },
+        {
+          "risk": "Hobbyists will not pay",
+          "mitigation": "Run the validation test before building"
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Recent designer requests for cold reads are archive hits; one live designer thread names rulebook revision as the hated part (https://www.bgdf.com/node/24532), but nobody there mentions paying.",
+        "willingnessToPay": "One paid plan for the task, a $39.99 human audit that bundles an editing credit (https://entrogames.substack.com/p/rulebook-audit), and per-word editing at $0.10 (https://herotime1.com/academy/design/rulebook-editing/); no dated paid job.",
+        "reachability": "Self-serve: search ads plus design forums where builders post tools, such as BGDF (https://www.bgdf.com/node/24542); subreddit and BoardGameGeek rules unknown.",
+        "competitiveGap": "No product checks a designer's own prose draft, but a free rules CLI already checks rules written as JSON (https://api.github.com/search/repositories?q=rulebook+board+game&sort=updated&per_page=20) and designers already ask free chat for 'logic errors'.",
+        "feasibility": "Text-first extraction and deterministic checks fit the platform, but a prototype that checks rulebook PDFs found about one real problem in five flags (https://api.github.com/search/repositories?q=rulebook+checker&sort=stars&per_page=10), so precision work is needed.",
+        "complianceBurden": "Private uploads of unpublished game text and an AI disclosure; no regulator (https://boardgamewire.com/index.php/2026/03/27/more-than-half-of-board-game-designers-in-ttgda-survey-have-used-generative-ai-in-their-work/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 20 to 18 (competitiveGap 3 to 2, feasibility 4 to 3). No product checks a designer's own prose draft, but a free deterministic CLI already flags undefined terms, rule-order problems and unknown references and writes player aids from rules written as JSON, and designers already ask free chat for rulebook 'logic errors'. A prototype that checks rulebook PDFs reports about one real finding in five, and designed PDFs carry rules in icons and columns. The research's two live voices were players with other problems and were dropped; the audit, the 12-faults article and the Kickstarter post come from one vendor. A live BGDF designer thread (October to November 2026) supplies the designer voice. Playtest Parlor and Game Tribe Studio remain unverified. Re-scoped to text-first drafts with rename and revision checks; the public reference page is dropped."
+      },
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4",
+          "three of four complaint voices are Reddit archive hits; the one live designer voice is a single forum thread, and nobody in the evidence says they would pay"
+        ],
+        "closedBy": "Voices: four complaint voices (three archive hits, one live BGDF thread with three designers). The landing-page test with a $29 pre-order button and a $100 search-ad test would close the payment gap: 5 pre-orders or 25 sign-ups from 300 visitors would lift willingnessToPay and pain; milestone 5's precision pass (4 of 5 flags real) would restore feasibility."
+      },
+      "inspiredBy": "https://www.bgdf.com/node/24532"
+    },
+    {
+      "n": 3,
+      "title": "Bare Trust Check and Threshold Record (Canada)",
+      "slug": "bare-trust-check-threshold-record",
+      "category": "Accessibility & Compliance",
+      "complexity": "Weekend MVP",
+      "confidence": "provisional",
+      "topic": "Tax & Compliance",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps each arrangement's dated answers, result and logged values year by year (no SINs or birth dates).",
+          "unattended": "Sends a quarterly reminder to log the arrangement's value and a January reminder to redo the check before 31 March.",
+          "engine": "A rules engine for the eight bare-trust exceptions and the listed-trust value tests that must hold throughout the year, citing the CRA's wording."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Exemption check slice",
+          "delivers": "A deployed step-by-step check of exceptions (a) to (h) and the listed-trust tests, with a result page that quotes and links the CRA's FAQ, including its worked household examples.",
+          "acceptance": "Ten scenarios from the CRA FAQ's worked examples and Deloitte's and Miller Thomson's summaries give the expected result."
+        },
+        {
+          "n": 2,
+          "title": "Dated record and value log",
+          "delivers": "Sign-in; a saved record per arrangement and tax year with the date, rule version, answers and citations; a log of the arrangement's highest value in each quarter against the $50,000 and $250,000 tests.",
+          "acceptance": "A PDF reproduces the answers, the result and the logged values; a value above a threshold turns the result to 'possibly reportable'."
+        },
+        {
+          "n": 3,
+          "title": "Schedule 15 transcription sheet",
+          "delivers": "If no exception applies, each party's details are gathered in the browser only, with trust-account-number and paper-filing steps and the deadline.",
+          "acceptance": "The network inspector shows no SIN or birth date in any request; a 2026-12-31 year-end shows the 2027-03-31 deadline."
+        },
+        {
+          "n": 4,
+          "title": "Checkout and reminders",
+          "delivers": "Payment unlocks the record and sheet; quarterly value reminders and a January re-check reminder.",
+          "acceptance": "A test purchase unlocks the pack; a test reminder sends on schedule."
+        },
+        {
+          "n": 5,
+          "title": "Polish",
+          "delivers": "A notice when the rule wording changes, a plain-language help page, keyboard and screen-reader pass, phone layout.",
+          "acceptance": "Changing the stored rule version flags older records for a re-check; axe reports no serious issues."
+        }
+      ],
+      "summary": "A guided check of Canada's bare-trust filing exceptions that leaves a dated record each year and logs a joint account's or property's value against the listed-trust thresholds, so a family or small owner can show why they did or did not file.",
+      "public": {
+        "summary": "Find out whether your name on a family member's account, home or land means a trust return, and keep the record that shows why.",
+        "problem": "You are on title or on an account for someone else, and the rules say you may owe a trust return by 31 March. Whether you are exempt can depend on what the account held at any point in the year, and the burden of showing an exception applies is yours. A missed return brings a penalty for every day it is late.",
+        "forWhom": "Canadians who hold accounts or property for family members, and small owners whose company or partner holds title for others.",
+        "benefits": [
+          "Know whether an exception applies, in plain steps with the official wording",
+          "Keep a dated record of how you decided, every year",
+          "See during the year if a joint account crosses a threshold",
+          "Have every party's details ready in one sheet if you must file"
+        ]
+      },
+      "problemStatement": "From taxation years ending on or after 2026-12-31, bare trusts that meet none of eight exceptions and are not exempt listed trusts must file a T3 return with Schedule 15 within 90 days; the trustee carries the burden of showing an exception applies, and the value tests must hold throughout the year.",
+      "description": "A step-by-step check walks each arrangement through the CRA's exceptions and the listed-trust value tests, quoting the CRA's wording and its worked examples, and ends with a dated result the owner keeps. For arrangements near the $50,000 or $250,000 lines, the owner logs the highest value each quarter, and the result changes to 'possibly reportable' if a line is crossed. If no exception applies, a transcription sheet gathers each party's details in the browser only and shows the steps to get a trust account number and file on paper or through an accountant. It is not tax advice.",
+      "targetCustomer": "Canadian individuals and families on accounts or title for relatives (joint accounts with an adult child, co-signers, farm families), and small owners whose nominee or partner holds title without a full-service accountant.",
+      "buyer": "The individual or owner, out of pocket.",
+      "whyNow": "Bill C-15 (royal assent 2026-03-26) brings bare-trust reporting back for years ending on or after 2026-12-31, first returns are due 2027-03-31, the CRA updated its FAQ on 2026-10-05, and MoneySense wrote on 2026-11-13 that the confusion is back.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.financialwisdomforum.org/forum/viewtopic.php?p=814545",
+          "source": "financialwisdomforum.org",
+          "author": "poster A and poster B (holders of joint accounts, roles not stated)",
+          "date": "2026-08-07",
+          "kind": "complaint",
+          "summary": "On a long joint-account thread, two posters react to the rules being 'potentially active again for 2026'; annoyance that the rule is back rather than an open question."
+        },
+        {
+          "url": "https://money.stackexchange.com/a/170179",
+          "source": "money.stackexchange.com (read through the Stack Exchange API)",
+          "author": "poster C (co-signer on a relative's title)",
+          "date": "2026-11-05",
+          "kind": "complaint",
+          "summary": "A co-signer could not work out the 'value of the bare trust' and later found an exemption applied: the confusion is real, and free guidance settled it."
+        },
+        {
+          "url": "https://www.reddit.com/r/cantax/comments/1xf5zp3/",
+          "source": "reddit.com (via the Arctic Shift archive)",
+          "author": "poster D (co-signer on title of a relative's home)",
+          "date": "2026-10-25",
+          "kind": "complaint",
+          "summary": "Asks whether they are exempt from filing a bare-trust T3 and Schedule 15."
+        },
+        {
+          "url": "https://www.reddit.com/r/cantax/comments/1ykn4rw/",
+          "source": "reddit.com (via the Arctic Shift archive)",
+          "author": "poster E (spouse with joint investment accounts)",
+          "date": "2026-12-14",
+          "kind": "complaint",
+          "summary": "Asked a chatbot whether they are exempt and is not sure the answer can be trusted."
+        },
+        {
+          "url": "https://www.canada.ca/en/revenue-agency/services/tax/trust-administrators/t3-return/enhanced-reporting-rules-trusts-bare-trusts-faq.html",
+          "source": "canada.ca",
+          "author": "unknown (CRA)",
+          "date": "2026-10-05",
+          "kind": "mandate",
+          "summary": "Bare trusts file for years ending on or after 2026-12-31 unless one of eight exceptions applies; penalty $25 a day, minimum $100, maximum $2,500; worked household examples in Q3.7."
+        },
+        {
+          "url": "https://www.deloitte.com/ca/en/services/tax/perspectives/bare-trust-reporting-need-know-before-2026-year-end.html",
+          "source": "deloitte.com",
+          "author": "unknown (firm)",
+          "date": "2026-11-25",
+          "kind": "mandate",
+          "summary": "Common family arrangements will generally not need to file while nominee corporations generally will; the burden of showing an exception applies rests with the trustee."
+        },
+        {
+          "url": "https://insightscpa.ca/how-to-file-bare-trust-t3-return-8-steps-2026/",
+          "source": "insightscpa.ca",
+          "author": "unknown (CPA firm)",
+          "date": "2026-08-31",
+          "kind": "spend",
+          "summary": "A fixed-fee bare-trust filing service with a 48-hour quote; no price shown."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "CRA bare-trust FAQ and fillable Schedule 15",
+          "url": "https://www.canada.ca/en/revenue-agency/services/tax/trust-administrators/t3-return/enhanced-reporting-rules-trusts-bare-trusts-faq.html",
+          "price": "free",
+          "gap": "Worked examples for common household cases and a fillable schedule, but no guided check, no dated record and no value log; a CRA tool is in development with no date."
+        },
+        {
+          "name": "Deloitte bare-trust article",
+          "url": "https://www.deloitte.com/ca/en/services/tax/perspectives/bare-trust-reporting-need-know-before-2026-year-end.html",
+          "price": "free",
+          "gap": "Four questions in text; no record."
+        },
+        {
+          "name": "Accountant fixed-fee filing",
+          "url": "https://insightscpa.ca/how-to-file-bare-trust-t3-return-8-steps-2026/",
+          "price": "quote on request",
+          "gap": "Costly for one family arrangement; does not keep the owner's own record."
+        }
+      ],
+      "keyFeatures": [
+        "Guided check of exceptions (a) to (h) with CRA citations and worked examples",
+        "Listed-trust value tests with a quarterly value log",
+        "Dated yearly record PDF",
+        "Browser-only Schedule 15 transcription sheet",
+        "Quarterly and January reminders"
+      ],
+      "mvpScope": {
+        "features": [
+          "Exemption check",
+          "Dated record and value log",
+          "Browser-only transcription sheet",
+          "Checkout and reminders"
+        ],
+        "outOfScope": [
+          "EFILE transmission (approved providers only)",
+          "Filling CRA PDFs automatically",
+          "Storing SINs or birth dates",
+          "Quebec's own trust return until it is checked",
+          "Accountant multi-client portal"
+        ],
+        "buildEstimate": "5 to 7 build days, plus a professional review of the rules before launch"
+      },
+      "techStack": "React and Vite; Supabase sign-in and records (no SIN or birth date); client-side PDF generation; a Render service for the payment webhook; transactional email; scheduled reminders.",
+      "pricing": {
+        "model": "Per arrangement per tax year",
+        "pricePoint": "$29 CAD; $59 CAD for up to 5 arrangements",
+        "rationale": "Below an accountant's fee and near the $100 minimum penalty; the value log brings owners back each year."
+      },
+      "revenueSketch": "Estimate: 200 buyers in the first season at $29 to $59 is about $6,000 to $8,000, mostly January to March. Assumes paid search converts at about 2% and no further delay; most households turn out exempt, so the paying base is owners near the thresholds and small owners.",
+      "distribution": "Paid search and search-result pages on exemption questions (co-signer, joint account, parent on title, farmland), January to March 2027. r/cantax moderates posts (a cost question there was removed by moderators): rule unknown: check before posting. Financial Wisdom Forum: rule unknown: check before posting. Never post in an evidence thread.",
+      "validationTest": {
+        "method": "A landing page with the first three questions free and a '$29: your dated record and value log' button leading to a waitlist, plus a $150 search-ad test on bare-trust exemption keywords for 14 days in early January. No outreach.",
+        "successCriteria": "At least 300 visitors, a price-button click rate of 3% or more, and 10 or more emails.",
+        "cost": "About $150 plus a domain."
+      },
+      "moat": "Weak: a kept-current rule engine with CRA citations and yearly records that bring users back; the CRA's own tool could erase it.",
+      "compliance": [
+        "Not tax advice: a clear disclaimer, the CRA's wording quoted and linked, a conservative 'possibly reportable' outcome and a path to a professional; the rules reviewed by a tax professional before launch.",
+        "PIPEDA (and Quebec's Law 25 for Quebec users): SINs and birth dates stay in the browser; the server keeps only email, an arrangement nickname, answers, values and dates.",
+        "Not an EFILE provider: paper or accountant route only.",
+        "Quebec's own trust information return (TP-646.1-V) is unverified and out of scope until checked."
+      ],
+      "risks": [
+        {
+          "risk": "The CRA ships its own exemption tool (in development, no date)",
+          "mitigation": "Compete on the dated record and the value log; link to the CRA tool if it ships."
+        },
+        {
+          "risk": "A wrong 'exempt' result costs the user up to $2,500 per arrangement-year",
+          "mitigation": "Conservative logic, citations, a professional review of the rules, and a refund policy."
+        },
+        {
+          "risk": "Most households are exempt and will not pay",
+          "mitigation": "Target owners near the value lines and small owners; keep the price low."
+        },
+        {
+          "risk": "A further delay or amendment",
+          "mitigation": "Versioned rules and a refund if filing is waived for the year."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Live voices are annoyance (https://www.financialwisdomforum.org/forum/viewtopic.php?p=814545) and a co-signer whose confusion free guidance settled (https://money.stackexchange.com/a/170179); seven of ten voices are archive hits.",
+        "willingnessToPay": "One fixed-fee accountant filing offer for the task (https://insightscpa.ca/how-to-file-bare-trust-t3-return-8-steps-2026/), for filing rather than a do-it-yourself check.",
+        "reachability": "Self-serve through paid and organic search in the January to March season (https://www.moneysense.ca/?p=378545); community rules unknown.",
+        "competitiveGap": "No interactive checker exists, but the CRA FAQ's worked household examples and fillable Schedule 15 cover much of it (https://www.canada.ca/en/revenue-agency/services/tax/trust-administrators/t3-return/enhanced-reporting-rules-trusts-bare-trusts-faq.html) and the CRA is building a tool (https://www.investmentexecutive.com/news/taxpayers-await-more-info-on-bare-trust-filing/).",
+        "feasibility": "A client-side rules engine and records fit a few days, but the related-person, principal-residence and throughout-the-year tests need a professional review (https://www.deloitte.com/ca/en/services/tax/perspectives/bare-trust-reporting-need-know-before-2026-year-end.html).",
+        "complianceBurden": "A wrong 'exempt' costs the user $25 a day up to $2,500, and the burden of proof is the trustee's (https://www.deloitte.com/ca/en/services/tax/perspectives/bare-trust-reporting-need-know-before-2026-year-end.html)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 22 to 18 (pain 4 to 3, competitiveGap 3 to 2, feasibility 5 to 4, complianceBurden 4 to 3). No interactive checker exists (three searches, GitHub 0 relevant of 48, the CRA's response page lists none), but the CRA FAQ (updated 2026-10-05, Q3.7) has worked examples for exactly the households in the evidence, and its fillable Schedule 15 serves as the worksheet. Deloitte (2026-11-25) says family arrangements will generally not need to file while nominee corporations will. The live voices are weak: the forum posts are annoyance, and the Stack Exchange asker found an exemption applied. Seven of ten voices are archive hits; two of them are answerers and were dropped. A wrong 'exempt' costs the user up to $2,500 per year, and Quebec's own return is unverified. Re-scoped to a dated record plus a year-round value log for arrangements near the $50,000 and $250,000 lines."
+      },
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4",
+          "no live complaint within 90 days describes an open filing question (the 2026-11-05 co-signer found an exemption applied)"
+        ],
+        "closedBy": "Voices: four complaint voices (two live, two archive hits). The January landing page and $150 search-ad test: 300 visitors with a 3% price-button rate would show households or small owners pay for a dated record rather than rely on the CRA's free examples, and the questions they answer would show how many sit near the value lines."
+      },
+      "inspiredBy": "https://www.canada.ca/en/revenue-agency/services/tax/trust-administrators/t3-return/enhanced-reporting-rules-trusts-bare-trusts-faq.html"
+    },
+    {
+      "n": 4,
+      "title": "WorkCover Wage Declaration Pack for Xero Payroll AU",
+      "slug": "workcover-wage-declaration-xero-payroll-au",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Tax & Compliance",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps each organisation's pay-item mappings, industry-rate and apprentice assignments, and a locked declaration history for audits.",
+          "connected": "A read-only Xero Payroll AU connection pulls pay items, pay runs and payslip lines.",
+          "unattended": "A scheduled job sends reminders before each insurer's declaration deadline.",
+          "engine": "Per-insurer wage-definition rules applied to payslip lines, with part-year apprentice exclusions and directors' fees."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and total",
+          "delivers": "Xero read-only sign-in, a policy-period picker, pay runs and payslips pulled within the API's limits, gross earnings and super per employee.",
+          "acceptance": "Deployed; totals match Xero's Payroll Activity Summary for a demo organisation within A$1."
+        },
+        {
+          "n": 2,
+          "title": "Pay-item mapping (NSW, Victoria)",
+          "delivers": "Each earnings rate, leave type, super and reimbursement mapped to include, exclude or declare separately, with defaults from the earnings type and a saved mapping.",
+          "acceptance": "Fixtures for each listed inclusion and exclusion pass for both insurers."
+        },
+        {
+          "n": 3,
+          "title": "Industry rates, apprentices and directors",
+          "delivers": "Assign employees to industry rates (WICs) by employee group or by hand; apprentice start and end dates; a director flag.",
+          "acceptance": "Part-year apprentice wages split by date; per-rate totals reconcile to the overall total."
+        },
+        {
+          "n": 4,
+          "title": "Declaration figures and working paper",
+          "delivers": "icare actual wages by WIC with apprentices separate; WorkSafe Victoria sections A to E; ReturnToWorkSA figures; a working paper with an exception list.",
+          "acceptance": "Every dollar traces to a payslip line or is flagged."
+        },
+        {
+          "n": 5,
+          "title": "Outside-payroll items and estimate",
+          "delivers": "Contractor labour component and fringe benefits entered by hand; next year's estimate.",
+          "acceptance": "Items appear in the right section with their source noted."
+        },
+        {
+          "n": 6,
+          "title": "Reminders, history, billing (polish)",
+          "delivers": "Deadline reminders by insurer and renewal date, a locked yearly history, per-year purchase, disconnect after export, keyboard and screen-reader pass.",
+          "acceptance": "A reminder email fires in a test; a locked year cannot be edited; disconnecting frees the Xero connection."
+        }
+      ],
+      "summary": "For Australian employers and bookkeepers on Xero Payroll AU: turn a year of pay runs into each workers' compensation insurer's actual-wages declaration, mapped to that insurer's wage rules and split by industry rate, with apprentices and directors handled.",
+      "public": {
+        "summary": "Your yearly workers' compensation wage declaration, worked out from your payroll instead of a spreadsheet.",
+        "problem": "Every year your workers' compensation insurer asks for the wages you actually paid, counted by its own rules. You pull several payroll reports, add super, take out what does not count, split out apprentices and industry rates, and hope it matches. It is easy to put off and easy to get wrong, and a missed declaration can raise next year's premium.",
+        "forWhom": "Owners, office managers and bookkeepers of Australian businesses that pay staff through Xero Payroll, especially with apprentices, working directors or more than one industry rate.",
+        "benefits": [
+          "Declaration figures ready in minutes, in the order your insurer's form asks",
+          "Apprentices, directors and part-year changes handled for you",
+          "A working paper that shows where every dollar came from",
+          "A reminder before each deadline",
+          "Past years kept, ready if your wages are audited"
+        ]
+      },
+      "problemStatement": "Australian employers must declare actual wages to their state workers' compensation insurer each year by that insurer's definitions; Xero Payroll AU has no report for it, so preparers combine several reports by hand and defer the task, risking a 30% estimate uplift and, in NSW, loss of the Safe Employer Reward.",
+      "description": "The preparer connects Xero Payroll AU read-only and picks the policy period. The app maps each pay item once to each insurer's wage definitions (NSW and Victoria first, South Australia next) and assigns staff to industry rates, with apprentice dates and director flags. It computes the declaration figures in each insurer's own layout and produces a working paper with an exception list; the preparer lodges on the insurer's portal. The year is then locked into a history kept for audits, and reminders come before the next deadline.",
+      "targetCustomer": "Owners, office managers and outside bookkeepers of Australian employers with 5 to 100 staff on Xero Payroll AU who have apprentices, working directors or two or more industry rates (WICs).",
+      "buyer": "The owner (insurance and admin budget) or the outside bookkeeper (practice tools budget); a small business.",
+      "whyNow": "From June 2026 NSW employers who do not declare can lose icare's Safe Employer Reward of up to 7.5%; Victoria's small employers must certify 2025-26 remuneration by 2027-03-19; Xero's own workers' compensation guides of December 2026 name no report, and Xero left the request to community votes.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/48938981-au-payroll-report-for-workers-compensation",
+          "source": "productideas.xero.com",
+          "author": "poster A (preparer, role not stated)",
+          "date": "2026-07-02",
+          "kind": "complaint",
+          "summary": "52-vote request; a 'nightmare' to combine several reports each year, and the same data is needed for payroll tax across states. Other comments on the thread: an 'annual chore that is usually deferred' (2025-12-30) and a small business owner asking for it (2026-07-14)."
+        },
+        {
+          "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/50965501-au-payroll-simplify-and-automate-worksafe-remune",
+          "source": "productideas.xero.com",
+          "author": "poster B (role not stated)",
+          "date": "2026-02-04",
+          "kind": "complaint",
+          "summary": "WorkSafe Victoria remuneration reporting 'shouldn't be as painful as it is', worst when apprentices start or finish mid-year."
+        },
+        {
+          "url": "https://icare.nsw.gov.au/employers/manage-your-policy/declaring-wages",
+          "source": "icare.nsw.gov.au",
+          "author": "unknown (insurer)",
+          "date": "2026-06-17",
+          "kind": "mandate",
+          "summary": "Actual wages are due within four months of renewal; super, directors' fees and contractor labour count; apprentices are declared separately; not declaring brings a 30% uplift and, from June 2026, loss of the Safe Employer Reward (page undated; its 2026-27 wages manual is dated 2026-06-17)."
+        },
+        {
+          "url": "https://www.worksafe.vic.gov.au/industry-rates-and-key-dates",
+          "source": "worksafe.vic.gov.au",
+          "author": "unknown (regulator)",
+          "date": "2026-06-29",
+          "kind": "mandate",
+          "summary": "Small employers must certify 2025-26 remuneration by 19 March 2027 (page reviewed 2026-06-29)."
+        },
+        {
+          "url": "https://www.xero.com/au/guides/workers-compensation-insurance/",
+          "source": "xero.com",
+          "author": "unknown (Xero guide)",
+          "date": "2026-12-16",
+          "kind": "mandate",
+          "summary": "Xero's own guide restates that most schemes require annual actual-wage declarations and says payroll reports 'can help', naming no report."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Xero Payroll AU native reports",
+          "url": "https://www.xero.com/au/guides/workers-compensation/",
+          "price": "Included in the Xero plan",
+          "gap": "No insurer wage definitions and no split by industry rate, apprentice or director; the Payroll Activity Summary runs per employee group only."
+        },
+        {
+          "name": "Insurer online forms",
+          "url": "https://icare.nsw.gov.au/employers/manage-your-policy/declaring-wages",
+          "price": "Free",
+          "gap": "The destination only; no payroll import found, and no insurer pre-fills from Single Touch Payroll."
+        },
+        {
+          "name": "StateWage",
+          "url": "https://statewage.vercel.app",
+          "price": "A$39 per organisation per month after the beta",
+          "gap": "Splits Xero Payroll AU wages by state for payroll tax; no workers' compensation definitions, policies or apprentices."
+        },
+        {
+          "name": "Employment Hero Payroll",
+          "url": "https://apps.xero.com/au/app/employment-hero-payroll",
+          "price": "unknown",
+          "gap": "Means replacing payroll; the listing mentions no workers' compensation report."
+        }
+      ],
+      "keyFeatures": [
+        "Read-only Xero Payroll AU connection",
+        "One-time pay-item mapping to each insurer's wage definitions",
+        "Industry rates, part-year apprentice exclusions and directors",
+        "Figures in each insurer's form order, with a working paper and exception list",
+        "Deadline reminders and a locked yearly history for audits"
+      ],
+      "mvpScope": {
+        "features": [
+          "icare NSW actual wages by WIC with apprentices separate",
+          "WorkSafe Victoria sections A to E",
+          "Mapping, exceptions and working paper",
+          "Reminders and locked history"
+        ],
+        "outOfScope": [
+          "Lodging on insurer portals (no import found)",
+          "Queensland, WA, Tasmania, ACT and NT until their rules are read",
+          "Payroll tax by state (StateWage and Xero's employee-group report cover it)",
+          "A Xero App Store listing (Plus tier only)",
+          "Writing back to Xero"
+        ],
+        "buildEstimate": "About 3 weeks of build days (estimate)"
+      },
+      "techStack": "React and Vite; the shared Supabase project for sign-in and Postgres (mappings, assignments, locked totals; no payslip copies); the Render backend for Xero OAuth 2.0 (confidential client, token refresh) and throttled pulls within the Starter tier's 1,000 calls a day; scheduled jobs and transactional email for reminders; SheetJS for the working paper. No LLM.",
+      "pricing": {
+        "model": "Per organisation per declaration year",
+        "pricePoint": "A$79 per organisation per year; bookkeeper pack of 10 organisations A$490 a year (assumptions to test)",
+        "rationale": "Use is yearly, so monthly billing fits poorly. StateWage plans A$468 a year for a sibling task, and a missed NSW declaration risks a 30% uplift plus up to 7.5% reward loss."
+      },
+      "revenueSketch": "Estimate only: 120 organisations at A$79 plus 15 bookkeeper packs at A$490 is about A$16,800 a year, less A$420 a year for Xero's Core tier. Assumes the Victorian test meets its targets, SEO pages bring NSW declarers after June, and connections are freed after export.",
+      "distribution": "Self-serve: Google Search ads and pages on insurer-deadline queries ('WorkSafe Victoria declaration of rateable remuneration Xero', 'icare declare actual wages Xero', 'ReturnToWorkSA remuneration return Xero'). The Xero App Store needs the Plus developer tier (A$245 a month and certification: https://developer.xero.com/faq/pricing-and-policy-updates), so it waits. Xero Central community and Australian bookkeeper groups: rule unknown: check before posting. Never post in the Xero Product Ideas evidence threads.",
+      "validationTest": {
+        "method": "No outreach. Keyword Planner volumes for the insurer-deadline queries, then a landing page for the Victorian small-employer certification due 2027-03-19 and for NSW and SA renewals, with a waitlist that asks insurer, industry-rate count, apprentices yes or no, and owner or bookkeeper, and a 'Reserve at A$79' button that takes no payment. A$200 of Australian Google Search ads in January 2027, early enough to build before the Victorian deadline.",
+        "successCriteria": "At least 15 sign-ups naming an insurer, at least 5 price-button clicks, click-through of 3% or more, and at least a third of sign-ups reporting apprentices or two or more industry rates.",
+        "cost": "A$200 of ads plus one build day."
+      },
+      "moat": "Per-insurer wage-definition rule tables kept current each 1 July, saved mappings per organisation, and a locked declaration history that customers keep for 5-year audits; pairs with the published PLSL Returns idea for the same customers.",
+      "compliance": [
+        "Australian Privacy Act 1988 and the APPs: employee names and pay; read-only scopes; store totals, not payslips; no tax file numbers.",
+        "Xero Developer Platform terms (last updated 2025-12-04): charging users is allowed; API data may not train AI models or pass to third parties without consent.",
+        "Declaration accuracy: the employer certifies and lodges; working paper and disclaimer; not insurance or tax advice.",
+        "Accessibility: WCAG 2.2 AA as good practice under the Disability Discrimination Act.",
+        "Payments: Stripe, with Australian GST to check."
+      ],
+      "risks": [
+        {
+          "risk": "Seasonal, once-a-year use",
+          "mitigation": "Per-year pricing, reminders and the audit history; offer it beside the published PLSL Returns idea for the same customers."
+        },
+        {
+          "risk": "A developer validating on the Xero threads, or StateWage, builds it first",
+          "mitigation": "Run the test in January; build only on a pass."
+        },
+        {
+          "risk": "Native reports suffice for simple single-rate employers",
+          "mitigation": "Target apprentices, directors and several industry rates."
+        },
+        {
+          "risk": "Payslip detail needs one API call per payslip, against Xero's call limits",
+          "mitigation": "Throttle the pull across a day, cache totals, and move to Xero's Core tier when connections grow."
+        },
+        {
+          "risk": "A wrong rule leads to a wrong declaration",
+          "mitigation": "Rule citations in the working paper, an exception list, and the preparer certifies."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 3,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "Several posters combine reports by hand and call it a 'nightmare' and a deferred annual chore, but it is yearly and the newest complaint is 2026-07-14 (https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/48938981-au-payroll-report-for-workers-compensation).",
+        "willingnessToPay": "No dated paid job or paid app for this task; the only price is StateWage's planned A$39 a month for a sibling task (https://statewage.vercel.app).",
+        "reachability": "Search ads and pages on insurer-deadline queries only; the Xero App Store needs the Plus tier (https://developer.xero.com/faq/pricing-and-policy-updates) and no channel evidence was found.",
+        "competitiveGap": "No app reads Xero Payroll for workers' compensation, but native reports cover simple employers (https://www.xero.com/au/guides/workers-compensation/) and a developer is validating on the thread.",
+        "feasibility": "Payslip lines need one call each in the Payroll AU API (https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero-payroll-au.yaml), and three insurers' wage rules differ (https://www.worksafe.vic.gov.au/remuneration-inclusions-and-exclusions).",
+        "complianceBurden": "Privacy Act and Xero's terms, which allow charging and forbid AI training on API data (https://developer.xero.com/xero-developer-platform-terms-conditions); the employer lodges."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 19 to 17 (reachability 3 to 2, feasibility 4 to 3). No product does this: Xero App Store and GitHub searches, StateWage (still payroll tax only), TaxGenie (payroll tax only) and the insurers' pages show no wage-declaration tool and no payroll import, and no insurer pre-fills from Single Touch Payroll. But Xero staff confirm the Payroll Activity Summary runs per employee group and StateWage already splits wages by state, so the idea leads with insurer wage definitions, industry rates and part-year apprentices, not multi-state. The developer's 2026-10-22 comment was a template posted in the same minute on the payroll-tax thread. No complaint is inside 90 days; the Xero guides inside it are vendor content. The App Store needs Xero's Plus tier, the draft's test ended four days before Victoria's 2027-03-19 deadline (moved to January), and payslip detail costs one API call each. Not a duplicate of PLSL Returns; it fits beside it."
+      },
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3",
+          "no complaint within 90 days (newest 2026-07-14)"
+        ],
+        "closedBy": "The January 2027 landing page and A$200 search-ad test: 15 sign-ups naming an insurer and 5 'Reserve at A$79' clicks would give the first payment signal (willingnessToPay 3) and dated voices inside 90 days, and the ads' click-through would show whether the search channel reaches preparers (reachability)."
+      },
+      "inspiredBy": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/48938981-au-payroll-report-for-workers-compensation"
+    },
+    {
+      "n": 5,
+      "title": "Heard-As Newsletter Check: a plain-words transcript of how a screen reader reads your newsletter",
+      "slug": "heard-as-newsletter-check",
+      "category": "Accessibility & Compliance",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "wildcard": true,
+      "wildcardReason": "It brings the owner's favourite kind of tool, a scripted screen-reader journey that writes down what a blind user hears, to a small-business task: the weekly newsletter. It fits the owner's interests in accessibility and testing with assistive technology, and a HintWise app already writes such transcripts for web pages.",
+      "smallBusiness": true,
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps every check per campaign, so a sender sees what changed from one issue to the next.",
+          "connected": "Reads the builder's public web-version page or a test send forwarded to the sender's own address.",
+          "unattended": "A per-sender forwarding address checks each campaign as it arrives and emails the report.",
+          "engine": "Walks the rendered email's accessibility tree into an ordered transcript, with email-specific rules and a fix library per builder, including 'not possible in this builder' notes."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm",
+        "email",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Paste a link, read the transcript",
+          "delivers": "Deployed page: paste a public web-version link; the backend renders it in headless Chromium and prints an ordered transcript (headings or 'no headings found', images with alt or 'image, no description', link names, reading order)",
+          "acceptance": "Three sample newsletters from different builders give transcripts that match a manual NVDA listen for headings, images and links"
+        },
+        {
+          "n": 2,
+          "title": "Findings with builder-worded fixes",
+          "delivers": "Rules for image-only blocks, missing or filename alt text, 'click here' and repeated link text, no headings, contrast under 4.5:1, missing lang; fix text for Flodesk, Kit, Mailchimp and MailerLite, including 'not possible in this builder'",
+          "acceptance": "Each rule fires on a seeded test email and its fix names the builder's own control or says it has none"
+        },
+        {
+          "n": 3,
+          "title": "Accounts and campaign history",
+          "delivers": "Sign-in, saved checks per campaign, side-by-side comparison of two checks",
+          "acceptance": "Re-checking an edited campaign lists fixed and new findings"
+        },
+        {
+          "n": 4,
+          "title": "Forwarding address",
+          "delivers": "Per-sender random address on an inbound subdomain; a test send or a subscribed address triggers the same pipeline and emails a report link",
+          "acceptance": "A forwarded test from each of the four builders yields a report within 5 minutes; tracking tokens and merge data are stripped before storage"
+        },
+        {
+          "n": 5,
+          "title": "Listen and suggestions",
+          "delivers": "Browser speech reads the transcript aloud; capped suggestions for alt text and link text",
+          "acceptance": "Playback works in Chrome and Safari; suggestion calls stop at the per-user cap"
+        },
+        {
+          "n": 6,
+          "title": "Polish and pricing",
+          "delivers": "Landing page, one guide page per builder, plan page with a price button, 90-day retention and delete-my-data",
+          "acceptance": "The app's own pages pass axe with no serious issues; deletion removes stored campaigns"
+        }
+      ],
+      "summary": "Small senders paste a newsletter's web-version link or forward a test send and get, in plain words, the order in which a screen reader announces it, with fixes worded for their own email builder, notes on what the builder cannot do, and a history per campaign.",
+      "public": {
+        "summary": "Hear your newsletter the way a blind subscriber does, and get fixes you can make in your own email builder.",
+        "problem": "Your newsletter looks polished, but a subscriber using a screen reader may hear one long run of text with no sections, images announced as nothing or a file name, and links that only say 'click here'. You cannot hear this yourself, and most checkers hand you a list of code rules you cannot act on. Some problems cannot be fixed in your builder at all, and nobody tells you which.",
+        "forWhom": "Solo creators and small businesses who send a regular newsletter from a drag-and-drop email builder.",
+        "benefits": [
+          "Read or listen to your email exactly in the order a screen reader announces it",
+          "Get each fix explained in the words of the builder you use",
+          "Know which problems your builder cannot fix, so you can work around them",
+          "Have every campaign checked automatically as it goes out",
+          "See your newsletter improve from one issue to the next"
+        ]
+      },
+      "problemStatement": "Newsletter builders often style headings as plain text and encourage image-only blocks and vague links, so screen-reader subscribers cannot navigate or understand the email, and the sender has no way to hear it.",
+      "description": "The sender pastes a campaign's web-version link or forwards a test send to a personal address. The app renders the email, walks its accessibility tree and produces a heard-as transcript: headings or their absence, image descriptions, link names and reading order, plus contrast. Each finding comes with a fix worded for the sender's builder, or a plain note that the builder cannot do it and what to do instead. Checks are kept per campaign, and a forwarding address subscribed to the list checks each new send automatically.",
+      "targetCustomer": "Solo creators and small businesses (1 to 10 people) sending newsletters from Flodesk, Kit, Mailchimp or MailerLite.",
+      "buyer": "The sender themself, on a self-serve monthly plan.",
+      "whyNow": "A Flodesk sender asked on 2026-11-28 for real heading structure so screen-reader users can navigate emails, with no reply or roadmap item; free tools such as a browser screen-reader simulator and builders' help pages cover parts, but none keeps a sender's campaigns checked and explained in the words of their own builder.",
+      "founderFit": "He ships a web app alone in days, and a HintWise app, Screen Reader Journeys, already runs scripted screen-reader journeys and writes transcripts of web pages, so the transcript engine exists.",
+      "problemEvidence": [
+        {
+          "url": "https://flodesk.frill.co/b/j0x71evq/feature-ideas/build-heading-structure-into-the-builder-code-for-accessibility",
+          "source": "flodesk.frill.co (Flodesk feature board)",
+          "author": "poster A (Flodesk sender, posted from inside the app; no staff role)",
+          "date": "2026-11-28",
+          "kind": "complaint",
+          "summary": "Flodesk styles headings only visually, so screen-reader users hear headings and body text the same and cannot jump between headings; 6 votes, no reply or status."
+        },
+        {
+          "url": "https://inboxmonster.com/email-accessibility-checker",
+          "source": "inboxmonster.com",
+          "author": "unknown (vendor page)",
+          "date": "undated",
+          "kind": "spend",
+          "summary": "Email accessibility checks with screen-reader playback sold inside a paid suite, with custom QA on an Enterprise plan; no price shown."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Silktide screen-reader simulator (free Toolbar)",
+          "url": "https://silktide.com/tools/screen-reader-simulator",
+          "price": "Free",
+          "gap": "Speaks any page loaded in Chrome, including a view-in-browser page, but gives no written transcript, no builder-worded fixes, no history and no automatic check of each send."
+        },
+        {
+          "name": "MailerLite's accessibility help",
+          "url": "https://www.mailerlite.com/help/how-to-create-accessible-content",
+          "price": "Free (help page)",
+          "gap": "Fixes worded for MailerLite only and a pointer to the free WAVE extension; no check of the sender's own campaign."
+        },
+        {
+          "name": "accessible-email.org",
+          "url": "https://www.accessible-email.org/",
+          "price": "Free",
+          "gap": "A rule report from a campaign URL; no plain-words transcript, no builder-worded fixes, no history."
+        },
+        {
+          "name": "Parcel accessibility checker",
+          "url": "https://emailmarkup.org/en/reports/accessibility/2026/",
+          "price": "Free on Parcel's Community plan",
+          "gap": "For email coders working inside Parcel, not senders in a drag-and-drop builder."
+        },
+        {
+          "name": "Inbox Monster and Litmus",
+          "url": "https://inboxmonster.com/email-accessibility-checker",
+          "price": "unknown (paid suites)",
+          "gap": "Spoken playback inside team QA suites; not self-serve for a solo sender."
+        }
+      ],
+      "keyFeatures": [
+        "Heard-as transcript from a web-version link",
+        "Forwarding address that checks every campaign",
+        "Fixes worded for Flodesk, Kit, Mailchimp and MailerLite, with 'not possible here' notes",
+        "Contrast, alt text, link text, heading and image-only block checks",
+        "Per-campaign history and comparison",
+        "Read-aloud playback"
+      ],
+      "mvpScope": {
+        "features": [
+          "Paste-a-link transcript",
+          "Findings with fixes for four builders",
+          "Accounts and history",
+          "Forwarding address"
+        ],
+        "outOfScope": [
+          "Real screen-reader runs (NVDA or VoiceOver)",
+          "Editing or re-sending emails in the builder",
+          "Legal compliance statements",
+          "Email-client rendering previews"
+        ],
+        "buildEstimate": "About 8 to 10 build days (estimate): 7 for milestones 1 to 4, then polish"
+      },
+      "techStack": "React and Vite front end; Supabase for sign-in and checks; Render backend with headless Chromium (accessibility-tree snapshot) and an inbound-email webhook; transactional email inbound on a dedicated subdomain; LLM gateway for capped alt-text suggestions.",
+      "pricing": {
+        "model": "Freemium subscription",
+        "pricePoint": "Free single checks; $9 a month for history, the forwarding address and automatic checks",
+        "rationale": "Below team QA suites, for senders who send weekly or monthly; free one-off checks compete with free tools on the plain-words transcript and the builder notes."
+      },
+      "revenueSketch": "Estimate: if 2% of 5,000 free checkers a year convert at $9/month, that is 100 subscribers and about $900/month. Assumes search traffic for email accessibility terms and a sender who sends at least monthly.",
+      "distribution": "A free paste-a-link page and one guide page per builder ('how your Flodesk newsletter sounds to a screen reader'), found by search; a small search-ad test on email accessibility checker terms; creator newsletter communities only after reading each one's rules: rule unknown: check before posting. Never post on the Flodesk idea board or in any evidence thread.",
+      "validationTest": {
+        "method": "Landing page with a working free transcript for any public web-version link and a '$9/month: check every campaign' price button leading to a waitlist; $100 of search ads over three weeks on email accessibility checker and screen reader newsletter terms. No outreach to anyone whose post is evidence.",
+        "successCriteria": "At least 40 completed free checks and at least 6 price-button clicks (about 3% of visitors) in three weeks",
+        "cost": "About $100 in ads plus 2 build days"
+      },
+      "moat": "Thin: the transcript engine is open source. What is defended is the per-builder fix library with its 'not possible here' notes, tested against each builder's real output, and each sender's campaign history.",
+      "compliance": [
+        "Make no legal-compliance claims: the European Accessibility Act exempts microenterprises providing services (https://www.ccpc.ie/business/enforcement/accessibility/european-accessibility-act-guidelines-for-microenterprises/).",
+        "Forwarded campaigns hold merge data and tracking links: strip them before storage, never fetch a subscribed copy's links (each fetch counts as a click and one may unsubscribe the address), keep checks 90 days, offer deletion.",
+        "Fetch only public http(s) hosts for pasted links.",
+        "Random per-sender inbound addresses on a dedicated subdomain, with size and rate limits."
+      ],
+      "risks": [
+        {
+          "risk": "Thin demand: one live request with 6 votes",
+          "mitigation": "Run the landing-page and ad test before milestone 3."
+        },
+        {
+          "risk": "Free tools already speak a web page aloud",
+          "mitigation": "Compete on a written transcript, builder-worded fixes, history and automatic checks, not on speech."
+        },
+        {
+          "risk": "What the browser reads from a web-version page differs from what Gmail or Outlook hand a screen reader",
+          "mitigation": "Label it 'what most screen readers announce from the web version'; spot-check against NVDA for each builder."
+        },
+        {
+          "risk": "Flodesk exposes campaigns to AI assistants (on its roadmap), letting senders ask an assistant to critique them",
+          "mitigation": "Keep the fix library and history as the value; add a connector when the API ships."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "One live sender request, asking the builder for heading tags the product cannot add (https://flodesk.frill.co/b/j0x71evq/feature-ideas/build-heading-structure-into-the-builder-code-for-accessibility); no one says they cannot check their own email.",
+        "willingnessToPay": "Paid suites include the task (https://inboxmonster.com/email-accessibility-checker), but no small sender was found paying.",
+        "reachability": "Self-serve search pages only, in a query space crowded with free checkers (https://www.accessible-email.org/).",
+        "competitiveGap": "Silktide's free simulator speaks any view-in-browser page (https://silktide.com/tools/screen-reader-simulator) and builders' help pages word the fixes (https://www.mailerlite.com/help/how-to-create-accessible-content); history and automatic checks remain.",
+        "feasibility": "An accessibility-tree walk on a rendered page plus inbound email on a subdomain; the transcript approach already runs in a HintWise app (https://emailmarkup.org/en/reports/accessibility/2026/ lists which platforms control their HTML).",
+        "complianceBurden": "No mandate to certify for microenterprises (https://www.ccpc.ie/business/enforcement/accessibility/european-accessibility-act-guidelines-for-microenterprises/); forwarded campaign data needs retention rules."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review (the relaxed kill: only a free tool doing the whole job, for the same customer, as well, would end it). Rescored 19 to 17 (pain 3 to 2, competitiveGap 3 to 2). Two of the three voices were not this problem: the r/newsletters post asks for more visual freedom, and the r/accessibility post is a reader refused by a bank; both were dropped. One live voice remains, a 6-vote Flodesk request posted from inside the app for heading tags, which the product cannot add. Free tools cover much of the job: Silktide's free screen-reader simulator speaks any page in Chrome, including view-in-browser pages; MailerLite's help (2026-09-15) words the fixes for its builder; Parcel's checker is free. None keeps a written transcript, builder notes, history and automatic checks for a non-technical sender, so it is a rescore, not a kill. The Mailmodo $74 item was stale and dropped. Kit's web link works only after sending, so pre-send checks need the forwarded test."
+      },
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4",
+          "willingnessToPay 3 rests on team suites; no small sender seen paying",
+          "only one complaint voice (live, 6 votes), and no evidence item within 90 days besides it"
+        ],
+        "closedBy": "Voices: one live sender request; the archive leads were dropped in review. The landing page with a working free transcript and a '$9 a month: check every campaign' button: 40 free checks and 6 price clicks in three weeks would show small senders want it checked and explained, lifting pain and willingnessToPay."
+      },
+      "inspiredBy": "https://flodesk.frill.co/b/j0x71evq/feature-ideas/build-heading-structure-into-the-builder-code-for-accessibility"
+    }
+  ],
+  "runNotes": {
+    "weekday": "Monday",
+    "domainLens": "Accessibility and regulatory compliance for small businesses and startups: website accessibility, privacy notices, sales tax, licensing and permits",
+    "focusSources": [
+      "A13 Discourse forums, any niche (community.quickfile.co.uk search.json; no new small-business compliance thread)",
+      "B12 Paid app marketplaces (Shopify App Store 1- and 2-star review pages of consent, accessibility and age-check apps)",
+      "C5 Policy and regulation trackers (Federal Register API, regulations.gov docket FMCSA-2023-0257, CRA, state insurers' and regulators' pages)"
+    ],
+    "searches": [
+      "[boards gatherer] WebSearch \"Xero Payroll workers compensation wage declaration report app icare WorkSafe\": 4 useful hits.",
+      "[boards gatherer] WebSearch \"feature request ADA accessibility lawsuit website builder small business owner vote 2026 canny OR uservoice OR wishlist\": 1 marginal hit.",
+      "[boards gatherer] WebSearch \"Dubsado OR HoneyBook feature request sales tax multiple tax rates 2026\": 2 hits, neither fresh.",
+      "[boards gatherer] WebSearch \"workers comp premium audit report payroll by class code overtime excluded QuickBooks OR Gusto OR Xero community 2026\": 0.",
+      "[boards gatherer] WebSearch \"Xero payroll under 18 super 30 hours per week check app OR workaround Payday Super 2026\": 3.",
+      "[boards gatherer] WebSearch \"apps.xero.com workers compensation wage declaration payroll tax report Australia app\": 0 competitor apps.",
+      "[boards gatherer] \"workers compensation\": 2",
+      "[boards gatherer] \"payroll tax report\": 1",
+      "[boards gatherer] \"read only access cancelled organisation\": 0",
+      "[boards gatherer] \"lien waiver\": 0 (no results)",
+      "[boards gatherer] \"accessibility\": 0",
+      "[boards gatherer] \"privacy data deletion\": 1",
+      "[boards gatherer] A16 Xero listings (helper): top payroll ideas, page 1: 2 useful; top reports-and-tax ideas, page 1: 1 useful.",
+      "[boards gatherer] A16 boards (helper): HighLevel Canny search \"accessibility\": 0 (empty); Workiz Canny newest requests: 0 in scope; Square LiQL \"accessibility\": HTTP 403.",
+      "[boards gatherer] A16 MYOB category lists 249 and 250 (WebFetch): 3 relevant, all dead or stale.",
+      "[boards gatherer] A20 App Store search \"id scanner age verification\": crowding evidence.",
+      "[fun gatherer] applevis accessible word game, play with sighted friends (useful: 1)",
+      "[fun gatherer] personal-finance tax simulation game (useful: 0 (IRS, NGPF and TurboTax are free))",
+      "[fun gatherer] D&D Beyond screen reader blind (useful: 1 (counter-evidence))",
+      "[fun gatherer] audiogames.net blind and sighted party game (useful: 0)",
+      "[fun gatherer] rulebook editing service price / AI rulebook review (useful: 3)",
+      "[fun gatherer] BGG rulebook blind playtest (useful: 0)",
+      "[fun gatherer] Krillion students class (useful: 2)",
+      "[fun gatherer] blind student Blooket/Kahoot/Gimkit accessibility (useful: 2)",
+      "[fun gatherer] \"Playtest Parlor\" (useful: 0 (adjacent tools only))",
+      "[fun gatherer] pathstoliteracy braille class games (useful: 1)",
+      "[fun gatherer] Krillion teachers custom questions (useful: 2)",
+      "[fun gatherer] rarity-scored classroom game (useful: 0 (gap check))",
+      "[rules gatherer] new state laws effective January 1, 2027 small business employers notice requirements [2]",
+      "[rules gatherer] California Workplace Know Your Rights Act SB 294 annual notice… [2]",
+      "[rules gatherer] CRA bare trust reporting taxation years ending December 31 2026… [4]",
+      "[rules gatherer] pay transparency law takes effect 2027 job postings… [3]",
+      "[rules gatherer] \"bare trust\" T3 Schedule 15 2026 forum \"do I need to file\"… [1, no complaints]",
+      "[rules gatherer] bare trust T3 Schedule 15 filing online service price 2026… [1]",
+      "[rules gatherer] \"SB 294\" know your rights notice… Homebase OR Square OR QuickBooks [0]",
+      "[rules gatherer] broker transparency request 371.3 owner operators app… [2]",
+      "[rules gatherer] New York LLC Transparency Act… 2026 status [0 for leads]",
+      "[rules gatherer] \"bare trust\" T3 filing fee per trust 2026… [1]",
+      "[rules gatherer] bare trust exemption checker online tool Canada 2026… [0 tools]",
+      "[rules gatherer] job posting pay transparency compliance checker tool… [0 tools, 2 mandate pages]",
+      "[rules gatherer] Rules, \"small entity compliance guide\": 20 results, 1 relevant (DOL independent-contractor rule).",
+      "[rules gatherer] Rules effective on or after 2026-12-15, \"small businesses\": 45 results, 0 relevant.",
+      "[rules gatherer] \"negative option\": 6 results, advance notice only.",
+      "[rules gatherer] \"funeral industry practices\": 0 results.",
+      "[rules gatherer] Proposed rules with comments open, \"small businesses\" recordkeeping: 43 results, 2 relevant (FMCSA broker rule, TTB).",
+      "[rules gatherer] TTB agency: 16 results, 1 relevant.",
+      "[rules gatherer] \"HIPAA Security Rule\": 6 results, 0 new.",
+      "[rules gatherer] regulations.gov docket FMCSA-2023-0257: 7,092 comments.",
+      "[rules gatherer] \"Companies House\" after 2026-10-01: 5 hits, all on topics already mined.",
+      "[rules gatherer] \"April 2027\" after 2026-09-20: 2 hits, both mined.",
+      "[rules gatherer] \"agent registration\" after 2026-09-01: 1 hit, nothing new.",
+      "[spend gatherer] Shopify app ADA WCAG accessibility compliance reviews (apps.shopify.com) (useful: 2)",
+      "[spend gatherer] Shopify app age verification ID check state shipping restrictions reviews (useful: 1)",
+      "[spend gatherer] Shopify cookie consent banner GDPR CCPA app reviews 1 star (useful: 4)",
+      "[spend gatherer] Pandectes Consentmo GDPR cookie banner … consent not recorded Meta (useful: 1)",
+      "[spend gatherer] Shopify app verify professional license number … salon esthetician (useful: 1 (competitor))",
+      "[spend gatherer] Flodesk newsletter referral program \"forward to a friend\" … 2026 (useful: 0)",
+      "[spend gatherer] Flodesk subscriber referral program integration Viral Loops OR … (useful: 3)",
+      "[spend gatherer] Squarespace wholesale accounts stockists separate pricing order form forum 2026 (useful: 2)",
+      "[spend gatherer] wholesale customers login hidden prices … (forum.squarespace.com) (useful: 1 (403 behind it))",
+      "[spend gatherer] monitor cookie consent banner … consent mode v2 checker Shopify 2026 (useful: 2 (ConsentProof, Consentmo))",
+      "[spend gatherer] Wix App Market automated sales tax Avalara app reviews (useful: 1)",
+      "[spend gatherer] Wix store sales tax filing app TaxJar OR Numeral OR Kintsugi OR TaxEqual 2026 (useful: 1)",
+      "[broker research] 49 CFR 371.3 broker records request letter template owner operator: 5 useful hits.",
+      "[broker research] \"broker transparency\" request app carriers automate 371.3 records 2026: 5 useful hits.",
+      "[broker research] owner operator tool to request broker records 371.3 \"transparency request\" generator OR tracker: 1 useful hit, no tools.",
+      "[broker research] DAT One carrier plan price broker credit score days to pay owner operator 2026: 2 useful hits.",
+      "[broker research] broker transparency 371.3 requested records broker refused, limited to the TruckersReport and Land Line domains: 3 useful hits.",
+      "[broker research] TheTruckersReport forum rules advertising self-promotion members: 2 useful hits.",
+      "[broker research] broker+transparency+371.3: 0 repositories.",
+      "[broker research] broker+transparency+freight: 1 repository, not relevant.",
+      "[broker research] Query \"broker transparency\" in r/OwnerOperators, r/Truckers and r/FreightBrokers, last 180 days: 33 hits.",
+      "[consent research] Consentmo \"automated monitoring\" cookie scanner Shopify plan price (useful: 3)",
+      "[consent research] consent banner monitoring service alerts … consent mode v2 pricing (useful: 4)",
+      "[consent research] \"Consent Mode Monitor\" OR \"GDPR Privacy Monitor\" … (useful: 3)",
+      "[consent research] Shopify customerPrivacy currentVisitorConsent … (useful: 3)",
+      "[consent research] community.shopify.com: cookie banner stopped showing … (useful: 2, neither usable)",
+      "[consent research] Render.com regions Frankfurt cron job Playwright (useful: 2)",
+      "[consent research] Shopify changelog 2026 customer privacy cookie banner (Shopify domains only) (useful: 3)",
+      "[consent research] GitHub repository search (helper, 3 queries): consent+banner+monitor (5 results), cookie+consent+checker (13), shopify+consent+mode (7). 0 useful products.",
+      "[consent research] Freelancer API (WebFetch, 4 queries): pandectes, cookiebot and consentmo returned 0 projects each; \"consent mode\" returned 16 projects, none relevant. The",
+      "[junior research] ATO super guarantee under 18 more than 30 hours a week payday super qualifying earnings (useful: 3)",
+      "[junior research] Xero central payroll AU employee under 18 superannuation 30 hours pay run remove super line (useful: 4)",
+      "[junior research] apps.xero.com only: Xero app under 18 superannuation 30 hours check junior staff payroll (useful: 4 (crowding check; none applies the test))",
+      "[junior research] Xero Payroll AU API payslip SuperannuationLines timesheets DateOfBirth employee endpoint (useful: 3)",
+      "[junior research] developer.xero.com only: payroll AU payslip SuperannuationLines TimesheetEarningsLines update payslip (useful: 4)",
+      "[junior research] \"under 18\" super \"30 hours\" check Xero app XBert OR Deputy OR Tanda OR \"Employment Hero\" junior employees automatic (useful: 3)",
+      "[rare research] Krillion game classroom teachers custom version students review (useful: 0)",
+      "[rare research] \"Pointless\" game for classroom online custom questions… (useful: 2 (AhaSlides, TES))",
+      "[rare research] \"Krillion\" review game teacherspayteachers OR bell ringer OR brain break (useful: 0)",
+      "[rare research] Gimkit/Blooket/Kahoot/Wayground 2026 rarest-answer mode (useful: 1 (negative check))",
+      "[rare research] FTC COPPA FAQ school authorization ed tech (useful: 2)",
+      "[rare research] Krillion trivia students school blocked (useful: 2 (NYT republication, petition))",
+      "[rare research] HN \"krillion\", 180 days. Status: hn/posts ok, hn/comments ok. 1 useful hit (Deep Cut); the rest were fuzzy-match noise.",
+      "[rare research] Reddit \"krillion\", 120 days, in edtech, historyteachers, ELATeachers, CSEducation, teachingresources, Professors, matheducators and ScienceTeachers, posts and c",
+      "[rulebook research] \"Playtest Parlor\" rulebook analytics (useful: 0)",
+      "[rulebook research] AI rulebook clarity checker for board game designers 2026 (useful: 4 (TTGDA article, the 12-faults article, MeepleLM, RuleBot))",
+      "[rulebook research] boardgamegeek design forum rulebook feedback request blind read before Kickstarter 2026 (BGG only) (useful: 3 threads, all 403)",
+      "[rulebook research] \"Playtest Parlor\" board game (useful: 1 (Kickstarter blog))",
+      "[rulebook research] Dized interactive rules app publishers 2026 searchable rules reference (useful: 2)",
+      "[rulebook research] \"Game Tribe Studio\" board game design rulebook (useful: 1 (Board Game Design Lab rules page))",
+      "[rulebook research] se boardgames \"rulebook\", 120 days: ok, 2 hits, 0 useful.",
+      "[rulebook research] hn \"rulebook\", 180 days: posts and comments ok, 0 useful.",
+      "[rulebook research] hn \"board game rules\", 180 days: ok, 1 useful.",
+      "[rulebook research] reddit comments in tabletopgamedesign and BoardgameDesign, \"rulebook\", 60 days: both ok via arctic-shift, about 8 useful leads.",
+      "[rulebook research] se boardgames \"haunt revealer\", 90 days: ok, 1 (confirms item 9).",
+      "[rulebook research] GitHub repository search: rulebook+board+game ok (context); rulebook+clarity 0 items; rulebook+review ok; board+game+rules+reference ok.",
+      "[rulebook research] freelancer.com: rulebook 0 projects, boardgame 0, tabletop 1 unrelated project.",
+      "[workcover research] Xero app workers compensation wage declaration report icare WorkSafe WorkCover actual wages Xero Payroll (extended) (useful: 2 (the two Xero guides))",
+      "[workcover research] Same task, apps.xero.com only (useful: 5 listings; none does it)",
+      "[workcover research] \"workers compensation report\" Employment Hero OR KeyPay OR Deputy OR MYOB, icare WorkSafe (useful: 5 (insurer pages, Ombudsman))",
+      "[workcover research] WorkSafe Victoria rateable remuneration deadline apprentices; ReturnToWorkSA remuneration declaration (useful: 5)",
+      "[workcover research] Xero developer pricing tiers 2026, App Store certification, Payroll AU scopes (useful: 3)",
+      "[workcover research] Xero what's new payroll Australia, new report, Oct–Dec 2026 (useful: 1)",
+      "[workcover research] Xero ideas \"workcover\": 1 result, off-topic.",
+      "[workcover research] Xero ideas \"wage declaration\": 0 relevant.",
+      "[workcover research] GitHub repositories \"workers compensation xero\": 0.",
+      "[workcover research] GitHub repositories \"workcover wages\": 0.",
+      "[workcover research] GitHub repositories \"xero-openapi\": 1 useful.",
+      "[workcover research] GitHub repositories \"xero payroll australia\": 0 relevant.",
+      "[workcover research] \"workcover\" in smallbusinessau and AusFinance: 0 hits.",
+      "[workcover research] \"icare\" in smallbusinessau and Bookkeeping: 0 hits.",
+      "[consent review] Shopify app monitor cookie banner works with any consent app alert accept reject test 2026 (useful: 3)",
+      "[consent review] automated cookie consent audit scheduled reject accept test monitoring Apify OR Tagpipes OR ConsentStack OR ConsentCheck (useful: 2 (ObservePoint, Privado: enterprise))",
+      "[consent review] cookie banner monitoring service email alert … daily check reject all small business pricing (useful: 2 (Konformia via OMR; GDPR Privacy Monitor, from a snippet only: €29/month for 5 domains, daily))",
+      "[consent review] Apify cookie consent audit actor reject accept pre-consent check price per domain (useful: 2 (several Apify actors click Accept or Reject, e.g. $42.50 per 1,000 domains; search results only, need technical setup))",
+      "[consent review] konformia Shopify app cookie banner watchdog consent check (useful: 2)",
+      "[consent review] Shopify App Store requirements … (shopify.dev only) (useful: 2)",
+      "[workcover review] Xero payroll \"workers compensation\" report wages declaration app OR template OR spreadsheet 2026 (extended) (useful: 1: a ReportPilot guide; not a competitor)",
+      "[workcover review] Employment Hero Payroll OR KeyPay \"workers compensation\" report state pay categories setup (useful: 0: the Canadian WCB report, and AU pages on paying injured workers)",
+      "[workcover review] Xero Central workers compensation wages declaration report Payroll Activity Summary employee group workcover (Xero domains) (useful: 2: the employee-group idea, and the RTWSA idea (unverifiable))",
+      "[workcover review] Single Touch Payroll data workers compensation insurer pre-fill wage declaration … 2026 (extended) (useful: 0: no insurer pre-fills from STP)",
+      "[workcover review] workcover wage declaration from Xero Payroll tool OR app OR template bookkeepers ICB OR \"BAS agent\" apprentices WIC (extended) (useful: 0: no ICB or BAS-agent template found)",
+      "[workcover review] Xero App Store Australia payroll reporting add-on \"workers comp\" OR WorkCover OR \"payroll tax\" wages by state … (extended) (useful: 2: the payroll-tax idea thread, and TaxGenie)",
+      "[junior review] XBert payroll check employee under 18 superannuation 30 hours Xero: 1 useful hit (the new idea 51952141); nothing on XBert.",
+      "[junior review] central.xero.com superannuation employee under 18 more than 30 hours pay run: 1 useful hit (an ATO eligibility tool link, which returned 403). No Xero Central",
+      "[junior review] Xero Payroll AU add-on audit check junior super under 18 \"30 hours\" app 2026: 0 new hits. No add-on was found.",
+      "[junior review] Tanda OR Deputy OR RosterElf OR Connecteam under 18 superannuation \"30 hours\" week flag export Xero: 2 useful hits (the Deputy Payroll help article, which ret",
+      "[junior review] junior super xero: total_count 0.",
+      "[junior review] superannuation guarantee payroll check: total_count 0.",
+      "[fun gatherer] forum_search reddit: Teachers, ELATeachers, matheducators, homeschool 'is there a game'; 'is there an app'; Blind, audiogames 'game'; rpg, DMAcademy, boardgames, lfg 'blind player'; PuzzleHunts 'hunt'; crossword 'website'; escaperooms, Librarians 'accessible'; tabletopgamedesign, BoardgameDesign 'rulebook'; specialed 'game'; Teachers, highschool 'Krillion'",
+      "[fun gatherer] forum_search hn: 'wish there was a game', 'game for my class', 'is there a game', 'looking for a game', 'puzzle game accessible', 'game night app', 'screen reader testing', 'accessibility agent audit', 'Show HN puzzle', 'Show HN game'",
+      "[fun gatherer] forum_search se: boardgames, rpg, puzzling, cseducators, matheducators 'game'; tex 'tagging'; tex 'accessibility'",
+      "[braille research] forum_search reddit 'kahoot' and 'braille' in Blind, specialed, Teachers, braille, teaching; hn 'blind students', 'screen reader quiz', 'braille display'; se matheducators and academia 'blind student'",
+      "[bare trust research] forum_search reddit 'bare trust' in PersonalFinanceCanada, cantax, smallbusinesscanada; se money 'bare trust'; WebSearch: bare trust exemption checklist or flowchart free 2026; bare trust T3 forum RFD or FWF or Canadian Money Forum; free T3 software bare trust Schedule 15 EFILE; bare trust T3 online filing service flat fee 2027",
+      "[rulebook review] WebSearch: 'Playtest Parlor' rulebook; 'Game Tribe Studio' board game rulebook; board game rulebook checker GPT; free rulebook checklist TTGDA or Board Game Design Lab; playtestparlor unguided playtest analytics; GitHub search rulebook lint, checker, consistency, editor, board game sorted by update"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://zapier.com/apps/flodesk/integrations/viral-loops",
+        "reason": "contains instructions (addressed to AI agents)"
+      },
+      {
+        "url": "https://www.consentmo.com/changelog",
+        "reason": "contains instructions ('Ask AI' links carry prompts addressed to AI assistants)"
+      },
+      {
+        "url": "https://community.shopify.com/t/did-your-cookie-consent-banner-break-ga4-or-meta-tracking-how-did-you-notice/711739",
+        "reason": "HTTP 429, then HTTP 404 on its second page; the title reads like a developer validating an app"
+      },
+      {
+        "url": "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51470854-payroll-au-return-to-work-sa-report",
+        "reason": "Served the forum's list on both paths; probably merged or removed."
+      },
+      {
+        "url": "https://www.ato.gov.au/businesses-and-organisations/super-for-employers/work-out-if-you-have-to-pay-super?=redirected",
+        "reason": "HTTP 403 from the site; the under-18 rule rests on Xero's guide instead."
+      },
+      {
+        "url": "https://help.deputy.com/hc/en-au/articles/17202605282447-How-is-super-calculated-for-employees-under-18-in-Deputy-Payroll-AU",
+        "reason": "HTTP 403 from the site; a search snippet says Deputy Payroll tests under-18 super over the whole pay period."
+      },
+      {
+        "url": "https://www.capterra.co.uk/software/1095390/GDPR-Privacy-Monitor",
+        "reason": "HTTP 403 from the site; its EUR 29 a month price was seen in a search snippet only."
+      },
+      {
+        "url": "https://forums.redflagdeals.com/advtax-free-t3-return-software-incl-efile-2682651/",
+        "reason": "Redirect to a bot gate (tollbit.redflagdeals.com), not followed; free T3 software known from the thread title only."
+      },
+      {
+        "url": "https://boardgamegeek.com/thread/3487391/draft-rulebook-feedback-and-questions",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://krillion.me/",
+        "reason": "A look-alike of krillion.io with its own prices; not Krillion, not used."
+      },
+      {
+        "url": "https://www.applevis.com/comment/212501",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://www.reddit.com/r/Teachers/comments/1yk8y68/",
+        "reason": "Reddit archive hit that could not be confirmed live: WebFetch's allowlist refuses reddit.com and the fetch helper gets a JavaScript challenge page."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "HIPAA readiness report for clinic apps built with AI app builders",
+        "total": 15,
+        "reason": "Not researched: the same family as Move-Out Check for Lovable Apps (2026-12-09) and the rejected Open Door Check and Production Hand-Over Check; the only new element is three freelancer.com jobs (2026-12-17 to 2026-12-21, https://www.freelancer.com/api/projects/0.1/projects/active/?query=compliance&limit=20&full_description=true) and no complaint from a clinic owner."
+      },
+      {
+        "title": "EU product-compliance roadmap for small marketplace sellers",
+        "total": 12,
+        "reason": "Not researched: one freelancer.com job (2026-12-21), a roadmap is consulting rather than a product, and GPSR and EPR apps already crowd the niche (rejected on 2026-11 runs)."
+      },
+      {
+        "title": "Sales-tax filing handoff for Wix stores",
+        "total": 13,
+        "reason": "Not researched: every dated complaint on the Avalara for Small Business Wix listing is from 2024-05-02 to 2025-03-19, outside 180 days (https://www.wix.com/app-market/web-solution/avalara-for-small-business), and Kintsugi and TaxCloud list Wix integrations."
+      },
+      {
+        "title": "Bare Trust Filing Pack (Canada, first T3 and Schedule 15 returns due 2027-03-31)",
+        "total": 17,
+        "reason": "Not researched: mandate only (https://www.canada.ca/en/revenue-agency/services/tax/trust-administrators/t3-return/enhanced-reporting-rules-trusts-bare-trusts-faq.html, updated 2026-10-05); no complaint within 180 days, many filers are households rather than businesses, storing SINs is a heavy burden, and certified T3 software and accountants already file it."
+      },
+      {
+        "title": "Pay Range Posting Check for micro employers (Virginia, Connecticut, Maine)",
+        "total": 14,
+        "reason": "Re-proposes the rejected pay-transparency job-post checkers (2026-11-02, 2026-11-07); the new state laws (https://www.cooley.com/news/insight/2026/2026-07-06-show-me-the-money-or-the-wage-range-new-state-pay-transparency-laws) add mandates but still no employer complaint, and writing the range down is the whole fix."
+      },
+      {
+        "title": "California Rights Notice Run (SB 294 annual notice)",
+        "total": 15,
+        "reason": "Not researched: mandate only, no complaint; Gusto already supplies the notice in 11 languages and records the notified date (https://support.gusto.com/article/260126185608177/manage-california-workplace-rights-notices-sb-294), and other payroll vendors can add it."
+      },
+      {
+        "title": "Employee File Drawer for Xero Payroll UK",
+        "total": 16,
+        "reason": "Not researched: 181 votes and comments from 2026-09-28 to 2026-10-07 (https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/51739060-uk-payroll-upload-attach-employee-fil), but Xero already built it for Australia and calls it 'formally on our radar', and HR tools with document storage serve the same owners."
+      },
+      {
+        "title": "Read-only records after cancelling Xero",
+        "total": 12,
+        "reason": "Not researched: one adviser's request with 1 vote (https://productideas.xero.com/forums/967121-users-setup/suggestions/51858312-view-data-when-file-cancelled), close to the rejected Own-Copy Archive for MYOB (2026-12-19), whose archive tools exist."
+      },
+      {
+        "title": "Table kit for hosting a blind tabletop player (fun)",
+        "total": 12,
+        "reason": "Not researched: archive voices only (one blind player counted once across two subreddits), close to the rejected Turn Recap for blind tabletop players (2026-12-12), and search results describe D&D Beyond as accessible for character sheets."
+      },
+      {
+        "title": "Finder for games playable with a screen reader (fun)",
+        "total": 10,
+        "reason": "Not researched: archive voices only, a consumer directory, and AppleVis's catalogue and audiogames.net already list such games for free."
+      },
+      {
+        "title": "Accessible rules reference for tabletop games (spoken, phone-friendly)",
+        "total": 13,
+        "reason": "Not researched: folded into Rulebook Cold Read's generated phone reference; the only voices are archive hits (a player who built a phone reference page, 2026-12-02)."
+      },
+      {
+        "title": "TeX Live update check for tagged LaTeX course PDFs",
+        "total": 14,
+        "reason": "Not researched: one TeX Stack Exchange question (https://tex.stackexchange.com/q/771494, 2026-12-13) and the same customer as Tagging Doctor for LaTeX Courses; the rejected Tagged-output gate (2026-11-26) found free CI validators already."
+      },
+      {
+        "title": "Accessible newsletter check for Flodesk senders",
+        "total": 15,
+        "reason": "Not researched: one board request for heading structure (Flodesk's board, 2026-11-28), and free email accessibility checkers already exist; no payment evidence."
+      },
+      {
+        "title": "Rare Answer Rounds: Pointless-style review rounds from a teacher's own unit (fun)",
+        "total": 16,
+        "reason": "Research ended it: CustomKrillion (free, classroom template, live code-locked rooms, autocorrect and CSV export, shipped 2026-12-09 to 2026-12-15, https://customkrillion.com/changelog/) already does the job for teachers, every teacher voice is a Reddit archive hit, and krillion.me turned out to be a look-alike of krillion.io."
+      },
+      {
+        "title": "371.3 Records Request Log for owner-operators",
+        "total": 17,
+        "reason": "Research ended it: FMCSA's 2026-12-10 proposal leaves contract waivers in place (https://public-inspection.federalregister.gov/2026-25048.pdf), so most requests are refused; OOIDA's free letter already does the request; no deadline exists today; and commenters ask for a waiver ban, not a request tool."
+      },
+      {
+        "title": "Class Games for Braille and Screen-Reader Students (wildcard candidate 1, fun)",
+        "total": 15,
+        "reason": "Research ended it on the floor: every dated voice is a Reddit archive hit and the main one asked for Halloween activities, not a review game (https://www.reddit.com/r/specialed/comments/1xc1lhg/); the buyer looks like the district or federal quota funds; Kahoot's free untimed mode covers part."
+      },
+      {
+        "title": "Share-and-refer for Flodesk newsletters (watchlist, re-researched)",
+        "total": 18,
+        "reason": "Re-researched from the watchlist: no dated customer voice within 180 days (the 716-vote board request's comments do not render) and no paid job; SparkLoop says Flodesk lacks the API it needs (https://help.sparkloop.app/en/articles/6769146-is-sparkloop-compatible-with-my-email-platform), but Viral Loops and UpViral reach Flodesk through Zapier, so competitiveGap fell by 1."
+      },
+      {
+        "title": "Consent Banner Health Check for Shopify (reviewed survivor, not shipped)",
+        "total": 16,
+        "reason": "Survived review as a rescore from 18 to 16 (Konformia, a Shopify app launched 2026-11-09, already checks any consent app's banner, https://apps.shopify.com/konformia; scripted consent clicks write records Shopify says should come only from visitors), but it ranked fifth behind four survivors at 18, 18, 18 and 17, and a first run ships at most 4 provisional ideas; below the watchlist line of 19."
+      }
+    ],
+    "watchlist": [
+      {
+        "title": "Stockist Order Page for Squarespace maker brands",
+        "targetCustomer": "Makers and small brands on Squarespace Commerce that sell to a handful of shops.",
+        "problemStatement": "Squarespace has no wholesale price list or stockist order page, so makers hide products by hand or pay for a heavy wholesale app.",
+        "total": 19,
+        "missedGate": "Re-researched 2026-12-21: still no dated complaint within 180 days (Squarespace forum threads answer HTTP 403); the only spend is Candid Wholesale's 'Starting at $179/month' page with no reviews or dates.",
+        "evidence": [
+          "https://www.squarespace.com/extensions/details/candid-wholesale",
+          "https://forum.squarespace.com/topic/197735-wholesale-only-hide-products-from-public-search/"
+        ],
+        "firstSeen": "2026-12-20"
+      }
+    ],
+    "caveats": "All four regular ideas are provisional; none reached the gate of 22 (best 18 after review; the bare-trust check researched at 22 and was rescored to 18). Twenty new candidates were scored, plus the two watchlist entries re-researched (Share-and-refer for Flodesk fell to 18 and left; Stockist Order Page stays at 19). Nine were researched: three ended in research (Rare Answer Rounds on the free CustomKrillion classroom mode, the 371.3 records log on FMCSA's proposal keeping waivers, and wildcard candidate 1, class games for braille students, on the floor), and five regular-list candidates were reviewed: all five survived as rescores, none killed, and all were cut 2 to 4 points on free or native paths the research missed (Konformia, a free rules CLI, XBert's custom alerts, Xero's employee-group report, the CRA FAQ's worked household examples). Selection: Junior Super Week Check (18), Rulebook Cold Read (18), Bare Trust Check (18, the one Weekend MVP) and WorkCover Wage Declaration Pack (17) fill the first run's cap of 4 provisional ideas; the reviewed Consent Banner Health Check (16) ranked fifth and was not shipped. Two ideas serve the same customers (Australian employers on Xero Payroll AU) for different problems, super eligibility and workers' compensation declarations, both under 'Small Business Ops'. The bare-trust idea's buyers are mostly households, not businesses; the day's small-business floor rests on the two Xero ideas and Rulebook Cold Read. No fun idea shipped: the one fun candidate researched (Rare Answer Rounds) ended in research, the fun wildcard candidate ended on the floor, and the other fun leads (a blind-player table kit, a screen-reader game finder) rested on archive voices only. Wildcard: n=5, Heard-As Newsletter Check (provisional, 17 after one wildcard review that rescored it from 19). The first wildcard candidate, class games for braille and screen-reader students, ended in research on the floor (archive voices only, and its main post was misread), so no wildcard review was spent on it; the second rests on one live sender request with 6 votes. Evidence: Reddit is read only through the Arctic Shift archive; archive hits count as leads, and every shipped idea that cites one also has a live voice (Rulebook Cold Read: one live designer thread on BGDF; Bare Trust Check: a live forum thread and a Stack Exchange answer). Reddit posts could not be confirmed live here (WebFetch's allowlist refuses reddit.com and the fetch helper gets a challenge page)."
+  }
+}

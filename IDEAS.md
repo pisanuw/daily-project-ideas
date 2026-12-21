@@ -811,3 +811,8 @@
 | 2026-12-20 | Maker Circle Challenge: a host's board for a seller group's monthly listing challenge | Creative & Prosumer | Multi-week | 15 | provisional |  |
 | 2026-12-20 | Edit-Off: blind-vote widget for same-RAW photo editing challenges | Creative & Prosumer | Multi-week | 14 | provisional |  |
 | 2026-12-20 | Diagnostics Gate: AI help with R analysis on client data that must stay on your machine | Research & Lab Tools | Multi-week | 14 | provisional, wildcard |  |
+| 2026-12-21 | Junior Super Week Check for Xero Payroll AU | Small Business Ops | Multi-week | 18 | provisional |  |
+| 2026-12-21 | Rulebook Cold Read: a structural check for board-game rulebook drafts | Creative & Prosumer | Multi-week | 18 | provisional |  |
+| 2026-12-21 | Bare Trust Check and Threshold Record (Canada) | Accessibility & Compliance | Weekend MVP | 18 | provisional |  |
+| 2026-12-21 | WorkCover Wage Declaration Pack for Xero Payroll AU | Small Business Ops | Multi-week | 17 | provisional |  |
+| 2026-12-21 | Heard-As Newsletter Check: a plain-words transcript of how a screen reader reads your newsletter | Accessibility & Compliance | Multi-week | 17 | provisional, wildcard |  |
