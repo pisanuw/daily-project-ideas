@@ -889,3 +889,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-20 [doc] Let Me Claude That launched: studio.json entry (learners; AI Literacy & Ethics; make; disclaimer in full), Studio image from a screenshot of the live home page (no demo.gif)
 
 2026-12-21 [doc] Created ideas/2026-12-21.json (schemaVersion 3, 5 ideas): Junior Super (18, prov.), Rulebook (18, prov.), Bare Trust (18, prov.), WorkCover (17, prov.), Heard-As (17, prov., wildcard)
+
+2026-12-22 [doc] Created ideas/2026-12-22.json (schemaVersion 3, 4 ideas): Marker Desk (18, prov.), Mock Exam Room (18, prov.), Practice Exercises (17, prov.), Skim by Ear (13, prov., wildcard)

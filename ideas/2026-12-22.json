@@ -1,0 +1,1536 @@
+{
+  "date": "2026-12-22",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Marker Desk for HighLevel Courses: per-marker queues and restricted marker logins for assignment submissions",
+      "slug": "marker-desk-highlevel-courses",
+      "category": "Micro-SaaS",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Assessment & Grading",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": true,
+        "notes": {
+          "stateful": "Keeps marker assignments, queue state, due times and a marking audit trail.",
+          "connected": "Reads submissions and writes reviews through HighLevel's Courses API v3 under OAuth.",
+          "unattended": "A scheduled job polls new submissions, sends overdue reminders and a weekly summary.",
+          "shared": "The owner and several markers work the same desk, each seeing only their own queue."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and list",
+          "delivers": "OAuth install into a test sub-account; backend lists processing submissions for one course; owner sees them in a table",
+          "acceptance": "A submission made by a test learner appears within 15 minutes, with the contents of its submission object (text and any file link) shown or recorded as missing"
+        },
+        {
+          "n": 2,
+          "title": "Markers and assignment rules",
+          "delivers": "Owner invites markers by email; rules assign by course, by contact tag (cohort) or round-robin",
+          "acceptance": "A marker signs in by magic link and sees only submissions assigned to them"
+        },
+        {
+          "n": 3,
+          "title": "Mark and write back",
+          "delivers": "Rubric with criteria and points; feedback text; passed or failed sent with the Review endpoint; local audit of who marked",
+          "acceptance": "Status, score and feedback show on the learner's submission in HighLevel; the desk records the marker's name and time"
+        },
+        {
+          "n": 4,
+          "title": "Turnaround and reminders",
+          "delivers": "Due time per course; overdue emails to the marker and owner; reassign",
+          "acceptance": "A submission left unmarked past its due time triggers one reminder and shows as overdue"
+        },
+        {
+          "n": 5,
+          "title": "Owner summary",
+          "delivers": "Weekly email: received, marked, overdue and median turnaround per marker",
+          "acceptance": "Summary matches the desk's counts for a seeded week"
+        },
+        {
+          "n": 6,
+          "title": "Polish and listing",
+          "delivers": "Agency view across sub-accounts, disconnect flow, Marketplace listing material",
+          "acceptance": "Passes the Marketplace guideline checklist: minimal scopes, server-side tokens, clear disconnect, costs disclosed"
+        }
+      ],
+      "summary": "A marking desk for training businesses that sell courses on HighLevel: each assignment submission goes to the right marker, markers sign in and see only their own learners' work, and marks and feedback go back into HighLevel.",
+      "public": {
+        "summary": "Send every assignment to the right marker, let markers see only their own learners' work, and know what is overdue.",
+        "problem": "Your course platform tells every instructor about every submission, or only you. Anyone you let mark can see and change the whole course. You forward work by hand and have no idea which submissions are waiting too long.",
+        "forWhom": "Training companies, online schools and academies with two or more trainers or contract markers, and the agencies that run their course accounts.",
+        "benefits": [
+          "Each submission lands in one marker's queue automatically",
+          "Markers never get access to your course content or settings",
+          "Marks and feedback reach the learner where they study",
+          "Overdue work is flagged before learners complain",
+          "A weekly summary shows each marker's load and turnaround"
+        ]
+      },
+      "problemStatement": "HighLevel course sellers with several markers cannot give a marker access to only their assigned learners' submissions, cannot route a submission to one marker, and cannot track turnaround. Native assessment emails go to every instructor, and instructors get the whole course backend.",
+      "description": "Marker Desk connects to a HighLevel sub-account as a Marketplace app and polls each course's assessment submissions that are waiting for review. Rules assign each submission to a marker by course, cohort tag or round-robin. Markers sign in to the desk, not to HighLevel, and see only their queue. They mark against a rubric and the desk writes status, score and feedback back through the Review endpoint. Due times, overdue reminders, reassignment and a weekly owner summary close the loop.",
+      "targetCustomer": "Small training businesses, online schools and academies (roughly 2 to 20 markers) selling courses on HighLevel, and agencies managing their sub-accounts.",
+      "buyer": "The training business owner or academy operator; agencies install and resell.",
+      "whyNow": "HighLevel's Courses API v3 now exposes List, Get and Review for assessment submissions. Native emails (2025-11-27) settled notifications but not scoping: in October and December 2026 posters still ask for instructor access limited to assigned students (https://ideas.gohighlevel.com/memberships/p/upgrade-highlevel-courses-to-a-full-lms-native-exercises-question-banks-gradeboo).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://ideas.gohighlevel.com/client-portal/p/allow-multiple-course-administrators-and-custom-assessment-notification-recipien",
+          "source": "ideas.gohighlevel.com (HighLevel's feature board)",
+          "author": "poster A",
+          "date": "2026-12-04",
+          "kind": "complaint",
+          "summary": "An organisation with several trainers and supervisors says assessment notices go to one default admin and asks for course admins without broad sub-account permissions and an 'Assignment Submitted' workflow trigger (1 vote; partial: part of it may be configuration)."
+        },
+        {
+          "url": "https://ideas.gohighlevel.com/memberships/p/upgrade-highlevel-courses-to-a-full-lms-native-exercises-question-banks-gradeboo",
+          "source": "ideas.gohighlevel.com (HighLevel's feature board)",
+          "author": "poster B",
+          "date": "2026-10-03",
+          "kind": "complaint",
+          "summary": "The operator of an online language academy asks, within an eight-item LMS wishlist, to give instructors access to their assigned students and activities without broad administrative access, and for rubric marking."
+        },
+        {
+          "url": "https://ideas.gohighlevel.com/users-permissions/p/course-assignment-notifications",
+          "source": "ideas.gohighlevel.com (HighLevel's feature board)",
+          "author": "poster C",
+          "date": "2026-07-12",
+          "kind": "complaint",
+          "summary": "An agency that runs clients' courses says submission notices reach only the course creator and that it forwards students' homework to instructors by hand (comment on a 5-vote request of 2026-05-16)."
+        },
+        {
+          "url": "https://ideas.gohighlevel.com/memberships/p/urgent-feature-request-restricted-instructor-access-for-course-area",
+          "source": "ideas.gohighlevel.com (HighLevel's feature board)",
+          "author": "poster D",
+          "date": "2026-04-09",
+          "kind": "complaint",
+          "summary": "A course business that uses instructors to mark asks for 'Instructor / Marker Access (Restricted)' that sees only assigned students' submissions (2 votes; older than 180 days, supporting only)."
+        },
+        {
+          "url": "https://wordpress.org/plugins/?p=289263",
+          "source": "wordpress.org (PressPrimer Assignment listing)",
+          "author": "unknown",
+          "date": "2026-12-17",
+          "kind": "spend",
+          "summary": "A plugin modified 2026-12-17 sells teacher-scoped grading ('Teachers manage their own groups and grade only their students' submissions') for WordPress LMSs, with an Educator tier at $69 a year at launch ($99 regular) per https://pressprimer.com/pressprimer-assignment-pricing/; about 90 active installs."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "HighLevel native assessment emails and instructors",
+          "url": "https://help.gohighlevel.com/support/solutions/articles/155000007174-using-course-assessment-emails-to-streamline-course-communication",
+          "price": "included",
+          "gap": "Broadcast to all instructors; instructors see the whole backend; no queues or turnaround"
+        },
+        {
+          "name": "PressPrimer Assignment",
+          "url": "https://pressprimer.com/pressprimer-assignment-pricing/",
+          "price": "Educator $69/year launch ($99 regular)",
+          "gap": "WordPress LMSs only"
+        },
+        {
+          "name": "Wooninjas LearnDash Assignments Grading",
+          "url": "https://wooninjas.com/downloads/learndash-assignments-grading/",
+          "price": "$49/year single site",
+          "gap": "LearnDash only; no routing"
+        }
+      ],
+      "keyFeatures": [
+        "Per-marker queues by course, cohort tag or round-robin",
+        "Marker magic-link login with no HighLevel access",
+        "Rubric marking with write-back of status, score and feedback",
+        "Due times, overdue reminders and reassignment",
+        "Weekly owner summary and a marking audit trail"
+      ],
+      "mvpScope": {
+        "features": [
+          "OAuth install for one sub-account",
+          "Polling of processing submissions per course",
+          "Marker invites and assignment rules",
+          "Rubric marking and Review write-back",
+          "Overdue reminders"
+        ],
+        "outOfScope": [
+          "AI-drafted feedback",
+          "Annotating files",
+          "Multiple sub-accounts per agency view",
+          "Copying files into contact documents"
+        ],
+        "buildEstimate": "Multi-week: about 3 weeks for one person, gated on milestone 1 confirming file access"
+      },
+      "techStack": "React and Vite front end; Supabase for marker sign-in and queue data; Render backend for HighLevel OAuth, token refresh, polling and Review calls; scheduled jobs; transactional email.",
+      "pricing": {
+        "model": "Monthly subscription per sub-account, billed through HighLevel Marketplace internal billing so agencies can resell it",
+        "pricePoint": "$29/month up to 5 markers; $59/month up to 20",
+        "rationale": "Teacher-scoped grading sells for $69 to $99 a year on WordPress; HighLevel Marketplace takes no commission and agencies can resell only internally billed apps (https://help.gohighlevel.com/support/solutions/articles/155000001217-set-up-your-app-pricing). Test $29/month against the $69/year comparable before building."
+      },
+      "revenueSketch": "Estimate: 40 paying sub-accounts after 12 months at a $35 blended price is about $1,400 a month. Assumes a public Marketplace listing, a few agencies reselling, and churn under 4% a month.",
+      "distribution": "HighLevel Marketplace public listing as a sub-account app installable by sub-accounts and agencies (rules: https://marketplace.gohighlevel.com/docs/oauth/AppReviewGuidelines; a private app is capped at five agencies: https://marketplace.gohighlevel.com/docs/MarketplacePolicies/PrivateAppInstallLimits); Agencies reselling to client sub-accounts with internal billing (https://marketplace.gohighlevel.com/docs/oauth/AppDistribution/index.html); Search ads on HighLevel course grading and instructor-access terms; HighLevel user groups on Facebook and Skool: rule unknown: check before posting; Never post in the feature-board threads used as evidence",
+      "validationTest": {
+        "method": "Landing page describing per-marker queues and restricted marker logins, with a waitlist and a '$29/month, start when ready' price button, driven by a 3-week search-ad test on HighLevel course grading, assignment and instructor-access terms. No outreach to anyone whose post is evidence.",
+        "successCriteria": "At least 12 waitlist sign-ups that name HighLevel and 2 or more markers, and at least 4 price-button clicks",
+        "cost": "About $150 in ads plus a domain"
+      },
+      "moat": "Marking history, rubrics and per-marker turnaround data per school; early Marketplace listing and agency resale relationships.",
+      "compliance": [
+        "Learners' names and submitted work are personal data: act as processor under a data processing agreement; GDPR and UK GDPR for UK and EU schools",
+        "Store links and marks, not copies of uploaded files, and delete data on disconnect",
+        "Marketplace rules: minimal scopes, server-side tokens, clear disconnect, costs disclosed, support reply within 24 hours",
+        "Exclude under-18 learners at launch or require the school's consent terms"
+      ],
+      "risks": [
+        {
+          "risk": "The submission object may not expose uploaded files",
+          "mitigation": "Milestone 1 verifies this before anything else; if files are missing, scope to text assignments or stop"
+        },
+        {
+          "risk": "HighLevel ships a restricted instructor role",
+          "mitigation": "Turnaround tracking, cohort routing, contract markers outside HighLevel and the agency view remain"
+        },
+        {
+          "risk": "Reviews made through the API carry no staff reviewer",
+          "mitigation": "Keep the marker audit in the desk and optionally sign feedback with the marker's name"
+        },
+        {
+          "risk": "Low demand: board votes are 1 to 5",
+          "mitigation": "Run the ad test before building"
+        },
+        {
+          "risk": "Notice-recipient complaints may be configuration problems rather than gaps",
+          "mitigation": "Lead with scoped marker access and routing, which no native setting offers, not with notifications"
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 4,
+        "feasibility": 2,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "2 (review): the recent voices are partial: a 1-vote post asking mainly for extra admins and recipients (https://ideas.gohighlevel.com/client-portal/p/allow-multiple-course-administrators-and-custom-assessment-notification-recipien) and one line in an LMS wishlist; the explicit marker request (2026-04-09) is older than 180 days.",
+        "willingnessToPay": "3: one paid plan sells this exact task on WordPress LMSs, teacher-scoped grading at $69 to $99 a year (https://wordpress.org/plugins/?p=289263); no paid HighLevel job found on freelancer.com.",
+        "reachability": "3: HighLevel Marketplace sub-account apps can be installed by sub-accounts and resold by agencies (https://marketplace.gohighlevel.com/docs/oauth/AppDistribution/index.html)",
+        "competitiveGap": "4: native emails cover notification only; no scoped marker role, routing or turnaround natively or in any app found (https://help.gohighlevel.com/support/solutions/articles/155000007174-using-course-assessment-emails-to-streamline-course-communication)",
+        "feasibility": "2 (review): the assessment endpoints first appear on 2026-09-24, the submission object is an untyped map and there is no course webhook, so readable answers and files are unverified (https://marketplace.gohighlevel.com/docs/ghl/courses/get-assessment).",
+        "complianceBurden": "4: adult learners' work as a processor and Marketplace data rules (https://marketplace.gohighlevel.com/docs/oauth/AppReviewGuidelines); no institutional contract"
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer checked HighLevel's help centre, both announcement indexes, the API changelog and webhook list, GitHub and Zapier, and found no restricted marker role, no per-learner instructor scope and no app or recipe that routes submissions to markers, so competitiveGap stays at 4. Pain 3 to 2: the recent voices are partial (a 1-vote post asking mainly for extra admins and recipients, which Course → Settings → Instructors may already allow, and one line in an eight-item LMS wishlist); neither poster states several markers, and the explicit marker post (2026-04-09) is older than 180 days. Feasibility 3 to 2: the endpoints date from 2026-09-24, the submission object is an untyped map and there is no course webhook, so readable answers and files are unverified. Re-scope: internal Marketplace billing (agencies cannot resell externally billed apps); probe submission contents on a test sub-account before anything else. Total 20 to 18."
+      },
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 2 is below 4"
+        ],
+        "closedBy": "The search-ad test in validationTest closes the largest gap: 12 or more waitlist sign-ups naming HighLevel and two or more markers would show the pain is wider than the board's 1-to-5-vote posts; a test sub-account showing readable submission contents would raise feasibility. Together they could lift the total to 22."
+      },
+      "inspiredBy": "https://ideas.gohighlevel.com/client-portal/p/allow-multiple-course-administrators-and-custom-assessment-notification-recipien"
+    },
+    {
+      "n": 2,
+      "title": "Mock Exam Room for HighLevel course sellers",
+      "slug": "mock-exam-room-highlevel",
+      "category": "Micro-SaaS",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Assessment & Grading",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Each seller keeps a tagged question bank with passage sets, and each learner's attempts and history are saved.",
+          "connected": "Connects to the seller's HighLevel sub-account by OAuth and writes score, pass and attempt to contact custom fields and a tag.",
+          "unattended": "A scheduled sweep scores and writes back timed attempts that learners abandoned, and refreshes tokens.",
+          "engine": "Assembles timed papers from the bank (random draws per section, passages kept with their questions) and keeps the four-state palette and scoring rules."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Timed exam slice",
+          "delivers": "Seller builds a 10-question exam and gets an embed link; the learner takes it with a whole-test countdown",
+          "acceptance": "An attempt started at T submits itself at T plus the limit with no learner action, and the score appears in the seller's attempt list"
+        },
+        {
+          "n": 2,
+          "title": "CBT exam screen",
+          "delivers": "One question at a time, an optional no-back mode, a four-state palette, Mark for review and next, Clear response",
+          "acceptance": "In a scripted 20-question run, every palette state matches the learner's actions"
+        },
+        {
+          "n": 3,
+          "title": "Question bank",
+          "delivers": "Topic and difficulty tags, passage sets, CSV import, random draws per section",
+          "acceptance": "Two attempts get different papers, and every passage keeps its own questions"
+        },
+        {
+          "n": 4,
+          "title": "HighLevel connection",
+          "delivers": "OAuth install, learner check by email and one-time code, score, pass and attempt written to contact custom fields and a tag; a how-to for sellers to grant the next offer with HighLevel's own workflow",
+          "acceptance": "On a test sub-account a pass writes the fields and adds the tag within 60 seconds, and a seller workflow on that tag grants the offer; a fail does neither"
+        },
+        {
+          "n": 5,
+          "title": "Review and results",
+          "delivers": "Explanations only after submission, a compact results table with filters, attempt history, an extra-time setting per learner",
+          "acceptance": "Explanations never load before submission, and a 1.5x learner gets 1.5x the time"
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Abandoned-attempt sweep, token refresh, mobile layout, onboarding, billing",
+          "acceptance": "A closed tab's attempt is scored and written back after expiry"
+        }
+      ],
+      "summary": "A hosted mock-exam player that HighLevel course sellers embed in a lesson. It gives timed, randomised, one-question-at-a-time exams and writes each result to the learner's contact, granting the next part of the course on a pass.",
+      "public": {
+        "summary": "Real timed mock exams inside the course you already sell, with each result saved on the student's record.",
+        "problem": "Your students practise for timed exams, but your course quizzes show every question on one page with no clock. You lose clients who expect a real exam screen. When you build one yourself, its results never reach your student records, so you cannot use them to open the next lesson.",
+        "forWhom": "Exam-prep coaches, language schools and regulated training providers who sell courses on HighLevel.",
+        "benefits": [
+          "Students practise on a screen that feels like the real exam",
+          "The test submits itself when time runs out",
+          "Each student gets a different paper from your question bank",
+          "Scores land on the student's record automatically",
+          "Students who pass move on to the next part on their own"
+        ]
+      },
+      "problemStatement": "Exam-prep and regulated-training sellers on HighLevel say their course quizzes show every question on one page, with no countdown, random order or one-question-at-a-time exam screen, so learners cannot rehearse a real timed exam inside the course they bought.",
+      "description": "Sellers build exams from a tagged question bank with passage sets and embed a link in a HighLevel lesson. Learners confirm their email and take the exam on a computer-based-test screen: a countdown that submits itself, one question at a time with an optional no-back mode, a four-state palette with mark-for-review, and explanations after submission. Each result is written to the learner's contact custom fields and a tag, so the seller's own HighLevel workflows can grant the next offer or send follow-ups.",
+      "targetCustomer": "Small HighLevel course businesses (1 to 10 staff) selling exam preparation, language courses or regulated training.",
+      "buyer": "The business owner, paying from their own budget, or the agency that resells HighLevel to them.",
+      "whyNow": "The 55-vote request for a timed exam mode has been under review since 2025-05-13 and a 2026-10-04 bump has no reply; native course quizzes still lack a timer, random order and a one-question view (https://help.gohighlevel.com/en/support/solutions/articles/48001224429, modified 2026-01-16); Course AI (Labs, 2026-12-21) makes writing questions easy but does not deliver timed exams.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://ideas.gohighlevel.com/memberships/p/upgrade-highlevel-courses-to-a-full-lms-native-exercises-question-banks-gradeboo",
+          "source": "ideas.gohighlevel.com (HighLevel's feature board)",
+          "author": "poster A",
+          "date": "2026-10-03",
+          "kind": "complaint",
+          "summary": "The operator of an online language academy asks for time limits, random order, question banks by difficulty and unlocking by score among eight LMS asks (its suggested first release leads with fill-in-the-blank exercises); the same poster bumped the 55-vote exam request on 2026-10-04 with no reply."
+        },
+        {
+          "url": "https://highlevel.canny.io/quizzes/p/feature-request-require-passing-quiz-score-before-unlocking-next-course-item",
+          "source": "highlevel.canny.io (HighLevel's feature board)",
+          "author": "poster B",
+          "date": "2026-09-08",
+          "kind": "complaint",
+          "summary": "A compliance and safety trainer says a failed course quiz does not block the next item (gating; no timer asked)."
+        },
+        {
+          "url": "https://highlevel.canny.io/memberships/p/request-competitive-examfriendly-quiz-system-with-timer-mock-mode-random-order",
+          "source": "highlevel.canny.io (HighLevel's feature board)",
+          "author": "poster C",
+          "date": "2025-03-23",
+          "kind": "complaint",
+          "summary": "An agency selling HighLevel to coaching institutes asks for one question at a time with no Previous button, a whole-quiz countdown and random order ('potential clients have rejected our platform'); 55 votes, under review since 2025-05-13; a state-regulated provider added in 2025-11 that the state rejected them. Older than 180 days."
+        },
+        {
+          "url": "https://www.freelancer.com/projects/full-stack-development/Finishing-Learning-Website-Archeticting",
+          "source": "freelancer.com",
+          "author": "unknown",
+          "date": "2026-12-22",
+          "kind": "spend",
+          "summary": "A custom learning site whose exam module wants a full-exam timer, auto-submit, Next and Previous and flags, for USD 30 to 250: a price-sensitivity signal, not on HighLevel."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "HighLevel native quizzes",
+          "url": "https://help.gohighlevel.com/en/support/solutions/articles/48001224429",
+          "price": "included",
+          "gap": "No timer, random order, one-at-a-time view or gating"
+        },
+        {
+          "name": "HighLevel Sites quizzes with custom-field mapping and the Course Grant Offer action",
+          "url": "https://help.gohighlevel.com/support/solutions/articles/155000006913-map-quiz-results-directly-to-crm-custom-fields",
+          "price": "included",
+          "gap": "Embeds, writes scores to custom fields and can grant offers through workflows, but no timer, one-at-a-time exam screen or passage sets"
+        },
+        {
+          "name": "Jotform with a countdown widget",
+          "url": "https://www.jotform.com/help/how-to-integrate-your-form-with-gohighlevel",
+          "price": "Free (5 forms, 100 submissions); Bronze $39 a month or $34 billed yearly",
+          "gap": "Auto-submitting countdown and a HighLevel contact integration, but no exam palette, passage sets or per-section random draws"
+        },
+        {
+          "name": "FlexiQuiz",
+          "url": "https://www.flexiquiz.com/Home/Plans",
+          "price": "$17 to $60 a month",
+          "gap": "Webhooks and Zapier only at $60; no HighLevel connector or offer gating"
+        },
+        {
+          "name": "ProProfs Quiz Maker",
+          "url": "https://www.proprofs.com/quiz-school/signup/business/",
+          "price": "$19.99 per 100 takers a month and up",
+          "gap": "Webhooks and API only on Elite; no palette"
+        },
+        {
+          "name": "Quilgo",
+          "url": "https://quilgo.com/products/platform",
+          "price": "$24 to $116 a month",
+          "gap": "No HighLevel integration"
+        },
+        {
+          "name": "SimpleSim",
+          "url": "https://www.adaptiveus.com/simplesim/",
+          "price": "$39 a month",
+          "gap": "Thinkific only"
+        },
+        {
+          "name": "Exam Player",
+          "url": "https://www.wix.com/app-market/prometheus-exam-player-timed-quizzes",
+          "price": "$7.50 a month",
+          "gap": "Wix only"
+        }
+      ],
+      "keyFeatures": [
+        "Whole-test countdown with auto-submit",
+        "One question at a time with an optional no-back mode",
+        "Four-state palette with mark for review",
+        "Tagged bank with passage sets and random draws per section",
+        "Contact field and tag write-back that the seller's workflows can act on",
+        "Extra time per learner"
+      ],
+      "mvpScope": {
+        "features": [
+          "Exam builder and CSV import",
+          "Computer-based-test player",
+          "Attempt history",
+          "HighLevel OAuth write-back to contact fields and a tag",
+          "Email one-time code check"
+        ],
+        "outOfScope": [
+          "Proctoring and webcam",
+          "WordPress plugin",
+          "AI question generation",
+          "Free-text grading"
+        ],
+        "buildEstimate": "10 to 14 build days"
+      },
+      "techStack": "React and Vite, Supabase (auth, Postgres), Render backend for OAuth and write-back, Scheduled jobs, Transactional email",
+      "pricing": {
+        "model": "Monthly subscription per HighLevel sub-account",
+        "pricePoint": "$29 a month for up to 500 attempts; $59 for unlimited",
+        "rationale": "Below FlexiQuiz's $60 webhook tier and SimpleSim's $39, with native write-back included"
+      },
+      "revenueSketch": "Estimate: 40 paying sub-accounts by month 12 at an average of $35 gives about $1,400 a month. Assumes a Marketplace listing plus search ads, and about 5% churn a month.",
+      "distribution": "HighLevel App Marketplace listing (sub-account admins click 'Add App'): paid apps may bill outside HighLevel (https://marketplace.gohighlevel.com/docs/oauth/Billing); Search ads on queries such as 'highlevel quiz timer' leading to a landing page; A how-to page on adding a timed exam to a HighLevel course, for search; HighLevel's official community group: rule unknown: check before posting. No posts in the evidence threads; Marketplace review asks for a demo video, a first support reply within 24 hours, least-privilege scopes and an uninstall call (https://marketplace.gohighlevel.com/docs/oauth/AppReviewGuidelines)",
+      "validationTest": {
+        "method": "A landing page with two price buttons ($29 and $59) and a waitlist, fed by a $150 search-ad test on HighLevel quiz-timer and mock-exam queries. No outreach to posters.",
+        "successCriteria": "At least 300 ad clicks, at least 8% waitlist sign-ups and at least 5 price-button clicks within 14 days",
+        "cost": "About $150 plus a domain"
+      },
+      "moat": "Weak to moderate: each seller's tagged bank, passage sets and attempt history live in the app; HighLevel's own Sites quizzes already write scores to custom fields, so the edge is the timed exam screen and the bank, not the write-back.",
+      "compliance": [
+        "Scores and emails are personal data: GDPR and UK GDPR for EU and UK learners, India's DPDP Act for Indian learners; the app acts as the seller's processor, with a DPA",
+        "Competitive-exam learners are often under 18: keep data minimal and require the seller to hold parental consent",
+        "Store OAuth tokens encrypted and request only the course and contact scopes; Marketplace developer terms were not read this run",
+        "Regulated providers: state approval may need identity checks or proctoring the app does not give; say so in the listing",
+        "Timed tests need an extra-time setting and a keyboard-operable palette (WCAG 2.1 AA)",
+        "Sellers must own or license their questions"
+      ],
+      "risks": [
+        {
+          "risk": "HighLevel ships a native timer and random order",
+          "mitigation": "Differentiate on the palette, passage sets, offer gating and analytics; check the changelog monthly"
+        },
+        {
+          "risk": "Learner identity inside an embed",
+          "mitigation": "Email plus one-time code matched to the contact, or signed per-contact links sent from a workflow"
+        },
+        {
+          "risk": "Price-sensitive buyers (INR and $30-to-$250 budgets)",
+          "mitigation": "Low entry price; aim first at US and UK regulated trainers and language schools"
+        },
+        {
+          "risk": "Marketplace approval or terms unknown",
+          "mitigation": "Start with a direct OAuth install link"
+        },
+        {
+          "risk": "A generic tool plus Zapier already works",
+          "mitigation": "Cheaper than FlexiQuiz's $60 tier, with no Zapier and with offer gating built in"
+        },
+        {
+          "risk": "HighLevel's own quiz-to-offer chain (Sites quiz, Quiz Submitted, Course Grant Offer) plus a timer widget may be enough for many sellers",
+          "mitigation": "Lead with the exam screen and passage-set bank; price below Jotform's paid tier"
+        },
+        {
+          "risk": "A lesson iframe may not render in HighLevel's mobile app",
+          "mitigation": "Test in the app in milestone 1; offer a direct exam link"
+        },
+        {
+          "risk": "Practice Exercises for HighLevel Language Courses (same day) serves the same buyer through the same plumbing and shares the lead recent voice",
+          "mitigation": "Build both as one app with an exam mode and a practice mode, and run one demand test"
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "2 (review): the voices within 180 days are a wishlist that leads with fill-in-the-blank exercises and a gating request with no timer (https://ideas.gohighlevel.com/memberships/p/upgrade-highlevel-courses-to-a-full-lms-native-exercises-question-banks-gradeboo); the posts about lost clients and state rejection are 13 and 21 months old.",
+        "willingnessToPay": "3: one paid app sells the same exam mechanic, SimpleSim at $39 a month for Thinkific (https://www.adaptiveus.com/simplesim/); the freelancer.com jobs are small custom builds, a price-sensitivity signal.",
+        "reachability": "Self-serve channel: the HighLevel App Marketplace, where admins install with 'Add App' (https://marketplace.gohighlevel.com/docs/oauth/Faqs); listing terms unknown",
+        "competitiveGap": "2 (review): HighLevel's Sites quizzes already embed, write scores to custom fields and can grant offers through workflows (https://help.gohighlevel.com/support/solutions/articles/155000006913-map-quiz-results-directly-to-crm-custom-fields), and Jotform's countdown auto-submits; only the timed exam screen and passage sets are open.",
+        "feasibility": "The API grants offers but cannot write scores or progress (https://marketplace.gohighlevel.com/docs/ghl/courses/progress), so writing to contact fields is needed; about 2 weeks",
+        "complianceBurden": "Possible minors and exam scores, but no institutional contract: https://help.gohighlevel.com/en/support/solutions/articles/48001224429"
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer checked HighLevel's native tools, Course AI, the Marketplace terms, cheap quiz tools and every recent voice. The gap holds: course quizzes have no timer, random order or one-at-a-time view (help article, 2026-01-16), Course AI (2026-12-21) only writes questions, and no Marketplace or GitHub exam app exists. The moat does not: HighLevel's Sites quizzes embed, write scores to custom fields, and their Quiz Submitted trigger (score filters) can run Course Grant Offer; Jotform's free countdown auto-submits and has a HighLevel integration. competitiveGap 3 to 2. Pain 3 to 2: the recent voices are a wishlist that leads with fill-in-the-blank exercises, a gating request, and a six-word post from an 18-day-old account (dropped); the strong posts are 13 and 21 months old. Re-scoped to the computer-based-test exam screen and a tagged bank with passage sets, writing results to custom fields and leaving offer grants to the seller's workflows. Total 20 to 18."
+      },
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 2 is below 4"
+        ],
+        "closedBy": "The search-ad test in validationTest closes the largest gap: 300 or more clicks with 8% waitlist sign-ups and 5 price-button clicks from HighLevel quiz-timer and mock-exam queries would show current demand that the 13- and 21-month-old posts cannot; that could lift pain to 3 or 4 and the total toward 22."
+      },
+      "inspiredBy": "https://highlevel.canny.io/memberships/p/request-competitive-examfriendly-quiz-system-with-timer-mock-mode-random-order"
+    },
+    {
+      "n": 3,
+      "title": "Practice Exercises for HighLevel Language Courses: typed gap-fill and short-answer practice with scores saved on the student's contact",
+      "slug": "practice-exercises-highlevel-language-courses",
+      "category": "EdTech: Learners",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Writing & Language",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Every attempt is saved per learner and exercise.",
+          "connected": "OAuth app writes scores, a note and a tag to the HighLevel contact.",
+          "engine": "Answer checker with accepted variants, case, accent and punctuation tolerance, feedback per blank.",
+          "shared": "Teachers and learners work on the same attempt records with different roles."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Gap-fill slice",
+          "delivers": "Gap-fill builder with inline answers and variants, embeddable player, email one-time-code learner check, saved attempts, teacher attempt list",
+          "acceptance": "Deployed; an exercise iframed in a HighLevel lesson records a scored attempt for a coded email"
+        },
+        {
+          "n": 2,
+          "title": "Short answer and tolerance",
+          "delivers": "Short answer with accepted variants, case, accent and punctuation options, per-blank feedback and right-to-left scripts",
+          "acceptance": "Each option scores a seeded answer key correctly, including variants and accents"
+        },
+        {
+          "n": 3,
+          "title": "HighLevel connection",
+          "delivers": "Marketplace OAuth install (sub-account), contact lookup by email, last score and exercises completed written to custom fields, an attempt note, a completion tag",
+          "acceptance": "On a test sub-account the contact updates within 60 seconds of an attempt"
+        },
+        {
+          "n": 4,
+          "title": "Teacher view",
+          "delivers": "Grid of learners by exercise, attempt history, manual override with a comment shown to the learner, CSV export",
+          "acceptance": "An override changes the learner's score and the contact field"
+        },
+        {
+          "n": 5,
+          "title": "Signed links and digest",
+          "delivers": "Per-contact practice link written to a custom field for workflow emails; weekly teacher digest",
+          "acceptance": "A signed link opens the player already identified; a tampered link is refused; the digest sends on schedule"
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Mobile layout, onboarding, billing, disconnect flow with the Uninstall API, Loom demo",
+          "acceptance": "Passes the Marketplace review checklist"
+        }
+      ],
+      "summary": "An exercise builder and embeddable player for HighLevel course lessons, starting with gap fill and short answer, that checks typed answers against accepted variants and saves every attempt on the learner's HighLevel contact, with a teacher view of progress.",
+      "public": {
+        "summary": "Typed practice exercises inside your HighLevel lessons, with each student's answers and scores saved where you already manage them.",
+        "problem": "Your students need to practise by typing answers, not just ticking boxes, and your course quizzes only offer multiple choice. A custom exercise page can check answers, but its results never reach the student's record, so you cannot see who practised or where they struggle.",
+        "forWhom": "Small online language schools and tutors who sell courses on HighLevel.",
+        "benefits": [
+          "Students fill gaps and type short answers inside the lesson",
+          "Accepts every correct spelling you allow and explains each mistake",
+          "Every attempt is saved on the student's record",
+          "One screen shows each student's progress by exercise",
+          "Your follow-up emails can react to scores"
+        ],
+        "audience": "small-business"
+      },
+      "problemStatement": "HighLevel course quizzes are single or multiple choice, the Courses API accepts only those two types, and Sites quizzes score only choice questions, so a language academy that needs typed practice builds custom HTML exercises whose results never reach the student's contact.",
+      "description": "Teachers write gap-fill and short-answer exercises with inline answers and accepted variants and paste one embed into a lesson. Learners confirm their email once (or arrive by a signed link) and practise; each attempt is checked, explained per blank and saved. Scores, a note and a tag go to the HighLevel contact so the school's workflows can react, and teachers see a grid of learners by exercise and can override a mark. Matching, ordering and dictation come later.",
+      "targetCustomer": "Online language academies and solo language tutors (1 to 10 staff) selling courses on a HighLevel sub-account.",
+      "buyer": "The school's owner or academic lead, or the agency reselling HighLevel to them.",
+      "whyNow": "HighLevel launched Course AI in Labs on 2026-12-21, which generates quizzes but names no typed question type; Sites quiz scoring (article modified 2026-10-07) is still choice-only; the academy's request of 2026-10-03 has no reply.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://ideas.gohighlevel.com/memberships/p/upgrade-highlevel-courses-to-a-full-lms-native-exercises-question-banks-gradeboo",
+          "source": "ideas.gohighlevel.com (HighLevel's feature board)",
+          "author": "poster A",
+          "date": "2026-10-03",
+          "kind": "complaint",
+          "summary": "An online language academy that is still being built wants native interactive exercises with saved results (a fill-in-the-blank sentence with feedback per blank, saved to the student's account) and says its custom HTML exercise costs development and maintenance work to connect; its suggested first release is gap fill and short answer with saved results and a gradebook (3 votes). The same post is Mock Exam Room's lead recent voice."
+        },
+        {
+          "url": "https://ideas.gohighlevel.com/ad-reporting-and-attribution/p/add-system-formssurveys-as-course-quiz-options",
+          "source": "ideas.gohighlevel.com (HighLevel's feature board)",
+          "author": "poster B",
+          "date": "2026-11-02",
+          "kind": "complaint",
+          "summary": "A course creator wants a typed worksheet on each lesson because course quizzes allow no short or long-form text or uploads, and reports that embedding surveys in lessons strips the iframe code (partial fit: answers collected or marked by hand, not a language school)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "HighLevel Sites quiz builder",
+          "url": "https://help.gohighlevel.com/support/solutions/articles/155000004126-quiz-builder-guide",
+          "price": "included",
+          "gap": "Short answers are collected but not scored or explained"
+        },
+        {
+          "name": "Wayground",
+          "url": "https://help.wayground.com/support/solutions/articles/158000405102-question-type-fill-in-the-blanks",
+          "price": "unknown",
+          "gap": "Results not on the HighLevel contact"
+        },
+        {
+          "name": "H5P Standalone",
+          "url": "https://www.github.com/tunapanda/h5p-standalone",
+          "price": "free (MIT); h5p.com unknown",
+          "gap": "Results need your own backend"
+        },
+        {
+          "name": "Jotform",
+          "url": "https://www.jotform.com/pricing/",
+          "price": "free to $39 a month",
+          "gap": "One form per exercise; HighLevel mapping reported unreliable"
+        },
+        {
+          "name": "FlexiQuiz",
+          "url": "https://www.flexiquiz.com/Home/Plans",
+          "price": "$17 to $60 a month",
+          "gap": "Webhooks only at $60; no HighLevel connector"
+        },
+        {
+          "name": "Educaplay",
+          "url": "https://www.educaplay.com/premium/",
+          "price": "Advanced US$4.75, Academic US$9.50, Commercial US$47.50 a month, billed annually",
+          "gap": "Sells gap fill, dictation, matching and sentence ordering with iframe embeds, player identification and per-player reports (https://api.educaplay.com/v1/docs/), but no webhooks or write-back to the HighLevel contact"
+        },
+        {
+          "name": "Jotform Passage Test widget",
+          "url": "https://www.jotform.com/help/how-to-add-and-set-up-the-passage-test-widget-on-your-form",
+          "price": "Free (5 forms, 100 submissions); Bronze $39 a month",
+          "gap": "Marks blanks against a correct answer; one form per exercise, and readers report the HighLevel mapping as unreliable"
+        }
+      ],
+      "keyFeatures": [
+        "Inline gap-fill authoring with accepted variants",
+        "Short answer with case, accent and punctuation tolerance",
+        "Per-blank feedback",
+        "Attempt history per learner",
+        "Contact fields, note and tag write-back",
+        "Teacher progress grid with overrides"
+      ],
+      "mvpScope": {
+        "features": [
+          "Gap fill and short answer",
+          "Embed player",
+          "One-time-code learner check",
+          "OAuth contact write-back",
+          "Teacher grid"
+        ],
+        "outOfScope": [
+          "Matching, ordering and dictation (later)",
+          "Speaking and recording",
+          "Timed exams (Mock Exam Room)",
+          "AI grading",
+          "Writing into the native course record (the API is read-only)"
+        ],
+        "buildEstimate": "9 to 12 build days; build as one app with Mock Exam Room if both go ahead"
+      },
+      "techStack": "React and Vite builder and player, Supabase for teacher accounts and attempts, Render service for HighLevel OAuth, token refresh and write-back, Transactional email for codes and digests, Scheduled jobs",
+      "pricing": {
+        "model": "Monthly subscription per sub-account",
+        "pricePoint": "$19 a month up to 150 active learners; $39 unlimited",
+        "rationale": "Below Jotform Bronze ($39) and FlexiQuiz's $60 webhook tier, with write-back included"
+      },
+      "revenueSketch": "Estimate: 30 paying sub-accounts by month 12 at an average $25 is about $750 a month; assumes the Marketplace listing plus search ads convert 1 in 30 visitors and 5% monthly churn.",
+      "distribution": "First 10: (1) HighLevel Marketplace listing for sub-accounts and agencies; agencies can resell (https://marketplace.gohighlevel.com/docs/oauth/AppDistribution.md); listing rules: Loom demo, 24-hour support, unofficial-integration disclaimer, no near-identical duplicate apps (https://marketplace.gohighlevel.com/docs/oauth/AppReviewGuidelines.md). (2) Search ads on task terms. (3) HighLevel user groups: rule unknown: check before posting. Never post on the ideas board threads used as evidence.",
+      "validationTest": {
+        "method": "Landing page with a 90-second demo (gap fill scored and written to a HighLevel contact), a waitlist and a '$19 a month: join beta' button; about $150 of search ads for three weeks on task terms such as 'HighLevel fill in the blank', 'HighLevel course exercises', 'GoHighLevel quiz short answer'. No contact with posters.",
+        "successCriteria": "12 or more waitlist sign-ups who say they sell on HighLevel and 3 or more price-button clicks",
+        "cost": "About $150 plus a domain"
+      },
+      "moat": "Thin: a language-aware answer checker, each school's saved exercise banks and attempt history, and native write-back; HighLevel could ship typed questions at any time.",
+      "compliance": [
+        "Learner emails and answers are personal data: GDPR and UK GDPR; act as the seller's processor with a DPA",
+        "Many language schools teach children: launch for learners 13 and over, require the seller to hold parental consent; under-13 US learners would bring COPPA duties",
+        "Marketplace rules: least-privilege scopes, no secrets client-side, no customer data in logs or public URLs, Uninstall API on disconnect",
+        "Dictation audio is the seller's content and copyright"
+      ],
+      "risks": [
+        {
+          "risk": "Only one recent voice",
+          "mitigation": "Run the validation test before building"
+        },
+        {
+          "risk": "HighLevel adds typed questions (Course AI is in Labs)",
+          "mitigation": "Keep the checker, teacher grid and history as the value; watch announcements"
+        },
+        {
+          "risk": "Learner identity inside a lesson (merge values do not populate)",
+          "mitigation": "One-time code by default; signed links by email"
+        },
+        {
+          "risk": "Shares Mock Exam Room's only recent voice, buyer and plumbing",
+          "mitigation": "Build both as one app with a practice mode and an exam mode, and test demand once"
+        },
+        {
+          "risk": "Lesson iframes may be stripped in some lesson types (2026-11-02 comment)",
+          "mitigation": "Test the embed in each lesson type in milestone 1; fall back to signed links"
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "2 (review): one voice, an academy still being built, with 3 votes in 80 days (https://ideas.gohighlevel.com/memberships/p/upgrade-highlevel-courses-to-a-full-lms-native-exercises-question-banks-gradeboo); the +1 is dropped and the 2026-11-02 worksheet comment fits only partly.",
+        "willingnessToPay": "3 (review): a paid plan exists for exactly this task, Educaplay's Advanced to Commercial plans for gap fill, dictation and matching with reports (https://www.educaplay.com/premium/); its teacher prices also cap what solo tutors pay.",
+        "reachability": "HighLevel Marketplace: sub-accounts install and pay, agencies can resell (https://marketplace.gohighlevel.com/docs/oauth/AppDistribution.md)",
+        "competitiveGap": "2 (review): Educaplay already sells the exercises with embeds, player identification and per-player reports (https://api.educaplay.com/v1/docs/) and Jotform's Passage Test widget marks blanks; only write-back of typed results to the HighLevel contact is open.",
+        "feasibility": "API is read-only for progress (https://marketplace.gohighlevel.com/docs/ghl/courses/progress), so write-back goes to contacts; 9 to 12 days",
+        "complianceBurden": "Learner PII but no institutional contract; Marketplace data rules (https://marketplace.gohighlevel.com/docs/oauth/AppReviewGuidelines.md); under-13 learners out of scope"
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "The reviewer checked HighLevel quiz scoring (choice-only, article modified 2026-10-07), Course AI (no typed question type), the Quizzes board, the Marketplace rules, GitHub, Jotform, Wordwall, Educaplay and HighLevel's boards for other voices. The native gap holds, but Educaplay already sells gap fill, dictation, matching and sentence ordering with iframe embeds, player identification and per-player reports, and Jotform's Passage Test widget marks blanks; only write-back to the contact is open (competitiveGap 3 to 2; willingnessToPay 2 to 3 on Educaplay's paid plans). Pain 3 to 2: one academy still being built, 3 votes in 80 days, the +1 dropped; a 2026-11-02 worksheet comment fits only partly and reports lesson iframes being stripped. Not a duplicate of Mock Exam Room (the problem differs), but it shares that idea's buyer, plumbing and only recent poster: build them as one app, practice first (gap fill and short answer), with dictation and matching out of the MVP. Total 18 to 17."
+      },
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4",
+          "only one independent voice within 180 days that fits the problem, and it is shared with Mock Exam Room"
+        ],
+        "closedBy": "The search-ad test in validationTest closes the largest gap: 12 or more waitlist sign-ups from schools that sell on HighLevel would add voices beyond the one academy; run it as one test with Mock Exam Room's, since the two would be one app."
+      },
+      "inspiredBy": "https://ideas.gohighlevel.com/memberships/p/upgrade-highlevel-courses-to-a-full-lms-native-exercises-question-banks-gradeboo"
+    },
+    {
+      "n": 4,
+      "title": "Skim by Ear: sizes and depth in the symbol list for screen-reader programmers",
+      "slug": "skim-by-ear",
+      "category": "Developer Tool",
+      "complexity": "Weekend MVP",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "wildcard": true,
+      "wildcardReason": "It sits where the owner's two favourite interests meet, accessibility and developer tools, and is a small step from Screen Reader Journeys: instead of testing apps with a screen reader, it helps people who code with one. It also touches CS teaching, since blind CS students use the same editor.",
+      "shape": {
+        "stateful": false,
+        "connected": true,
+        "unattended": false,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "connected": "Runs inside the programmer's own VS Code and reads the editor's language symbol providers for their own files.",
+          "engine": "Turns the symbol tree into a one-pass readout with each class and function's size in lines and its nesting depth, and orders jump targets by structure."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "llm"
+      ],
+      "summary": "A free VS Code extension that adds each symbol's size and nesting depth to a one-pass readout of a code file, read through VS Code's own lists so it works with any screen reader, with optional one-line summaries.",
+      "public": {
+        "summary": "Hear how a code file is laid out, with the size and depth of every part, before you start reading it.",
+        "problem": "You read code one line at a time, so getting the lay of a new file means listening to most of it. Your editor can list the functions in a file, but not how long each one is or how deeply it is nested, so you still have to read to find out.",
+        "forWhom": "Blind and low-vision programmers and CS students who code with a screen reader.",
+        "benefits": [
+          "Know what a file contains and where the big parts are before reading it",
+          "Jump to any class or function from one list",
+          "Hear how deep and how long each part is",
+          "Ask for a one-line summary only when you want one"
+        ]
+      },
+      "problemStatement": "Screen-reader programmers read code linearly and must build the file's structure in their heads; VS Code's breadcrumbs and Go to Symbol list symbols, but no readout gives each part's size and depth in one pass.",
+      "description": "Skim by Ear reads the editor's own symbol tree and opens a VS Code pick list, which every screen reader already reads, with one entry per class and function giving its kind, name, size in lines and nesting depth; choosing an entry jumps there. A where-am-I command shows the enclosing chain with sizes. Optional one-line summaries of a function come through the capped gateway or the user's own key, only on request. It plays no sounds and calls no screen reader directly, because VS Code gives extensions no API for either.",
+      "targetCustomer": "Blind and low-vision programmers and CS students using VS Code with NVDA, JAWS or VoiceOver.",
+      "buyer": "The individual developer, most likely as a free extension; direct sales to blind users are described by the community as a side hustle at best, so revenue is not the point of this idea.",
+      "whyNow": "Microsoft archived CodeTalk on 2026-06-11 (https://github.com/microsoft/CodeTalk); VS Code releases through 2026-12-15 add no spoken overview; a blind engineering lead described the cost of linear reading in October 2026 and a December 2026 HN thread proposed an audio minimap.",
+      "founderFit": "He teaches CS at a university and has SIGCSE community connections, a channel to CS instructors who may have blind students (the secondary user); for blind developers themselves, nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://histre.com/articles/developing-histre-with-vision/",
+          "source": "histre.com",
+          "author": "poster A",
+          "date": "2026-10-20",
+          "kind": "complaint",
+          "summary": "A blind Head of Engineering at a small software company describes coding in VS Code with NVDA or Orca at top speech rate, reading one chunk at a time, and the extra effort of tracking structure without a visual overview; a description on the employer's product blog, asking for no tool."
+        },
+        {
+          "url": "https://hn.algolia.com/api/v1/items/50965110",
+          "source": "news.ycombinator.com (via the Algolia API)",
+          "author": "poster B",
+          "date": "2026-12-19",
+          "kind": "complaint",
+          "summary": "In the HN thread 'What code looks like when you're blind', a commenter who speaks of blind users as others proposes an audio minimap for skimming files, 'beyond grep and ludicrous speed tts' (comment 50970594, replying to a link to poster A's article: a third-party wish, not independent of it)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "VS Code built-in accessibility",
+          "url": "https://code.visualstudio.com/docs/editor/accessibility",
+          "price": "free",
+          "gap": "Symbol lists and marker signals, no spoken overview; folding disabled in screen-reader mode"
+        },
+        {
+          "name": "VS Code breadcrumbs and Go to Symbol in Editor",
+          "url": "https://code.visualstudio.com/docs/editing/editingevolved",
+          "price": "free",
+          "gap": "Give the symbol path, sibling symbols and a grouped symbol list to any screen reader, but no sizes or depth in one readout"
+        },
+        {
+          "name": "GitHub Copilot Free",
+          "url": "https://accessibility.github.com/documentation/guide/github-copilot-vsc",
+          "price": "free tier, limited",
+          "gap": "Prose explanation per selection, no structure overview"
+        },
+        {
+          "name": "IndentNav",
+          "url": "https://github.com/nvaccess/addon-datastore/issues/10014",
+          "price": "free (GPL v2)",
+          "gap": "NVDA only, indentation-based, no overview"
+        },
+        {
+          "name": "CodeTalk",
+          "url": "https://github.com/microsoft/CodeTalk",
+          "price": "free (MIT)",
+          "gap": "Archived 2026-06-11; Visual Studio only"
+        }
+      ],
+      "keyFeatures": [
+        "One-pass symbol readout with sizes and depth",
+        "Jump from the list to any symbol",
+        "Where-am-I with the enclosing chain",
+        "Optional one-line summaries on request",
+        "Works through VS Code's own lists, so with any screen reader"
+      ],
+      "mvpScope": {
+        "features": [
+          "Symbol readout with sizes and depth in a pick list",
+          "Jumps",
+          "Where-am-I command"
+        ],
+        "outOfScope": [
+          "Sounds (no extension API)",
+          "Other editors",
+          "Braille-specific output",
+          "Accounts and paid tiers"
+        ],
+        "buildEstimate": "2 to 3 build days for the extension; screen-reader testing extra"
+      },
+      "techStack": "VS Code extension in TypeScript using the document symbol provider and quick pick; the LLM gateway for opt-in summaries; no database.",
+      "pricing": {
+        "model": "Free extension",
+        "pricePoint": "Free; summaries free with the user's own key",
+        "rationale": "Free tools cover most of the job and the community describes direct sales to blind users as a side hustle at best (https://news.ycombinator.com/item?id=50978020); the value is reach and goodwill, not revenue."
+      },
+      "revenueSketch": "Estimate: no direct revenue; the aim is installs and a public example of accessibility work. A paid tier is not planned unless the price-button test surprises.",
+      "distribution": "VS Code Marketplace and Open VSX listings (rule unknown: check before posting); NVDA and program-l mailing lists (rule unknown: check before posting); Show HN (rule unknown: check before posting); SIGCSE instructors through the owner's network, for blind CS students.",
+      "validationTest": {
+        "method": "Publish the free extension as a pre-release on Open VSX and the VS Code Marketplace (rule unknown: check before posting) with a short survey link inside the extension's own page asking which screen reader and what file sizes users work with; no contact with any poster and no posts in evidence threads.",
+        "successCriteria": "Within 30 days: 100 installs and 10 survey answers from people who code with a screen reader",
+        "cost": "Two to three build days; no ad spend"
+      },
+      "moat": "None to speak of: the mapping is easy to copy and blind developers build their own tools; the value is a careful, tested free tool.",
+      "compliance": [
+        "An account on a tool for blind users implies disability status, which is sensitive health data (GDPR special category): store no disability field and minimal account data",
+        "Summaries send source code to an AI service: opt-in only, user's own key offered, never log code; employer code policies apply",
+        "The extension and page must themselves work with screen readers; claim no conformance without testing",
+        "Teaching page keeps no student data"
+      ],
+      "risks": [
+        {
+          "risk": "VS Code or NVDA adds sizes to its symbol lists",
+          "mitigation": "Keep it free and small; retire it if the editor covers it"
+        },
+        {
+          "risk": "Extensions cannot play sounds or speak directly (https://github.com/microsoft/vscode/issues/175986)",
+          "mitigation": "Use only VS Code's own lists and views, which screen readers already read"
+        },
+        {
+          "risk": "Behaviour differs across NVDA, JAWS and VoiceOver",
+          "mitigation": "Test with blind testers on each; a JAWS licence is needed for testing"
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 1,
+        "reachability": 2,
+        "competitiveGap": 1,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 13
+      },
+      "scoreRationale": {
+        "pain": "2: one first-person account within 90 days that asks for no tool (https://histre.com/articles/developing-histre-with-vision/); the audio-minimap wish is a third party's.",
+        "willingnessToPay": "1 (review): a blind community member says selling to blind people directly was 'at best, a side hustle', with agencies the real buyers (https://news.ycombinator.com/item?id=50978020).",
+        "reachability": "2: self-serve channel is a VS Code Marketplace and Open VSX listing to a small audience (https://hn.algolia.com/api/v1/items/50965110).",
+        "competitiveGap": "1 (review): VS Code's breadcrumbs and Go to Symbol already give where-am-I, sibling jumps and a grouped symbol list to any screen reader (https://code.visualstudio.com/docs/editing/editingevolved), and IndentNav adds parent and child jumps on NVDA; only sizes and depth in one readout remain.",
+        "feasibility": "3 (review): extensions have no API to play sounds or speak, so it must work through VS Code's own lists (https://github.com/microsoft/vscode/issues/175986); testing needs blind testers and a JAWS licence.",
+        "complianceBurden": "4: adult developers; code leaves the machine only for opt-in summaries, as Copilot already does (https://accessibility.github.com/documentation/guide/github-copilot-vsc); store no disability data."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review (not a kill: no free tool does the whole job). VS Code's breadcrumbs and Go to Symbol already give screen-reader users where-am-I, sibling jumps and a grouped symbol list (https://code.visualstudio.com/docs/editing/editingevolved), and IndentNav adds parent and child jumps with tones on NVDA; only per-symbol sizes and depth in one readout remain (competitiveGap 2 to 1). Extensions cannot play sounds and cannot speak except through VS Code's own widgets; the sound request has been in the backlog since 2026-03-04 (feasibility 4 to 3). A blind commenter calls direct sales to blind users 'at best, a side hustle' (willingnessToPay 2 to 1). The histre article reached HN through the author's coworker, and the minimap wish replies to it and quotes it: one voice. The HN story's own blind author describes a settled workflow with no complaint. Re-scoped to a free extension that adds sizes and depth to the symbol list. Total 16 to 13."
+      },
+      "gateGap": {
+        "missing": [
+          "total 13 is below 22",
+          "pain 2 is below 4",
+          "willingnessToPay 1 is below 3",
+          "only one independent voice (the HN wish replies to and quotes the article)"
+        ],
+        "closedBy": "The free pre-release and its survey in validationTest close the largest gap, pain: 100 installs and 10 answers from screen-reader programmers within 30 days would show the need beyond one article; willingness to pay is not expected to close, and the idea is offered as a free tool."
+      },
+      "inspiredBy": "https://histre.com/articles/developing-histre-with-vision/"
+    }
+  ],
+  "runNotes": {
+    "weekday": "Tuesday",
+    "domainLens": "Teaching and training anywhere: K-12, corporate L&D, tutoring, homeschool",
+    "focusSources": [
+      "A14 Plugin and add-on support forums (wordpress.org support forums of LMS, quiz and booking plugins; Quiz Maker gave the only multi-poster cluster)",
+      "B1 Teachers Pay Teachers and Etsy (search pages for prices and counts; product pages for dated reviews: classroom economy, IEP trackers, tutoring logs)",
+      "C10 Change events: shutdowns, price rises, removed free tiers (Codedamn sunset, Articulate Studio 360 end of support, Reading Progress challenges, D2L Self Assessments; mostly institutional or already in history)"
+    ],
+    "searches": [
+      "[access gatherer] WebSearch** (useful hits, kind targeted):",
+      "[access gatherer] K-12 teachers and the Title II deadline: 1 (EdSurge), mandate.",
+      "[access gatherer] Blind student math worksheets and Google Docs equations: 0, complaint.",
+      "[access gatherer] Captivate 2026 screen-reader accessibility: 0, complaint (duplicate area).",
+      "[access gatherer] GitHub Classroom 2026 deprecation: 0 new, change event.",
+      "[access gatherer] Accessible Parsons problems: 2, competitor.",
+      "[access gatherer] Adobe Express accessible PDF export: 0, complaint.",
+      "[access gatherer] Squarespace wholesale stockists 2026 (watchlist complaint search): 0.",
+      "[access gatherer] Audio code outline for screen readers: 1 (CodeTalk), competitor.",
+      "[access gatherer] Bulk Drive or Classroom accessibility scan: 0 bulk tools (3 per-file tools), competitor.",
+      "[access gatherer] LaTeX or MathML to Nemeth: 2, competitor.",
+      "[access gatherer] reveal.js resize text and scroll view: 1, competitor.",
+      "[access gatherer] \"nemeth braille\": 0 recent, 2 old.",
+      "[access gatherer] \"accessible math students screen reader\": 0.",
+      "[access gatherer] \"teacher accessibility Title II course materials\": 0 hits.",
+      "[access gatherer] \"teaching students coding agents\" since 2026-09-01: 0.",
+      "[access gatherer] \"accessibility course teachers\" since 2026-06-25: 0 hits.",
+      "[access gatherer] \"screen reader\" since 2026-10-20: 4.",
+      "[access gatherer] Story lookup for the blind-coding story: 1.",
+      "[access gatherer] \"my students\" since 2026-10-20: 1, context only.",
+      "[access gatherer] \"braille\" since 2026-06-25: 0 (fuzzy matches only).",
+      "[access gatherer] discourse.jupyter.org \"screen reader\": 1. \"accessibility teaching\": 0.",
+      "[access gatherer] forum.posit.co: 0.",
+      "[access gatherer] discourse.processing.org: 1.",
+      "[access gatherer] forums.ankiweb.net: 0.",
+      "[access gatherer] forum.freecodecamp.org: HTTP 429.",
+      "[access gatherer] forum.makecode.com: 2.",
+      "[access gatherer] forum.snap.berkeley.edu: 0.",
+      "[access gatherer] discuss.openedx.org: 3.",
+      "[access gatherer] forum.exercism.org: redirect.",
+      "[access gatherer] \"nemeth\": 1, competitor.",
+      "[access gatherer] parsons \"screen reader\": 2.",
+      "[access gatherer] \"screen reader\" blocks students: 0.",
+      "[access gatherer] Education organisations, \"screen reader\" since 2026-08: 6.",
+      "[access gatherer] Coding-education organisations: 0 (VS Code template noise).",
+      "[access gatherer] \"screen reader\" \"error messages\" compiler: 0 (agent-generated noise).",
+      "[access gatherer] Keyboard plus ordering in courseware organisations: 4.",
+      "[access gatherer] Other APIs:**",
+      "[access gatherer] tex.stackexchange: \"braille\" 0 recent, \"large print\" 0.",
+      "[access gatherer] freelancer.com: \"accessible course WCAG\" 0, \"math accessibility screen reader\" 0, \"squarespace wholesale order form\" 0 (spend).",
+      "[access gatherer] Federal Register: Title II web rule, 1 (mandate).",
+      "[access gatherer] Moodle Jira: v2 answered 410; v3 gave 1 used plus signals.",
+      "[access gatherer] arctic-shift (Reddit archive): 3 attempts, all HTTP 500.",
+      "[boards gatherer] WebSearch: 87 queries. All targeted complaints unless marked. Number of useful hits in brackets.",
+      "[boards gatherer] tutoring lesson scheduling feature request [2, old]",
+      "[boards gatherer] Teachable Thinkific Kajabi feature request board [0]",
+      "[boards gatherer] music school dance studio class management feature request [1, mined board]",
+      "[boards gatherer] LearnWorlds Podia Thinkific feedback ideas roadmap [0]",
+      "[boards gatherer] Pike13 iClassPro Jackrabbit Sawyer feature request [1, access]",
+      "[boards gatherer] TalentLMS iSpring feature request ideas SCORM [0]",
+      "[boards gatherer] iClassPro canny feature voting [0]",
+      "[boards gatherer] My Music Staff TutorBird Opus1 feature request [0]",
+      "[boards gatherer] Skool Circle Mighty Networks community feature request course [0]",
+      "[boards gatherer] Teachworks feature suggestions uservoice [1, old]",
+      "[boards gatherer] Teachable feature requests vote board creators [0]",
+      "[boards gatherer] \"feature request\" My Music Staff OR TutorBird OR Opus1 OR \"Jackrabbit Class\" [0]",
+      "[boards gatherer] Kajabi ideas feature request [0]",
+      "[boards gatherer] LearnWorlds feature request [0]",
+      "[boards gatherer] Pike13 feature request [0]",
+      "[boards gatherer] studio management software feature requests students lessons invoices [1]",
+      "[boards gatherer] make-up lesson credits students parents portal [0]",
+      "[boards gatherer] tuition autopay families class enrollment waitlist request [0]",
+      "[boards gatherer] course creator certificate quiz import SCORM upload request [1]",
+      "[boards gatherer] Jackrabbit Class ideas portal submit idea vote [access]",
+      "[boards gatherer] My Music Staff feature request forum vote teachers [0]",
+      "[boards gatherer] Thinkific community feature requests ideas vote 2026 [1, access: Kajabi portal]",
+      "[boards gatherer] Teachable submit feature request product feedback portal help center [0]",
+      "[boards gatherer] Podia feature request wishlist roadmap vote [0]",
+      "[boards gatherer] TutorBird feature request suggestions board [0]",
+      "[boards gatherer] coaching clients session packages feature request [0]",
+      "[boards gatherer] martial arts belt rank promotion students feature request [0]",
+      "[boards gatherer] private lessons instructors students parents feature request [1]",
+      "[boards gatherer] Momence OR Bookwhen OR TeamUp OR Gymdesk feature requests [0]",
+      "[boards gatherer] Paperbell Practice Simplero coaching platform feature requests [0]",
+      "[boards gatherer] recital tuition semester students teachers studio feature requests [0]",
+      "[boards gatherer] tutors students sessions billing feature requests board [0]",
+      "[boards gatherer] corporate training LMS learners assign courses managers feature request [0]",
+      "[boards gatherer] online course platform students lessons feedback board [0]",
+      "[boards gatherer] tutoring platform feedback roadmap tutors [0]",
+      "[boards gatherer] music teacher students practice assignments feature request [0]",
+      "[boards gatherer] driving school instructors students lessons booking feature request [0]",
+      "[boards gatherer] swim school lessons levels parents feature request [0]",
+      "[boards gatherer] Circle.so community feature requests courses coaches wishlist [0 recent]",
+      "[boards gatherer] Mighty Networks feature request hosts courses [0]",
+      "[boards gatherer] TalentLMS feature request ideas community [1, access]",
+      "[boards gatherer] ThriveCart Learn course students feature request [0]",
+      "[boards gatherer] trainers workshop participants certificates attendance feature request [0]",
+      "[boards gatherer] \"studio owners\" lessons students feature request [0]",
+      "[boards gatherer] tutoring business tutors parents invoices request [0]",
+      "[boards gatherer] course creators students quiz certificate request 2026 [3]",
+      "[boards gatherer] feature request (community.thinkific.com) [0]",
+      "[boards gatherer] feature request lesson studio (vendor community domains) [0]",
+      "[boards gatherer] SimplyBook.me OR Setmore OR YouCanBook.me feature request lessons tutors [0]",
+      "[boards gatherer] Setmore feature request [0]",
+      "[boards gatherer] Outschool educators feature request suggestion board [0]",
+      "[boards gatherer] Boom Learning feature request teachers authors [0]",
+      "[boards gatherer] Podia community feature request wish students course [0 recent]",
+      "[boards gatherer] feature request course students (community.circle.so) [0 recent]",
+      "[boards gatherer] Opus1 music school software roadmap feature requests [0]",
+      "[boards gatherer] Sawyer activity provider software feature request roadmap [0]",
+      "[boards gatherer] iSpring Learn ideas portal vote feature suggestion [0]",
+      "[boards gatherer] dance studio software feedback board parents classes recital [0]",
+      "[boards gatherer] music lessons school software public roadmap feature voting [0]",
+      "[boards gatherer] Acuity Scheduling packages lessons students recurring feature request [1, old]",
+      "[boards gatherer] Acuity tutor music teacher semester term billing problem [0]",
+      "[boards gatherer] Acuity class series students sign up all classes package 2026 [0]",
+      "[boards gatherer] class registration lessons studio families ideas portal [0]",
+      "[boards gatherer] training company learners course enrollment ideas portal [0]",
+      "[boards gatherer] gymdesk feedback martial arts gym feature request [0]",
+      "[boards gatherer] Mindbody ideas portal vote studio owners [0]",
+      "[boards gatherer] Wise tutoring app feature request [0]",
+      "[boards gatherer] ClassJuggler feature request ideas board [0]",
+      "[boards gatherer] Skool feature request quizzes certificates classroom owners missing [1]",
+      "[boards gatherer] HighLevel course quiz timer randomize questions one question at a time release [2]",
+      "[boards gatherer] HighLevel marketplace app timed exam mock test courses [3]",
+      "[boards gatherer] tutoring students parents lessons (HighLevel) [0]",
+      "[boards gatherer] course assignments students submit homework instructor feedback [4]",
+      "[boards gatherer] student progress report export course completion per student report [0, already shipped]",
+      "[boards gatherer] language school academy students live classes zoom attendance recordings [0]",
+      "[boards gatherer] driving school OR swim school OR music school OR dance studio request (HighLevel) [0]",
+      "[boards gatherer] AhaSlides feature request trainers workshop [0]",
+      "[boards gatherer] workshop facilitator participants breakout session feature request training [1, old]",
+      "[boards gatherer] Checks for existing tools and buildability:",
+      "[boards gatherer] GoHighLevel embed timed quiz results to contact … ClassMarker FlexiQuiz [2]",
+      "[boards gatherer] HighLevel changelog assessment submitted notification … [2]",
+      "[boards gatherer] HighLevel app marketplace exam quiz timer LMS add-on [0 apps]",
+      "[boards gatherer] embed fill-in-the-blank language exercises … [2]",
+      "[boards gatherer] home tuition agency software WhatsApp … India 2026 [7 rivals]",
+      "[boards gatherer] Skool quiz add-on extension [1]",
+      "[boards gatherer] New Zenler API v1 endpoints … [0]",
+      "[boards gatherer] GoHighLevel course assignment grading inbox app … [2 more complaints, 0 rivals]",
+      "[boards gatherer] Zenler find inactive subscribers … [0 Zenler-specific]",
+      "[boards gatherer] B11 spend searches: 28 WebFetch calls on the freelancer API (27 queries, \"tutor\" fetched twice): tutoring [2], SCORM [1], lesson scheduling [0], Teachable [0], Kajabi [2], LMS [1], music school [0], Thinkific [0], LearnDash [1], Moodle [0], quiz [0], attendance [0], academy [0], tutor ×2 [2, same client], course [2], Skool [0], tuition [1, same client], students [1], certificates",
+      "[changes gatherer] C10 change events:**",
+      "[changes gatherer] \"classroom quiz tool shutting down December 2026\": 4",
+      "[changes gatherer] \"\\\"end of free plan\\\" teachers 2026 education tool\": 2 (both already in history)",
+      "[changes gatherer] \"tutoring platform price increase 2026 tutors complain\": 0",
+      "[changes gatherer] \"Edpuzzle OR Nearpod OR Padlet free plan change...\": 0",
+      "[changes gatherer] \"\\\"shutting down\\\" tutoring app OR flashcard app ... December\": 2",
+      "[changes gatherer] \"LMS for small business price increase 2027 ...\": 0",
+      "[changes gatherer] \"Khanmigo discontinued teachers 2026\": 1",
+      "[changes gatherer] \"codedamn sunsetting December 2026\": 1",
+      "[changes gatherer] \"Wayground Quizizz free plan limits 2026\": 0",
+      "[changes gatherer] \"Outschool OR Preply OR Wyzant ... fee change November 2026\": 0",
+      "[changes gatherer] \"instructional designers end of life ... Lectora OR iSpring OR Vyond OR Camtasia\": 2",
+      "[changes gatherer] \"MoodleCloud plan changes 2026\": 1",
+      "[changes gatherer] \"Articulate Studio 360 end of support ... community\" (complaint): 1",
+      "[changes gatherer] \"Trinket OR Code.org OR CodeHS OR Replit retiring ...\": 1",
+      "[changes gatherer] \"Microsoft Sway OR Forms OR Google Classroom retirement 2027\": 1",
+      "[changes gatherer] \"\\\"free\\\" teacher accounts \\\"will no longer\\\" 2027 ...\": 1",
+      "[changes gatherer] \"Instructure Classic Quizzes sunset timeline 2027\": 1",
+      "[changes gatherer] \"CodeSandbox OR Google Colab OR Deepnote OR Codespaces ...\": 0",
+      "[changes gatherer] \"Vimeo plan changes 2026 Bending Spoons\": 2 (already in history)",
+      "[changes gatherer] \"Quizlet OR Kahoot OR Blooket OR Gimkit free plan removed\": 0",
+      "[changes gatherer] \"Acuity OR Setmore OR SimplyBook price increase 2026\": 1",
+      "[changes gatherer] \"Eventbrite Bending Spoons changes 2026\": 0",
+      "[changes gatherer] \"Trainual OR SafetyCulture Training OR EdApp OR Connecteam ...\": 1",
+      "[changes gatherer] \"EdApp retired SafetyCulture Training Mitti\": 1",
+      "[changes gatherer] \"TutorBird OR Teachworks OR My Music Staff price increase 2026\": 1",
+      "[changes gatherer] \"Udemy instructors revenue share 2026 Coursera\": 1",
+      "[changes gatherer] \"\\\"shutting down\\\" OR \\\"sunsetting\\\" ... \\\"January 31, 2027\\\" OR \\\"December 31, 2026\\\"\": 1",
+      "[changes gatherer] \"\\\"Adobe Connect\\\" end of life 2026\": 0",
+      "[changes gatherer] Mandates (C5):**",
+      "[changes gatherer] \"federal scholarship tax credit states opt in tutoring SGO December 2026\": 3",
+      "[changes gatherer] \"Texas accelerated instruction 2026-27 HB 1416\": 2",
+      "[changes gatherer] \"FMCSA removes training providers 2026\": 3",
+      "[changes gatherer] \"CDL school owner ... proposed removal notice\" (complaint): 1",
+      "[changes gatherer] \"\\\"notice of proposed removal\\\" CDL school ...\" (complaint): 1",
+      "[changes gatherer] \"new state law 2026 requires private tutoring businesses ...\": 0",
+      "[changes gatherer] \"state law AI in schools 2026 parental consent ...\": 4",
+      "[changes gatherer] \"Florida State Board of Education rule artificial intelligence 6A- ...\": 3",
+      "[changes gatherer] \"edtech vendors AI addendum data privacy agreement ...\": 3",
+      "[changes gatherer] \"edtech founder DPAs hundreds of districts ...\" (complaint): 0",
+      "[changes gatherer] \"Medicaid work requirements January 2027 job training ...\": 2",
+      "[changes gatherer] \"training records\": 0",
+      "[changes gatherer] \"tutoring\": 1 (the scholarship credit rule)",
+      "[changes gatherer] \"entry-level driver training\": 2",
+      "[changes gatherer] \"accessibility of web information and services state and local government\": 0",
+      "[changes gatherer] \"continuing education recordkeeping\": 0",
+      "[changes gatherer] Competitor checks:**",
+      "[changes gatherer] \"ELDT training provider recordkeeping software ...\": 1",
+      "[changes gatherer] \"IEP goal data collection app ...\": 4",
+      "[changes gatherer] \"StudentDPA vendor ...\": 1",
+      "[changes gatherer] \"software for schools to collect parental consent for AI tools ...\": 0",
+      "[changes gatherer] \"SGO software tutoring provider invoices ...\": 1",
+      "[changes gatherer] \"1EdTech TrustEd Apps generative AI data rubric ...\": 1",
+      "[changes gatherer] \"classroom economy app digital class bank ...\": 3",
+      "[changes gatherer] B1 TPT (5 site searches, spend):**",
+      "[changes gatherer] IEP goal data tracking: 7,000+ results, useful",
+      "[changes gatherer] tutoring log: 570+ results, useful",
+      "[changes gatherer] speech therapy data collection: 5,800+ results, useful",
+      "[changes gatherer] fluency progress monitoring tracker: 1,000+ results, useful",
+      "[changes gatherer] classroom economy digital: 1,000+ results, useful",
+      "[changes gatherer] Other APIs:**",
+      "[changes gatherer] StackExchange cseducators since 2026-10-01 (helper): 3 questions, 1 useful.",
+      "[changes gatherer] Hacker News Algolia, 2 queries: 0 hits each.",
+      "[fun gatherer] WebSearch: 27 queries, most with 0 useful hits.**",
+      "[fun gatherer] Slido team quiz (1 hit, complaint);",
+      "[fun gatherer] community.slido.com teams and leaderboard (2 hits, complaint);",
+      "[fun gatherer] switch-accessible games (1 hit, the RESNA brief);",
+      "[fun gatherer] FRC rules quiz (2 unverified hits);",
+      "[fun gatherer] Plickers (competitor);",
+      "[fun gatherer] Storyline leaderboard (snippets only).",
+      "[fun gatherer] spelling-bee coordinator app (Scripps fees and 2027 rules, mandate and spend context);",
+      "[fun gatherer] ProTeacher spelling bee and TPT spelling-bee kit (competitor);",
+      "[fun gatherer] Microsoft Forms leaderboard (competitor);",
+      "[fun gatherer] Kahoot price increase (pricing tracker only);",
+      "[fun gatherer] Genially, Wordwall, Deck.Toys and Educaplay prices (Wordwall promotion only).",
+      "[fun gatherer] Nothing: corporate trainer game, homeschool game, Zoom tutor games, Blooket/Gimkit/Wordwall plan change, Articulate games (two queries), Well-Trained Mind, ESL one-to-one games, piano teacher apps, edtech shutdowns (all 2025), Quizlet Live, Mumsnet, atozteacherstuff, the extended \"is there a website\" teacher query, Boom Learning prices.",
+      "[fun gatherer] forum_search.py, HN: 17 queries, 0 complaint hits.**",
+      "[fun gatherer] Queries: classroom game, homeschool, corporate training game, my students game, teach my kids game, \"game that teaches\", \"wish there was a game\", \"educational game\", \"my daughter\" learn game, \"my students love\", \"I teach\" game, \"for my class\", \"workshop\" icebreaker, \"my kids\" \"learn to\" app, tutoring, tutor game, gamify learning.",
+      "[fun gatherer] About 10 hits were makers' Show HNs and one was a teacher comment.",
+      "[fun gatherer] forum_search.py, Stack Exchange: 15 queries, 1 organiser hit (the maths-circle question).**",
+      "[fun gatherer] matheducators: game, activity. boardgames: teach, classroom. puzzling: students. parenting: game, learn. chess: teach. languagelearning: game. music: app. softwarerecs: game, quiz, students, kids, teaching.",
+      "[fun gatherer] forum_search.py, Reddit: 6 calls, all failed.**",
+      "[fun gatherer] Teachers, teachingresources, ESL_Teachers and homeschool, \"game\", 30 days; Teachers, teaching and ELATeachers, \"spelling bee\", 45 days; homeschool, game, 30 days (ok via PullPush, 0 hits); Teachers, homeschool and ESL_Teachers, game, 90 days; ESL_Teachers and Teachers, game, 21 days.",
+      "[fun gatherer] Discourse search.json:** forum.code.org (2 queries), forum.makecode.com, forum.snap.berkeley.edu, intfiction.org (2 queries), forum.inaturalist.org, community.home-assistant.io, forums.ankiweb.net, forum.gdevelop.io, forum.arduino.cc, community.ahaslides.com, chiefdelphi.com. Only Chief Delphi and AhaSlides produced items I used.",
+      "[fun gatherer] Other:**",
+      "[fun gatherer] GitHub issue search (2 queries): 0.",
+      "[fun gatherer] freelancer.com \"educational game\": 0 relevant.",
+      "[fun gatherer] App Store searches: spelling bee, classroom game show, icebreaker, Plickers, classroom buzzer, switch accessible.",
+      "[fun gatherer] App Store review feeds: Piano Maestro, Trivia Maker, Kahoot, Plickers, Ultimate Buzzer Pro.",
+      "[plugins gatherer] Forum and API searches on the focus sources**",
+      "[plugins gatherer] **A14 forum listings on wordpress.org** (complaint):",
+      "[plugins gatherer] **Useful:** quiz-maker pages 1 and 2 gave 9 useful threads; tutor and learning-management-system (Masteriyo) gave 1 each.",
+      "[plugins gatherer] **Nothing usable:** learnpress, sensei-lms, lifterlms, bookly, ameliabooking, simply-schedule-appointments, h5p, latepoint, quiz-master-next, masterstudy (1 used in seed 3), watu, pressprimer-quiz (no topics), event-tickets, paid-memberships-pro, video-conferencing-with-zoom-api, topic-tag/lms, topic-tag/teacher.",
+      "[plugins gatherer] **Review listings:** quiz-maker 2-star, tutor 1-star and learnpress 1-star gave 2 useful items between them.",
+      "[plugins gatherer] **B10 install-count API** (spend): \"tutoring\" 0 useful, \"quiz\" 1 (Quiz Maker installs), \"cbt exam\" 1 (competitors).",
+      "[plugins gatherer] **B13 Workspace Marketplace, the spend search on paid add-ons:** \"quiz forms\" 4 (prices), \"rubric feedback\" 0, \"attendance\" 0, \"tutoring\" 1 (prices). Reviews were mostly not in the page.",
+      "[plugins gatherer] **B13 JetBrains:** \"education\" and \"course\" searches 0; JetBrains Academy plugin reviews 1 (older than 180 days).",
+      "[plugins gatherer] **A6 Chrome Web Store:** Kami reviews, 1 signal.",
+      "[plugins gatherer] WebSearch queries** (the number is useful hits)",
+      "[plugins gatherer] passage questions in quiz plugins, complaint: 0",
+      "[plugins gatherer] explanations only for paid members, complaint: 0",
+      "[plugins gatherer] teacher voice-feedback extensions, complaint: 0 (crowded)",
+      "[plugins gatherer] Thinkific app store reviews, complaint: 0",
+      "[plugins gatherer] Shopify course apps, 1-star reviews, complaint: 0",
+      "[plugins gatherer] WooCommerce Bookings reviews from tutors, complaint: 0 (already published)",
+      "[plugins gatherer] restoring reset student progress, complaint: 0 (served)",
+      "[plugins gatherer] tutoring centre threads on wordpress.org, complaint: 0",
+      "[plugins gatherer] tutoring business forum, Nov/Dec 2026, complaint: 0",
+      "[plugins gatherer] GitHub Classroom retired, mandate: 0 (already mined)",
+      "[plugins gatherer] Scribe extension reviews, complaint: 0",
+      "[plugins gatherer] Tango extension reviews, complaint: 0",
+      "[plugins gatherer] Google Forms shuffling sections with passages, competitor check: 1",
+      "[plugins gatherer] freelance CBT mock-test jobs, spend: 1",
+      "[plugins gatherer] WordPress CBT question palette plugins, competitor check: 3",
+      "[plugins gatherer] moving courses between LMS sites, competitor check: 3",
+      "[plugins gatherer] LMS migration checker, competitor check: 0 standalone found",
+      "[plugins gatherer] scorecard tools for coaches, competitor check: 4 (prices from search results only)",
+      "[plugins gatherer] Edpuzzle extension reviews, complaint: 0",
+      "[plugins gatherer] paywalled practice banks, competitor check: 2 (learner-side only)",
+      "[aidesk research] \"StudentDPA edtech vendors manage data privacy agreements pricing\": 3 useful",
+      "[aidesk research] \"edtech founder \"data privacy agreements\" every district signing hundreds DPAs burden vendor 2026\": 1",
+      "[aidesk research] \"software for edtech vendors to track signed district DPAs, send addendum notices to all districts, StudentDPA vendor portal\": 1",
+      "[aidesk research] \"edtech companies say districts each send different AI questionnaires privacy addendums vendors overwhelmed 2026\": 1",
+      "[aidesk research] \"\"StudentDPA\"\": 0",
+      "[aidesk research] \"edtech founder linkedin \"AI addendum\" districts data privacy agreement new AI feature notify districts\": 3",
+      "[aidesk research] Other searches:**",
+      "[aidesk research] Hacker News (forum_search.py), 4 queries, 0 useful:",
+      "[aidesk research] \"student data privacy agreement districts\": 1 hit, not useful",
+      "[aidesk research] \"DPA school districts edtech\": 0",
+      "[aidesk research] \"FERPA districts contracts edtech startup\": 0",
+      "[aidesk research] \"selling to school districts privacy\": 0",
+      "[aidesk research] Reddit archive, 3 runs, all failed: Arctic Shift returned HTTP 500 and PullPush HTTP 429.",
+      "[aidesk research] GitHub repository search, 3 queries through the helper: 0 useful.",
+      "[aidesk research] freelancer.com, 2 queries: 0 matching jobs.",
+      "[lmsmove research] WebSearch:**",
+      "[lmsmove research] ProLMSCore Migrator LearnDash Tutor LMS migration plugin: 3",
+      "[lmsmove research] LearnDash migration service price WooNinjas … Masteriyo guide verify: 3",
+      "[lmsmove research] Tutor LMS REST API course topics lessons enrollments API key Pro: 2",
+      "[lmsmove research] LearnDash REST API v2 course steps users enrolled application password: 1",
+      "[lmsmove research] wordpress.org: migrated courses … lessons missing, wrong order, lost access (domain-limited): 1 competitor, 0 new voices",
+      "[lmsmove research] Masteriyo migration tool LearnDash Tutor LearnPress guide: 2",
+      "[lmsmove research] Other searches (not WebSearch):**",
+      "[lmsmove research] **B10 plugin API:** \"lms migration\" gave 4 useful (migrators, installs); \"learndash migrate\" gave 1 (EasySecure Import Export, 100 installs).",
+      "[lmsmove research] **A14 forum listings:** 9 listings, 2 useful (the evidence threads).",
+      "[lmsmove research] **B11 freelancer.com:** \"learndash migration\", \"lms course migration wordpress\" and \"tutor lms\" gave 0.",
+      "[lmsmove research] **GitHub (helper):** \"lms migration wordpress\" sorted by stars and by updated gave 0; \"learndash migration\" sorted by updated gave 1 (the personal repository, described above).",
+      "[markerdesk research] All 6 WebSearch calls of the budget were used.",
+      "[markerdesk research] HighLevel courses instructors assign assessment grading notifications changelog 2026: 3 useful",
+      "[markerdesk research] HighLevel course settings instructors add staff user grade assignments workflow trigger assignment submitted (HighLevel domains only): 3 useful",
+      "[markerdesk research] HighLevel \"workflow trigger\" assessment submitted OR \"assignment submitted\" courses September 2026: 2 useful",
+      "[markerdesk research] GoHighLevel marketplace app grade course assignments instructors submissions review: 2 useful (no app found)",
+      "[markerdesk research] LearnDash OR Thinkific assignment grading add-on assign instructors to students marking queue price: 2 useful",
+      "[markerdesk research] HighLevel API access plan Starter Unlimited Agency Pro marketplace app install private integration help article: 3 useful",
+      "[markerdesk research] Other searches, all through the fetch helper:",
+      "[markerdesk research] GitHub API, 4 queries: \"highlevel course grading\" by stars (0 results); \"gohighlevel assessment\" by updated (4 results, none relevant); \"assignment marking queue markers rubric\" by updated (0 results); \"gohighlevel courses\" by stars (14 results: video downloaders, no grading tool).",
+      "[markerdesk research] freelancer.com API, 3 queries: \"gohighlevel course\", \"assignment grading course platform\" and \"LMS assignment marking tutors\". No matching job in any of them, so nothing found.",
+      "[mockexam research] HighLevel courses quiz timer randomize questions update 2026: 3 useful",
+      "[mockexam research] HighLevel changelog courses quiz question bank timer (limited to HighLevel domains): 3",
+      "[mockexam research] ClassMarker pricing plans webhooks API time limit: 0 (aggregators only)",
+      "[mockexam research] FlexiQuiz, Testportal, Testmoz, ProProfs pricing: 0 vendor pages",
+      "[mockexam research] Online test maker pricing plans timer question pool (limited to vendor domains): 3",
+      "[mockexam research] GoHighLevel marketplace app timed exam quiz for courses: 3 (no HighLevel app found)",
+      "[mockexam research] GitHub API through the helper: cbt exam question palette (stars), 13 results, all personal hobby repositories; mock test exam timer (updated), 52 results; gohighlevel quiz (stars), 4 results, none an exam player.",
+      "[mockexam research] freelancer.com API through WebFetch: \"mock test\", 0 useful; \"CBT exam\", 4 flagged, 2 used.",
+      "[skimbyear research] WebSearch (6, which is the budget):**",
+      "[skimbyear research] VS Code blind audio outline skim 4 CodeTalk, StructJumper, Code Reader Core",
+      "[skimbyear research] IndentNav NVDA tones VS Code 3 IndentNav store pages",
+      "[skimbyear research] VS Code updates 2026 accessibility 2 Led to the docs and release notes",
+      "[skimbyear research] program-l / NVDA groups.io outline 3 The 2025 arXiv paper; AppleVis survey thread (403)",
+      "[skimbyear research] audio minimap / sonification / earcons 1 No audio minimap found",
+      "[skimbyear research] paid JAWS scripts or NVDA add-on for VS Code 2 Only free tools",
+      "[skimbyear research] GitHub repository searches (fetch helper), 8:**",
+      "[skimbyear research] blind programmers code navigation: 0",
+      "[skimbyear research] screen reader code outline (sorted by update): 0",
+      "[skimbyear research] blind+vscode: 1 (an old indent-reporter extension)",
+      "[skimbyear research] blind+programmer: 1",
+      "[skimbyear research] codetalk: 1 (microsoft/CodeTalk, last pushed 2022-09-03)",
+      "[skimbyear research] audio+code+navigation: 0",
+      "[skimbyear research] nvda addon indentation: 1",
+      "[skimbyear research] indentnav: 2",
+      "[skimbyear research] GitHub issue searches:**",
+      "[skimbyear research] addon-datastore \"indent\": 2 useful (IndentNav submissions, the latest 2026-06-27)",
+      "[skimbyear research] VS Code outline, symbol and blind, and a general query: 0",
+      "[skimbyear research] Four calls failed with HTTP 422 because of my query syntax.",
+      "[skimbyear research] freelancer.com API, 3 searches** (screen reader code; blind programmer; vscode extension accessibility): 0 relevant jobs.",
+      "[skimbyear research] forum_search.py:**",
+      "[skimbyear research] Reddit (r/Blind, r/screenreaders, r/VisuallyImpaired): failed. Arctic Shift returned HTTP 500 and PullPush HTTP 429.",
+      "[skimbyear research] HN, four queries: 2 useful (the histre HN story 50396113, which has no comments, and this thread).",
+      "[slides research] WebSearch (5 of about 6):**",
+      "[slides research] # Query Useful hits",
+      "[slides research] 1 \"Quarto axe accessibility check revealjs 2026\" 2",
+      "[slides research] 2 \"Quarto revealjs slides accessibility course materials Title II instructors zoom text\" 0 (university guides are generic; one personal instructor page was read and not cited)",
+      "[slides research] 3 \"Quarto 1.11 release blog revealjs accessibility\" 1",
+      "[slides research] 4 \"WCAG technique G178 controls on the Web page change text size 200 percent\" 1",
+      "[slides research] 5 \"Slidev OR Marp HTML slides accessibility browser zoom text resize WCAG 1.4.4\" 0 (nothing on Slidev or Marp)",
+      "[slides research] Site searches:**",
+      "[slides research] GitHub repo search revealjs accessibility, by stars 1 (the extension)",
+      "[slides research] GitHub repo search revealjs accessibility, by updated 0 new",
+      "[slides research] GitHub issue search org:quarto-dev revealjs accessibility, created after 2026-06-25 27 items, all by members, collaborators or contributors; 0 instructor voices",
+      "[slides research] GitHub issue search reveal.js zoom text size, created after 2026-06-25 1 (14952 again)",
+      "[slides research] forum.posit.co search.json \"revealjs accessibility\", \"slides accessible after:2026-06-25\", \"revealjs zoom\" 0",
+      "[slides research] forum_search HN \"reveal.js accessibility\", 180 days 0",
+      "[slides research] forum_search Reddit first try (5 subs) failed: Arctic Shift HTTP 500, PullPush HTTP 429",
+      "[slides research] forum_search Reddit retry stopped by my 400 s timeout",
+      "[slides research] Freelancer API \"accessible slides\" 0 relevant",
+      "[slides research] Freelancer API \"WCAG presentation\" 0 of 20 read (92 total)",
+      "[teamrounds research] Kahoot team mode, players' own devices 3",
+      "[teamrounds research] AhaSlides team play and free plan 3",
+      "[teamrounds research] Mentimeter team leaderboard 2",
+      "[teamrounds research] Domain-limited search for team-quiz requests (Slido, Mentimeter, Microsoft, AhaSlides, Training Zone, Articulate) 3, including the 2026-10-01 Slido item",
+      "[teamrounds research] Wayground team mode and Basic plan 4",
+      "[teamrounds research] Crowdpurr team mode and pricing 2",
+      "[teamrounds research] A 7th call (Supabase Realtime limits) was refused at the usage limit. I did not retry it, to keep to the budget.",
+      "[teamrounds research] AhaSlides search.json, \"team after:2026-06-25\" 1 (topic 468)",
+      "[teamrounds research] HN Algolia comments, \"team quiz leaderboard\" 0 recent",
+      "[teamrounds research] HN Algolia comments, \"kahoot teams\" 0 recent; a 2022 Show HN of a free team quiz, supply only",
+      "[teamrounds research] freelancer.com API, 4 queries 0",
+      "[teamrounds research] GitHub API, \"team quiz live leaderboard\" by stars hobby repositories only",
+      "[teamrounds research] GitHub API, same query by recent update hobby repositories only",
+      "[teamrounds research] GitHub API, \"kahoot clone teams\" 0",
+      "[teamrounds research] Slido tag search, through the helper 0: results load by script",
+      "[markerdesk review] HighLevel courses instructor role permissions restrict instructor access grade assignments only: 1 useful. Only the old poster B post. LearnWorlds' Assistant Instructor role turned up as a substitute on another platform.",
+      "[markerdesk review] \"Instructors\" course settings add staff user instructor permissions courses memberships (HighLevel domains only): 3 useful (sub-account roles, agency roles, assessment emails).",
+      "[markerdesk review] HighLevel memberships courses granular permissions instructor staff \"courses\" permissions update 2026 (HighLevel domains only): 2 useful. A multi-instructor request (88 votes, a 2026 comment) and an October 2026 granular-permissions idea. Nothing has shipped.",
+      "[markerdesk review] HighLevel changelog courses assessments grading instructors assignment submitted trigger (HighLevel boards only): 2 useful. No changelog entry adds an assignment trigger or instructor scoping.",
+      "[markerdesk review] GoHighLevel course assignment submissions grading app OR integration OR Zapier OR Make \"assignment\" instructor marking HighLevel courses: 1 useful. Zapier has only generic grading templates; nothing is HighLevel-specific.",
+      "[markerdesk review] HighLevel Marketplace app courses LMS add-on gradebook instructors assignments price per month sub-account: 1 useful (the Marketplace app pricing article). No LMS add-on found.",
+      "[markerdesk review] \"highlevel api docs\", by stars: 8 results, 1 useful (HighLevel's official docs repository).",
+      "[markerdesk review] \"gohighlevel lms\", by update: 0 results.",
+      "[markerdesk review] \"highlevel grading\", by update: 3 results, none relevant.",
+      "[mockexam review] GoHighLevel course quiz countdown timer timed exam app OR script OR marketplace 2026: 2 useful (the Quizes & Courses post; no app found)",
+      "[mockexam review] timed quiz maker webhook free plan question bank random \"one question at a time\" Testportal OR ClassMarker OR OnlineExamMaker OR Jotform pricing: 2 (Extended Forms at $9.99 a month with timer, auto-submit and random order; FlexiQuiz free tier)",
+      "[mockexam review] HighLevel App Marketplace quiz OR exam OR assessment app courses \"LeadConnector\" integration…: 1 (the App Review Guidelines; no exam app)",
+      "[mockexam review] HighLevel workflow action \"Grant Offer\" course membership quiz submitted score: 2",
+      "[mockexam review] Jotform GoHighLevel integration quiz timer auto submit randomize…: 2",
+      "[mockexam review] ClassMarker pricing plans webhooks embed…: 0 (prices are not rendered)",
+      "[mockexam review] GitHub API, `highlevel exam` sorted by update: 8 results, no exam tool.",
+      "[mockexam review] History grep (HighLevel, exam, quiz, CBT): no duplicate. It overlaps Watch-Proof Lessons (2026-12-15): the same customers, the same email one-time-code identity and OAuth tagging, but a different problem (watch time), and that idea leaves quizzes out of scope. Marker Desk is a different problem (human marking).",
+      "[skimbyear review] \"VS Code screen reader navigate functions classes outline breadcrumbs sticky scroll NVDA blind developer\": 2 useful (VS Code UI docs, which led to the code-navigation docs).",
+      "[skimbyear review] \"VS Code extension blind screen reader users code structure overview \"line count\" functions spoken summary 2026\": 1 useful. Three leads, none a full competitor:",
+      "[skimbyear review] a personal \"code reader core\" project, inactive, 0 stars;",
+      "[skimbyear review] CodeTalk, already known;",
+      "[skimbyear review] a Marketplace extension that reads selected code or an LLM summary aloud (search result only, not fetched).",
+      "[skimbyear review] \"JetBrains IDE screen reader support NVDA JAWS file structure popup navigate members blind\": 1 useful (help page; no structure-overview feature).",
+      "[skimbyear review] \"blind programmer screen reader \"overview\" of code file structure hard to skim functions 2026\": 1 useful (arXiv 2506.13270v2, context only).",
+      "[skimbyear review] \"VS Code release notes 2026 screen reader symbols outline...\" (code.visualstudio.com only): 0. This confirms there is no native overview in 2026.",
+      "[skimbyear review] GitHub repository searches (fetch helper), 14 calls: 0 new competitors.",
+      "[skimbyear review] nvda vscode: 2, both already known (a settings-only extension and the IndentNav companion).",
+      "[skimbyear review] blind coding accessibility editor: 2, neither has a structure overview (a one-day VoiceOver code editor project from 2026-09-08, and an old online speech editor).",
+      "[skimbyear review] 0 hits: code_reader_core (unrelated results, ×2), Mind_Reader accessibility (×2), vscode screen reader blind (×2), screen reader symbol navigation (×2), vscode extension blind developers (×2), audio minimap, screen reader vscode.",
+      "[skimbyear review] GitHub issue searches (fetch helper), 3 calls:",
+      "[skimbyear review] extension API announce screen reader: 0",
+      "[skimbyear review] extension API play sound accessibility signal: 1 (#175986)",
+      "[skimbyear review] outline screen reader, created since 2026-06-25: 0 (used as negative demand evidence)",
+      "[skimbyear review] HN Algolia items (fetch helper), 5 calls: 50970594, 50970189, 50978020, 50985711, 50972140. All useful.",
+      "[passage research] WebSearch (6 calls, within budget)**",
+      "[passage research] IELTS reading mock-test builder for tutors, white label: 1 (Gurully; the other results were leads).",
+      "[passage research] Test makers that keep passages together in random pools (ClassMarker, FlexiQuiz, Testportal): 1 (TestInvite). Nothing came back on the three named tools.",
+      "[passage research] Moodle random questions with passages, Cloze workaround: 1.",
+      "[passage research] wordpress.org quiz plugins with reading passages and IELTS: 1 (Quiz and Survey Master, ruled out).",
+      "[passage research] Feature requests to keep passage groups together when randomised: 0 (old Canvas and Articulate institutional threads).",
+      "[passage research] Copyright of Cambridge IELTS material: 1 (ielts.org).",
+      "[passage research] Site and API searches**",
+      "[passage research] **GitHub API through the helper:** \"ielts mock test\" sorted by stars (1, described above) and by update (0, though several tutors are building their own mock-test sites); \"reading passage quiz builder\" (0 results).",
+      "[passage research] **WordPress plugins API through the helper:** \"ielts\" (0) and \"reading passage quiz\" (2: Turgor and Plugixa).",
+      "[passage research] **freelancer API, \"IELTS mock test\":** 0 within 180 days out of 42 jobs.",
+      "[passage research] **Workspace Marketplace, \"reading passage quiz\" (WebFetch):** 1. Quiz Variants is the only listing that keeps passages together, and it has no users.",
+      "[passage research] **wordpress.org HD Quiz forum listing:** 0.",
+      "[passage research] **Hacker News, \"IELTS\" over 365 days:** 0.",
+      "[passage research] **Reddit archive** (r/TEFL, r/IELTS, r/EnglishTeachers, r/OnlineESLTeaching, r/Tutoring, r/ESL_Teachers): every attempt failed (see section 7).",
+      "[zenler research] \"New Zenler API documentation subscribers tags email endpoints\": 0 useful",
+      "[zenler research] \"Zenler API v1 developer documentation users\" (limited to Zenler domains): 2 useful (the API doc and the Developers article)",
+      "[zenler research] \"Zenler Zapier triggers actions \"email opened\" OR \"new lead\" OR \"tag\"\": 1 useful (the Zapier app page)",
+      "[zenler research] \"Zenler People advanced filter \"email not opened\" …\" (limited to Zenler domains): 4 useful (email stats article, changelog, bulk-unsubscribe post, segmentation article)",
+      "[zenler research] \"remove inactive subscribers not opened 90 days segment MailerLite Kit … Kajabi Systeme.io\": 3 useful (Kajabi, MailerLite, AWeber). Nothing found for Systeme.io.",
+      "[zenler research] GitHub `q=zenler`, sorted by stars and by updated: 8 repos, all personal, none relevant. Not cited.",
+      "[zenler research] GitHub `q=inactive+subscribers+email+re-engagement`: 0 results.",
+      "[zenler research] freelancer.com active projects for \"inactive subscribers email list\", \"zenler\" and \"email list cleaning\": \"zenler\" returned 0 projects. The other two returned only unrelated newest projects, so 0 useful.",
+      "[scholarship research] \"federal tax credit scholarship tutoring providers SGO safe harbor public comments tutoring companies\": 2 useful (Third Way, EdWeek Oct)",
+      "[scholarship research] \"\\\"IRS-2026-1354\\\" comment tutoring\": 0",
+      "[scholarship research] \"tutoring providers federal scholarship tax credit 2027 SGO public school students tutoring \\\"qualified census tract\\\" audit\": 0",
+      "[scholarship research] \"ESA tutoring provider requirements invoice session dates progress report documentation tutors Arizona Utah Florida Step Up 2026\": 2 (Step Up handbook; Arizona State Tutoring Fund documents, which returned 403)",
+      "[scholarship research] \"REG-117199-25 public hearing agenda speakers tutoring December 15 2026\": 0",
+      "[scholarship research] \"TutorCruncher Teachworks TutorBird pricing per month lesson reports student progress tutor qualifications documents\": 1 (prices in snippets only)",
+      "[scholarship research] regulations.gov documents: 2 calls, 1 useful (docket IRS-2026-1354; hearing agendas posted 2026-12-14)",
+      "[scholarship research] Freelancer: 2 calls, 0 useful hits",
+      "[scholarship research] GitHub repository search: 4 calls, 0 relevant (no repository targets this task)",
+      "[scholarship research] Reddit archive (`forum_search.py`, r/Tutoring, r/tutor, r/homeschool, r/ArizonaESA): 2 runs, 0 hits. Arctic Shift answered HTTP 500 and PullPush returned 0 hits or 429.",
+      "[practice research] GoHighLevel courses quiz \"fill in the blank\" OR \"short answer\" question type: 3 useful hits (the full-LMS post, supplygem, the Wayground article)",
+      "[practice research] HighLevel changelog courses quiz assessment new question types 2026: 2 (a 2024 changelog entry, a quizzes-board post)",
+      "[practice research] H5P embed iframe results saved per learner without LMS h5p.com pricing: 1 (h5p-standalone; the h5p.org threads returned 502)",
+      "[practice research] HighLevel courses lesson embed custom HTML iframe pass contact id email learner identify: 2 (the MindPal guide, the forms recall request)",
+      "[practice research] \"fill in the blank\" feature request on Kajabi, Thinkific, Teachable, Skool or Zenler, 2026: 0",
+      "[practice research] HighLevel quiz builder question types scoring short answer: 2 (the scoring article, the quiz builder guide)",
+      "[practice research] Fetch-helper GitHub repository searches (4): highlevel quiz (by stars, by update), fill in the blank exercise language (by stars), gap fill exercise builder (by update). 0 useful. Three personal repositories (a Spanish gap-fill generator for tutors, an Elm exercise-authoring app, a junk entry) were not cited.",
+      "[practice research] Spend search on B11 (freelancer.com API, \"interactive exercises language\"): nothing found.",
+      "[classeconomy research] WebSearch \"classroom economy app free teachers 2026 classroom bank jobs store no student accounts\": 4. ChalkPay turned out to be a personal-finance app for teachers, not a competitor.",
+      "[classeconomy research] WebSearch \"proteacher classroom economy spreadsheet OR ClassBank OR \"class bank\" 2026\": 2. No forum voices.",
+      "[classeconomy research] WebSearch \"\"ClassBank\" district approved apps list data privacy agreement student\": 1 (SFUSD).",
+      "[classeconomy research] Reddit archive, five teacher subs, \"classroom economy\", both kinds, 180 days: 0 (the script timed out at 300 s).",
+      "[classeconomy research] Reddit archive, r/Teachers posts, \"classroom economy\": 0 (archives failed).",
+      "[classeconomy research] Reddit archive, three subs, comments, \"classbank\": 0 (archives failed).",
+      "[classeconomy research] HN, \"classroom economy\", 365 days: 0 useful of 21.",
+      "[classeconomy research] GitHub repository search, sorted by stars: 2 of 54.",
+      "[classeconomy research] GitHub repository search, sorted by update: 5 of 10 (2026 teacher-built tools).",
+      "[classeconomy research] Freelancer API, \"classroom economy\": 1 on-task job of 22, from 2025; none within 180 days.",
+      "[classeconomy research] iTunes search API, \"classbank\": 3.",
+      "[classeconomy research] TPT browse, \"classroom economy digital\": 20 listings.",
+      "[practice review] `Jotform quiz \"fill in the blank\" auto grade correct answer score short text`: 1 useful (the Passage Test widget)",
+      "[practice review] `GoHighLevel course lesson embed H5P OR Wordwall OR LearningApps interactive exercise results contact`: 1 (Add More Lesson Types: SCORM is requested, not native)",
+      "[practice review] `HighLevel marketplace app quizzes gradebook LMS add-on courses \"fill in the blank\" OR \"short answer\" 2026`: 1 (the Quizzes board status views; no app found)",
+      "[practice review] `language school course platform Kajabi OR Thinkific OR Teachable OR Skool \"fill in the blank\" exercises feature request 2026`: 0",
+      "[practice review] `Educaplay OR Liveworksheets OR Wordwall embed fill in the blanks dictation activity student results saved pricing plans`: 2 (Educaplay, Wordwall)",
+      "[practice review] `course quiz \"fill in the blank\" OR \"short answer\" OR \"open ended\" question type`, limited to ideas.gohighlevel.com and highlevel.canny.io: 4 (the three board posts above, plus Surveys in Membership)",
+      "[practice review] **Fetch helper, GitHub:** `https://api.github.com/search/repositories?q=gohighlevel+course&sort=updated&per_page=10` returned fetched/200 with 16 results, none an exercise or LMS add-on. It is saved as /tmp/finder-run/vpractice-gh-ghlcourse.json.",
+      "[practice review] **forum_search.py, Reddit, query \"fill in the blank\", 180 days:**",
+      "[practice review] The first run (8 subreddits) was stopped by my timeout and produced no output.",
+      "[practice review] The second run (r/gohighlevel and r/ESL_Teachers) failed on both archives (/tmp/finder-run/vpractice-reddit1.txt).",
+      "[practice review] **History grep:** no duplicate. Related ideas are Mock Exam Room (today), Watch-Proof Lessons and Lesson Transcripts (2026-12-15), and the rejected Practice Quest (2026-12-08).",
+      "[main session] B11 freelancer API \"fill in the blank exercises\" (spend pass, Practice exercises for language academies): 0 useful",
+      "[main session] B11 freelancer API \"IELTS reading test\" (spend pass, Passage-Set Tests): 0 useful",
+      "[main session] B11 freelancer API \"jeopardy game\" (spend pass, game-show board builder): 0 useful"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://wbcomdesigns.com/leaving-learndash-moving-to-learnomy/",
+        "reason": "contains instructions (a vendor guide telling readers to run commands); set aside by the LMS Move Check researcher"
+      },
+      {
+        "url": "https://www.freelancer.com/projects/ai-agents/agent-research-operations-initial-agents",
+        "reason": "contains instructions (text in the freelancer.com API answer addressed to bidders and agents); not fetched, set aside by the Mock Exam Room researcher"
+      },
+      {
+        "url": "https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web",
+        "reason": "the HTML page redirected to a challenge host (unblock.federalregister.gov) for one researcher; the API listing was read by the access gatherer"
+      },
+      {
+        "url": "https://www.lightspeedsystems.com/ja/?p=46194",
+        "reason": "a state AI-compliance tracker seen in search results only, not fetched"
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Team Rounds: team-against-team scoring for live training quizzes (fun)",
+        "total": 17,
+        "reason": "Research ended it: Crowdpurr's Advanced Team Mode on every plan (https://intercom.help/crowdpurr/en/articles/10524943), Kahoot 360 Pro team mode from USD 12 a month (https://kahoot360.com/pricing/) and AhaSlides Pro team play already do the whole job; only one team-play voice within 180 days, on Slido's forum."
+      },
+      {
+        "title": "Class Economy that doesn't break (fun)",
+        "total": 15,
+        "reason": "Research ended it: ClassBank's free Teacher plan does the whole job with templates and a 15-minute setup (https://www.classbank.com/pricing); the four complaints are reviews of one seller's spreadsheet, two mostly about seller support (https://www.teacherspayteachers.com/Product/Digital-Classroom-Economy-BUNDLE-Editable-Jobs-QR-Credit-Cards-Online-Bank-3891126)."
+      },
+      {
+        "title": "LMS Move Check for WordPress course sellers",
+        "total": 14,
+        "reason": "Research ended it: one poster found the migration failure on staging without a tool and the second asked a neighbouring question (https://wordpress.org/support/topic/migration-chaos-from-learndash/); no paid job; free migrators log failures (https://docs.masteriyo.com/free-addons/migration-tool); a one-time need like the rejected exit migrators."
+      },
+      {
+        "title": "Passage-Set Tests for English test-prep tutors",
+        "total": 15,
+        "reason": "Research ended it: the evidence was misread (one site owner of unstated role for the core need, https://wordpress.org/support/topic/feature-suggestion-passage-based-question-groups-and-randomization/); no paid job within 180 days; Plugixa Exam Pro (EUR 59 a year, https://www.plugixa.com/plugins/plugixa-exam), the free Turgor Exam Engine and Moodle's free Cloze question cover most of it."
+      },
+      {
+        "title": "Dormant-subscriber finder for Zenler course creators",
+        "total": 16,
+        "reason": "Research ended it: Zenler's public API v1.0 (https://www.zenler.com/api/documentation/public/api-doc.html) and Zapier app expose no email opens, tags or webhooks, so only a CSV merge is buildable; Zenler's native per-email opened filter and MailerLite's clean-up cover parts."
+      },
+      {
+        "title": "AI Change Notice Desk for small edtech vendors",
+        "total": 15,
+        "reason": "Research ended it: the SDPC Resource Registry already files NDPA addenda and notifies every district for vendor members (https://files.a4l.org/privacy/NDPA/NDPAv2_Usage_Guide_and_Development_Process.pdf); no vendor complaint or paid job; the leftover custom-agreement gap is legal-service shaped."
+      },
+      {
+        "title": "Scholarship Tutoring Evidence File for small tutoring businesses",
+        "total": 14,
+        "reason": "Research ended it: the safe-harbor audit is the SGO's duty for school-selected students only, about 0.6% of eligible students (https://www.govinfo.gov/content/pkg/FR-2026-10-02/pdf/2026-20277.pdf); a comment asks to strike the evidence items (https://www.thirdway.org/letter/comments-on-proposed-federal-scholarship-tax-credit-regulations); Oases Online already sells session notes and funder exports."
+      },
+      {
+        "title": "Zoomable course slides: a 200% text check and reflowed handout for reveal.js and Quarto decks",
+        "total": 15,
+        "reason": "Research ended it: a free MIT Quarto revealjs accessibility extension is the named workaround and Quarto has browser zoom on milestone v1.12 (https://github.com/quarto-dev/quarto-cli/issues/14952); the evidence was a maintainer's upstream ticket, and the remaining 200% check is Zoom Walk's mechanic (2026-12-13)."
+      },
+      {
+        "title": "Keyboard-first ordering and Parsons widget for STACK, H5P and PrairieLearn",
+        "total": 18,
+        "reason": "Rejection rule (institutional procurement for the first sale): Moodle and H5P plugins are installed by site admins, and every platform's maintainers are adding keyboard support free (https://github.com/maths/moodle-qtype_stack/issues/1627); all voices are maintainers."
+      },
+      {
+        "title": "Classroom file triage for the ADA Title II deadline",
+        "total": 13,
+        "reason": "Rejection rule (district procurement), with no teacher complaint; Drive-wide read access is a restricted Google scope (https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web)."
+      },
+      {
+        "title": "Florida AI Rule Kit for charter and small district schools",
+        "total": 14,
+        "reason": "Rejection rule (institutional procurement for the first sale) and minors' data; the rule text on fldoe.org answered HTTP 403 (https://www.wlrn.org/education/2026-09-17/florida-approves-statewide-ai-rules-for-k-12-schools-and-colleges)."
+      },
+      {
+        "title": "Studio 360 Library Inventory (Articulate Studio 360 end of support, 2026-12-31)",
+        "total": 15,
+        "reason": "Rejection rule (duplicate): the same customer and problem as the published Captivate Classic Library Inventory (2026-12-08); better as an extension of that idea (https://www.articulatesupport.com/article/Studio-360-Replay-360-and-Peek-360-End-of-Support-Guide)."
+      },
+      {
+        "title": "Kickoff Rules Check for FRC and FTC teams (fun)",
+        "total": 15,
+        "reason": "Not researched: nobody asks for a tool, a free open-source rules game was posted a month ago (https://www.chiefdelphi.com/t/526319.json), and it is the same customer as the published Scout Drill (2026-12-15)."
+      },
+      {
+        "title": "Game-show board builder for teachers and hosts (fun)",
+        "total": 16,
+        "reason": "Not researched: one App Store voice within 90 days (https://itunes.apple.com/us/rss/customerreviews/page=1/id=1344136222/sortby=mostrecent/json), a crowded field, the same customer and mechanic as the rejected Class Game-Show Board (2026-12-01), and no paid job in today's spend search."
+      },
+      {
+        "title": "Switch Arcade: switch-accessible review games (fun)",
+        "total": 13,
+        "reason": "Floor: no usable item within 180 days (the RESNA brief is from 2025, https://www.resna.org/sites/default/files/conference/2025/StudentDesignChallenge/117.html); buyers are mostly districts."
+      }
+    ],
+    "watchlist": [
+      {
+        "title": "Stockist Order Page for Squarespace maker brands",
+        "targetCustomer": "Makers and small brands on Squarespace Commerce that sell to a handful of shops.",
+        "problemStatement": "Squarespace has no wholesale price list or stockist order page, so makers hide products by hand or pay for a heavy wholesale app.",
+        "total": 19,
+        "missedGate": "Re-researched 2026-12-22: still no dated complaint within 180 days (a WebSearch found only a 2023 designer blog and a third-party FAQ) and no paid job on freelancer.com; the only spend is still Candid Wholesale's listing. It fails the floor, so it cannot ship as provisional.",
+        "evidence": [
+          "https://www.squarespace.com/extensions/details/candid-wholesale",
+          "https://forum.squarespace.com/topic/197735-wholesale-only-hide-products-from-public-search/"
+        ],
+        "firstSeen": "2026-12-20"
+      }
+    ],
+    "caveats": "All three regular ideas and the wildcard are provisional; none reached the gate of 22 (best 18 after review). Nineteen new candidates were scored, plus the one watchlist entry re-researched (Stockist Order Page stays at 19 and on the watchlist, still below the floor). Twelve were researched: eight ended in research, almost all on a free or cheap tool, a native feature or misread evidence (Team Rounds, LMS Move Check, AI Change Notice Desk, Zoomable course slides, Passage-Set Tests, the Zenler dormant-subscriber finder, the Scholarship Tutoring Evidence File, Class Economy), and research also dropped the WordPress half of Mock Exam Room (Quiz Maker's free timer and paid navigation cover it); four were reviewed, three regular and one wildcard, and all four survived as rescores (none killed), cut 1 to 3 points. The two remaining unresearched candidates were fun ideas the gatherers had already found covered (Kickoff Rules Check, Game-show board builder), so the ranked list was exhausted after three regular reviews; the run is shipping three regular ideas. Three of the four ideas serve the same customers, small course businesses on HighLevel, for different problems: marking (n=1), timed mock exams (n=2) and typed practice (n=3). Ideas 2 and 3 also share their one recent voice, a language academy's 2026-10-03 wishlist post, and the reviewers advise building them as one app with an exam mode and a practice mode and testing demand once; Picker should treat them as one product. No Weekend MVP survived among the regular ideas: every Weekend MVP candidate (LMS Move Check, Passage-Set Tests, the Zenler finder) ended in research, so the rule that a set of three includes a Weekend MVP is not met; the wildcard is a Weekend MVP. No fun idea shipped: Team Rounds and Class Economy, the two fun candidates researched, ended on free tools (Crowdpurr and Kahoot team modes; ClassBank's free plan). Wildcard: n=4, Skim by Ear, rescored in its wildcard review from 16 to 13 (VS Code's breadcrumbs and Go to Symbol cover most of the job; extensions cannot play sounds), shipped provisional as a free tool. The Tuesday focus sources gave little again: A14 gave one multi-poster cluster (Quiz Maker exam-prep requests), B1 gave dated reviews of paid spreadsheets that a free app covers, and C10's change events were institutional or already in history; the shipped regular ideas came from A16 (HighLevel's feature boards). The run stopped on the account's usage limit at about 10:45Z, during research, and continued at 12:57Z after the reset (standing authorization 13). Both Reddit archives (Arctic Shift HTTP 500, PullPush HTTP 429) failed all day, so no Reddit lead was read."
+  }
+}

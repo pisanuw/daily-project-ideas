@@ -816,3 +816,7 @@
 | 2026-12-21 | Bare Trust Check and Threshold Record (Canada) | Accessibility & Compliance | Weekend MVP | 18 | provisional |  |
 | 2026-12-21 | WorkCover Wage Declaration Pack for Xero Payroll AU | Small Business Ops | Multi-week | 17 | provisional |  |
 | 2026-12-21 | Heard-As Newsletter Check: a plain-words transcript of how a screen reader reads your newsletter | Accessibility & Compliance | Multi-week | 17 | provisional, wildcard |  |
+| 2026-12-22 | Marker Desk for HighLevel Courses: per-marker queues and restricted marker logins for assignment submissions | Micro-SaaS | Multi-week | 18 | provisional |  |
+| 2026-12-22 | Mock Exam Room for HighLevel course sellers | Micro-SaaS | Multi-week | 18 | provisional |  |
+| 2026-12-22 | Practice Exercises for HighLevel Language Courses: typed gap-fill and short-answer practice with scores saved on the student's contact | EdTech: Learners | Multi-week | 17 | provisional |  |
+| 2026-12-22 | Skim by Ear: sizes and depth in the symbol list for screen-reader programmers | Developer Tool | Weekend MVP | 13 | provisional, wildcard |  |
