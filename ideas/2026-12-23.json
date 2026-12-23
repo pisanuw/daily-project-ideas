@@ -1,0 +1,1420 @@
+{
+  "date": "2026-12-23",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Wrong-Number Watch: catch AI search answers that give out your phone number for another business",
+      "slug": "wrong-number-watch",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": true,
+        "engine": false,
+        "shared": false,
+        "notes": {
+          "stateful": "Each business keeps its true phone number, hours and address, the watched questions and a dated evidence log it returns to.",
+          "unattended": "A weekly scheduled job re-asks every watched question and emails when a wrong number appears and when it clears."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "llm",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One question, one check",
+          "delivers": "Sign in, enter the business's true phone number, add one watched question, and run an on-demand AI Overview check that highlights every phone number in the answer.",
+          "acceptance": "On the live URL a known test query returns the answer text and flags a number that differs from the stored one; deployed."
+        },
+        {
+          "n": 2,
+          "title": "AI Mode and the watched list",
+          "delivers": "Up to 10 watched questions, including other companies' queries where callers say they found the number, checked on AI Overviews and AI Mode, three runs each.",
+          "acceptance": "One run stores 10 questions x 2 surfaces x 3 runs with cited sources and the share of runs that were wrong."
+        },
+        {
+          "n": 3,
+          "title": "Weekly watch and alerts",
+          "delivers": "A scheduled weekly run; an email when a new mismatch appears and another when it has been absent for two weeks running.",
+          "acceptance": "A seeded wrong number sends exactly one alert; its disappearance for two runs sends one resolved email."
+        },
+        {
+          "n": 4,
+          "title": "Evidence log",
+          "delivers": "Dated entries with query, surface, answer text, cited sources and a rendered snapshot, exported as a PDF pack to attach to feedback reports.",
+          "acceptance": "A four-week export lists dated entries with images and opens in a PDF reader."
+        },
+        {
+          "n": 5,
+          "title": "Source finder",
+          "delivers": "Lists the sources cited by wrong answers and pages found by a weekly search for the number in quotes that pair it with another business's name, each turned into a suggested watched question.",
+          "acceptance": "For a test number, pages pairing it with another name are listed and one click adds the suggested question."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Business-owner README, phone layout, keyboard and screen-reader pass, an agency view for up to 10 locations, walkthrough test.",
+          "acceptance": "A walkthrough test runs sign-in to export; axe reports no serious issues."
+        }
+      ],
+      "summary": "A weekly watch over Google's AI answers that catches your phone number being given out for another company's query, keeps a dated record for reports, and tells you when the error is gone.",
+      "public": {
+        "summary": "Find out when AI search answers hand out your phone number for someone else's business, with a dated record you can send in.",
+        "problem": "You keep getting calls meant for another company because an AI search answer lists your number. You report it, nothing seems to change, and there is nobody to escalate to. You have no record of when it started, which searches show it, or whether it has stopped.",
+        "forWhom": "Owners and office staff of small local businesses and practices whose number turns up in the wrong place, and the small agencies that look after their listings.",
+        "benefits": [
+          "Know within a week which searches give out your number for someone else",
+          "A dated file of every wrong answer, ready to attach to a report",
+          "See which web pages pair your number with another name, so you can get them fixed",
+          "Hear when the error has gone, without checking by hand"
+        ]
+      },
+      "problemStatement": "AI search answers give a small business's phone number for another company's query, so the business gets misdirected calls; reports through the feedback button change nothing visible, community volunteers cannot escalate, and the advice is to keep attaching dated screenshots.",
+      "description": "The owner enters the business's true phone number, hours and address, and the queries callers mention when they ring by mistake. Each week the app asks each watched question on Google's AI Overviews and AI Mode, three times, through a paid search-data vendor, and extracts every phone number stated. A number that belongs to the owner appearing under another company's query, or a wrong number under the owner's own, goes into a dated evidence log with the answer text, cited sources and a snapshot, exportable as a PDF for feedback reports. A source finder lists pages that pair the number with another business's name and suggests new questions to watch, and the owner is emailed when an error appears and when it has cleared.",
+      "targetCustomer": "Single-location service businesses and practices (counselling, dental, trades, small local firms) receiving misdirected calls, and the small local-SEO agencies that manage their listings.",
+      "buyer": "The business owner from their own budget, or a small agency adding it to a listings plan.",
+      "whyNow": "Two unrelated businesses reported misdirected calls caused by AI Overviews in December 2026 and were told that volunteers cannot escalate (https://support.google.com/websearch/thread/481423027/recurring-ai-overview-error-directing-calls-to-an-unrelated-business?hl=en); AI Mode answers are now sold by data vendors at about a tenth of a cent per request (https://dataforseo.com/pricing/serp/google-ai-mode-serp-api).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://support.google.com/websearch/thread/481423027/recurring-ai-overview-error-directing-calls-to-an-unrelated-business?hl=en",
+          "source": "support.google.com (Google Search Help community)",
+          "author": "poster A",
+          "date": "2026-12-14",
+          "kind": "complaint",
+          "summary": "Staff of a small counselling practice: an AI Overview for a national lawn-care firm's HR query lists the practice's number, causing repeated misdirected calls; reported several times with no effect, and the volunteer reply says there is no escalation route."
+        },
+        {
+          "url": "https://support.google.com/websearch/thread/480839591/ai-overview-displays-ozil-lifts-1800-number-when-searching-connect-flooring-phone-number?hl=en",
+          "source": "support.google.com (Google Search Help community)",
+          "author": "poster B",
+          "date": "2026-12-10",
+          "kind": "complaint",
+          "summary": "Staff of a home-lift company in Australia: the AI Overview gives their national number for an unrelated flooring store's query, with several misrouted calls in a day; unsolved."
+        },
+        {
+          "url": "https://support.google.com/websearch/thread/410581158/the-generated-ai-information-is-incorrect-and-damaging-to-my-business?hl=en",
+          "source": "support.google.com (Google Search Help community)",
+          "author": "poster C",
+          "date": "2026-02-16",
+          "kind": "complaint",
+          "summary": "A pest-control owner says AI answers attribute another company's services and areas to them, harming the business (older than 180 days; context)."
+        },
+        {
+          "url": "https://cloutly.com/plans",
+          "source": "cloutly.com",
+          "author": "unknown",
+          "date": "2026-12-23",
+          "kind": "spend",
+          "summary": "Read on 2026-12-23: a reviews suite sells a monthly check of the phone number in AI answers inside its Growth plan at US$69 per location per month."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Cloutly AI search visibility",
+          "url": "https://cloutly.com/ai-search-visibility",
+          "price": "Growth plan US$69 per location per month (https://cloutly.com/plans)",
+          "gap": "Monthly sweep of ChatGPT, Gemini and Perplexity answers about your own business with five custom questions; not Google's AI Overviews or AI Mode, and not built around other companies' queries or an evidence pack."
+        },
+        {
+          "name": "Birdeye AI Search",
+          "url": "https://birdeye.com/search-ai/",
+          "price": "custom, by location count",
+          "gap": "Accuracy report for brands with many locations; checks queries about your own brand only."
+        },
+        {
+          "name": "Apify AI Brand Accuracy Monitor",
+          "url": "https://apify.com/noniner/ai-brand-accuracy",
+          "price": "from $44.00 per 1,000 checks",
+          "gap": "A developer tool with no schedule, snapshots or evidence log; your own brand only."
+        },
+        {
+          "name": "BrightLocal Local AI Visibility",
+          "url": "https://www.brightlocal.com/local-seo-tools/local-ai-visibility/",
+          "price": "from $31 per month",
+          "gap": "Tracks visibility on AI answers, not whether the facts are right."
+        },
+        {
+          "name": "Manual weekly search and screenshot",
+          "url": "https://support.google.com/websearch/thread/481423027/recurring-ai-overview-error-directing-calls-to-an-unrelated-business?hl=en",
+          "price": "free",
+          "gap": "Works for one known query; misses new queries and runs that vary, and leaves no organised record."
+        }
+      ],
+      "keyFeatures": [
+        "True-facts profile and a list of watched questions, including other companies' queries",
+        "Weekly checks on AI Overviews and AI Mode, three runs each",
+        "Phone number extraction and matching, with the share of runs that were wrong",
+        "Dated evidence log with snapshots, exported as a PDF pack",
+        "Source finder for pages that pair your number with another name",
+        "Alerts when an error appears and when it clears"
+      ],
+      "mvpScope": {
+        "features": [
+          "Facts profile",
+          "10 watched questions",
+          "AI Overview and AI Mode checks",
+          "Weekly schedule and email",
+          "Evidence log with PDF export"
+        ],
+        "outOfScope": [
+          "ChatGPT and other assistants (their terms forbid programmatic extraction)",
+          "Fixing directory listings automatically",
+          "Submitting feedback for the owner",
+          "Languages other than English"
+        ],
+        "buildEstimate": "6 to 7 build days (estimate)"
+      },
+      "techStack": "React + Vite front end; Supabase for sign-in, facts, watched questions, the evidence log and snapshot storage; a scheduled job; a backend-hub service on Render that calls the search-data vendor (DataForSEO, SerpApi as fallback) and renders snapshots; the LLM gateway on the light tier to extract phone numbers from answer text; transactional email.",
+      "pricing": {
+        "model": "Monthly subscription per location, with an agency tier",
+        "pricePoint": "$12 per month per location; $49 per month for an agency with up to 10 locations",
+        "rationale": "Well below the US$69 per-location suite that bundles a monthly phone check, for owners who need only this; vendor data costs under $1 per location per month at 2 surfaces x 3 runs x 10 questions weekly."
+      },
+      "revenueSketch": "Estimate: 150 locations at $12 plus 10 agencies at $49 is about $2,290 a month. Assumes search-ad acquisition only, and that many customers leave once their error clears, so the count must be refilled continually.",
+      "distribution": "Search ads on phrases such as 'AI overview wrong phone number' leading to a landing page with a free one-question check (self-serve, no community rule involved). localsearchforum.com: rule unknown: check before posting. Google's Search and Business Profile help communities: rule unknown: check before posting, and never post in the evidence threads. Small local-SEO agencies through the agency tier, offered on the landing page.",
+      "validationTest": {
+        "method": "A landing page offering one free check of one question on AI Overviews, then a '$12 a month weekly watch' button leading to a waitlist; a $150 search-ad test on wrong-number and wrong-hours phrases over three weeks. No outreach to anyone, and nothing posted in the evidence threads.",
+        "successCriteria": "Within three weeks: at least 40 free checks and at least 8 price-button clicks that leave an email.",
+        "cost": "About $150 in ads, about $10 in vendor calls and one build day."
+      },
+      "moat": "Weak: a per-business dated history of wrong answers and the pages that feed them, and a low single-location price.",
+      "compliance": [
+        "Google AI Overview and AI Mode data comes from search-data vendors; Google dismissed its suit against one such vendor without prejudice on 2026-12-17 and could refile.",
+        "ChatGPT is left out: OpenAI's terms forbid extracting output automatically or programmatically.",
+        "A sole practitioner's business number can be personal data under GDPR and Australian privacy law: store only what the owner enters, with deletion on request.",
+        "Snapshots of third-party answers are kept as the customer's evidence only, never republished.",
+        "Accessibility: the app itself meets WCAG 2.2 AA."
+      ],
+      "risks": [
+        {
+          "risk": "The owner can search the one known query by hand for free, and the misdirected calls already tell them when the error starts and stops.",
+          "mitigation": "Sell the questions the owner has not thought of (from the source finder), repeated runs and the dated pack; run the price-button test before building."
+        },
+        {
+          "risk": "Customers leave as soon as their error clears.",
+          "mitigation": "Price low, offer a season pass, and serve agencies that watch many locations."
+        },
+        {
+          "risk": "AI answers vary by run and by location, so a 'resolved' email can be wrong.",
+          "mitigation": "Three runs per question, report the share of wrong runs, and call an error resolved only after two clean weeks."
+        },
+        {
+          "risk": "The vendor is blocked or Google refiles its suit.",
+          "mitigation": "Two vendors behind one interface; stop the product if neither can be used within their terms."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "Two independent businesses reported misdirected calls in December 2026 with no escalation route, but as a nuisance rather than lost revenue, and no other such thread since June (https://support.google.com/websearch/thread/480839591/ai-overview-displays-ozil-lifts-1800-number-when-searching-connect-flooring-phone-number?hl=en).",
+        "willingnessToPay": "One paid plan for the task: a reviews suite bundles a monthly AI-answer phone check at US$69 per location (https://cloutly.com/plans); no paid freelance job asks for fact checks.",
+        "reachability": "Self-serve only, through search ads to a landing page; the owners post in Google's help community, which is not a channel for promotion (https://support.google.com/websearch/thread/481423027/recurring-ai-overview-error-directing-calls-to-an-unrelated-business?hl=en).",
+        "competitiveGap": "Own-business fact checks are sold or free (https://cloutly.com/ai-search-visibility, https://birdeye.com/search-ai/), and the calls themselves are a free alarm; what is left is other companies' queries on Google's AI answers with an evidence pack.",
+        "feasibility": "Data vendors return AI Mode answers with sources for about $0.0012 a request (https://dataforseo.com/pricing/serp/google-ai-mode-serp-api); snapshots and the source finder add days.",
+        "complianceBurden": "Depends on vendors that scrape Google, whose suit was dismissed without prejudice (https://ppc.land/google-drops-its-serpapi-lawsuit-after-363-days-and-two-dismissals/), and OpenAI's terms forbid programmatic extraction (https://www.openai.com/policies/terms-of-use/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 20 to 17 (pain 4 to 3, competitiveGap 3 to 2, complianceBurden 4 to 3). Both December threads were re-read in full: the dates hold, the posters are independent, and no other misdirected-call thread appeared since 2026-06-26; the two describe nuisance calls, not lost revenue, and poster A writes as practice staff. A reviews suite already checks the phone number in ChatGPT, Gemini and Perplexity answers monthly in a US$69 per-location plan, a free one-time checker of phone, hours and address launched in December 2026, and Google's free Results about you alerts cover personal numbers in results. The misdirected calls already tell the owner when the error starts and ends, and Google asks only for a dated screenshot. OpenAI's terms forbid programmatic extraction, so ChatGPT was dropped. Re-scoped to Google's AI Overviews and AI Mode for other companies' queries, with a source finder that suggests questions to watch before callers notice; the own-business fact check was dropped because it repeats the rejected AI-visibility audit of 2026-11-13."
+      },
+      "inspiredBy": "https://support.google.com/websearch/thread/481423027/recurring-ai-overview-error-directing-calls-to-an-unrelated-business?hl=en",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 3 is below 4 (two voices, both describing nuisance calls)"
+        ],
+        "closedBy": "The landing-page test: 40 free checks and 8 price clicks with an email in three weeks would show owners pay to be told, and more owners reporting misdirected calls in the free checks would raise pain to 4 and the total towards the gate."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Form Launch Clock: open a Jotform at an exact time, on a schedule, without anyone watching",
+      "slug": "form-launch-clock",
+      "category": "Small Business Ops",
+      "complexity": "Weekend MVP",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": false,
+        "notes": {
+          "stateful": "The organiser keeps saved schedules for each form, recurring windows and a log of every open and close.",
+          "connected": "Switches the organiser's own Jotform forms on and off through the Jotform API with their API key.",
+          "unattended": "A per-minute job opens and closes forms at the set server time with nobody present, and emails the organiser."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One form opens on time",
+          "delivers": "Sign in, connect a Jotform API key, pick a form, set an opening time in a chosen time zone; a per-minute job sets the form to Enabled.",
+          "acceptance": "A disabled test form is enabled through the API within 60 seconds of the set time, and the API's behaviour on re-enabling is confirmed; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Close and recurring windows",
+          "delivers": "Closing times, and recurring windows such as every Monday 9:00 to Friday 17:00 or twice a year.",
+          "acceptance": "A weekly window runs for two simulated weeks without a missed or late switch."
+        },
+        {
+          "n": 3,
+          "title": "Notices and log",
+          "delivers": "An email when a form opens, closes or fails to switch, and a log of every event.",
+          "acceptance": "Each event appears once in the log and once in email; a revoked key produces a failure email."
+        },
+        {
+          "n": 4,
+          "title": "Many forms and the season view",
+          "delivers": "A calendar of all scheduled forms, with copy-a-schedule for next season.",
+          "acceptance": "Ten forms with different windows show correctly in the calendar and copy forward one year."
+        },
+        {
+          "n": 5,
+          "title": "Polish",
+          "delivers": "Business-owner README, phone layout, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "A walkthrough test runs sign-in to a scheduled open; axe reports no serious issues."
+        }
+      ],
+      "summary": "Opens and closes an organiser's Jotform forms at exact server times in their own time zone, once or on a recurring schedule, with email notices and a log, so nobody has to be awake to switch a registration on.",
+      "public": {
+        "summary": "Your registration form opens at the minute you announced, for everyone at once, even when nobody is at a desk.",
+        "problem": "Your form can close itself on a date, but it cannot open itself, so someone has to remember to switch it on at the right moment. Tricks based on the visitor's own clock are unfair across time zones and easy to get around. When sign-ups open on a weekend or at dawn, that someone is you.",
+        "forWhom": "Camps, clubs, classes, tutoring schools and event organisers who open sign-ups at a fixed moment, once a season or every week.",
+        "benefits": [
+          "The form opens and closes on time without anyone watching",
+          "Everyone gets the same start, wherever they are",
+          "Repeat windows set once for the whole season",
+          "An email confirms each opening and closing",
+          "A log shows exactly what happened and when"
+        ]
+      },
+      "problemStatement": "Jotform can disable a form on a date or at a submission limit, but cannot enable one at a set time; support confirmed in September 2026 that scheduled opening is not available, and workarounds based on the visitor's device clock are unfair across time zones and can be bypassed.",
+      "description": "Organisers connect their Jotform account with an API key and set, for each form, when it opens and closes in their own time zone, once or on a recurring pattern. A server job switches the form's status at the minute and emails the organiser on each change or failure. A calendar shows every scheduled form and copies a season's windows forward. It never reads submissions; Jotform's own countdown widget and submission-limit message handle the page around the form.",
+      "targetCustomer": "Small camps, clubs, tutoring schools, class providers and event organisers that run time-boxed sign-ups on Jotform.",
+      "buyer": "The organiser or administrator who owns the Jotform account, from their own budget.",
+      "whyNow": "Jotform support confirmed on 2026-09-07 and 2026-09-08 that a form cannot be scheduled to open and sent the request to its developers again, while its AI assistant told a user on 2026-10-26 that such an option exists, which no guide shows (https://www.jotform.com/answers/42683701-form-settings-enable-form-for-a-specific-time-period).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://www.jotform.com/answers/41404471-form-availability-how-to-schedule-form-activation-between-specific-dates",
+          "source": "jotform.com (Jotform Answers)",
+          "author": "poster A",
+          "date": "2026-09-07",
+          "kind": "complaint",
+          "summary": "The owner of a form that opens twice a year for two to three weeks wants it enabled from midnight on one date to midnight on another; support says this is not available and sends it to developers."
+        },
+        {
+          "url": "https://www.jotform.com/answers/41427041-form-scheduling-request-to-add-server-side-open-date-time-feature",
+          "source": "jotform.com (Jotform Answers)",
+          "author": "poster B",
+          "date": "2026-09-08",
+          "kind": "complaint",
+          "summary": "An organiser of camp and school applications and ticket sales asks for a server-side opening time because the device-time workaround is unfair across time zones; a single post with generic wording, weighed low."
+        },
+        {
+          "url": "https://www.jotform.com/answers/39862491-enabled-on-the-date-you-want-it-to-go-live",
+          "source": "jotform.com (Jotform Answers)",
+          "author": "poster C",
+          "date": "2026-07-13",
+          "kind": "complaint",
+          "summary": "A one-line question asking for a way to enable a form on a date or time; no follow-up."
+        },
+        {
+          "url": "https://www.jotform.com/answers/42683701-form-settings-enable-form-for-a-specific-time-period",
+          "source": "jotform.com (Jotform Answers)",
+          "author": "poster D",
+          "date": "2026-10-26",
+          "kind": "complaint",
+          "summary": "A one-line question on enabling a form for a time period; Jotform's AI assistant describes an enable-on-date option that no help guide shows."
+        },
+        {
+          "url": "https://jetformbuilder.com/addons/schedule-forms/",
+          "source": "jetformbuilder.com",
+          "author": "unknown",
+          "date": "2026-12-23",
+          "kind": "spend",
+          "summary": "Read on 2026-12-23: a WordPress form builder sells form scheduling as a paid add-on ('Buy from $49'), showing the task is paid for on another builder; no Jotform user was found paying for it."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Jotform Form Status",
+          "url": "https://www.jotform.com/help/180-how-to-enable-or-disable-a-form/",
+          "price": "included in every plan",
+          "gap": "Can disable on a date or at a limit, but has no scheduled opening (guide updated 2026-09-02)."
+        },
+        {
+          "name": "Jotform Countdown Timer widget",
+          "url": "https://www.jotform.com/help/how-to-add-a-countdown-timer-widget-on-your-website/",
+          "price": "free",
+          "gap": "Shows a countdown in a chosen time zone and can hide before the start, but does not lock or open the form itself."
+        },
+        {
+          "name": "Make's Jotform app with an API call",
+          "url": "https://apps.make.com/jotform",
+          "price": "free tier, then Make's plans",
+          "gap": "A do-it-yourself scheduled enable for people who can build a scenario; no recurring windows, calendar or season copy."
+        },
+        {
+          "name": "Form Scheduler (Google Forms add-on)",
+          "url": "https://workspace.google.com/marketplace/app/form_scheduler/193190292924",
+          "price": "free with paid features",
+          "gap": "Google Forms only."
+        },
+        {
+          "name": "JetFormBuilder Schedule Forms",
+          "url": "https://jetformbuilder.com/addons/schedule-forms/",
+          "price": "from $49",
+          "gap": "WordPress forms only."
+        }
+      ],
+      "keyFeatures": [
+        "Open and close at a server time in the organiser's time zone",
+        "Recurring windows set once per season",
+        "Email on every open, close or failure",
+        "Calendar of all scheduled forms",
+        "Event log",
+        "Never reads submissions"
+      ],
+      "mvpScope": {
+        "features": [
+          "Jotform API key connection",
+          "One-off open and close",
+          "Recurring weekly windows",
+          "Email notices",
+          "Event log"
+        ],
+        "outOfScope": [
+          "Reading or counting answers",
+          "Waitlists (Jotform's limit message can already carry a waitlist link)",
+          "Typeform, whose public API cannot open or close a form",
+          "Payments"
+        ],
+        "buildEstimate": "3 to 5 build days"
+      },
+      "techStack": "React + Vite front end; Supabase for sign-in, schedules, the log and encrypted API keys; a scheduled job on backend-hub on Render that calls the Jotform API every minute; transactional email.",
+      "pricing": {
+        "model": "Season pass or monthly subscription",
+        "pricePoint": "$29 a season for up to 10 forms, or $9 a month",
+        "rationale": "Many organisers open forms only a few times a year, so a season pass fits better than a subscription; it sits below the $49 a WordPress builder charges for its scheduling add-on."
+      },
+      "revenueSketch": "Estimate: 60 season passes at $29 and 30 monthly payers at $9 is about $1,740 plus $270 a month in the first year. Assumes search traffic only, with no channel partner.",
+      "distribution": "Search: how-to pages answering 'schedule a Jotform to open at a time', where people already ask (no community rule involved). Make and Zapier template galleries: rule unknown: check before posting. Jotform Answers: rule unknown: check before posting, and never in the evidence threads.",
+      "validationTest": {
+        "method": "A landing page with a waitlist and a '$29 a season' button, plus a $100 search-ad test over 14 days on queries such as 'jotform schedule form to open' and 'jotform open form at specific time'. No outreach to anyone.",
+        "successCriteria": "From 60 or more ad clicks: 8 or more waitlist sign-ups and 3 or more price-button clicks.",
+        "cost": "About $100 in ads plus a domain."
+      },
+      "moat": "Thin: timing reliability and the season calendar; Jotform could ship scheduled opening at any time.",
+      "compliance": [
+        "Stores organisers' Jotform API keys, which give full account access: encrypt them, show what is stored and allow one-click revocation.",
+        "Never reads submissions, so registrants' data (camps may register minors) never reaches the app.",
+        "Jotform's terms (revision 2026-12-02) bar access through automated methods such as code that calls the platform; Jotform publishes official API clients and lists integrations, so the risk is accepted on that basis and stated to customers.",
+        "Accessibility: the app itself meets WCAG 2.2 AA."
+      ],
+      "risks": [
+        {
+          "risk": "Jotform ships an enable-on-date option.",
+          "mitigation": "Keep the build to a weekend; lead with recurring windows and the season calendar."
+        },
+        {
+          "risk": "Re-enabling a disabled form through the API may not take effect (an unreadable support thread's title suggests so).",
+          "mitigation": "Milestone 1 tests it before anything else is built."
+        },
+        {
+          "risk": "Little demand evidence and no spend from Jotform users.",
+          "mitigation": "Run the ad test before building."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 5,
+        "complianceBurden": 4,
+        "total": 17
+      },
+      "scoreRationale": {
+        "pain": "One concrete complaint within 180 days, for a form opened twice a year, plus one-line questions (https://www.jotform.com/answers/41404471-form-availability-how-to-schedule-form-activation-between-specific-dates).",
+        "willingnessToPay": "No Jotform user found paying for it; scheduling is sold only on other builders (https://jetformbuilder.com/addons/schedule-forms/).",
+        "reachability": "Self-serve through search, where organisers ask this question (https://www.jotform.com/answers/39862491-enabled-on-the-date-you-want-it-to-go-live); no promotion rule found.",
+        "competitiveGap": "Jotform's free countdown widget and limit message cover the page around the form, and Make's free API module allows a do-it-yourself enable (https://apps.make.com/jotform); scheduled, recurring opening is the gap.",
+        "feasibility": "Jotform's API sets a form's status, expiry date and submission limit (https://www.jotform.com/pt/answers/25487991-como-modificar-essa-propriedades-por-api); one person builds it in days.",
+        "complianceBurden": "Holds full-access API keys, and Jotform's terms on automated access are ambiguous for connected apps (https://www.jotform.com/terms/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 19 to 17 (pain 3 to 2, competitiveGap 3 to 2). No Jotform source confirms an enable-on-date option: the English and German guides, the features page and Jotform's AI and Claude-app feature pages list only disable options, so the AI assistant's 2026-10-26 claim looks like an error. Scheduled opening is still a real gap, but two of three headline features are already free in Jotform: its Countdown Timer widget (updated 2026-12-13) sets a time zone and can hide before the start, and support advises putting the waitlist form's link in the message shown at the submission limit. Make's Jotform app offers a free API call module for a do-it-yourself scheduled enable. Pain falls because only one concrete complaint sits within 180 days, for a form opened twice a year; two other items are one-line questions. Re-scoped to scheduled, recurring server-side opening for Jotform; the first milestone must confirm the API re-enables a disabled form. Archive hits: 0 of 4 voices."
+      },
+      "inspiredBy": "https://www.jotform.com/answers/41404471-form-availability-how-to-schedule-form-activation-between-specific-dates",
+      "gateGap": {
+        "missing": [
+          "total 17 is below 22",
+          "pain 2 is below 4 (one concrete complaint within 180 days; the rest are one-line questions)",
+          "willingnessToPay 2 is below 3 (no Jotform user shown paying for scheduling)"
+        ],
+        "closedBy": "The search-ad test: 3 or more '$29 a season' clicks from 60 ad clicks would show willingness to pay; organisers' replies on the waitlist describing recurring weekly windows would show the pain is more than twice a year."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Rename Radar for Softr: see every block an Airtable field change will break",
+      "slug": "rename-radar-softr",
+      "category": "Micro-SaaS",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Developer Tooling",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps each app's field-usage index and nightly snapshots of the Airtable base's schema, which the builder returns to before every change.",
+          "connected": "Reads the Softr app's pages and blocks through Softr's MCP server with a read-only token, and the base schema through Airtable OAuth.",
+          "unattended": "A nightly job compares the Airtable schema and emails the builder when a field the app uses was renamed, deleted or changed type.",
+          "engine": "Matches Softr block bindings, which use field names, to Airtable field IDs across snapshots to detect renames, deletions and type changes."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and list",
+          "delivers": "Sign in, paste a read-only Softr token, pick a Classic app; the backend lists its pages and blocks with their data sources and the fields each block uses.",
+          "acceptance": "On a 10-page test app every block appears with its table and fields, or the check shows that field bindings are not exposed and the build stops there; deployed."
+        },
+        {
+          "n": 2,
+          "title": "Where-used search",
+          "delivers": "An index of field references by role (shown, form, filter, search, visibility) and a search box for any field.",
+          "acceptance": "Searching a field on a 20-page test app matches a manual audit of that app."
+        },
+        {
+          "n": 3,
+          "title": "Airtable link",
+          "delivers": "Airtable OAuth (schema read only); a schema snapshot with field IDs; Softr's field names mapped to IDs.",
+          "acceptance": "Fields used in Softr but missing in Airtable are flagged on the test app."
+        },
+        {
+          "n": 4,
+          "title": "Before-you-rename report",
+          "delivers": "A what-if report for renaming or deleting a field, shareable as a link, and an automatic rename changelog.",
+          "acceptance": "The report lists the same blocks as the where-used search and opens from a shared link."
+        },
+        {
+          "n": 5,
+          "title": "Nightly check and email",
+          "delivers": "A scheduled snapshot and comparison; an email naming each affected page and block.",
+          "acceptance": "Renaming a used field in a test base produces one email after the next run naming every affected block."
+        },
+        {
+          "n": 6,
+          "title": "Polish and agency view",
+          "delivers": "Multi-app dashboard for agencies, token-expiry warnings, business-owner README, keyboard and screen-reader pass, walkthrough test.",
+          "acceptance": "One account watches 5 apps; an expiring token triggers an email 7 days ahead; axe reports no serious issues."
+        }
+      ],
+      "summary": "Maps which pages, forms, filters and search boxes in a Softr app use each Airtable field, shows what a rename will break before you make it, and emails the builder the morning after someone changes a field the app depends on.",
+      "public": {
+        "summary": "Know which pages of your portal will break before you rename a column in your base.",
+        "problem": "Someone renames a column in your base and a page in your portal quietly stops working. You find out when a client or colleague complains. Checking dozens of pages by hand before every change takes hours, so you keep a list of renames and hope.",
+        "forWhom": "Teams and freelancers who run client portals or internal apps built on Softr with Airtable data, and the small agencies that maintain several of them.",
+        "benefits": [
+          "See every page, form, filter and search box that uses a field",
+          "Check a rename before you make it",
+          "Get an email the morning after a field your app uses changes",
+          "Keep a record of every field change",
+          "Watch all your client apps from one place"
+        ]
+      },
+      "problemStatement": "Softr blocks bind Airtable fields by name, so a renamed or deleted field breaks blocks across a large app; builders ask for a 'where used' view, keep manual changelogs of renames and check pages one at a time, while Airtable's own dependency view cannot see references outside Airtable.",
+      "description": "Rename Radar reads a Classic Softr app's pages and blocks through Softr's MCP server with a read-only token, and the Airtable base's schema through OAuth. It builds an index of where each field is used, by role, and answers 'what breaks if I rename this?' before a change. Every night it compares the schema by field ID and emails the builder which pages and blocks a rename, deletion or type change has broken. Agencies watch several client apps from one dashboard. It never reads records.",
+      "targetCustomer": "Small businesses running large Classic Softr client portals or internal apps over Airtable, and the freelancers and small agencies who maintain several such apps.",
+      "buyer": "The app owner from their own budget, or the agency, which includes it in a client care plan.",
+      "whyNow": "Softr opened app pages and blocks to its MCP server in the autumn of 2026 while its REST Applications API is still unavailable (https://docs.softr.io/mcp/tools-reference), and builders asked again in November 2026 for an app-wide list of field errors after Softr's own AI assistant stopped before reaching every page (https://community.softr.io/t/where-used-dependency-impact-analysis/16194).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.softr.io/t/where-used-dependency-impact-analysis/16194",
+          "source": "community.softr.io",
+          "author": "poster A",
+          "date": "2026-11-14",
+          "kind": "complaint",
+          "summary": "An app builder who first asked for a 'where used' view in April 2026 asks again for at least a list of all pages with field errors; Softr staff had only passed the request on."
+        },
+        {
+          "url": "https://community.softr.io/t/where-used-dependency-impact-analysis/16194",
+          "source": "community.softr.io",
+          "author": "poster B",
+          "date": "2026-11-14",
+          "kind": "complaint",
+          "summary": "A builder says a renamed field breaks quietly and keeps a manual changelog of renames to check affected pages by hand; three days later both posters settle on asking Softr's AI one page at a time."
+        },
+        {
+          "url": "https://community.softr.io/t/see-all-broken-links-in-one-place/14277",
+          "source": "community.softr.io",
+          "author": "poster C",
+          "date": "2025-11-07",
+          "kind": "complaint",
+          "summary": "The owner of an app of over 50 pages keeps finding broken pages only when users report them (older than 180 days)."
+        },
+        {
+          "url": "https://community.softr.io/t/see-all-broken-links-in-one-place/14277",
+          "source": "community.softr.io",
+          "author": "poster D",
+          "date": "2026-02-17",
+          "kind": "complaint",
+          "summary": "An in-house admin is flooded with basic requests about broken pages (older than 180 days)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Softr Studio warnings and the publish check",
+          "url": "https://docs.softr.io/integrations/airtable",
+          "price": "included",
+          "gap": "Classic Studio flags a broken block once you open it, and new AI-built apps list unresolved issues at publish (https://docs.softr.io/apps/publish); neither shows what a rename will break beforehand or alerts after an Airtable-side change."
+        },
+        {
+          "name": "Softr AI Co-Builder and MCP connector",
+          "url": "https://docs.softr.io/mcp/tools-reference",
+          "price": "included; AI credits by plan",
+          "gap": "Answers one question at a time and stops before reaching every page of a large app; no watch or alert."
+        },
+        {
+          "name": "Airtable field manager dependencies",
+          "url": "https://support.airtable.com/docs/field-manager-and-field-dependencies",
+          "price": "all paid Airtable plans",
+          "gap": "Does not detect references held outside Airtable, so it cannot see Softr."
+        },
+        {
+          "name": "Schema Changelog",
+          "url": "https://kambium.net/base-watch",
+          "price": "free for 0 to 1 active users, then $10 or $20 a month",
+          "gap": "Watches an Airtable base's schema but knows nothing about which Softr blocks use a field."
+        },
+        {
+          "name": "AirDiff",
+          "url": "https://airdiff.modernstack.io/product",
+          "price": "free tier, paid plans",
+          "gap": "Emails schema changes in Airtable; no Softr map."
+        }
+      ],
+      "keyFeatures": [
+        "Where-used search for every field, by role",
+        "Before-you-rename report, shareable as a link",
+        "Nightly Airtable schema comparison by field ID",
+        "Email naming affected pages and blocks",
+        "Automatic rename changelog",
+        "Multi-app dashboard for agencies"
+      ],
+      "mvpScope": {
+        "features": [
+          "Softr token connect and app index",
+          "Where-used search",
+          "Before-you-rename report",
+          "Airtable OAuth schema snapshot with nightly email"
+        ],
+        "outOfScope": [
+          "Crawling the published app",
+          "Data-source swaps to Softr Databases",
+          "New AI-built Softr apps",
+          "Automatic fixes"
+        ],
+        "buildEstimate": "About 7 build days after a one-day check that the MCP server exposes field bindings"
+      },
+      "techStack": "React + Vite front end; Supabase for sign-in, app indexes and schema snapshots; a backend-hub service on Render that calls Softr's MCP server and the Airtable API; a nightly scheduled job; transactional email.",
+      "pricing": {
+        "model": "Subscription per app, with an agency tier",
+        "pricePoint": "$19 a month per app; $59 a month for up to 10 apps",
+        "rationale": "A small add-on next to a Softr plan of $99 a month or more; agencies spread it across client care plans; schema-only watchers cost $10 to $20 a month."
+      },
+      "revenueSketch": "Estimate: 15 single apps at $19 plus 10 agencies at $59 is about $875 a month. Softr publishes no count of Classic Airtable-backed apps, so the market size is an assumption, and it shrinks as Softr moves users to its own database.",
+      "distribution": "A how-to post in the Softr community's 'Guides & Help Docs' category on finding which blocks use a field; the community guidelines say only 'Don't post spam or otherwise vandalize the forum' (https://community.softr.io/guidelines), so ask the moderators before linking a product, and never post in the evidence threads. Agencies in Softr's partner directory of 131 partners (https://softr.io/partners): directory rule unknown: check before posting. A landing page with a search-ad test.",
+      "validationTest": {
+        "method": "First a one-day check on a Softr trial that the MCP server returns each block's fields, filters and search settings; then a landing page with a '$19 per app per month' button and a waitlist that asks for page count, fed by a search-ad test on queries about Softr and Airtable field renames breaking pages. No outreach and no posts in evidence threads.",
+        "successCriteria": "Within three weeks: 300 or more visitors, a price-button click rate of at least 4%, and at least 10 waitlist sign-ups from apps of 20 or more pages.",
+        "cost": "About $150 in ads, a domain and one day for the check."
+      },
+      "moat": "A per-app field index and schema history that grows nightly, and setup for agencies that watch many apps.",
+      "compliance": [
+        "Softr's narrowest app token is read-only on Applications and Forms, which also lists end users, so the product can reach client end users' names and emails: act as a data processor, sign data processing terms with EU customers, and never store end-user data.",
+        "Airtable's developer terms forbid using a user's personal access token, so connect through OAuth, which needs a privacy policy and terms page before other users can authorise it.",
+        "Softr's terms let login data go only to authorised employees: never ask for a Softr password; use a scoped token.",
+        "Encrypt stored tokens and offer one-click revocation.",
+        "Accessibility: the app itself meets WCAG 2.2 AA."
+      ],
+      "risks": [
+        {
+          "risk": "The MCP server's block configuration may not include filter, search and visibility fields.",
+          "mitigation": "The one-day check comes first; stop if the bindings are not there."
+        },
+        {
+          "risk": "Classic block apps are what Softr now calls its older apps, and users are moving to Softr Databases, where renames do not break.",
+          "mitigation": "Target large Classic apps and agencies now; add deletion and type-change checks for Softr Databases later."
+        },
+        {
+          "risk": "Softr ships a native where-used view (requested since 2023).",
+          "mitigation": "Keep the build short and lead with the nightly Airtable-side watch and the agency view."
+        },
+        {
+          "risk": "No payment evidence.",
+          "mitigation": "Run the landing-page test before building."
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 16
+      },
+      "scoreRationale": {
+        "pain": "Two posters within 90 days in one thread, both ending on a workaround they liked, plus older repeats since 2023 (https://community.softr.io/t/where-used-dependency-impact-analysis/16194).",
+        "willingnessToPay": "No paid job or paid add-on found; freelance searches for no-code app maintenance returned none (https://www.freelancer.com/api/projects/0.1/projects/active/?query=no-code%20app%20maintenance&limit=10&full_description=true).",
+        "reachability": "Self-serve through the Softr community, whose guidelines name only spam (https://community.softr.io/guidelines), and the partner directory.",
+        "competitiveGap": "Studio already flags broken blocks and new apps get a publish check (https://docs.softr.io/apps/publish), and schema watchers are free or cheap (https://kambium.net/base-watch); no product maps where Softr blocks use a field.",
+        "feasibility": "Pages and blocks are reachable through Softr's MCP server, but field-level bindings are undocumented (https://docs.softr.io/mcp/tools-reference).",
+        "complianceBurden": "The narrowest app token also lists end users, making the product a data processor (https://docs.softr.io/mcp/overview)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored from 19 to 16 (pain 4 to 3, competitiveGap 3 to 2, complianceBurden 4 to 3). Softr's changelog shows no where-used feature, so the core gap holds, but it is narrower: Classic Studio already flags each broken block, new AI-built apps list unresolved issues at publish, and Softr's own advice on a rename is to ask its AI to update the pages. Nightly Airtable schema watches are cheap or free elsewhere (Schema Changelog free for one active user, AirDiff with a free tier). Pain falls because only two posters fall within 90 days, both in one thread, and both ended on a workaround they praised; the data-source-swap posts were dropped as out of scope. Softr's narrowest app token also lists end users, so the product becomes a data processor. Airtable OAuth needs only a privacy policy and terms page, no review. Re-scoped to a where-used index and before-rename report for large Classic Airtable apps and their agencies, with the schema watch as a feature. Archive hits: 0."
+      },
+      "inspiredBy": "https://community.softr.io/t/where-used-dependency-impact-analysis/16194",
+      "gateGap": {
+        "missing": [
+          "total 16 is below 22",
+          "pain 3 is below 4 (two recent voices, in one thread)",
+          "willingnessToPay 2 is below 3 (no paid job or paid add-on found)"
+        ],
+        "closedBy": "The landing-page test, after the one-day MCP check: a 4% price-button rate and 10 sign-ups from apps of 20 or more pages would show willingness to pay; sign-ups from several agencies would show the pain is wider than one thread."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Line Break: a typesetting puzzle game scored against the optimal paragraph",
+      "slug": "line-break-typesetting-puzzle",
+      "category": "Creative & Prosumer",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "fun": true,
+      "topic": "Algorithms & Data Structures",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": false,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Saves each player's progress and best solutions across sessions.",
+          "engine": "A Knuth-Plass dynamic-programming scorer for badness, penalties and demerits, and a step-limited runner for players' own line-breaking rules.",
+          "shared": "Per-level histograms show where each player's solution lands among everyone else's."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Playable slice",
+          "delivers": "Five monospace levels: drag line breaks, see each line's slack cost, then reveal the optimal breaks found by dynamic programming; a deployed static page with no sign-up.",
+          "acceptance": "A stranger finishes five levels on phone and desktop; the scorer matches a reference dynamic program on 20 test paragraphs."
+        },
+        {
+          "n": 2,
+          "title": "Level compiler and badness",
+          "delivers": "A script turns public-domain paragraphs into box, glue and penalty lists with precomputed widths from one open-licence font; World 2 adds stretch, shrink, badness and tolerance.",
+          "acceptance": "Browser and server scorers agree on every level."
+        },
+        {
+          "n": 3,
+          "title": "Progress and histograms",
+          "delivers": "Optional sign-in, saved solutions, per-level histograms of demerits and moves; the server recomputes every submitted score.",
+          "acceptance": "A forged score is rejected; a histogram appears after the first solve."
+        },
+        {
+          "n": 4,
+          "title": "Penalties world",
+          "delivers": "Hyphenation points with penalties, consecutive-hyphen and fitness-class demerits, and last-line rules, over 10 levels.",
+          "acceptance": "On every level the optimum beats greedy filling."
+        },
+        {
+          "n": 5,
+          "title": "Write the rule",
+          "delivers": "Players write a small rule, run in a step-limited worker, that sets 10 paragraphs; scored on total demerits and steps, from greedy to lookahead to the full dynamic program.",
+          "acceptance": "A reference dynamic-programming rule reaches the optimum on all ten; a greedy rule fails at least three."
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Sound, a share card with the player's place in the histogram, a full-edition listing on itch.io, a class link with nicknames only, keyboard and screen-reader pass.",
+          "acceptance": "A walkthrough test plays World 1 end to end; axe reports no serious issues."
+        }
+      ],
+      "summary": "A browser puzzle game where you break paragraphs into lines by hand, then see how close you came to the optimal setting and to everyone else; later worlds teach badness, penalties and the dynamic program behind them.",
+      "public": {
+        "summary": "A puzzle game about setting beautiful paragraphs: break the lines, then see how close you came to perfect.",
+        "problem": "You enjoy optimisation puzzles and good typography, but nothing lets you play at setting a paragraph and measure yourself against the best possible result. Demos show the answer without letting you try, and the typesetting games you can find are about other parts of the craft.",
+        "forWhom": "Players of programming and optimisation puzzles, typography fans, and students learning dynamic programming.",
+        "benefits": [
+          "Hand-set paragraphs and see the best possible setting",
+          "Learn what makes a line too loose or too tight",
+          "See where your solution lands among other players",
+          "Write your own line-breaking rule and watch it compete",
+          "Use it in an algorithms class"
+        ]
+      },
+      "problemStatement": "Players who like programming puzzles wish for a game about typesetting, and people play with free line-breaking demos, but no game lets a player set paragraphs and scores the result against the optimal breaks; the one typesetting puzzle with an optimum orders letters in a composing stick and does not set paragraphs.",
+      "description": "Each level gives a paragraph, a column width and a penalty rule. The player places breaks, hyphens and spacing, then the game reveals the optimal setting found by the Knuth-Plass dynamic program and a histogram of other players' scores. Later worlds add stretch and shrink, hyphen penalties and fitness classes, and the last world asks players to write a small rule that sets paragraphs on its own, from greedy filling to the full dynamic program. Level data carries precomputed widths, so scores are arithmetic the server can verify.",
+      "targetCustomer": "Adult players of programming and optimisation puzzle games and typography hobbyists; secondly, university students learning dynamic programming.",
+      "buyer": "The player, paying once for the full edition; the first world is free.",
+      "whyNow": "Optimal line breaking on the web drew attention through 2026: a justification library's demo reached 198 points on HN in July (https://news.ycombinator.com/item?id=48946738) and a paragraph-rag tool 135 points in December (https://news.ycombinator.com/item?id=50959387), and a player wished for a programming-puzzle game about typesetting on 2026-12-21 (https://news.ycombinator.com/item?id=50990187).",
+      "founderFit": "He teaches CS at a university, where dynamic programming is standard algorithms material, has SIGCSE community connections for the classroom angle, and ships a web app alone in days.",
+      "problemEvidence": [
+        {
+          "url": "https://news.ycombinator.com/item?id=50990187",
+          "source": "news.ycombinator.com",
+          "author": "poster A",
+          "date": "2026-12-21",
+          "kind": "complaint",
+          "summary": "In a thread about crafts that technology displaced, a player wishes for a Zachtronics-like game about typesetting: a want for the craft as a game, not specifically for line breaking."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=48946738",
+          "source": "news.ycombinator.com (Show HN)",
+          "author": "poster B",
+          "date": "2026-07-17",
+          "kind": "complaint",
+          "summary": "Players share and play with a free Knuth-Plass justification demo (198 points, 40 comments); a commenter loved the demo's controls, though none asks for a game."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=50959387",
+          "source": "news.ycombinator.com",
+          "author": "poster C",
+          "date": "2026-12-19",
+          "kind": "complaint",
+          "summary": "A paragraph-rag tool draws 135 points; a commenter describes clicking each paragraph to fiddle with it, playing with something close to the game."
+        },
+        {
+          "url": "https://itunes.apple.com/search?term=human%20resource%20machine&entity=software&country=us&limit=5",
+          "source": "itunes.apple.com",
+          "author": "unknown",
+          "date": "2026-12-23",
+          "kind": "spend",
+          "summary": "Read on 2026-12-23: programming puzzle games sell at $4.99 (416 ratings) and $2.99 (156 ratings)."
+        },
+        {
+          "url": "https://itch.io/games/newest/tag-typography",
+          "source": "itch.io",
+          "author": "unknown",
+          "date": "2026-09-01",
+          "kind": "spend",
+          "summary": "A typesetting puzzle game released on 2026-09-01 sells at $6.99 with 8 levels free; it scores pushes of letters into a composing stick against a proved minimum, not paragraph breaks."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "COMPOSITOR (itch.io)",
+          "url": "https://itch.io/games/newest/tag-typography",
+          "price": "$6.99; 8 levels free",
+          "gap": "A typesetting puzzle with a proved minimum per level, but about pushing letters into a composing stick: no line breaking, no badness model, no comparison with other players."
+        },
+        {
+          "name": "Ragtime",
+          "url": "https://fathom.info/ragtime/",
+          "price": "free",
+          "gap": "Timed hand rag-setting of four paragraphs; no optimum, penalties, algorithm or score comparison (2011)."
+        },
+        {
+          "name": "KernType",
+          "url": "https://type.method.ac",
+          "price": "free",
+          "gap": "Kerning only."
+        },
+        {
+          "name": "fast-justify demo",
+          "url": "https://tympanus.net/codrops/?p=130137",
+          "price": "free",
+          "gap": "Compares ragged text, CSS justification and Knuth-Plass; a demo, not a game, with nothing to solve."
+        },
+        {
+          "name": "dpvis",
+          "url": "https://arxiv.org/abs/2411.07705",
+          "price": "free (MIT)",
+          "gap": "Animates dynamic programming for classes; not a game and not about typesetting."
+        }
+      ],
+      "keyFeatures": [
+        "Drag-to-break paragraph editor with live line badness",
+        "Optimal-setting reveal, with the dynamic-programming table on demand",
+        "Per-level score histograms",
+        "Worlds for badness, hyphen penalties and fitness classes",
+        "A rule-writing world scored on demerits and steps",
+        "Class link with nicknames only"
+      ],
+      "mvpScope": {
+        "features": [
+          "Worlds 1 and 2 (about 16 levels)",
+          "Optimal reveal",
+          "Saved progress",
+          "Histograms with server-checked scores"
+        ],
+        "outOfScope": [
+          "Rule-writing world",
+          "Class link",
+          "Languages other than English",
+          "Mobile apps"
+        ],
+        "buildEstimate": "6 to 7 build days for the first two worlds; 10 to 12 for all milestones (estimate)"
+      },
+      "techStack": "React + Vite with canvas or DOM rendering and one bundled open-licence font; a Node level compiler emitting box, glue and penalty JSON; one TypeScript Knuth-Plass scorer shared by the browser and a small backend-hub service on Render that verifies submitted breaks; Supabase for optional sign-in, progress and histogram buckets; players' rules run in a step-limited Web Worker.",
+      "pricing": {
+        "model": "Free first world on the web; one-time full edition sold through itch.io",
+        "pricePoint": "$5",
+        "rationale": "Programming puzzle games sell at $2.99 to $4.99 and a typesetting puzzle lists at $6.99; selling through itch.io avoids building payments and handles sales tax."
+      },
+      "revenueSketch": "Estimate only: one launch week of 5,000 to 20,000 players and 0.5 to 1% buying at $5 gives about $125 to $1,000 at launch, then a trickle. Optimistic: a maker of a programming game reported about 100 sales, all from one fan-community post. Class use adds players, not revenue.",
+      "distribution": "Show HN with the free first world: 'Please make it easy for users to try your thing out, ideally without barriers such as signups or emails' and 'Don't post landing pages' (https://news.ycombinator.com/showhn.html). An itch.io HTML5 listing under the typography and programming tags: rule unknown: check before posting. A Zachtronics fan subreddit, where one programming-game maker made his sales: rule unknown: check before posting. CS educators through the owner's SIGCSE connections, as a free class link for algorithms courses.",
+      "validationTest": {
+        "method": "Build World 1 only (8 levels, optimal reveal, histogram) and publish it free with a '$5 full edition: tell me when it ships' button and a play counter; post it once as a Show HN under its rules and list it on itch.io. No contact with anyone in the evidence and no post in any evidence thread.",
+        "successCriteria": "Within 14 days: at least 1,000 players start level 1, at least 25% finish World 1, and at least 40 people (or 2% of finishers) leave an email at the $5 button.",
+        "cost": "About 3 build days and under $20 for a domain."
+      },
+      "moat": "Little: a tuned level set and histograms that grow with players; the algorithm is public.",
+      "compliance": [
+        "Level texts are public domain only.",
+        "An open-licence font and a hyphenation pattern set whose licence allows redistribution: check before shipping.",
+        "Optional sign-in stores a nickname, progress and scores, with a short privacy note and deletion.",
+        "The class link collects no student names, IDs or grades.",
+        "Accessibility: keyboard play for every action and screen-reader labels for line badness."
+      ],
+      "risks": [
+        {
+          "risk": "One wish, and a niche, hit-driven game.",
+          "mitigation": "Build World 1 only and gate the rest on the demand test."
+        },
+        {
+          "risk": "Launch posts on HN die unseen for games.",
+          "mitigation": "A no-signup playable link, a share card, an itch.io listing and the classroom angle."
+        },
+        {
+          "risk": "Free demos satisfy curiosity.",
+          "mitigation": "The optimum reveal, histograms and the rule world are what demos lack."
+        },
+        {
+          "risk": "Browser font metrics make scores disagree.",
+          "mitigation": "Precompute widths at authoring time and score numbers, not pixels."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 2,
+        "reachability": 3,
+        "competitiveGap": 3,
+        "feasibility": 4,
+        "complianceBurden": 5,
+        "total": 19
+      },
+      "scoreRationale": {
+        "pain": "One wish for a typesetting game, in a thread about lost crafts, and no other wish found since June (https://news.ycombinator.com/item?id=50990187).",
+        "willingnessToPay": "Players pay $2.99 to $4.99 for programming puzzles in general, but nothing for this game (https://itunes.apple.com/search?term=human%20resource%20machine&entity=software&country=us&limit=5).",
+        "reachability": "Show HN allows a playable page without sign-up (https://news.ycombinator.com/showhn.html) and line-breaking toys drew 135 to 198 points, though game launch posts often die unseen (https://news.ycombinator.com/item?id=50811863).",
+        "competitiveGap": "A $6.99 typesetting puzzle already scores against a proved minimum, though not for line breaking (https://itch.io/games/newest/tag-typography), and Ragtime is a free rag-setting game with no optimum (https://fathom.info/ragtime/).",
+        "feasibility": "The dynamic program is short and well documented (https://cs.brown.edu/courses/cs196-9/slidestore/linebreakingslides.html); level tuning and the rule world add days.",
+        "complianceBurden": "Anonymous play with nicknames and public-domain texts, as free typesetting games already run boards without accounts (https://texnique.xyz)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Fun idea (a review does not kill it for having no paying buyer). Rescored from 20 to 19 (competitiveGap 4 to 3). No duplicate in history (the published Score Histograms of 2026-12-16 can supply the histograms), and among about 70 Knuth-Plass repositories, many new in December 2026, none is a game; HN shows no further wish. No game scores hand line breaking against the optimal paragraph, so the core gap stands, but COMPOSITOR (itch.io, 2026-09-01, $6.99, 8 levels free) is a typesetting puzzle scored against a proved minimum per level, so the claim that typography games have no optimum to beat was dropped. The one wish sits in a thread about crafts that technology displaced and asks for a game about typesetting as a craft, not about line breaking; the two-word reply to it was dropped as not a separate voice. Free demos to note: fast-justify (2026-12-11) and dpvis for teaching dynamic programming. Selling through itch.io avoids building payments. Re-scoped to paragraph line breaking and the badness model. Archive hits: 0."
+      },
+      "inspiredBy": "https://news.ycombinator.com/item?id=50990187",
+      "gateGap": {
+        "missing": [
+          "total 19 is below 22",
+          "pain 2 is below 4: the evidence holds one separate voice wishing for a typesetting game, plus two threads of people playing with close demos",
+          "willingnessToPay 2 is below 3 (fun idea; players pay for the genre, not yet for this game)"
+        ],
+        "closedBy": "The World 1 release test: 1,000 players starting, 25% finishing and 40 emails at the $5 button in 14 days would show players want it and some would pay."
+      }
+    },
+    {
+      "n": 5,
+      "title": "UEB Matrix Draft: fill braille matrices, cases and arrays from a math book's source, for UEB technical transcribers",
+      "slug": "ueb-matrix-draft",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "wildcard": true,
+      "wildcardReason": "It sits next to the owner's Tagging Doctor: turning the LaTeX and MathML source of course and textbook math into accessible output, here Unified English Braille, where free tools now handle single-line math but still leave every matrix to be typed in by hand.",
+      "shape": {
+        "stateful": true,
+        "connected": false,
+        "unattended": false,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "A per-book project keeps every imported display, the transcriber's corrections and the decisions applied, and reapplies them across the book.",
+          "engine": "Converts matrices, determinants, cases and arrays from LaTeX or MathML into filled UEB technical layouts under the ICEB technical guidelines' matrix rules, with cell contents from an open-source math braille engine."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "One matrix, end to end",
+          "delivers": "Paste a LaTeX or MathML matrix and get a filled UEB technical draft in a 40-cell preview with the matrix layout applied; deployed.",
+          "acceptance": "Ten matrix examples from the ICEB technical guidelines' matrix section render with aligned columns, enlarged grouping signs and blank-cell ellipses; live URL."
+        },
+        {
+          "n": 2,
+          "title": "Book import",
+          "delivers": "Upload a PreTeXt, LaTeX, EPUB or HTML chapter; every matrix, determinant, cases and array display is extracted and listed.",
+          "acceptance": "On an openly licensed chapter the display counts match a hand count."
+        },
+        {
+          "n": 3,
+          "title": "Wide matrices and cases",
+          "delivers": "Both overflow styles for matrices too wide for the page, determinants, and cases displays.",
+          "acceptance": "Each overflow example from the guidelines is reproduced as a reviewer expects."
+        },
+        {
+          "n": 4,
+          "title": "Decisions and corrections",
+          "delivers": "Every judgement call (grade 1 indicators, overflow style, spacing) is flagged; a transcriber's correction is stored and reapplied to later matches in the book.",
+          "acceptance": "A corrected pattern is reapplied to every later match in a test chapter."
+        },
+        {
+          "n": 5,
+          "title": "Export",
+          "delivers": "A BRF file per chapter and a review sheet listing every flagged decision, for finishing in the transcriber's braille software.",
+          "acceptance": "The BRF opens in a free braille editor and paginates at 40 by 25."
+        },
+        {
+          "n": 6,
+          "title": "Polish and certified review",
+          "delivers": "A screen-reader and keyboard-first interface, a business-owner README, and a paid review of a 50-display corpus by a certified UEB technical transcriber.",
+          "acceptance": "At least 80% of drafts need one correction or fewer; WCAG 2.2 AA checks pass."
+        }
+      ],
+      "summary": "Imports the matrices, determinants, cases and arrays of a math book from its LaTeX or MathML source and fills them as UEB technical braille drafts with every judgement call flagged, so a transcriber checks a layout instead of typing every cell.",
+      "public": {
+        "summary": "Braille drafts of a math book's matrices and arrays, filled in from the book's own source, ready for a transcriber to check.",
+        "problem": "Single-line math now turns into Unified English Braille automatically, but every matrix, determinant and system of cases is still typed into a layout cell by cell. A long algebra book holds hundreds of them, and the same decisions come up again and again.",
+        "forWhom": "Braille transcribers and small transcription services who produce UEB technical math, and the publishers of open math textbooks they work with.",
+        "benefits": [
+          "Every matrix and array arrives filled in from the book's source",
+          "Each judgement call is listed for you to confirm",
+          "Your corrections apply to the rest of the book",
+          "Drafts export to the braille software you already use"
+        ]
+      },
+      "problemStatement": "Free engines now produce linear UEB math, but an open-textbook author reports that matrices and other two-dimensional layouts remain a big problem, and in free transcriber software a matrix's layout is applied only after the transcriber types every cell by hand.",
+      "description": "Upload a PreTeXt, LaTeX, EPUB or HTML book. The app extracts each matrix, determinant, cases and array display, translates the cell contents with an open-source math braille engine, and fills the layout under the matrix rules of the ICEB technical guidelines. Every choice the rules leave open is flagged for the transcriber, whose corrections are remembered across the book. Drafts export as BRF for finishing in the transcriber's existing braille software, and every output is labelled as an uncertified draft.",
+      "targetCustomer": "Freelance braille transcribers and small transcription services producing UEB technical math, first in Canada and other countries that use UEB for technical material, and small open-textbook publishers.",
+      "buyer": "The transcriber or small service, paying by card; many transcribers work for publicly funded centres, whose purchases may need an institution's approval.",
+      "whyNow": "The Speech Rule Engine added UEB output on 2026-12-10 and MathCAT reports that two-dimensional UEB has only begun (https://daisy.github.io/MathCAT/), so linear UEB is now automatic while matrices are not; an open-textbook author raised exactly this gap on 2026-12-11 (https://groups.google.com/g/pretext-a11y/c/2WOVMevTDQo).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://groups.google.com/g/pretext-a11y/c/2WOVMevTDQo",
+          "source": "groups.google.com (pretext-a11y group)",
+          "author": "poster A",
+          "date": "2026-12-11",
+          "kind": "complaint",
+          "summary": "An open-textbook author finds the new single-line UEB technical output acceptable but calls tables, matrices and numbered rows a big problem, with a workaround for multi-line math; the author is not the transcriber who would pay."
+        },
+        {
+          "url": "https://duxburysystems.com/prices.asp",
+          "source": "duxburysystems.com",
+          "author": "unknown",
+          "date": "2026-08-11",
+          "kind": "spend",
+          "summary": "Transcribers pay $795 for a single-user licence of the main braille translation software plus $280 a year for maintenance; its math page does not mention spatial layouts."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "BrailleBlaster (APH)",
+          "url": "https://aphtech.github.io/brailleblaster-docs",
+          "price": "free",
+          "gap": "Its Spatial Math Editor applies the matrix layout (overflow styles, grouping signs, blank-cell ellipses) only after the transcriber types every cell; no import of matrices from the book's source."
+        },
+        {
+          "name": "MathCAT",
+          "url": "https://daisy.github.io/MathCAT/",
+          "price": "free (MIT)",
+          "gap": "Linear UEB; two-dimensional output has only begun (status page of 2026-12-19). A free path that could close the gap."
+        },
+        {
+          "name": "Speech Rule Engine (MathJax)",
+          "url": "https://github.com/Speech-Rule-Engine/speech-rule-engine/releases?page=1",
+          "price": "free",
+          "gap": "UEB output arrived on 2026-12-10 and is linear only."
+        },
+        {
+          "name": "Duxbury DBT",
+          "url": "https://duxburysystems.com/prices.asp",
+          "price": "$795 plus $280 a year maintenance",
+          "gap": "Imports LaTeX math as linear text; layouts and indicators are applied by hand."
+        },
+        {
+          "name": "Equalize Editor",
+          "url": "https://docs.google.com/presentation/d/1SUlnvRPu-V3cpsYkhp7jDZ325LGhp6Gb/htmlpresent",
+          "price": "free for individual use",
+          "gap": "Imports MathML and some LaTeX and exports BRF, but in Nemeth only; UEB technical is listed as future work."
+        }
+      ],
+      "keyFeatures": [
+        "Import of matrices, determinants, cases and arrays from LaTeX, MathML, EPUB or HTML",
+        "Filled UEB technical layouts, including both overflow styles for wide matrices",
+        "Decision flags with the rule each one comes from",
+        "Correction memory across a book",
+        "BRF export and a review sheet"
+      ],
+      "mvpScope": {
+        "features": [
+          "LaTeX and MathML import",
+          "Matrix and determinant drafts",
+          "Decision flags",
+          "Correction memory",
+          "BRF export"
+        ],
+        "outOfScope": [
+          "Aligned and numbered rows (linear engines and an author's workaround cover them)",
+          "Nemeth layouts",
+          "Literary text",
+          "Tactile graphics",
+          "Certification of output"
+        ],
+        "buildEstimate": "About 7 build days for matrices and determinants, plus a paid review by a certified UEB technical transcriber"
+      },
+      "techStack": "React + Vite front end; Supabase for sign-in, book projects and corrections; MathJax to turn LaTeX into MathML; MathCAT (MIT) for cell contents and a custom layout engine on a backend-hub service on Render.",
+      "pricing": {
+        "model": "Per book project or monthly subscription",
+        "pricePoint": "$99 per book project, or $19 a month per transcriber",
+        "rationale": "Small beside a $795 translation licence and tied to hours saved on matrix-heavy books; the free editor sets a low ceiling."
+      },
+      "revenueSketch": "Estimate: 30 transcribers at $19 a month plus 5 book projects at $99 a month is about $1,065 a month after a year. Assumes enough UEB technical transcribers outside the US, where Nemeth remains the code for technical material, find it through search.",
+      "distribution": "Search ads on UEB technical matrix and transcription terms leading to sample drafts from an openly licensed textbook (no community rule involved). The pretext-a11y group, in a new post outside the evidence thread: rule unknown: check before posting. Transcriber training and certification communities in Canada (CNIB's UEB technical course): rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page with sample matrix drafts made from an openly licensed algebra textbook, a waitlist that asks the visitor's role, and a '$99 per book' button; a search-ad test on terms such as 'UEB technical matrix' and 'UEB math transcription software'. No outreach, and no evidence thread named.",
+        "successCriteria": "Within 30 days: at least 12 sign-ups, of whom at least 4 say they are paid transcribers or services, and at least 3 price-button clicks.",
+        "cost": "About $150 in ads and one day of build."
+      },
+      "moat": "A test corpus reviewed by a certified transcriber, and correction patterns that build up across books.",
+      "compliance": [
+        "Label every output as an uncertified draft that needs review by a certified transcriber.",
+        "Accept only openly licensed sources or material the user is authorised to transcribe (for example under the US Chafee Amendment or Canada's copyright exception for people with print disabilities).",
+        "No student data; book sources are stored per project and deletable.",
+        "The app itself must work with screen readers and braille displays (WCAG 2.2 AA)."
+      ],
+      "risks": [
+        {
+          "risk": "MathCAT ships two-dimensional UEB for free and BrailleBlaster inherits it.",
+          "mitigation": "Build on MathCAT, check its releases monthly, and stop if two-dimensional UEB lands in the free editor."
+        },
+        {
+          "risk": "The owner cannot judge braille quality.",
+          "mitigation": "Pay a certified UEB technical transcriber to build and accept the test corpus before launch."
+        },
+        {
+          "risk": "In the US technical material stays in Nemeth, so the buyer is a small group outside the US.",
+          "mitigation": "Target Canadian and other UEB technical transcribers first; add Nemeth layouts only if the test shows demand."
+        },
+        {
+          "risk": "The only voice is an author, not a paying transcriber.",
+          "mitigation": "Run the ad test, which asks each sign-up's role, before building."
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 1,
+        "feasibility": 2,
+        "complianceBurden": 4,
+        "total": 14
+      },
+      "scoreRationale": {
+        "pain": "One recent voice, an open-textbook author rather than a paying transcriber, who reports a workaround for multi-line math (https://groups.google.com/g/pretext-a11y/c/2WOVMevTDQo).",
+        "willingnessToPay": "Transcribers pay $795 plus $280 a year for translation software (https://duxburysystems.com/prices.asp); no paid job for this task was found.",
+        "reachability": "Self-serve through search ads only; the owner's network does not reach transcribers, and the one community found has an unknown rule (https://groups.google.com/g/pretext-a11y/c/2WOVMevTDQo).",
+        "competitiveGap": "The free BrailleBlaster editor already applies the matrix layout once cells are typed (https://aphtech.github.io/brailleblaster-docs); only filling cells from the source and the correction memory remain.",
+        "feasibility": "The matrix rules are short and mechanical (https://iceb.org/guidelines_for_technical_material_2014.pdf), but the owner cannot check braille and import, layout, memory and certified review make it multi-week.",
+        "complianceBurden": "No student data and openly licensed sources, with drafts clearly labelled (https://www.aph.org/product/brailleblaster/)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review (an existing product ends a wildcard only when a free tool does the whole job for the same customer as well). Rescored from 16 to 14 (pain 3 to 2, competitiveGap 2 to 1). BrailleBlaster 3.3.0 and its docs, MathCAT's status page, issues and pull requests, the Speech Rule Engine's December release, PreTeXt's braille guide, DBT's math page, Equalize Editor and the ICEB technical guidelines were checked. No free tool fills UEB matrix layouts from the book's source, so the idea survives. But BrailleBlaster's free Spatial Math Editor already applies the matrix layout (overflow styles, grouping signs, blank-cell ellipses) once the transcriber types the cells, and aligned or numbered rows in UEB are linear rows that free engines and the author's workaround already give. The only complainant is an author, not the buyer, and no transcriber voice was found. BANA's 2026 UEB guidance does not cover matrices; the rules are in the ICEB technical guidelines. Re-scoped to importing matrices, determinants, cases and arrays for UEB technical transcribers, starting outside the US; aligned rows and the author's back-view were dropped. Archive hits: 0."
+      },
+      "inspiredBy": "https://groups.google.com/g/pretext-a11y/c/2WOVMevTDQo",
+      "gateGap": {
+        "missing": [
+          "total 14 is below 22",
+          "pain 2 is below 4 (one voice, an author rather than a transcriber)",
+          "only 1 independent complaint page"
+        ],
+        "closedBy": "The landing-page test: 4 or more paid transcribers or services among 12 sign-ups, with 3 price clicks, would show the buyer exists and pays; their stated pain would raise the pain score."
+      }
+    }
+  ],
+  "runNotes": {
+    "weekday": "Wednesday",
+    "domainLens": "Computer-science teaching and developer tools a CS instructor would use themselves: grading and feedback on code, course infrastructure, accessibility of course materials, tools for working with coding agents",
+    "focusSources": [
+      "A3 Open-source teaching tools",
+      "B13 Work-app and IDE marketplaces",
+      "C2 Education and computing research"
+    ],
+    "searches": [
+      "A3 GitHub issues: repo:foundation50/classroom50 open issues by reactions; created after 2026-10-15; feedback rubric comments",
+      "A3 GitHub issues: repo:PrairieLearn/PrairieLearn created after 2026-10-20; updated after 2026-10-01 by reactions",
+      "A3 GitHub issues: org:jupyter nbgrader; nbgrader updated after 2026-08-01; otter-grader; org:jupyterhub students; colab grading",
+      "A3 GitHub issues: AGENTS.md students solution; CLAUDE.md assignment students; anthropics/claude-code education; openai/codex education",
+      "A19 GitHub Discussions: foundation50/classroom50 sorted by date; PrairieLearn discussions; community/community classroom",
+      "A5 Stack Exchange API: cseducators grading, AI, autograder, students; academia programming assignment, coding agent",
+      "A13 Discourse search.json: forum.code.org teacher, autocomplete, AI teaching assistant, rubric, feedback after 2026-11-01, hour of ai",
+      "A13 Discourse search.json: discourse.jupyter.org nbgrader, students course, teaching, accessibility, binder after 2026-12-15",
+      "A13 Discourse search.json: forum.posit.co teaching course, students Posit Cloud; discuss.openedx.org xqueue, external grader",
+      "WebSearch: bootcamp instructors grading AI-written code 2026; Classroom50 instructor feedback autograder; coding education platform shutting down 2026",
+      "WebSearch: test whether coding agents follow AGENTS.md; GitHub Action test Binder launch; student notebook pre-submission check",
+      "B13 JetBrains paid plugin search API: agent, claude, code review, education, test coverage, model fallback, student, redact, security audit",
+      "B13 JetBrains plugin comments API: Agent Code Notes and five agent plugins (dated reviews)",
+      "B13 Zoom marketplace search 'office hours'; Slack marketplace 'code review'; Google Workspace Marketplace 'code blocks'",
+      "A12 HN via forum_search.py: AGENTS.md; switch from Claude Code; refusal fallback; Claude refuses CTF; teaching Claude Code students; Copilot usage-based pricing",
+      "A12 HN Algolia: Claude refuses research; Ask HN agent; Ask HN teaching",
+      "A17 Lobsters tags: vibecoding, ai, education",
+      "A16 WebSearch with allowed_domains: Webflow wishlist agencies and change log; Softr feature requests and dependency tools; Typeform ideas; Jotform form scheduling",
+      "A16 WebSearch: Framer, Tally, Cal.com, Glide, Bubble, Wix Studio, Plausible, Gumroad, Jobber, Dubsado, Housecall Pro, Jane feature boards",
+      "A16 productideas.xero.com forum hot and new lists; searches: credit limit, supplier bank details, bank details changed, prepayment schedule, petty cash",
+      "A16 boulevard.uservoice.com ideas hub hot pages 1 to 3; searches: commission, export, waitlist, membership",
+      "A16 community.squareup.com /ideas pages 1 to 4 and the AI tools category; community.myob.com category 249; forum.manager.io feature request",
+      "A16 Google Search Help community: AI Overview wrong phone number or hours",
+      "B11 freelancer.com API: squarespace wholesale; squarespace; webflow; framer; wix; kajabi; jotform; typeform; softr; jobber; acuity; airtable; zapier; webhook; website maintenance; calendly; AEO; GEO",
+      "B11 freelancer.com API (second wave): xero; gohighlevel; myob; square; square online; reconciliation; boulevard; xero api",
+      "B11 spend pass: autograder; coding game; incident response training; rise 360; LLM red teaming; screencast tutorial; claude artifact",
+      "B11 research spend searches: no-code app maintenance; airtable portal; NAP citation cleanup; AI Overview wrong; AI answer monitoring; registration form waitlist; braille; nemeth; jupyter binder; coding practice spaced repetition; AGENTS.md; CLAUDE.md",
+      "C2 arXiv API: screen reader; blind programmers; accessible documents; accessibility AND instructors; accessibility AND computing education; accessibility AND developer tools; accessibility AND remediation; alt text",
+      "C2 OpenAlex: accessible course materials instructors",
+      "C5 Federal Register API: web content accessibility; Section 508; digital accessibility; instructional materials accessible; accessibility of web information and services",
+      "A11 tex.stackexchange API: accessibility; listings tagging; epub. Google Groups: pretext-a11y, nvda-users. forum.typst.app accessibility tag",
+      "WebSearch: EN 301 549 V4.1.1 WCAG 2.2; Rise 360 accessibility; UEB transcribers; OpenSCAD blind makers; testing a CLI with a screen reader",
+      "Fun, A12 HN Algolia: advent of code; programming game; zachtronics; my kid coding game; game that teaches; would pay for a game; TIS-100 leaderboard; typesetting game; nand2tetris",
+      "Fun, itch.io games newest tag-programming and tag-educational; tools newest tag-programming",
+      "Fun, Discourse: forum.code.org game, finished early, hour of ai; Snap! forum game teach; intfiction.org teaching programming; GDevelop; Godot; Processing; freeCodeCamp; MakeCode",
+      "Fun, Lemmy: advent of code; programming puzzle game; wish there was a game. Tildes: programming game; advent of code",
+      "Fun, A20 iTunes search: coding game; programming puzzle; coding for kids; human resource machine",
+      "A8 Reddit via forum_search.py (Arctic Shift, PullPush): adventofcode, learnprogramming, teachingcs, CSEducation; instructionaldesign, elearning; smallbusiness, localseo, GoogleMyBusiness; GoogleForms, typeform, jotform",
+      "Watchlist re-research, Stockist Order Page: B11 'squarespace wholesale'; forum.squarespace.com wholesale threads; Squarespace wholesale app reviews"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://community.webflow.com/ask-answer/post/mcp-server-no-longer-exposing-element-edit-and-cms-tools-data-element-ow2jf3RJYDqhaiY",
+        "reason": "contains instructions"
+      },
+      {
+        "url": "https://code.claude.com/docs/en/legal-and-compliance",
+        "reason": "contains instructions (a block addressed to agents)"
+      },
+      {
+        "url": "https://code.claude.com/docs/en/output-styles",
+        "reason": "contains instructions (a block addressed to agents)"
+      },
+      {
+        "url": "https://goodrag.design/",
+        "reason": "contains instructions (a prompt telling agents to install a skill)"
+      },
+      {
+        "url": "https://www.jotform.com/de/answers/10140213-api-request-zum-aktivieren-eines-inaktiven-formulars-bringt-kein-tatsachliches-ergebnis-im-form",
+        "reason": "Login page to both clients; its title suggests the API may not re-enable a form, unread and undated."
+      },
+      {
+        "url": "https://forum.squarespace.com/topic/197735-wholesale-only-hide-products-from-public-search/",
+        "reason": "HTTP 403 from the site; no date could be read."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Tutor-Rules Check: does each coding agent keep to your course's AGENTS.md?",
+        "total": 16,
+        "reason": "Research ended it: the only first-person complaints concern code.org's own switchable tutor, not agents ignoring course rule files; promptfoo's coding-agent providers (https://promptfoo.dev/docs/guides/evaluate-coding-agents/) and RuleCheck (2026-12-10) already run agents against a repository, and agent vendors ship learning and study modes."
+      },
+      {
+        "title": "Binder Egress Check for course notebooks after mybinder.org's allowlist",
+        "total": 18,
+        "reason": "Research ended it: image builds bypass the new proxy, the public allowlist already covers common teaching hosts and is fixed by a one-line pull request (https://github.com/jupyterhub/mybinder.org-deploy/pull/4072), the restriction is announced as temporary, no instructor has complained, nobody pays, and it is close to the rejected pre-term environment check of 2026-12-16."
+      },
+      {
+        "title": "Recall Reps: from-memory practice for developers who feel AI is eroding their skills",
+        "total": 19,
+        "reason": "Research ended it: Fata sells spaced repetition against AI skill rot to the same developers (https://fata.dev), the coding agent's built-in learning style and free plugins and CLIs already drill developers on their own agent-written code; about 45 voices describe routines, none asks for a tool or says what they would pay."
+      },
+      {
+        "title": "Reschedule Alerts for Boulevard salons and spas (second wave)",
+        "total": 18,
+        "reason": "Not researched: strong recent voices on a 208-vote request (https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/51178264-rescheduling-notifications), but Boulevard's Zapier Appointment Rescheduled trigger with public templates already sends the alert (https://zapier.com/apps/boulevard/integrations.md) and Boulevard's API is Enterprise only, the pattern that ended the review-request idea on 2026-12-18; the run's provisional cap was already full."
+      },
+      {
+        "title": "Auto-Rec Review Ledger for Xero's automatic bank reconciliation (second wave)",
+        "total": 18,
+        "reason": "Not researched: bookkeepers want to mark automatic reconciliations as reviewed (https://productideas.xero.com/forums/967136-banking-chart-of-accounts/suggestions/50981083-auto-bank-rec-ability-to-mark-auto-reconciliation-transactions-as-reviewed), but Xero has it in discovery and its API appears not to expose the reconciliation method, so an app could not tell automatic entries from human ones."
+      },
+      {
+        "title": "Supplier Bank-Change Check for Xero (second wave)",
+        "total": 18,
+        "reason": "Not researched: a 270-vote request with recent voices, but VendorAlert already sells the alert with an audit trail at AU$9 a month (https://apps.xero.com/uk/app/vendoralert), a second tool is in beta, and Xero has the main request accepted."
+      },
+      {
+        "title": "Late Clock-In Alerts for Square Shifts (second wave)",
+        "total": 17,
+        "reason": "Not researched: one voice within 180 days (https://community.squareup.com/ideas/alert-for-late-clock-ins-128311), the Scheduled Shifts API is in beta, and scheduling apps that integrate with Square already alert managers."
+      },
+      {
+        "title": "Notebook Hand-in Preflight for certificate programmes",
+        "total": 18,
+        "reason": "Not researched: two voices (https://github.com/foundation50/classroom50/discussions/1129), and free student-side checks already cover most of it (Otter-Grader's check, nbgrader validate); the spend pass found no paid job."
+      },
+      {
+        "title": "Outage Drill Night: incident drills as a team puzzle game",
+        "total": 18,
+        "reason": "Not researched: nobody asks for a tool, a founder in the thread says the market was too early (https://news.ycombinator.com/item?id=50305693), and Rootly Academy runs drills for its customers; the spend pass found no paid job."
+      },
+      {
+        "title": "Rise Known-Issue Map for Articulate Rise 360 courses",
+        "total": 17,
+        "reason": "Not researched: no usable buyer complaint (the community threads answered HTTP 403), only the vendor's own known-issue list (https://www.articulate.com/about/accessibility/rise-360-accessibility-maturity-plan/), which shrinks monthly; same customer as the published Storyline Journeys."
+      },
+      {
+        "title": "Step Mode for coding tutorial videos (ADHD-friendly)",
+        "total": 17,
+        "reason": "Not researched: a research lead only (https://arxiv.org/abs/2607.24612v2) with no learner or creator complaint; the spend pass found no paid job."
+      },
+      {
+        "title": "Artifact Keeper: versions and export for apps run as Claude artifacts",
+        "total": 17,
+        "reason": "Not researched: four voices in one thread (https://hn.algolia.com/api/v1/items/50829443) with unstated roles, several free exporters already exist, and it overlaps the published Agent-Built Tool Register."
+      },
+      {
+        "title": "Refusal Ledger: catch and re-route coding-agent refusals on security and life-science code",
+        "total": 16,
+        "reason": "Not researched: real voices (https://hn.algolia.com/api/v1/items/50968353), but most posters switched provider for free, a free audit tool appeared the same day, and re-routing refused biology and security requests around a vendor's safeguards carries a heavy compliance and dual-use burden."
+      },
+      {
+        "title": "Handover Security Pass for small agencies",
+        "total": 16,
+        "reason": "Not researched: no agency voice asks for it, it overlaps Refusal Ledger's evidence (https://www.deeplearning.ai/the-batch/open-models-open-harnesses-open-security), and scanners are crowded (rejected Vibe-coded app production-readiness check, 2026-11-11)."
+      },
+      {
+        "title": "Refusal Lab: a class lab measuring model over-refusal (fun)",
+        "total": 19,
+        "reason": "Rejection rule (a toy or game with no sign that anyone wants it): no instructor asks for it, and it repeats the mechanic of the published Track Switch (https://lobste.rs/t/ai.json?page=1 was context only)."
+      },
+      {
+        "title": "Editing-ready model descriptions for blind OpenSCAD makers (fun)",
+        "total": 15,
+        "reason": "Not researched: a research lead only (https://arxiv.org/abs/2610.35562v1), no dated complaint, a consumer buyer, and research prototypes exist."
+      },
+      {
+        "title": "Open edX code grading after XQueue's retirement",
+        "total": 14,
+        "reason": "Not researched: a mandate only, with no operator complaint, and the migration was designed to be backward compatible (https://discuss.openedx.org/search.json?q=xqueue+after%3A2026-06-01)."
+      },
+      {
+        "title": "Agent action receipts for screen-reader users of computer-use agents",
+        "total": 14,
+        "reason": "Not researched: research only (https://arxiv.org/abs/2612.07780v1), consumer users, and the agent platforms own the interface."
+      },
+      {
+        "title": "Human Lane: human-only leaderboards for programming puzzles (fun)",
+        "total": 14,
+        "reason": "Not researched: proving a human played cannot be enforced, and it overlaps the published Score Histograms and the rejected Contest Ledger (voices at https://news.ycombinator.com/item?id=50863489)."
+      },
+      {
+        "title": "Publish and Edit Log for Webflow sites below Enterprise",
+        "total": 17,
+        "reason": "Floor: the newest dated complaint is 2025-06-06 (https://wishlist.webflow.com/ideas/WEBFLOW-I-5228)."
+      }
+    ],
+    "watchlist": [
+      {
+        "title": "Trace Ladder: harder code-reading challenges for classes that finished the Hour of Code games (fun)",
+        "targetCustomer": "K-12 CS teachers whose students finish the December coding games early.",
+        "problemStatement": "Students who finished all the tracing challenges of a popular Hour of Code game find it the same every year, and teachers want harder, school-safe code-reading levels.",
+        "total": 19,
+        "missedGate": "Not researched today: one teacher's voice within 90 days, a K-12 buyer, and free tracing tools (Python Tutor, futurecoder); the spend pass found no paid job.",
+        "evidence": [
+          "https://forum.code.org/t/42479.json"
+        ],
+        "firstSeen": "2026-12-23"
+      },
+      {
+        "title": "Stockist Order Page for Squarespace maker brands",
+        "targetCustomer": "Makers and small brands on Squarespace Commerce that sell to a handful of shops.",
+        "problemStatement": "Squarespace has no wholesale price list or stockist order page, so makers hide products by hand or pay for a heavy wholesale app.",
+        "total": 19,
+        "missedGate": "Re-researched 2026-12-23: B11 'squarespace wholesale' found no paid job, the Squarespace forum's wholesale threads answered HTTP 403 so no date could be read, and Candid Wholesale's Squarespace integration (https://candidwholesale.com/integrations/squarespace-integration) is a further competitor; still no dated complaint within 180 days, so it fails the floor.",
+        "evidence": [
+          "https://www.squarespace.com/extensions/details/candid-wholesale",
+          "https://forum.squarespace.com/topic/197735-wholesale-only-hide-products-from-public-search/"
+        ],
+        "firstSeen": "2026-12-20"
+      }
+    ],
+    "caveats": "No candidate reached the gate of 22: the four regular ideas and the wildcard all ship provisional, with totals of 14 to 19 after review. Twenty-seven candidates were considered (22 from the first gathering wave, 4 from a second wave on vendor feature boards, and the one watchlist entry, Stockist Order Page, re-researched with no new dated complaint or paid job; it stays on the watchlist below the floor). Eight were researched and three ended there (Tutor-Rules Check, Binder Egress Check, Recall Reps), each on free or native paths found by task name or on misread evidence. Five reviews (four regular, one wildcard) all rescored and none killed: Wrong-Number Watch 20 to 17, Form Launch Clock 19 to 17, Rename Radar for Softr 19 to 16, the fun Line Break 20 to 19, and the wildcard 16 to 14. No first-wave CS-teaching candidate survived research on this Wednesday lens; the three regular ideas serve small businesses and came from vendor boards and help communities (Softr's community, Jotform Answers, Google's Search help community). Selection: three regular ideas plus the fun idea fill the first run's cap of 4 provisional ideas, so the second wave's best seed (Reschedule Alerts for Boulevard) was not researched. Line Break's evidence holds one separate voice wishing for a typesetting game, plus people playing with close line-breaking demos. Wildcard: n=5, UEB Matrix Draft, the candidate closest to the owner's interest in accessible course materials; free BrailleBlaster already lays out a matrix once its cells are typed, so its gap is narrow. Both Reddit archives failed all day again (Arctic Shift HTTP 500, PullPush HTTP 429 or timeouts), so no idea cites a Reddit voice."
+  }
+}

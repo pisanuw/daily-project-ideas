@@ -820,3 +820,8 @@
 | 2026-12-22 | Mock Exam Room for HighLevel course sellers | Micro-SaaS | Multi-week | 18 | provisional |  |
 | 2026-12-22 | Practice Exercises for HighLevel Language Courses: typed gap-fill and short-answer practice with scores saved on the student's contact | EdTech: Learners | Multi-week | 17 | provisional |  |
 | 2026-12-22 | Skim by Ear: sizes and depth in the symbol list for screen-reader programmers | Developer Tool | Weekend MVP | 13 | provisional, wildcard |  |
+| 2026-12-23 | Wrong-Number Watch: catch AI search answers that give out your phone number for another business | Small Business Ops | Multi-week | 17 | provisional |  |
+| 2026-12-23 | Form Launch Clock: open a Jotform at an exact time, on a schedule, without anyone watching | Small Business Ops | Weekend MVP | 17 | provisional |  |
+| 2026-12-23 | Rename Radar for Softr: see every block an Airtable field change will break | Micro-SaaS | Multi-week | 16 | provisional |  |
+| 2026-12-23 | Line Break: a typesetting puzzle game scored against the optimal paragraph | Creative & Prosumer | Multi-week | 19 | provisional |  |
+| 2026-12-23 | UEB Matrix Draft: fill braille matrices, cases and arrays from a math book's source, for UEB technical transcribers | Accessibility & Compliance | Multi-week | 14 | provisional, wildcard |  |
