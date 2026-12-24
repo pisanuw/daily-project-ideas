@@ -825,3 +825,7 @@
 | 2026-12-23 | Rename Radar for Softr: see every block an Airtable field change will break | Micro-SaaS | Multi-week | 16 | provisional |  |
 | 2026-12-23 | Line Break: a typesetting puzzle game scored against the optimal paragraph | Creative & Prosumer | Multi-week | 19 | provisional |  |
 | 2026-12-23 | UEB Matrix Draft: fill braille matrices, cases and arrays from a math book's source, for UEB technical transcribers | Accessibility & Compliance | Multi-week | 14 | provisional, wildcard |  |
+| 2026-12-24 | Online Waitlist and Turn-Away Log for Phorest Salons: clients join online, freed slots are offered automatically, and the desk sees the demand it turns away | Micro-SaaS | Multi-week | 19 | provisional |  |
+| 2026-12-24 | Recurring Billing Desk for QuickFile: one previewed, undoable price rise across every recurring invoice, with a credit check before reminders go out | Small Business Ops | Multi-week | 18 | provisional |  |
+| 2026-12-24 | Budget vs Actual and Cash Outlook for QuickFile: monthly variances and a 30/60/90-day cash view by email, without a spreadsheet | Small Business Ops | Multi-week | 18 | provisional |  |
+| 2026-12-24 | Price Rise Day for Square Appointments: schedule a service price rise, and let clients already booked accept the new price or rebook | Micro-SaaS | Multi-week | 15 | provisional |  |

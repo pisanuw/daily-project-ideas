@@ -1,0 +1,1228 @@
+{
+  "date": "2026-12-24",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Online Waitlist and Turn-Away Log for Phorest Salons: clients join online, freed slots are offered automatically, and the desk sees the demand it turns away",
+      "slug": "phorest-online-waitlist-turn-away-log",
+      "category": "Micro-SaaS",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Waitlist entries, offers, consents and turn-away log per salon.",
+          "connected": "Reads availability and changed appointments from the Phorest API and creates bookings.",
+          "unattended": "A scheduled job polls Phorest and sends offers without staff.",
+          "engine": "Matches freed slots to entries by service, staff, duration and preferred windows; offers go out in waves and the first to confirm wins.",
+          "shared": "Desk staff share one salon workspace; clients use a public sign-up page."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Sign-up page to Phorest",
+          "delivers": "Salon connects its Phorest API credentials; public waitlist page lists real services and staff; entries saved",
+          "acceptance": "A test salon's client joins online and staff see the entry"
+        },
+        {
+          "n": 2,
+          "title": "Slot watcher",
+          "delivers": "Job polls changed and cancelled appointments and runs an availability check for each open entry",
+          "acceptance": "A cancelled test appointment is matched to an entry within 5 minutes"
+        },
+        {
+          "n": 3,
+          "title": "Offers and booking",
+          "delivers": "Email and SMS offers in waves; confirm link re-checks availability and creates the booking via the API",
+          "acceptance": "Two clients get an offer; the first confirms and is booked, the second sees 'taken'"
+        },
+        {
+          "n": 4,
+          "title": "Turn-away log",
+          "delivers": "One-tap tablet page for the desk: service, day, time, staff wanted",
+          "acceptance": "A turn-away is logged in under 10 seconds"
+        },
+        {
+          "n": 5,
+          "title": "Demand report",
+          "delivers": "Weekly report of turn-aways plus waitlist joins by day, hour, service and stylist, with recovered bookings",
+          "acceptance": "Report emails the owner each Monday"
+        },
+        {
+          "n": 6,
+          "title": "Polish and consent",
+          "delivers": "Consent records, STOP and unsubscribe handling, entry expiry, onboarding guide for the Phorest API request",
+          "acceptance": "A new salon goes live in under 30 minutes of its own time once Phorest has issued credentials"
+        }
+      ],
+      "summary": "A Phorest-connected waitlist: clients join online, a job watches Phorest for freed slots and offers them by text or email with a book link, and the desk logs the clients it turns away to see lost demand.",
+      "public": {
+        "summary": "Let clients join your waitlist online, fill cancellations automatically, and see the demand you turn away.",
+        "problem": "When a client cannot find a slot, they have to call or email so you can add them to the waitlist by hand. When someone cancels, you scroll the list and phone around, and the gap often stays empty. You also have no record of how many clients you turned away, or when, so hiring and rota changes are guesswork.",
+        "forWhom": "Owners and managers of hair salons, barbers and spas that book through Phorest.",
+        "benefits": [
+          "Clients add themselves to the waitlist from your booking page",
+          "Cancelled slots are offered to the right clients within minutes",
+          "The first client to confirm is booked straight into your diary",
+          "A weekly report shows which days, times and services you turn away",
+          "Less phoning around for the front desk"
+        ]
+      },
+      "problemStatement": "Phorest's waitlist is staff-entered and sends nothing when a slot frees, and nothing records the demand a salon turns away; salons ask for both on Phorest's own board, with 15 distinct voices since 2026-09-25.",
+      "description": "A hosted waitlist page, linked from the salon's Phorest booking page, collects the service, staff and preferred times wanted, plus consent. A job polls Phorest's API for cancelled and changed appointments and runs an availability check for each open entry. When a slot fits, it texts or emails matching clients in waves, and the first to confirm is booked through the API. Desk staff log turn-aways with one tap, and the weekly demand report combines them with waitlist joins.",
+      "targetCustomer": "Independent salons, barbers and spas with 2 to 15 staff on Phorest in the UK and Ireland first, then the US and Australia",
+      "buyer": "Salon owner or manager",
+      "whyNow": "The turn-away request drew 37 votes and 7 comments in three weeks (2026-12-03 to 2026-12-21), Canny merged four duplicate waitlist posts into one request between 2026-07-30 and 2026-12-15, and Phorest's releases from October to November 2026 and its 2026 AI Collection contain no waitlist work; Zenoti contrasts its automatic waitlist alerts with Phorest's staff-managed list.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://phorest.canny.io/online-booking/p/cluents-add-themselves-to-waitlist-online",
+          "source": "phorest.canny.io",
+          "author": "poster A",
+          "date": "2026-07-19",
+          "kind": "complaint",
+          "summary": "Salon staff ask that clients can add themselves to the waitlist online, also to track demand and missed opportunities (79 votes including merged duplicates, open, no staff reply)."
+        },
+        {
+          "url": "https://phorest.canny.io/online-booking/p/cluents-add-themselves-to-waitlist-online",
+          "source": "phorest.canny.io",
+          "author": "poster B",
+          "date": "2026-10-27",
+          "kind": "complaint",
+          "summary": "In a duplicate post merged into the same request, a salon estimates it loses about half of online bookings because clients won't call in to join the list."
+        },
+        {
+          "url": "https://phorest.canny.io/online-booking/p/cluents-add-themselves-to-waitlist-online",
+          "source": "phorest.canny.io",
+          "author": "poster C",
+          "date": "2026-11-23",
+          "kind": "complaint",
+          "summary": "A salon user who got an automatic waitlist text from a barber on another platform and booked says 'This should be in phorest'."
+        },
+        {
+          "url": "https://phorest.canny.io/diary/p/clients-can-add-themselves-to-cancellation-list",
+          "source": "phorest.canny.io",
+          "author": "poster D",
+          "date": "2026-10-24",
+          "kind": "complaint",
+          "summary": "Having clients email so staff can add them to the cancellation list 'is just extra pointless admin' (65-vote request, open since 2024)."
+        },
+        {
+          "url": "https://phorest.canny.io/diary/p/i-have-a-couple-of-ideas-one-i-would-love-a-cancelation-list-where-we-can-put-cl",
+          "source": "phorest.canny.io",
+          "author": "poster E",
+          "date": "2026-12-21",
+          "kind": "complaint",
+          "summary": "A salon user calls Phorest's manual waitlist 'useless'."
+        },
+        {
+          "url": "https://phorest.canny.io/diary/p/turn-away-button",
+          "source": "phorest.canny.io",
+          "author": "poster F",
+          "date": "2026-12-03",
+          "kind": "complaint",
+          "summary": "A salon owner asks for a turn-away button to track the days, times and services turned away when deciding to hire (37 votes, 7 comments to 2026-12-21)."
+        },
+        {
+          "url": "https://apps.apple.com/us/app/-/id6463494974",
+          "source": "apps.apple.com",
+          "author": "unknown",
+          "date": "2026-12-24",
+          "kind": "spend",
+          "summary": "A paid salon waitlist app at USD 3.99 a month or USD 29.99 a year, not linked to any booking system and with 1 rating (listing read on this date)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Phorest native waitlist",
+          "url": "https://support.phorest.com/hc/en-us/articles/360016456500-How-do-I-use-the-Waitlist-on-the-Appointments-calendar",
+          "price": "included",
+          "gap": "Staff entry only; no alerts; no demand report"
+        },
+        {
+          "name": "Phorest FrontDesk AI",
+          "url": "https://support.phorest.com/hc/en-us/articles/33199970495634-FrontDesk-AI-and-Phorest-Chat-Two-Way-SMS",
+          "price": "unknown",
+          "gap": "Answers incoming messages; no waitlist"
+        },
+        {
+          "name": "Abby AI Receptionist",
+          "url": "https://www.abby.com/integration/phorest/",
+          "price": "unknown",
+          "gap": "Incoming calls only"
+        },
+        {
+          "name": "Stylist Waitlist",
+          "url": "https://apps.apple.com/us/app/-/id6463494974",
+          "price": "$3.99/month",
+          "gap": "Not linked to Phorest; no slot detection"
+        },
+        {
+          "name": "Zenoti",
+          "url": "https://www.zenoti.com/en-uk/compare/zenoti-vs-phorest-uk",
+          "price": "Custom quote",
+          "gap": "Built-in automatic waitlist alerts, but it means changing platform"
+        }
+      ],
+      "keyFeatures": [
+        "Online waitlist page that uses the salon's real Phorest services and staff",
+        "Slot watcher that polls Phorest",
+        "Offers in waves; first to confirm is booked via the API",
+        "One-tap turn-away log",
+        "Weekly demand report by day, hour, service and stylist",
+        "Consent and opt-out records"
+      ],
+      "mvpScope": {
+        "features": [
+          "Waitlist page",
+          "Slot watcher",
+          "Email offers with API booking",
+          "Turn-away log",
+          "Weekly report"
+        ],
+        "outOfScope": [
+          "US SMS before 10DLC or toll-free verification",
+          "Deposits (the payment link endpoint comes later)",
+          "Any button inside Phorest's own screens",
+          "Multi-branch chains"
+        ],
+        "buildEstimate": "8 to 12 build days (estimate); email-only MVP in about 7"
+      },
+      "techStack": "React + Vite; Supabase (auth, Postgres, row-level security per salon); Render worker for polling and booking; Transactional email; SMS provider with alphanumeric sender in UK/IE",
+      "pricing": {
+        "model": "Monthly subscription per location",
+        "pricePoint": "GBP 19 a month including 200 texts; extra texts at cost",
+        "rationale": "Generic Wix waitlist add-ons charge $3.99-$15.99 a month with no booking link; this adds Phorest booking and a demand report, and one recovered appointment pays for a month"
+      },
+      "revenueSketch": "Estimate: 40 salons at GBP 19 = GBP 760 a month by month 12, assuming 2 to 3 sign-ups a month from search ads and Phorest referrals and 3% monthly churn; SMS costs passed through.",
+      "distribution": "Search ads on 'phorest waitlist', 'phorest cancellation list' and 'salon cancellation list app' in the UK and Ireland. Phorest's partner route: the developer page says 'If you would like to talk to us about your idea, please reach out to developer@phorest.com' (https://developer.phorest.com/docs/getting-started.md). NHBF, the UK trade association on Phorest's partner page (https://phorest.com/partners/): rule unknown: check before posting. Salon-owner groups: rule unknown: check before posting. Never post in Phorest's feedback board threads.",
+      "validationTest": {
+        "method": "Landing page for an online waitlist and turn-away report for Phorest salons, with a GBP 19 a month price button and a waitlist form, plus a GBP 150 search-ad test over 3 weeks in the UK and Ireland on the keywords above. No outreach to anyone.",
+        "successCriteria": "At least 10 price-button sign-ups from salons that name Phorest as their system, and at least 3 that agree to request Phorest API access",
+        "cost": "About GBP 160 (ads and a domain)"
+      },
+      "moat": "Weak: Phorest integration know-how and each salon's turn-away history; Phorest could ship the waitlist half.",
+      "compliance": [
+        "Credential custody: each salon's Phorest API username and password come from Phorest Support with no scopes and open all of the salon's clients, purchases and appointments (https://developer.phorest.com/docs/getting-started.md); encrypt them, and get written agreement from Phorest, whose API terms and partner 'integration charges' are unpublished (https://support.phorest.com/hc/en-us/articles/360018509300)",
+        "UK and Ireland PECR: an offer the client asked for, with no promotion in it, is a service message; keep discounts out of offers (to be confirmed on the ICO's own guidance page, which answered HTTP 403)",
+        "GDPR: the salon is controller and the app processor; sign a DPA, keep data minimal, delete expired entries, host in a UK or EU region",
+        "US TCPA: prior express consent recorded at sign-up, STOP handling, and A2P 10DLC or toll-free verification before any US SMS"
+      ],
+      "risks": [
+        {
+          "risk": "Phorest ships an automatic waitlist (79 votes; FrontDesk AI is a natural home)",
+          "mitigation": "Month-to-month pricing; the turn-away demand report is the second leg; watch the changelog RSS"
+        },
+        {
+          "risk": "Unpublished partner 'integration charges' or slow API access",
+          "mitigation": "Ask developer@phorest.com before building; onboarding guide with the support request text"
+        },
+        {
+          "risk": "Two clients confirm the same slot",
+          "mitigation": "Re-check availability at confirm; book via API; send offers in waves"
+        },
+        {
+          "risk": "Front desk stops logging turn-aways",
+          "mitigation": "One-tap tablet page; online waitlist joins are counted automatically"
+        },
+        {
+          "risk": "An older Phorest help article (not reachable this run) describes a 'holding slot' that shows staff a freed slot matching a waitlist entry",
+          "mitigation": "Check it in a live Phorest account before building the slot watcher; the online self-join and the turn-away report stand either way"
+        }
+      ],
+      "scores": {
+        "pain": 4,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 4,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 19
+      },
+      "scoreRationale": {
+        "pain": "Fifteen distinct salon voices within 90 days across Phorest's waitlist and turn-away requests, some substantive ('losing 50% of online booking', 'pointless admin'), five one-line +1s (https://phorest.canny.io/online-booking/p/cluents-add-themselves-to-waitlist-online, https://phorest.canny.io/diary/p/turn-away-button).",
+        "willingnessToPay": "Paid waitlist apps exist, if thinly reviewed: Stylist Waitlist at USD 3.99 a month (https://apps.apple.com/us/app/-/id6463494974); paid platforms such as Zenoti include automatic waitlists (https://www.zenoti.com/en-uk/compare/zenoti-vs-phorest-uk).",
+        "reachability": "No Phorest app marketplace; the self-serve channel is search ads, with the partner route through developer@phorest.com (https://developer.phorest.com/docs/getting-started.md).",
+        "competitiveGap": "Phorest's waitlist is staff-only with no slot alerts (https://support.phorest.com/hc/en-us/articles/360016456500-How-do-I-use-the-Waitlist-on-the-Appointments-calendar) and its add-ons are inbound-only.",
+        "feasibility": "Availability, changed appointments and create-booking exist at 100 requests a second (https://developer.phorest.com/reference/checkappointmentavailability.md), but polling, per-salon credentials and SMS make it Multi-week.",
+        "complianceBurden": "The app holds unscoped credentials to all of a salon's Phorest data and partner terms are unpublished (https://support.phorest.com/hc/en-us/articles/360018509300); GDPR processor duties and SMS consent rules apply."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Review confirmed the native and add-on paths: Phorest's waitlist is staff-entered and texts a confirmation only after staff book the slot; Front Desk AI answers inbound messages only; JoinMya, Emitrr and Abby make no waitlist offers; GitHub has no Phorest waitlist tool; none of the four posts has a roadmap status or staff reply. The evidence needed care: Canny's Autopilot merged four duplicate posts into the 79-vote request and one into the 65-vote request, one account appears on three posts, so vote totals must never be added; a poster asking for a staff cancellation list (which exists) was dropped, and two merged-post authors were added, leaving 15 distinct voices within 90 days, five of them one-line +1s. complianceBurden 4 to 3: the app holds unscoped credentials to all of each salon's Phorest data and partner charges are unknown. Total 20 to 19."
+      },
+      "inspiredBy": "https://phorest.canny.io/online-booking/p/cluents-add-themselves-to-waitlist-online",
+      "gateGap": {
+        "missing": [
+          "total 19 is below 22"
+        ],
+        "closedBy": "Phorest's written answer on partner terms and charges (reachability 3, feasibility 4 if access is routine) and the landing-page test with 10 or more price-button sign-ups from salons that name Phorest would lift the total to 22 or more."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Recurring Billing Desk for QuickFile: one previewed, undoable price rise across every recurring invoice, with a credit check before reminders go out",
+      "slug": "quickfile-recurring-billing-desk",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps each price-rise job's before and after snapshot for undo, the credit rules and a log of every write.",
+          "connected": "Reads and writes recurring templates and client payments through QuickFile's REST v2 API over OAuth.",
+          "unattended": "Scheduled price rises run on their effective date, and a daily job emails a digest of clients in credit whose new invoices are about to be chased.",
+          "engine": "Price rules (percentage, new price, rounding, exclusions, effective date) that resend each template whole, and matching of unallocated credit to unpaid invoices."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and preview",
+          "delivers": "OAuth connection, a list of recurring templates with their lines, and a read-only preview of a percentage rise",
+          "acceptance": "A test QuickFile account connects and shows every template with its old and new line prices"
+        },
+        {
+          "n": 2,
+          "title": "Apply and undo",
+          "delivers": "Writes new unit costs by resending each whole template (lines, schedule and direct-debit link kept), stores a before and after snapshot, and undoes for 14 days",
+          "acceptance": "On a sandbox account the template is updated in place (no duplicate profile), and undo restores the old prices"
+        },
+        {
+          "n": 3,
+          "title": "Rules and effective dates",
+          "delivers": "Rules by item or description, by percentage or new price, with rounding and exclusions, run on a scheduled date, with an email summary",
+          "acceptance": "A rule scheduled for a date runs unattended and emails a list of changed templates"
+        },
+        {
+          "n": 4,
+          "title": "Credit digest",
+          "delivers": "A daily job finds unallocated client credit, matches it to new unpaid recurring invoices and emails a reviewed list; the owner applies each match in one click",
+          "acceptance": "A client in credit appears in the digest before the invoice's first reminder date, and an approved match is applied and logged"
+        },
+        {
+          "n": 5,
+          "title": "Call budget and safety",
+          "delivers": "Batches large jobs over several days to stay under the daily API cap, retries safely, exports the log to CSV",
+          "acceptance": "A 600-template job completes without passing 1,000 calls in any 24 hours"
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Onboarding, plain-language previews, accessibility pass, billing",
+          "acceptance": "A new user goes from sign-up to a previewed rise in under 10 minutes; WCAG 2.2 AA checks pass"
+        }
+      ],
+      "summary": "Connect a QuickFile account to raise prices across every recurring invoice in one previewed, undoable step on a chosen date, and get a daily list of clients in credit before reminders go out to them.",
+      "public": {
+        "summary": "Raise prices on all your recurring invoices at once, and stop chasing clients who are already in credit.",
+        "problem": "When you put your prices up, you have to open and edit every client's recurring invoice one by one, which can take weeks. When a client overpays, the credit sits on their account and is not used for their next invoice, so they still get a payment reminder.",
+        "forWhom": "Owners of small UK businesses on QuickFile that bill many clients every month, and their bookkeepers.",
+        "benefits": [
+          "Change prices across every recurring invoice in one step, with a preview first",
+          "Set the date the new prices start",
+          "Undo a change if something looks wrong",
+          "A daily list of clients who are in credit, before they are chased",
+          "No more reminders to clients who have already paid"
+        ]
+      },
+      "problemStatement": "QuickFile recurring invoice profiles keep their line prices, and staff say bulk price edits and automatic credit allocation are 'not possible at present', so owners edit hundreds of templates by hand each year and send reminders to clients who are in credit.",
+      "description": "A web app that connects to a QuickFile account through its REST v2 API. It lists every recurring invoice template, applies a price rule (percentage, new price, rounding, exclusions) with a full preview, writes the changes on an effective date by resending each template whole, and keeps a snapshot for undo. A daily job lists clients whose unallocated credit could pay a new recurring invoice before reminders fire, and the owner applies each match in one click. Every write is logged.",
+      "targetCustomer": "UK sole traders and micro businesses on QuickFile with dozens to hundreds of monthly recurring invoices (subscriptions, retainers, memberships), and bookkeepers who run their billing.",
+      "buyer": "The business owner, from the software budget.",
+      "whyNow": "QuickFile's REST API v2 (beta) lets a partner app register itself in the Developer Console and update recurring templates, while its legacy partner system is to be deprecated in 2027 (https://support.quickfile.co.uk/t/api-partners/15344); staff confirmed on 2026-10-01 that automatic credit allocation is not possible, and an owner with hundreds of recurring customers still edits each template by hand (2026-11-18).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.quickfile.co.uk/t/16790.json",
+          "source": "community.quickfile.co.uk",
+          "author": "poster A",
+          "date": "2026-11-18",
+          "kind": "complaint",
+          "summary": "A business owner with hundreds of monthly recurring customers and three products must change every customer's recurring invoice at each yearly price rise: 'Takes weeks!'"
+        },
+        {
+          "url": "https://community.quickfile.co.uk/t/66198.json",
+          "source": "community.quickfile.co.uk",
+          "author": "poster B",
+          "date": "2026-09-29",
+          "kind": "complaint",
+          "summary": "An owner with most clients on monthly recurring invoices finds overpayment credit is not applied to new invoices, so reminders go out; staff reply 'This is not possible at present.'"
+        },
+        {
+          "url": "https://community.quickfile.co.uk/t/65772.json",
+          "source": "community.quickfile.co.uk",
+          "author": "poster C",
+          "date": "2026-08-13",
+          "kind": "complaint",
+          "summary": "A business user asks to auto-assign unallocated payments to invoices ('it take 9 clicks to allocate a payment'); partly eased by a staff filter tip."
+        },
+        {
+          "url": "https://community.quickfile.co.uk/t/62829.json",
+          "source": "community.quickfile.co.uk",
+          "author": "poster D",
+          "date": "2025-11-20",
+          "kind": "complaint",
+          "summary": "150 recurring invoices need a price rise; the accepted staff answer is to 'update them manually' (older corroboration)."
+        },
+        {
+          "url": "https://apps.xero.com/au/function/accountant-tools-extras/app/ratelift",
+          "source": "apps.xero.com",
+          "author": "unknown",
+          "date": "2026-12-24",
+          "kind": "spend",
+          "summary": "A paid Xero app for the same bulk price-rise job, GBP 29 to GBP 149 per job, listed in December 2026 with two reviews (listing read on this date)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Ratelift",
+          "url": "https://apps.xero.com/au/function/accountant-tools-extras/app/ratelift",
+          "price": "GBP 29 (up to 25 templates) to GBP 149 (up to 2,500) per job; free until 31 January 2027 for books with 25 or fewer templates",
+          "gap": "Xero only, listed in December 2026; no credit handling"
+        },
+        {
+          "name": "Make, QuickFile app (Search Invoices, Update an Invoice, Make an API Call)",
+          "url": "https://apps.make.com/quickfile.md",
+          "price": "free tier; paid Make plans",
+          "gap": "A do-it-yourself scenario for a technical owner: no preview, rules, effective date or undo"
+        },
+        {
+          "name": "QuickFile Bulk update templates (native)",
+          "url": "https://community.quickfile.co.uk/t/37574.json",
+          "price": "included",
+          "gap": "Changes from address, notes and payment terms only; no prices"
+        },
+        {
+          "name": "QuickFile Power User revision history (native)",
+          "url": "https://support.quickfile.co.uk/t/power-user-subscription/8853",
+          "price": "GBP 60 + VAT a year",
+          "gap": "Keeps template revisions, but no bulk price change or credit check"
+        }
+      ],
+      "keyFeatures": [
+        "Template list with current lines",
+        "Price rules with a full preview",
+        "Effective-date scheduling",
+        "14-day undo from snapshots",
+        "Daily credit digest with one-click apply",
+        "Write log and CSV export"
+      ],
+      "mvpScope": {
+        "features": [
+          "REST v2 connection",
+          "Percentage and new-price rules with preview",
+          "Apply on a date and undo",
+          "Daily credit digest",
+          "Email summary"
+        ],
+        "outOfScope": [
+          "Deposits and prepayment registers",
+          "Multi-client practice view",
+          "Other accounting tools"
+        ],
+        "buildEstimate": "About 10 build days, plus sandbox testing of template updates"
+      },
+      "techStack": "React and Vite front end; shared Supabase for sign-in, snapshots and logs; backend on Render for the OAuth token exchange and refresh, QuickFile REST v2 calls and the scheduled jobs; transactional email.",
+      "pricing": {
+        "model": "Per price-rise job, or a yearly plan",
+        "pricePoint": "GBP 19 per job up to 100 templates, or GBP 49 a year",
+        "rationale": "Ratelift charges GBP 29 to GBP 149 per job on Xero (https://apps.xero.com/au/function/accountant-tools-extras/app/ratelift) and QuickFile's paid tier is GBP 60 + VAT a year (https://payroll.quickfile.co.uk/home/pricing); a once-a-year task fits a per-job price."
+      },
+      "revenueSketch": "Estimate: 150 paying accounts a year at an average of GBP 35 = about GBP 5,250 a year. Assumes a 10 to 20 percent conversion of a waitlist; QuickFile publishes no user count, and the related feature requests hold about 8 votes in total, so the market may be much smaller.",
+      "distribution": "First 10 customers: (1) a landing page with UK search ads on 'bulk update recurring invoices', 'QuickFile price increase' and 'apply client credit automatically'; (2) QuickFile's REST partner apps are registered self-serve in the Developer Console (https://support.quickfile.co.uk/t/rest-api-overview/64912), and the legacy Marketplace is reviewed by QuickFile and will be deprecated in 2027 (https://support.quickfile.co.uk/t/api-partners/15344): ask QuickFile how REST apps are listed; (3) the QuickFile community: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page for QuickFile users with a waitlist and two price buttons (GBP 19 per price-rise job, GBP 49 a year), driven by a small UK search-ad test on price-rise and recurring-invoice terms in January, when owners raise prices. No contact with any evidence poster and no posting in any evidence thread.",
+        "successCriteria": "At least 20 waitlist sign-ups naming QuickFile and 5 price-button clicks within four weeks on no more than GBP 80 of ads.",
+        "cost": "About GBP 80 of ads plus a domain."
+      },
+      "moat": "Tested write paths for QuickFile's beta API (whole-template updates that keep the schedule and direct-debit link, call budgeting under 1,000 calls a day) and an undo history customers rely on; thin, since Ratelift's maker could port its Xero tool.",
+      "compliance": [
+        "UK GDPR: client names and balances are personal data; encrypt the rotating refresh tokens",
+        "Write access to accounting records: preview and dry run by default, snapshots and undo, and a log of every write",
+        "QuickFile terms clause 14: 1,000 API calls a day and no high-frequency polling (https://support.quickfile.co.uk/t/quick-file-ltd-terms-and-conditions-of-service/18938)",
+        "Accessibility: WCAG 2.2 AA"
+      ],
+      "risks": [
+        {
+          "risk": "A template PUT must resend the whole template, schedule included, and may create a copy or break a direct-debit link (beta API)",
+          "mitigation": "Prove it on a sandbox account in milestone 2 before any sale"
+        },
+        {
+          "risk": "The terms cap calls at 1,000 a day while the REST overview says 5,000",
+          "mitigation": "Budget below 1,000 and batch large jobs over several days"
+        },
+        {
+          "risk": "POST /client_payments needs an amount and there is no allocation endpoint",
+          "mitigation": "Keep the credit half a reviewed digest with one-click apply, not an automatic job"
+        },
+        {
+          "risk": "A small, price-sensitive market with a once-a-year task (about 8 votes across five feature requests)",
+          "mitigation": "Run the waitlist test first and price per job"
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 3,
+        "feasibility": 3,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Two independent owners within 90 days, one per half (https://community.quickfile.co.uk/t/16790.json, 2026-11-18; https://community.quickfile.co.uk/t/66198.json, 2026-09-29), plus one within 180 days; low vote counts keep it at 3.",
+        "willingnessToPay": "One paid app for the same price-rise job on Xero, Ratelift at GBP 29 to GBP 149 per job (https://apps.xero.com/au/function/accountant-tools-extras/app/ratelift); no QuickFile spend or freelance jobs found.",
+        "reachability": "Self-serve search ads only; QuickFile publishes no user count and its REST partner listing step is undocumented (https://support.quickfile.co.uk/t/api-partners/15344).",
+        "competitiveGap": "Staff say neither half is possible natively and the bulk template update skips prices (https://community.quickfile.co.uk/t/37574.json), but Make's QuickFile app can update recurring templates for a technical owner (https://apps.make.com/quickfile.md).",
+        "feasibility": "The REST v2 spec has template PUT with unit_cost, but the API is in beta and a PUT must resend the whole template (https://api-beta.quickfile.co.uk/api-docs/v2).",
+        "complianceBurden": "Writes to business ledgers under UK GDPR, with a 1,000-calls-a-day cap in the terms (https://support.quickfile.co.uk/t/quick-file-ltd-terms-and-conditions-of-service/18938)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Research cut it from 21 to 19: the deposits half was dropped and a likely validator account excluded. Review re-fetched the voices: poster A is an older account and poster B an owner at trust level 2, neither staff nor a validator; poster C is outside 90 days and partly settled by a filter tip; no archive hits. QuickFile's bulk template dialog offers only From address, Notes and Payment Terms, and staff have refused bulk price edits since 2017, but five related feature requests hold about 8 votes in total, so the market is small. competitiveGap 4 to 3: Make's QuickFile app can search and update recurring templates, a free do-it-yourself path (https://apps.make.com/quickfile.md), and Ratelift's maker could port its Xero tool. Re-scoped to lead with the price rise (preview, effective date, whole-template updates, undo), priced per job, with the credit half a reviewed digest. Total 19 to 18."
+      },
+      "inspiredBy": "https://community.quickfile.co.uk/t/16790.json",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4"
+        ],
+        "closedBy": "The landing-page test with the per-job and yearly price buttons: 20 or more waitlist sign-ups naming QuickFile and 5 or more price clicks within four weeks would show demand beyond two voices (pain 4) and support willingnessToPay 4; with the sandbox proof of in-place template updates (feasibility 4) the total would reach 22."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Budget vs Actual and Cash Outlook for QuickFile: monthly variances and a 30/60/90-day cash view by email, without a spreadsheet",
+      "slug": "budget-vs-actual-cash-outlook-quickfile",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Data & Visualization",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": true,
+        "notes": {
+          "stateful": "Stores budgets per nominal code by month, their history and a monthly snapshot of actuals.",
+          "connected": "Reads nominal totals, bank balances, unpaid invoices and purchases, and recurring templates from QuickFile REST v2 over OAuth (GET only).",
+          "unattended": "A nightly refresh and a monthly variance-and-outlook email run without anyone logging in.",
+          "engine": "Budget phasing, variances (GBP and %), year-to-date figures and a 30/60/90-day cash projection.",
+          "shared": "The owner invites a fellow director, a committee member or a bookkeeper to view."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and actuals",
+          "delivers": "OAuth connect, 12 months of nominal totals per month from /reports/chart-of-accounts",
+          "acceptance": "A test account connects and one month's totals match QuickFile's P&L"
+        },
+        {
+          "n": 2,
+          "title": "Budgets",
+          "delivers": "Annual budget per nominal code with even, last-year-plus-% or custom phasing; CSV import and export",
+          "acceptance": "'Last year +5%' fills 12 months for every code and the CSV round-trips"
+        },
+        {
+          "n": 3,
+          "title": "Budget vs actual report",
+          "delivers": "Month and year-to-date columns, variance in GBP and %, threshold flags, CSV export",
+          "acceptance": "Each variance equals budget minus actual on the test account"
+        },
+        {
+          "n": 4,
+          "title": "Cash outlook",
+          "delivers": "Bank balances plus unpaid invoices, minus unpaid purchases, plus recurring invoices and user-entered recurring costs, at 30/60/90 days",
+          "acceptance": "The 30-day figure matches a hand calculation on the test account"
+        },
+        {
+          "n": 5,
+          "title": "Schedule and email",
+          "delivers": "Nightly refresh under the call cap, monthly email to the owner and invited viewers, low-cash warning",
+          "acceptance": "Runs unattended with under 100 calls per account per day; the email arrives on day 2 of the month"
+        },
+        {
+          "n": 6,
+          "title": "Polish and listing",
+          "delivers": "Onboarding, fiscal-year handling, billing, CSV-upload mode for those who will not grant OAuth, partner review submission",
+          "acceptance": "Sign-up to first report in under 5 minutes; QuickFile partner review submitted"
+        }
+      ],
+      "summary": "A connected add-on that lets a QuickFile business set a budget per nominal code, see budget against actual every month, and see a 30/60/90-day cash outlook by email.",
+      "public": {
+        "summary": "Set a budget, see how you are tracking every month, and know your cash for the next 90 days.",
+        "problem": "Your accounts show what you spent, but not how that compares with what you planned. To check, you export figures into a spreadsheet each month and work out your cash position by hand. That takes hours, and mistakes slip in.",
+        "forWhom": "Owners and directors of small UK companies and community interest companies that keep their books in QuickFile.",
+        "benefits": [
+          "Set a yearly budget for each account in minutes, or copy last year",
+          "See budget, actual and difference each month without a spreadsheet",
+          "Know your expected cash in 30, 60 and 90 days",
+          "Get a monthly email you can forward to your board or committee",
+          "Spot overspending early"
+        ]
+      },
+      "problemStatement": "QuickFile has no budget or cash-forecast feature: users have asked since 2014 (28 votes), staff said in May 2026 the work waits behind MTD ITSA, and owners export the Segmented P&L to Excel each month or build their own API apps.",
+      "description": "A web app that connects to QuickFile over OAuth and reads only. The owner sets annual budgets per nominal code, phased by month, or copies last year with a percentage. Each month it shows actuals against budget with variances and year-to-date figures. It also projects cash 30, 60 and 90 days ahead from bank balances, amounts owed and owing (from QuickFile's ageing report), recurring invoices and recurring costs the owner enters. A monthly email goes to the owner and invited directors or committee members.",
+      "targetCustomer": "UK small limited companies and community interest companies on QuickFile that report monthly to directors or a board.",
+      "buyer": "The owner, director or company secretary; the company pays.",
+      "whyNow": "Staff said on 2026-05-13 that budgets are not being worked on because of MTD ITSA (https://community.quickfile.co.uk/t/3245.json), QuickFile's REST API v2 lets a partner app register itself (still in beta), and in November 2026 a CIC began building its own cash-flow app on that API (https://community.quickfile.co.uk/t/66656.json).",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.quickfile.co.uk/t/3245.json",
+          "source": "community.quickfile.co.uk",
+          "author": "poster A",
+          "date": "2026-10-14",
+          "kind": "complaint",
+          "summary": "A VAT-registered business user adds a voice to the 2014 budget feature request: 'a budget tool would be so useful' (28 votes); staff said on 2026-05-13 the work waits behind MTD ITSA."
+        },
+        {
+          "url": "https://community.quickfile.co.uk/t/66656.json",
+          "source": "community.quickfile.co.uk",
+          "author": "poster B",
+          "date": "2026-11-11",
+          "kind": "complaint",
+          "summary": "A community interest company is building its own cash-flow forecasting app on QuickFile's REST v2 API, and asks how to do it safely."
+        },
+        {
+          "url": "https://brixx.com/Pricing",
+          "source": "brixx.com",
+          "author": "unknown",
+          "date": "2026-12-24",
+          "kind": "spend",
+          "summary": "A paid budget-against-actual tool at USD 25 a month whose automatic actuals come only from Xero (pricing page read on this date)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "QuickFile Segmented P&L",
+          "url": "https://community.quickfile.co.uk/t/66742.json",
+          "price": "Power User (price not shown)",
+          "gap": "No budgets or forecast"
+        },
+        {
+          "name": "QuickFile Claude connector",
+          "url": "https://support.quickfile.co.uk/t/public-mcp-server/65504",
+          "price": "unknown",
+          "gap": "One-off questions; no stored budgets or schedule"
+        },
+        {
+          "name": "Brixx",
+          "url": "https://brixx.com/Pricing",
+          "price": "$25/month",
+          "gap": "Actuals are automatic only from Xero"
+        },
+        {
+          "name": "Cash Flow Frog",
+          "url": "https://cashflowfrog.com/compare/float-cash-flow/",
+          "price": "$69-$249/month",
+          "gap": "No QuickFile"
+        },
+        {
+          "name": "Small Desk Tools (demand test)",
+          "url": "https://cashflow-budget.smalldesktools.co.uk/",
+          "price": "GBP 5-6/month (not on sale)",
+          "gap": "A demand test, 'Not on sale yet'; may never be built"
+        }
+      ],
+      "keyFeatures": [
+        "Budgets per nominal code with phasing",
+        "Monthly budget vs actual with variances",
+        "30/60/90-day cash outlook",
+        "Monthly email and low-cash warning",
+        "Invited viewers",
+        "CSV import and export"
+      ],
+      "mvpScope": {
+        "features": [
+          "OAuth connect (GET only)",
+          "Budgets and copy last year",
+          "Budget vs actual report",
+          "Cash outlook",
+          "Monthly email"
+        ],
+        "outOfScope": [
+          "Scenarios",
+          "Multi-company consolidation",
+          "Practice dashboard",
+          "Other accounting packages"
+        ],
+        "buildEstimate": "About 8 build days"
+      },
+      "techStack": "React and Vite; shared Supabase for sign-in, budgets and snapshots; Render backend for the OAuth token exchange, QuickFile calls and scheduled jobs; transactional email.",
+      "pricing": {
+        "model": "Yearly subscription per QuickFile account, or a module of a QuickFile add-on bundle",
+        "pricePoint": "GBP 36 a year (estimate)",
+        "rationale": "QuickFile users are price-sensitive: QuickFile L costs GBP 60 + VAT a year (https://www.quickfile.co.uk/home/pricing), so the add-on must cost well under the books themselves; Brixx's USD 25 a month serves Xero users (https://brixx.com/Pricing)."
+      },
+      "revenueSketch": "Estimate: 120 paying accounts at GBP 36 = about GBP 4,320 a year. Assumes search ads and a QuickFile listing if REST apps can be listed; QuickFile publishes no user count and the budget feature request holds 28 votes in 12 years, so demand is persistent but small.",
+      "distribution": "First 10: (1) a QuickFile listing through the API Partner Programme: the legacy Marketplace is reviewed 'within 24 hours' and is to be deprecated in 2027 (https://support.quickfile.co.uk/t/api-partners/15344); confirm with QuickFile how REST apps are listed. (2) UK search ads on 'QuickFile budget', 'QuickFile cash flow forecast', 'budget vs actual QuickFile'. (3) the QuickFile community: rule unknown: check before posting; never post in the evidence threads. (4) Bookkeepers who advertise QuickFile services: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page with a waitlist and a 'GBP 36 a year' price button, driven by a UK search-ad test on 'QuickFile budget', 'QuickFile cash flow forecast' and 'budget vs actual QuickFile'. No posting in the community and no contact with any evidence poster.",
+        "successCriteria": "At least 25 waitlist sign-ups that name QuickFile and 5 price-button clicks within 3 weeks from GBP 80 of ads or less.",
+        "cost": "About GBP 80 of ads plus a domain."
+      },
+      "moat": "Weak: stored budget history and phasing per code, a QuickFile-specific mapping, and an early Marketplace listing. QuickFile or Small Desk Tools could copy it.",
+      "compliance": [
+        "UK GDPR: invoices name clients and suppliers. Store only totals and the amounts and dates the outlook needs, and delete on disconnect.",
+        "Read-only tokens are 'not possible at present' (https://community.quickfile.co.uk/t/66656.json), so the app holds a write-capable token. Call GET only, encrypt the rotating refresh tokens, and point users to Partner Authorisations to revoke.",
+        "QuickFile terms v1.17 clauses 14.1-14.2: no high-frequency polling, 1,000 calls per 24 hours (https://support.quickfile.co.uk/t/quick-file-ltd-terms-and-conditions-of-service/18938)",
+        "Label the outlook as an estimate, not financial advice"
+      ],
+      "risks": [
+        {
+          "risk": "QuickFile ships native budgets after MTD ITSA",
+          "mitigation": "Lead with the cash outlook and the monthly email; keep the build small"
+        },
+        {
+          "risk": "Small Desk Tools builds the same product",
+          "mitigation": "List with QuickFile early; target company and CIC board reporting"
+        },
+        {
+          "risk": "GET /invoices repeated records across pages (reported 2026-11-13)",
+          "mitigation": "Page by date range and de-duplicate by ID"
+        },
+        {
+          "risk": "Users will not grant a write-capable token",
+          "mitigation": "Offer a CSV-upload mode using Segmented P&L exports"
+        },
+        {
+          "risk": "Recurring purchases are not exposed in the API",
+          "mitigation": "Let users enter recurring costs, prefilled from the last 3 months of ledgers"
+        },
+        {
+          "risk": "REST v2 gives no outstanding balance per invoice or purchase, and payments are not linked to documents",
+          "mitigation": "Build the cash outlook from /reports/ageing totals per contact (https://api-beta.quickfile.co.uk/api-docs/v2)"
+        },
+        {
+          "risk": "It shares its buyer and connector with the published VAT Threshold Watch for QuickFile",
+          "mitigation": "Build it as a second module of that app, priced near QuickFile's own add-ons"
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 3,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "One in-segment voice not building its own tool (https://community.quickfile.co.uk/t/3245.json, 2026-10-14) and a CIC building its own cash-flow app (https://community.quickfile.co.uk/t/66656.json); other voices are self-builders or a village hall treasurer.",
+        "willingnessToPay": "No QuickFile user seen paying for budgeting; Brixx (USD 25 a month) pulls actuals only from Xero (https://brixx.com/Pricing), and QuickFile L itself costs GBP 60 + VAT a year (https://www.quickfile.co.uk/home/pricing).",
+        "reachability": "Search ads until a Marketplace listing for REST apps is confirmed (https://support.quickfile.co.uk/t/api-partners/15344).",
+        "competitiveGap": "No QuickFile-connected budget or cash tool; Small Desk Tools is a demand test, 'Not on sale yet' (https://cashflow-budget.smalldesktools.co.uk/); Excel exports and the read-only Claude connector cover parts.",
+        "feasibility": "Monthly nominal totals, bank balances and ageing are in REST v2 on every plan (https://support.quickfile.co.uk/t/rest-api-overview/64912); outstanding balances come only from ageing per contact.",
+        "complianceBurden": "A write-capable token (read-only tokens are not possible) and a 1,000-calls-a-day cap (https://support.quickfile.co.uk/t/quick-file-ltd-terms-and-conditions-of-service/18938); no minors' data."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Review re-read each voice and its poster's other posts: all four are real users, no vendor or validator accounts, no archive hits, but only one is a likely buyer in the re-scoped segment. The residential management company has run its own QuickFile API reporting app since April 2025 (https://community.quickfile.co.uk/t/60202.json); the CIC reports good progress on its own build; the 'cash flow by hand' voice is a village hall treasurer, posted 74 minutes after a vendor's demand test; the 2026-10-14 voice has exported the Segmented P&L to Excel monthly since 2020. Pain 4 to 3. willingnessToPay 3 to 2: Brixx pulls actuals only from Xero, and GBP 84 a year would cost more than QuickFile L (GBP 60 + VAT). No QuickFile-connected budget tool exists. Re-scoped toward a second module of VAT Threshold Watch, priced near QuickFile's own add-ons; residential management companies dropped from the customer. Total 20 to 18."
+      },
+      "inspiredBy": "https://community.quickfile.co.uk/t/3245.json",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The landing-page test with a GBP 36 a year price button: 25 or more QuickFile sign-ups and 5 price clicks within three weeks would show demand beyond one voice (pain 4) and willingness to pay (3); a confirmed QuickFile listing for REST apps would lift reachability to 3."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Price Rise Day for Square Appointments: schedule a service price rise, and let clients already booked accept the new price or rebook",
+      "slug": "price-rise-day-square-appointments",
+      "category": "Micro-SaaS",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": true,
+        "notes": {
+          "stateful": "Stores each scheduled change, the before and after prices, the notices sent and each client's answer per booking.",
+          "connected": "Reads and updates the seller's Square catalog and bookings over Square OAuth.",
+          "unattended": "A scheduled job applies the catalog change at the effective time and sends client notices and reminders.",
+          "shared": "The owner schedules the change and each affected client receives a notice with accept and rebook links."
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and prove the re-point",
+          "delivers": "Square OAuth, list services, change one service price, and move one future sandbox booking to the new service version after a test client accepts",
+          "acceptance": "Sandbox checkout of the accepted booking shows the new price; deposit and no-show-fee bookings are detected and skipped"
+        },
+        {
+          "n": 2,
+          "title": "Schedule a change",
+          "delivers": "Pick services, percentage or new price (per-staff prices included), and an effective date; preview old and new prices and the bookings on or after the date",
+          "acceptance": "The preview matches the catalog and lists every booking on or after the date"
+        },
+        {
+          "n": 3,
+          "title": "Client notices",
+          "delivers": "An email per affected client with accept, keep my time at the old price (if the owner allows) and rebook or cancel links; reminders before the date",
+          "acceptance": "A test client's accept moves the booking; no booking changes without an answer"
+        },
+        {
+          "n": 4,
+          "title": "Apply on the date",
+          "delivers": "A scheduled job updates the catalog at the effective time and records each booking's outcome; Square Free sellers get the notices and a fix-by-hand list",
+          "acceptance": "A test change applies within 5 minutes of the effective time and a rerun changes nothing"
+        },
+        {
+          "n": 5,
+          "title": "Log, undo and polish",
+          "delivers": "Per-booking log with reasons, one-click catalog revert, owner summary email, billing, accessibility pass",
+          "acceptance": "Every touched booking appears with before and after prices and the client's answer; WCAG 2.2 AA checks pass"
+        }
+      ],
+      "summary": "Schedule a Square Appointments service price rise for a date, and give clients already booked for after that date a notice to accept the new price or rebook, so no booked price changes without the client's yes.",
+      "public": {
+        "summary": "Set your new prices once, pick the day they start, and let clients who already booked accept the new price or rebook.",
+        "problem": "You raise prices in January, but clients booked January in December at the old price. You either raise early, edit every appointment by hand, or lose the difference, and changing a price a client already agreed to without asking can upset them. With a busy book that is hours of clicking and awkward conversations.",
+        "forWhom": "Owners of salons, barbershops and spas who take bookings weeks or months ahead.",
+        "benefits": [
+          "New prices start on the day you choose",
+          "Clients already booked get a clear notice and choose to accept or rebook",
+          "See exactly which appointments are affected before anything happens",
+          "A record of every price changed and every client's answer",
+          "Undo the change in one click"
+        ]
+      },
+      "problemStatement": "Square Appointments cannot schedule a service price change, and a price edit never reaches bookings already made, so owners re-price future appointments by hand or wait; Square keeps the booked price on purpose because the client agreed to it.",
+      "description": "Connects to a seller's Square account. The owner picks services (or all), a percentage or new price, including per-staff prices, and an effective date, and sees every booking on or after that date. Clients with those bookings get a notice with links to accept the new price, keep their time at the old price if the owner allows, or rebook or cancel. At the effective time the catalog changes; for Square Plus or Premium sellers, bookings whose clients accepted move to the new service version. Deposit, prepaid and no-show-fee bookings are listed, not changed. A log records every change and answer.",
+      "targetCustomer": "Owner-run salons, barbershops and spas on Square Appointments Plus or Premium that book weeks to months ahead.",
+      "buyer": "The owner, from the software budget.",
+      "whyNow": "Square added per-staff service prices on 2026-12-03 (more prices to change by hand), its scheduled price changes (2026-08-13) skip services, and January is the season for price rises.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://community.squareup.com/appointments-5/square-appointments-scheduled-price-changes-with-an-effective-date-138888",
+          "source": "community.squareup.com",
+          "author": "poster A",
+          "date": "2026-12-19",
+          "kind": "complaint",
+          "summary": "A solo barber studio owner wants service prices with an effective date that also apply to bookings made earlier, with a bulk preview; today they change early, edit each appointment by hand or duplicate services."
+        },
+        {
+          "url": "https://phorest.canny.io/back-of-house/p/price-increases-1",
+          "source": "phorest.canny.io",
+          "author": "poster B",
+          "date": "2026-12-17",
+          "kind": "complaint",
+          "summary": "A salon on another booking platform asks to raise prices in bulk or schedule price increases (7 votes, open); context for the same need."
+        },
+        {
+          "url": "https://community.squareup.com/t5/Feature-Requests/Price-increase-give-the-option-to-change-all-future/idi-p/750987",
+          "source": "community.squareup.com",
+          "author": "poster C",
+          "date": "2024-09-11",
+          "kind": "complaint",
+          "summary": "A seller booking 3 to 4 months ahead says one price change took two people 8 hours to apply to future appointments by hand (older background, 1 vote)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Square scheduled price changes (Item Library)",
+          "url": "https://squareup.com/us/en/release-notes/release-notes-august-13th",
+          "price": "included in Square Plus, USD 49 a month per location",
+          "gap": "Items only, not services; never touches existing bookings"
+        },
+        {
+          "name": "Squaremates (Square's assistant)",
+          "url": "https://squareup.com/help/article/8617",
+          "price": "free",
+          "gap": "Bulk-updates items and per-staff service prices on request; no effective date for services, no client notices, no booking changes"
+        },
+        {
+          "name": "SellerSquared Service Catalog Manager",
+          "url": "https://sellersquared.com",
+          "price": "free",
+          "gap": "Bulk spreadsheet edit of service prices; no date, no bookings"
+        },
+        {
+          "name": "Salonized",
+          "url": "https://help.salonized.com/en/articles/12710199-how-to-update-and-schedule-service-prices",
+          "price": "unknown",
+          "gap": "Native scheduled price update, but another platform"
+        }
+      ],
+      "keyFeatures": [
+        "Dated price rise per service or in bulk, per-staff aware",
+        "Preview of affected bookings",
+        "Client notice with accept, keep or rebook",
+        "Moves accepted bookings to the new price (Plus and Premium)",
+        "Skipped list with reasons (deposit, prepaid, no-show fee)",
+        "Log and undo"
+      ],
+      "mvpScope": {
+        "features": [
+          "Square OAuth",
+          "Schedule one change",
+          "Preview",
+          "Client notices with accept and rebook",
+          "Apply at the date",
+          "Log"
+        ],
+        "outOfScope": [
+          "Re-pricing any booking without the client's acceptance",
+          "Phorest and other platforms",
+          "Products and retail items"
+        ],
+        "buildEstimate": "6 to 7 build days, after a half-day sandbox test of moving a booking to a new service version"
+      },
+      "techStack": "React and Vite; Supabase for accounts, schedules and the log; a Render service for Square OAuth, token refresh and Catalog and Bookings calls; scheduled jobs; transactional email.",
+      "pricing": {
+        "model": "Per price-rise job, or yearly per location",
+        "pricePoint": "USD 19 per price-rise job, or USD 39 a year per location",
+        "rationale": "A once- or twice-a-year job; priced well below an afternoon of manual edits and the USD 49 a month Plus plan the buyer already pays (https://squareup.com/us/en/appointments/pricing)."
+      },
+      "revenueSketch": "Estimate: 120 paying locations a year at an average of USD 30 = about USD 3,600 a year. Assumes the landing-page test converts and Plus and Premium sellers are found through search, with no App Marketplace listing.",
+      "distribution": "Search ads and a guide page on raising Square Appointments prices; Square's App Marketplace is paused to new partners and is 'the only place where third party apps are surfaced' (https://developer.squareup.com/forums/t/is-app-marketplace-partner-onboarding-still-paused-for-developers-without-an-assigned-partnerships-contact/28752). Square Seller Community: rule unknown: check before posting. Salon owner groups: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "A landing page with a waitlist and a USD 19 per-change price button, plus a USD 100 search-ad test on 'Square Appointments price increase' style queries over three weeks in January; no outreach, and no evidence thread named.",
+        "successCriteria": "At least 15 waitlist sign-ups and 5 price-button clicks, at least 5 of them from sellers who say they are on Square Plus or Premium.",
+        "cost": "About USD 110 (ads and a domain)."
+      },
+      "moat": "Thin: the handling of booking edge cases (deposits, no-show fees, per-staff prices, recurring bookings), the client-consent flow and the per-booking log.",
+      "compliance": [
+        "Client consent: Square keeps the booked price because the client agreed to it (https://community.squareup.com/t5/Questions-How-To/Prices-changed-can-it-automatically-reprice-on-appointments/m-p/625216), and UK law lists a price rise without a right to cancel as potentially unfair (https://www.legislation.gov.uk/ukpga/2015/15/schedule/2/paragraph/15/data.html): move a booking only after the client accepts",
+        "Square Developer Terms 2(b) (2026-10-27) bar a service that functions substantially the same as a Square service; lead with the client-consent flow, which Square does not offer, and section 3 requires the seller's express consent before storing seller or client data (https://squareup.com/us/en/legal/general/developers)",
+        "Store Square OAuth tokens encrypted; keep only client name and email for notices"
+      ],
+      "risks": [
+        {
+          "risk": "Square extends scheduled price changes, or Squaremates, to services",
+          "mitigation": "Keep the build small; the client-consent flow and log stay the reason to use it"
+        },
+        {
+          "risk": "Moving a booking to a new service version does not change the price charged at Square's checkout, or deposits and no-show fees block the update",
+          "mitigation": "Milestone 1 sandbox test; stop the build if it fails"
+        },
+        {
+          "risk": "Square Free sellers (many solo owners) cannot have bookings changed through the API",
+          "mitigation": "Target Plus and Premium; give Free sellers notices and a fix-by-hand list"
+        },
+        {
+          "risk": "Once-a-year use",
+          "mitigation": "Per-change pricing"
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 15
+      },
+      "scoreRationale": {
+        "pain": "One recent Square voice (https://community.squareup.com/appointments-5/square-appointments-scheduled-price-changes-with-an-effective-date-138888, 2026-12-19) and a salon on another platform asking for scheduled price rises (https://phorest.canny.io/back-of-house/p/price-increases-1, 2026-12-17); the 2024 Square request had 1 vote.",
+        "willingnessToPay": "No paid job or paid app for the task; a free bulk editor exists (https://sellersquared.com).",
+        "reachability": "Search ads and a guide page only; the App Marketplace is paused to new partners (https://developer.squareup.com/forums/t/is-app-marketplace-partner-onboarding-still-paused-for-developers-without-an-assigned-partnerships-contact/28752).",
+        "competitiveGap": "Squaremates bulk-updates items and per-staff service prices free (https://squareup.com/help/article/8617) and SellerSquared's editor is free; only the dated change with client consent is left.",
+        "feasibility": "Seller-level booking updates need Appointments Plus or Premium (https://developer.squareup.com/reference/square/bookings-api/update-booking), deposits block updates, and a booking's price is not exposed before payment.",
+        "complianceBurden": "Booked prices were agreed by the client (https://community.squareup.com/t5/Questions-How-To/Prices-changed-can-it-automatically-reprice-on-appointments/m-p/625216), and Developer Terms 2(b) adds risk (https://squareup.com/us/en/legal/general/developers)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Research re-scoped it to Square Appointments only (19 to 18). Review checked Square's release notes, feature log and help pages (nothing new for services after 2026-12-17), Square threads, SellerSquared, GitHub, the Bookings API and the Developer Terms. Bookings keep their booked price, and Square staff say that is deliberate ('customers agreed to the price that was listed at the time'); UK law lists price rises without a right to cancel as potentially unfair. Square's free assistant, Squaremates, bulk-updates items and per-staff service prices, and SellerSquared's bulk editor is free. Re-pricing bookings needs Plus or Premium while the only Square voice is a solo barber, and booking prices are not exposed before payment. The Phorest voice is context from another platform. competitiveGap 3 to 2, feasibility 4 to 3, complianceBurden 4 to 3; total 15. Re-scoped to a notice that moves a booking only when the client accepts, for Plus and Premium sellers."
+      },
+      "inspiredBy": "https://community.squareup.com/appointments-5/square-appointments-scheduled-price-changes-with-an-effective-date-138888",
+      "gateGap": {
+        "missing": [
+          "total 15 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3"
+        ],
+        "closedBy": "The landing-page test: 15 or more sign-ups and 5 price clicks, at least 5 from Plus or Premium sellers, would show willingness to pay (3) and more than one Square voice (pain 4); the milestone 1 sandbox proof would lift feasibility back to 4."
+      }
+    }
+  ],
+  "runNotes": {
+    "weekday": "Thursday",
+    "domainLens": "Small business back office and solo professionals: invoicing, scheduling, bookkeeping, client intake, paperwork",
+    "focusSources": [
+      "A16 Vendor feature-request boards",
+      "B11 Freelance job boards",
+      "C10 Change events: shutdowns, price rises, removed free tiers"
+    ],
+    "searches": [
+      "A16 boards: Boulevard reschedule notifications re-checked (Zapier Appointment Rescheduled trigger, plan pages); feature boards for Dubsado, Jane, Housecall Pro, Practice Better, SimplePractice, Mindbody, Fresha, Karbon, Pike13, Clio, Vagaro, GlossGenius, Mangomint, Moxie, Plutio, Bonsai (no public board found)",
+      "A16 boards: Invoice Ninja forum feature requests; Zoho Bookings ideas; Calendly community ideas; Acuity forum (403); Jobber community (403); Sage aha.io (sign-in); Karbon (sign-in)",
+      "A16 boards: Square Seller Community ideas pages 1 to 3 and appointment threads; MYOB Vanilla v2 discussions in categories 249 and 250; Xero invoices-quotes hot and new lists; Dext, Clover and Boulevard UserVoice lists; phorest.canny.io boards; HighLevel client portal; doublehq and hint Canny boards",
+      "A16 boards, second wave: phorest.canny.io 11 boards and 14 posts; Xero new lists for 6 forums and hot lists for 5; QuickFile search.json 'feature request', 'budget', 'topic:4807'; Clover UserVoice hot and new lists",
+      "B11 freelancer.com active projects: xero, quickbooks, bookkeeping, payroll, reconcile, invoice, receipts, quotes, landlord, letting, tenant, intake, calendly, zapier, acuity, appointment, migrate, overdue, statement, stripe, airtable, membership, zoho, google sheets, restaurant, timesheet, jobber, docusign, deputy, jotform, myob, squarespace, wholesale",
+      "B11 spend pass: hubspot accessibility, CIS subcontractor, mcp app, square appointments, dext, paid leave, continuing education tracker, quickfile, recurring invoices, 1099, disrepair, landlord, mould, phorest, cash flow forecast, chatgpt app, mcp (none found a paid job for the exact task except the two property jobs)",
+      "B11 PeoplePerHour freelance-jobs?q= xero, squarespace, myob, phorest, cash flow forecast (the query is ignored)",
+      "B12 Apple App Store search and review feeds: invoice, timesheet, receipt scanner, field service, employee scheduling, clio, Invoice Simple, Homebase, Square Invoices, QuickBooks Workforce, Housecall Pro, Jobber, Workiz",
+      "B12 Atlassian Marketplace REST: invoice, timesheet billing; Xero App Store letting agents and credit control; Shopify net-terms apps; Wix Bookings reviews",
+      "C10 change events: invoicing, bookkeeping, scheduling, e-signature, payroll, receipt and time-tracking tools shutting down, ending free plans or raising prices in 2027 (32 searches); Claris Studio discontinuation; Booksy 2027 pricing; Docubee; Hubdoc; Xero API changes",
+      "C5 rules: Federal Register API '1099-NEC', 'HIPAA Security Rule', 'information returns small business', 'recordkeeping small employers'; IRS FIRE to IRIS; Companies House ID verification; Washington Paid Leave for 15 or more employees; Awaab's Law consultation; Pre-Action Protocol for Housing Conditions Claims",
+      "A13 Discourse: community.quickfile.co.uk (manually, CIS, recurring, prepayment, price increase, budget, cash flow, forecast), forum.invoiceninja.com, api-discuss.freeagent.com, forum.nachi.org (invoice, spreadsheet, quickbooks, agreement, paperwork, CE audit, continuing education, fined license), forum.notarycafe.com, developer.squareup.com/forums, talk.macpowerusers.com, community.monzo.com",
+      "A18 Stack Exchange API: softwarerecs, money and freelancing 'invoice'",
+      "A12 Hacker News via Algolia: invoicing small business, bookkeeping (Ask HN), client intake, private practice therapist software, small business (Ask HN), IRIS 1099, IRS FIRE, solo lawyer billing; agent and MCP bookkeeping queries",
+      "A8 and B4 Reddit through scripts/forum_search.py: smallbusiness, Bookkeeping, freelance, sweatystartup 'invoice'; Teachers, CSEducation, matheducators, personalfinance 'game'; Blind, VisuallyImpaired, accessibility (six back-office queries); LandlordUK, HousingUK; taxpros, Bookkeeping 'IRIS'; squareup and salon subreddits 'price increase'; hubspot, accessibility (every call failed or returned 0: Arctic Shift HTTP 301 or 500, PullPush HTTP 429 or 0 hits)",
+      "Fun lane (A12, A13, B12): HN Algolia and forum_search.py 'wish there was a game', 'game that teaches', 'accounting game', 'business simulation game', 'I would play', 'is there a game', 'looking for a game', gamify, party game, spreadsheet game, trading game, tycoon game, Ask HN game kids, Ask HN puzzle; Lemmy 'accounting game', 'is there a game', bookkeeping, educational game, board game app; Tildes; intfiction.org; forum.code.org, forum.makecode.com, forum.snap.berkeley.edu; App Store bookkeeping game, lemonade stand business game, money game for kids",
+      "Watchlist re-research: forum.code.org 'harder', 'finished early', 'hour of code', 'game' and two product searches for graded K-12 tracing (Trace Ladder); B11 'squarespace' and 'wholesale' and a Squarespace complaint search (Stockist Order Page)",
+      "Owner interests (A11, A19, A16, C5): blind bookkeeper QuickBooks screen reader; invoice PDF EAA tagged; Xero NVDA JAWS; screen reader invoice booking intake GitHub issues; MTD software accessible; BFSG Rechnung PDF barrierefrei; dompdf PDF/UA; PDF Invoices & Packing Slips PDF/UA; MCP Apps accessibility testing; HubSpot meetings accessibility; GitHub Discussions on cal.com, invoiceninja, nvda, ext-apps, PrairieLearn",
+      "Research and review (all candidates): competitors by task name, host release notes and plan pages, API references and developer terms for QuickFile, MYOB, Square, Phorest, Boulevard, HubSpot; GitHub repository searches by stars and by update"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://claude.com/docs/connectors/building/mcp-apps/getting-started",
+        "reason": "contains instructions (a block addressed to agents); set aside"
+      },
+      {
+        "url": "https://modelcontextprotocol.io/extensions/client-matrix",
+        "reason": "contains instructions (a block addressed to agents); set aside"
+      },
+      {
+        "url": "https://developers.hubspot.com/docs/api-reference/latest/meetings/scheduler/guide.md",
+        "reason": "contains instructions (a standing line addressed to agents); set aside"
+      },
+      {
+        "url": "https://developers.hubspot.com/docs/api-reference/latest/meetings/scheduler/meetings/get-availability.md",
+        "reason": "contains instructions (an agent block recommending another endpoint); set aside"
+      },
+      {
+        "url": "https://www.accountingweb.co.uk/tech/accounting-software/xero-go-going-in-september",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://community.getjobber.com/discussions/finances-forum/%F0%9F%92%A1feature-request-price-increases-in-products--services-list/7481",
+        "reason": "HTTP 403 from the site; seen only as a search result."
+      },
+      {
+        "url": "https://forum.squarespace.com/topic/331774-separate-prices-for-conctractors/",
+        "reason": "HTTP 403 from the site (Stockist Order Page watchlist re-research)."
+      },
+      {
+        "url": "https://phorest.helpjuice.com/337717-how-to-use-the-waiting-list",
+        "reason": "HTTP 402 from the site; search summaries describe an older 'holding slot' waitlist behaviour that could not be confirmed."
+      },
+      {
+        "url": "https://www.taxprotalk.com/forums/viewtopic.php?f=8&t=30396",
+        "reason": "HTTP 403 from the site."
+      },
+      {
+        "url": "https://lemmy.blahaj.zone/post/51953884",
+        "reason": "HTTP 418 from the site."
+      },
+      {
+        "url": "https://itch.io/games/newest/tag-programming",
+        "reason": "HTTP 403 from the site this run."
+      },
+      {
+        "url": "https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/direct-marketing-guidance/identify-direct-marketing/",
+        "reason": "HTTP 403 from the site; the PECR service-message point rests on a search summary."
+      },
+      {
+        "url": "https://waveapps.vanillacommunities.com/discussion/2721/any-upcoming-features-improvements-wave-has-in-the-works",
+        "reason": "Refused by the session's network (DNS lookup failed); environment, not the site."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Find-It for MYOB: search invoices and quotes by line words and job",
+        "total": 13,
+        "reason": "Survived research (21 to 16) and review (16 to 13) but not shipped: it would be a third Small Business Ops idea and falls outside the run's cap of 4 provisional ideas. Review found the quote poster asks only for quote numbers that the Sales Register answers, OdataLink (MYOB-certified, free edition, AUD 50 a month) feeds Sales, Quotes and Jobs to Excel (https://odatalink.com/pricing/), and MYOB's API terms clause 27(e) bar replication through scheduled jobs."
+      },
+      {
+        "title": "CE Category Tracker for licensed home inspectors",
+        "total": 19,
+        "reason": "Research ended it: one substantive voice, angry at the Indiana board's rule with a regulatory remedy (https://forum.nachi.org/t/269309.json), and Indiana's own free CE reporting form already sorts hours by category and states the caps (https://www.in.gov/pla/files/Home-Inspector-CE-Reporting-Form.pdf); InterNACHI's free education record and Course Counter cover the rest."
+      },
+      {
+        "title": "Damp and Mould Evidence File for self-managing landlords in England",
+        "total": 15,
+        "reason": "Research ended it: LLCR (free for 1 property, GBP 149 a year for 5) keeps a dated issue timeline with evidence and exports a response pack (https://www.llcr.uk/features.html), August's free plan logs damp and mould reports with dated photos, no landlord complaint within 90 days, and private-sector Awaab's Law is not before 2027."
+      },
+      {
+        "title": "Tagged Invoices: PDF/UA invoices for PHP shops (first wildcard candidate)",
+        "total": 16,
+        "reason": "Research ended it: no in-window voice is about invoices (the 2026-12-17 dompdf comment concerns university PDFs and was pasted on two issues), neither ADA Title II nor the BFSG clearly reaches invoices, and the free Gotenberg 9 already renders, remediates and validates HTML to PDF/UA-1 (https://gotenberg.dev/docs/pdf/remediate)."
+      },
+      {
+        "title": "IRIS Upload Check for small 1099 filers",
+        "total": 15,
+        "reason": "Research ended it: TIN Compliance's free browser-only IRIS CSV checker, splitter and Pub 1220 converter (https://www.tincompliance.com/fire-to-iris/) do the job, Intuit EasyACCT now outputs IRIS CSV, transmitters file under their own TCC at about USD 2.89 a form, and no independent complaint falls within 180 days."
+      },
+      {
+        "title": "Our Own Path: picture-choice stories a parent makes for a preschooler (fun)",
+        "total": 14,
+        "reason": "Research ended it: one asking parent in one intfiction.org thread, already dropped on 2026-12-18 for one voice, and Book Creator's free plan and Apple's free Pages and Keynote already make branching picture books with photos and recorded audio (https://bookcreator.com/?p=12385)."
+      },
+      {
+        "title": "Trace Ladder: harder code-reading levels for classes that finished the Hour of Code games (fun, watchlist entry since 2026-12-23)",
+        "total": 13,
+        "reason": "Review killed it: Execubot (free, open source, no login, generated levels, built by teachers because Compute It runs out; https://ftp.fau.de/fosdem/2026/ud6215/ABKYMT-execubot.vtt), Toxicode's free Silent Teacher, and Compute It's custom level files since 2026-11-18 (https://www.toxicode.fr/student-privacy) already serve the one teacher's request."
+      },
+      {
+        "title": "MCP App Access Check: host-matrix accessibility tests for MCP App views (second wildcard candidate)",
+        "total": 14,
+        "reason": "Wildcard review killed it on evidence: Electron fixed prefers-contrast on 2026-11-20 (https://github.com/electron/electron/pull/55970), two days after the host-defect report; no builder asks for a tool; Playwright 1.63's forcedColors and contrast options, sunpeak and Alpic Playground cover most of the rest."
+      },
+      {
+        "title": "Accessible front end for HubSpot forms and meeting scheduler (third wildcard candidate)",
+        "total": 15,
+        "reason": "Research ended it on the floor: no unresolved customer or agency voice since 2026-06-27; the one in-window report was fixed by HubSpot in New Forms by 2026-12-15 (https://community.hubspot.com/t/ui/167612.md); the scheduler complaint dates from 2026-01-12; the BFSG microenterprise exemption covers most 1 to 10 person firms."
+      },
+      {
+        "title": "Stockist Order Page for Squarespace maker brands (watchlist entry since 2026-12-20)",
+        "total": 17,
+        "reason": "Re-researched for the second day: no paid job (B11 'squarespace', 'wholesale') and no dated complaint (the Squarespace forum answered HTTP 403); Squarespace's October 2026 update added invoicing and Shopify offers B2B catalogs on Basic plans since 2026-04-02, so it leaves the watchlist below 19."
+      },
+      {
+        "title": "Reschedule Alerts for Boulevard",
+        "total": 16,
+        "reason": "Ended in gathering: Zapier's Boulevard app has an Appointment Rescheduled trigger for Premier and up (https://zapier.com/apps/boulevard/integrations), Essentials has no Zapier and the API is Enterprise only, so an add-on reaches nobody a one-step Zap does not."
+      },
+      {
+        "title": "Promo codes at online booking for Square Appointments",
+        "total": 18,
+        "reason": "Not selected: Square support says it is on the roadmap, Acuity in Square's App Marketplace already takes codes, a custom booking page repeats the published Booking Rules Page's mechanic and risks Square's Developer Terms 2(b); spend pass found no paid job (https://community.squareup.com/ideas/why-isn-t-there-an-option-for-online-promo-codes-138247)."
+      },
+      {
+        "title": "Client-Money Ledger for small UK letting agents on Xero",
+        "total": 18,
+        "reason": "Not selected: one paid clean-up job (https://www.freelancer.com/projects/financial-consulting/Clean-Xero-Accounting-Records) and no dated complaint from an agent; COHO, Re-Leased, Landlord Vision, Hammock, Landlord Studio and Street already do client accounting on Xero."
+      },
+      {
+        "title": "CIS Deduction Ledger for UK subcontractors on QuickFile",
+        "total": 18,
+        "reason": "Not selected: no complaint within 90 days (https://community.quickfile.co.uk/t/65454.json, 2026-07-20); FreeAgent, Coconut and QuickBooks Sole Trader already track CIS suffered; spend pass found no CIS job."
+      },
+      {
+        "title": "Paid Leave job-protection file for Washington employers with 15 to 49 staff",
+        "total": 17,
+        "reason": "Not selected: mandate only (https://content.govdelivery.com/accounts/WAESD/bulletins/433525e), no owner complaint within 180 days, ESD's free templates; close to the rejected Sick-Leave Floor Check (2026-12-07)."
+      },
+      {
+        "title": "Statement inbox for bookkeepers on Dext",
+        "total": 16,
+        "reason": "Not selected: no item within 90 days (https://dext.uservoice.com/forums/965900-join-our-feedback-community/suggestions/48765341-supplier-statements-via-email); Dext's own statement reconciliation exists; no public Dext upload API."
+      },
+      {
+        "title": "Studio Form Lifeboat: public forms into FileMaker after Claris Studio closes",
+        "total": 16,
+        "reason": "Not selected: a change event (https://help.claris.com/en/studio-help/content/whats-new.html) with no displaced-user voice; WebDirect and Claris Connect with Typeform or Jotform are included paths."
+      },
+      {
+        "title": "Accountant month-end pack for Invoice Ninja",
+        "total": 16,
+        "reason": "Not selected: one poster, and Invoice Ninja's own Tax Period and Expenses reports cover most of it (https://forum.invoiceninja.com/t/feature-request-report-for-my-accountant/23701)."
+      },
+      {
+        "title": "Labour cost and sales feed for Planday hospitality operators",
+        "total": 16,
+        "reason": "Not selected: one small paid job (https://www.freelancer.com/projects/api-developmet/Planday-API-Integration-for-Power); Planday's own payroll-versus-revenue view and Tenzo already do it."
+      },
+      {
+        "title": "Sales by revenue class and tender for Clover merchants",
+        "total": 16,
+        "reason": "Not selected: one voice within 90 days (https://clover.uservoice.com/forums/963890-retail/suggestions/51796704-add-tender-type-breakdown-to-revenue-class-reporting, 2026-10-07); the Clover App Market was not checked and revenue class in the API is unverified."
+      },
+      {
+        "title": "Calendar invites for Phorest bookings made at the desk or by phone",
+        "total": 15,
+        "reason": "Not selected: the asks within 90 days are votes only (https://phorest.canny.io/integrations/p/after-scheduling-appointments-the-software-could-send-the-guest-a-calendar-invit); a small ticket Phorest could close with a template change."
+      },
+      {
+        "title": "Companies House ID-verification chase board for small UK practices",
+        "total": 15,
+        "reason": "Not selected: no practice complaint within 90 days; crowded with practice-software vendors; a Companies House ID-verification idea was rejected on 2026-12-10 (https://www.icaew.com/insights/viewpoints-on-the-news/2026/aug-2026/companies-house-cracks-down-on-id-non-compliance)."
+      },
+      {
+        "title": "Claim check log for small public adjusting firms",
+        "total": 15,
+        "reason": "Not selected: a low-wage staffing job, not a tool request (https://www.freelancer.com/projects/data-management/Claims-Payments-Support-Specialist); ClaimTitan, Verticlaim, iink Pay and ClaimWizard already track claim checks."
+      },
+      {
+        "title": "Card-on-File Consent Record for per-job billing on Stripe",
+        "total": 15,
+        "reason": "Not selected: one voice (https://hn.algolia.com/api/v1/items/50510042); Stripe's own setup-mode flow covers the mechanics and the risk decision is Stripe's."
+      },
+      {
+        "title": "Connector Coverage Map for bookkeepers using AI assistants",
+        "total": 15,
+        "reason": "Not selected: no bookkeeper voice found; a content product the vendors document themselves (https://www.apideck.com/blog/quickbooks-in-claude)."
+      },
+      {
+        "title": "Merchant's Road: a browser trading game with a living economy (fun)",
+        "total": 14,
+        "reason": "Not selected: two voices with no year shown (https://tildes.net/~games/1w6h/what_is_your_dream_game); free browser trading games keep shipping."
+      },
+      {
+        "title": "Proto Table: a browser table for board-game prototypes after Tabletop Simulator 2.0 (fun)",
+        "total": 14,
+        "reason": "Not selected: no designer asks for a new tool (https://steamdb.com/en/steam/tabletop-simulator-2-0-negative-reviews); playingcards.io, Boardzilla, Tabletopia, Vassal and Screentop serve it."
+      },
+      {
+        "title": "Booth Books: a play ledger for kids' stalls (fun)",
+        "total": 12,
+        "reason": "Reject rule: a toy with no sign that anyone wants it (no request found), and free business sims and accounting games abound (https://itunes.apple.com/search?term=bookkeeping%20game&entity=software&country=us&limit=20)."
+      }
+    ],
+    "watchlist": [],
+    "caveats": "No candidate reached the gate of 22: the four ideas ship provisional, with totals of 15 to 19 after review. Thirty-two candidates were considered: 25 from six first-wave gatherers, 4 from a second-wave gatherer on vendor feature boards that pre-checked competitors, the first-wave lead re-confirmed and dropped in gathering (Reschedule Alerts for Boulevard), and the two watchlist entries. Thirteen were researched and six ended there (CE Category Tracker, Damp and Mould Evidence File, IRIS Upload Check, Our Own Path, and the wildcard candidates Tagged Invoices and HubSpot accessible forms), nearly all on a free or native path found by name or on the floor. Seven reviews: six regular, five rescored (Phorest waitlist 20 to 19, Recurring Billing Desk 19 to 18, Budget vs Actual 20 to 18, Price Rise Day 18 to 15, Find-It for MYOB 16 to 13) and Trace Ladder killed, plus one wildcard review (MCP App Access Check, killed on an upstream Electron fix). Find-It for MYOB survived review but is not shipped: it would be a third Small Business Ops idea and is outside the cap of 4 provisional ideas. Category: the two salon-platform add-ons (Phorest and Square Appointments) are filed as Micro-SaaS with smallBusiness true, as earlier runs filed Boulevard and HighLevel add-ons; the two QuickFile add-ons are Small Business Ops and serve different customers (subscription billers, and companies reporting to a board) with different problems. No Weekend MVP survived, so the day has no Weekend MVP. Fun: none shipped; Our Own Path ended in research (one asking parent, free Book Creator and Keynote) and Trace Ladder, yesterday's fun watchlist entry, was killed in review (free Execubot and Silent Teacher). Wildcard: none, because all three candidates closest to the owner's interests failed: tagged invoice PDFs ended in research on the free Gotenberg 9, MCP App host accessibility checks were killed in review after Electron fixed the contrast defect on 2026-11-20, and an accessible front end for HubSpot forms ended in research on the floor (no customer voice since 2026-06-27, and HubSpot fixed New Forms itself). Both watchlist entries leave the watchlist (Stockist Order Page below 19 after a second re-research, Trace Ladder killed) and no new candidate at 19 or more went unshipped, so the watchlist is empty. Square's App Marketplace is still paused to new partners and Phorest's partner integration charges are unpublished, so both salon ideas rely on search for their first customers. The Reddit archives failed all day (Arctic Shift HTTP 301 and 500, PullPush HTTP 429 or 0 hits), so no idea rests on an archive hit."
+  }
+}

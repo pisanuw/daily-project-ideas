@@ -893,3 +893,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-22 [doc] Created ideas/2026-12-22.json (schemaVersion 3, 4 ideas): Marker Desk (18, prov.), Mock Exam Room (18, prov.), Practice Exercises (17, prov.), Skim by Ear (13, prov., wildcard)
 
 2026-12-23 [doc] Created ideas/2026-12-23.json (schemaVersion 3, 5 ideas): Wrong-Number (17, prov.), Form Clock (17, prov.), Rename Radar (16, prov.), Line Break (19, prov.), UEB (14, prov., wildcard)
+
+2026-12-24 [doc] Created ideas/2026-12-24.json (schemaVersion 3, 4 ideas): Phorest Waitlist (19, prov.), QuickFile Billing Desk (18, prov.), QuickFile Budget (18, prov.), Price Rise Day (15, prov.)
