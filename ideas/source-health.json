@@ -16,6 +16,11 @@
       "why": "indiehackers.com returns HTTP 403."
     },
     {
+      "id": "B4",
+      "name": "Founder subreddits",
+      "why": "No usable fetch in the 45-day window: both Reddit archives failed on every call on 2026-12-24 and 2026-12-25 (Arctic Shift HTTP 301 or 500, PullPush HTTP 429 or timeouts past the caller's limit). The archive path stays in paths; a run whose scripts/forum_search.py call returns usable B4 hits sets the status back to ok-curl."
+    },
+    {
       "id": "B7",
       "name": "Product Hunt",
       "why": "producthunt.com returns HTTP 403 without an API key; the keyed API path waits for the token and for Product Hunt's written permission for commercial use."
@@ -1047,6 +1052,19 @@
       },
       "workingPaths": []
     },
+    "advertisingweek.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://advertisingweek.com/when-a-platform-automates-away-your-right-to-complain/"
+      ]
+    },
     "advocacy.sba.gov": {
       "attempts": 6,
       "evidenceItems": 0,
@@ -1223,6 +1241,17 @@
       "workingPaths": [
         "webfetch https://ai-resources.umd.edu/coding-resources.html"
       ]
+    },
+    "ai.google.dev": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "redirect": 1
+      },
+      "workingPaths": []
     },
     "ai.slater.app": {
       "attempts": 1,
@@ -1531,14 +1560,14 @@
       ]
     },
     "alternativeto.net": {
-      "attempts": 8,
-      "evidenceItems": 2,
-      "lastAttempt": "2026-12-19",
-      "lastOk": "2026-12-19",
-      "ok": 7,
+      "attempts": 9,
+      "evidenceItems": 3,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 8,
       "outcomes": {
         "http_403": 1,
-        "ok": 7
+        "ok": 8
       },
       "workingPaths": [
         "webfetch https://alternativeto.net/software/weekly-update/about",
@@ -1803,18 +1832,18 @@
       "workingPaths": []
     },
     "api.github.com": {
-      "attempts": 1019,
+      "attempts": 1033,
       "evidenceItems": 47,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 874,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 885,
       "outcomes": {
-        "empty": 62,
-        "environment": 18,
+        "empty": 64,
+        "environment": 19,
         "http_403": 25,
         "http_404": 37,
         "http_429": 3,
-        "ok": 874
+        "ok": 885
       },
       "workingPaths": [
         "curl https://api.github.com/search/issues?q=%22research+software%22+is%3Aissue+created%3A%3E2026-09-01+sort%3Areactions&per_page=10",
@@ -1906,16 +1935,19 @@
       ]
     },
     "api.pullpush.io": {
-      "attempts": 4,
+      "attempts": 9,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-24",
-      "lastOk": null,
-      "ok": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
       "outcomes": {
         "empty": 2,
-        "http_429": 2
+        "http_429": 6,
+        "ok": 1
       },
-      "workingPaths": []
+      "workingPaths": [
+        "curl https://api.pullpush.io/reddit/search/submission/"
+      ]
     },
     "api.quickfile.co.uk": {
       "attempts": 1,
@@ -1963,16 +1995,16 @@
       ]
     },
     "api.stackexchange.com": {
-      "attempts": 347,
+      "attempts": 353,
       "evidenceItems": 4,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 289,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 295,
       "outcomes": {
         "allowlist": 21,
         "empty": 35,
         "http_404": 1,
-        "ok": 289,
+        "ok": 295,
         "redirect": 1
       },
       "workingPaths": [
@@ -1995,16 +2027,16 @@
     "api.wordpress.org": {
       "attempts": 36,
       "evidenceItems": 13,
-      "lastAttempt": "2026-12-22",
-      "lastOk": "2026-12-22",
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
       "ok": 36,
       "outcomes": {
         "ok": 36
       },
       "workingPaths": [
-        "curl https://api.wordpress.org/plugins/info/1.2/?action=query_plugins&request[search]=withdrawal+button&request[per_page]=10",
-        "curl https://api.wordpress.org/plugins/info/1.2/?action=query_plugins&request[search]=widerrufsbutton&request[per_page]=10",
-        "curl https://api.wordpress.org/plugins/info/1.2/?action=query_plugins&request[search]=appointment+booking&request[per_page]=10&request[fields][description]=0&request[fields][sections]=0"
+        "curl https://api.wordpress.org/plugins/info/1.2/?action=query_plugins&request[search]=appointment+booking&request[per_page]=10&request[fields][description]=0&request[fields][sections]=0",
+        "curl https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=ameliabooking&request[fields][sections]=0",
+        "curl https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=simply-schedule-appointments&request[fields][sections]=0"
       ]
     },
     "apibreaks.com": {
@@ -2401,23 +2433,23 @@
       ]
     },
     "apps.shopify.com": {
-      "attempts": 762,
-      "evidenceItems": 180,
-      "lastAttempt": "2026-12-21",
-      "lastOk": "2026-12-21",
-      "ok": 653,
+      "attempts": 782,
+      "evidenceItems": 186,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 675,
       "outcomes": {
         "allowlist": 1,
-        "empty": 58,
-        "http_404": 35,
+        "empty": 55,
+        "http_404": 36,
         "http_429": 14,
-        "ok": 653,
+        "ok": 675,
         "redirect": 1
       },
       "workingPaths": [
-        "curl https://apps.shopify.com/eu-withdrawal-form",
-        "curl https://apps.shopify.com/eu-withdrawal-france",
-        "curl https://apps.shopify.com/eu-compliance-kit"
+        "curl https://apps.shopify.com/click-and-collect/reviews?ratings%5B%5D=1&ratings%5B%5D=2&sort_by=newest",
+        "curl https://apps.shopify.com/click-and-collect",
+        "curl https://apps.shopify.com/rm-draft-order-edit"
       ]
     },
     "apps.xero.com": {
@@ -2517,16 +2549,16 @@
       ]
     },
     "arctic-shift.photon-reddit.com": {
-      "attempts": 41,
+      "attempts": 53,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-24",
+      "lastAttempt": "2026-12-25",
       "lastOk": "2026-12-21",
       "ok": 20,
       "outcomes": {
         "http_5xx": 10,
         "ok": 20,
-        "redirect": 2,
-        "timeout": 9
+        "redirect": 13,
+        "timeout": 10
       },
       "workingPaths": [
         "curl https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=Teachers&body=is+there+a+game",
@@ -2741,12 +2773,13 @@
       ]
     },
     "asbfeo.gov.au": {
-      "attempts": 1,
+      "attempts": 2,
       "evidenceItems": 1,
-      "lastAttempt": "2026-11-20",
+      "lastAttempt": "2026-12-25",
       "lastOk": "2026-11-20",
       "ok": 1,
       "outcomes": {
+        "http_5xx": 1,
         "ok": 1
       },
       "workingPaths": [
@@ -2821,14 +2854,15 @@
       ]
     },
     "assets.publishing.service.gov.uk": {
-      "attempts": 16,
-      "evidenceItems": 4,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 14,
+      "attempts": 18,
+      "evidenceItems": 5,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 15,
       "outcomes": {
+        "empty": 1,
         "http_404": 2,
-        "ok": 14
+        "ok": 15
       },
       "workingPaths": [
         "curl https://assets.publishing.service.gov.uk/media/69f0cc3b4e01778358c191a7/Construction_Forum_Minutes_10_March_2026.odt",
@@ -3157,6 +3191,19 @@
       },
       "workingPaths": []
     },
+    "bankingday.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://bankingday.com/article/accc-warns-merchants-not-to-re-badge-their-surcharges"
+      ]
+    },
     "baptist.org.uk": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -3410,6 +3457,17 @@
       "workingPaths": [
         "webfetch https://billdrpro.featurebase.app/changelog/new-feature-track-subcontractor-insurance-expiry"
       ]
+    },
+    "billtexts.s3.amazonaws.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "empty": 1
+      },
+      "workingPaths": []
     },
     "birdeye.com": {
       "attempts": 5,
@@ -3779,6 +3837,17 @@
         "webfetch https://blog.pythonanywhere.com/221/"
       ]
     },
+    "blog.resy.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "redirect": 1
+      },
+      "workingPaths": []
+    },
     "blog.squarespace.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -4026,6 +4095,17 @@
         "webfetch https://bluehillslive.azurewebsites.net/products/primary_rw.htm"
       ]
     },
+    "blvdco-origin.prod.joinblvd.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "environment": 1
+      },
+      "workingPaths": []
+    },
     "boardgamedesignlab.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -4246,14 +4326,14 @@
       ]
     },
     "boulevard.uservoice.com": {
-      "attempts": 70,
-      "evidenceItems": 19,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 69,
+      "attempts": 78,
+      "evidenceItems": 22,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 77,
       "outcomes": {
         "http_404": 1,
-        "ok": 69
+        "ok": 77
       },
       "workingPaths": [
         "webfetch https://boulevard.uservoice.com/forums/949798-general/filters/new",
@@ -4550,18 +4630,19 @@
       ]
     },
     "business.gov.au": {
-      "attempts": 4,
-      "evidenceItems": 1,
-      "lastAttempt": "2026-12-19",
-      "lastOk": "2026-12-19",
-      "ok": 3,
+      "attempts": 5,
+      "evidenceItems": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 4,
       "outcomes": {
         "http_404": 1,
-        "ok": 3
+        "ok": 4
       },
       "workingPaths": [
         "webfetch https://business.gov.au/grants-and-programs/early-childhood-education-and-care-ecec-worker-retention-payment",
-        "webfetch https://business.gov.au/finance/payments-and-invoicing/receipts-and-proof-of-purchase"
+        "webfetch https://business.gov.au/finance/payments-and-invoicing/receipts-and-proof-of-purchase",
+        "webfetch https://business.gov.au/news/card-payment-surcharge-changes"
       ]
     },
     "business.yelp.com": {
@@ -4816,13 +4897,13 @@
       ]
     },
     "calmatters.digitaldemocracy.org": {
-      "attempts": 1,
+      "attempts": 2,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-09",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 1
+        "http_403": 2
       },
       "workingPaths": []
     },
@@ -5439,6 +5520,19 @@
         "webfetch https://cdn.jsdelivr.net/npm/@guidepup/guidepup@0.24.1/README.md"
       ]
     },
+    "cdn.lawlytics.com": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://cdn.lawlytics.com/law-media/uploads/1136/359295/original/Vondran-Legal-Advisory---UFC-Freedom-250.pdf"
+      ]
+    },
     "cdn.mos.cms.futurecdn.net": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -5652,6 +5746,19 @@
         "webfetch https://changelog.shopify.com/posts/enhanced-printed-receipt-editor",
         "webfetch https://changelog.shopify.com/posts/key-b2b-features-now-available-on-non-plus-plans",
         "webfetch https://changelog.shopify.com/posts/ship-and-pickup-in-one-order"
+      ]
+    },
+    "changelog.zapiet.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://changelog.zapiet.com/"
       ]
     },
     "changestoukcompanylaw.campaign.gov.uk": {
@@ -6206,6 +6313,19 @@
       },
       "workingPaths": [
         "webfetch https://clearlycomply.org/fssai/annual-return/"
+      ]
+    },
+    "clerk.chat": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://clerk.chat/integrations/workiz/"
       ]
     },
     "click2houston.com": {
@@ -6776,6 +6896,19 @@
         "webfetch https://colorsym.com/"
       ]
     },
+    "columbianewsservice.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://columbianewsservice.com/2025/07/28/new-york-banned-reservation-resales-now-appointment-trader-is-testing-the-law-with-ai/"
+      ]
+    },
     "commercial.stoke.gov.uk": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -6786,6 +6919,19 @@
         "empty": 1
       },
       "workingPaths": []
+    },
+    "commission.europa.eu": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://commission.europa.eu/publications/harmonised-notice-legal-guarantee-conformity-and-harmonised-label-commercial-guarantee-durability_en"
+      ]
     },
     "common-cartridge-viewer.netlify.app": {
       "attempts": 2,
@@ -7056,13 +7202,13 @@
       ]
     },
     "community.cliniko.com": {
-      "attempts": 1,
+      "attempts": 2,
       "evidenceItems": 0,
-      "lastAttempt": "2026-11-20",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "redirect": 1
+        "redirect": 2
       },
       "workingPaths": []
     },
@@ -7321,19 +7467,19 @@
       ]
     },
     "community.glowforge.com": {
-      "attempts": 67,
+      "attempts": 65,
       "evidenceItems": 10,
       "lastAttempt": "2026-12-20",
       "lastOk": "2026-12-20",
-      "ok": 61,
+      "ok": 60,
       "outcomes": {
-        "empty": 6,
-        "ok": 61
+        "empty": 5,
+        "ok": 60
       },
       "workingPaths": [
-        "curl https://community.glowforge.com/search.json?q=license+after%3A2026-06-01",
         "curl https://community.glowforge.com/search.json?q=pricing%20orders%20after%3A2026-08-01",
-        "curl https://community.glowforge.com/search.json?q=new%20law+after%3A2026-09-15"
+        "curl https://community.glowforge.com/search.json?q=new%20law+after%3A2026-09-15",
+        "curl https://community.glowforge.com/search.json?q=compliance+after%3A2026-09-15"
       ]
     },
     "community.graphisoft.com": {
@@ -7530,21 +7676,21 @@
       ]
     },
     "community.make.com": {
-      "attempts": 75,
+      "attempts": 74,
       "evidenceItems": 12,
       "lastAttempt": "2026-12-18",
       "lastOk": "2026-12-18",
-      "ok": 63,
+      "ok": 62,
       "outcomes": {
         "empty": 6,
         "http_404": 5,
         "http_429": 1,
-        "ok": 63
+        "ok": 62
       },
       "workingPaths": [
-        "curl https://community.make.com/search.json?q=10DLC",
         "curl https://community.make.com/search.json?q=quickbooks%20after%3A2026-10-01",
-        "curl https://community.make.com/search.json?q=permit%20renewal+after%3A2026-06-01"
+        "curl https://community.make.com/search.json?q=permit%20renewal+after%3A2026-06-01",
+        "curl https://community.make.com/search.json?q=client+handover+agency+after%3A2026-08-01"
       ]
     },
     "community.monzo.com": {
@@ -7583,29 +7729,29 @@
       ]
     },
     "community.n8n.io": {
-      "attempts": 110,
+      "attempts": 109,
       "evidenceItems": 19,
       "lastAttempt": "2026-12-18",
       "lastOk": "2026-12-18",
-      "ok": 109,
+      "ok": 108,
       "outcomes": {
         "empty": 1,
-        "ok": 109
+        "ok": 108
       },
       "workingPaths": [
-        "curl https://community.n8n.io/search.json?q=A2P+10DLC",
         "curl https://community.n8n.io/search.json?q=certificate+webinar+after%3A2026-06-01",
-        "curl https://community.n8n.io/search.json?q=tutoring+after%3A2026-06-01"
+        "curl https://community.n8n.io/search.json?q=tutoring+after%3A2026-06-01",
+        "curl https://community.n8n.io/search.json?q=invoice%20client%20after%3A2026-10-01"
       ]
     },
     "community.open-emr.org": {
-      "attempts": 5,
+      "attempts": 7,
       "evidenceItems": 0,
-      "lastAttempt": "2026-11-28",
-      "lastOk": "2026-11-28",
-      "ok": 5,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 7,
       "outcomes": {
-        "ok": 5
+        "ok": 7
       },
       "workingPaths": [
         "webfetch https://community.open-emr.org/search.json?q=billing+after%3A2026-09-29",
@@ -7712,18 +7858,17 @@
       "workingPaths": []
     },
     "community.retellai.com": {
-      "attempts": 9,
-      "evidenceItems": 4,
+      "attempts": 2,
+      "evidenceItems": 1,
       "lastAttempt": "2026-12-03",
       "lastOk": "2026-12-03",
-      "ok": 9,
+      "ok": 2,
       "outcomes": {
-        "ok": 9
+        "ok": 2
       },
       "workingPaths": [
-        "curl https://community.retellai.com/search.json?q=A2P+after%3A2026-06-01",
-        "curl https://community.retellai.com/search.json?q=10DLC",
-        "curl https://community.retellai.com/t/3787.json"
+        "webfetch https://community.retellai.com/search.json?q=consent+disclosure+after%3A2026-08-01",
+        "webfetch https://community.retellai.com/t/agent-not-able-to-hear-caller/3588.json"
       ]
     },
     "community.revenuecat.com": {
@@ -7781,32 +7926,32 @@
       ]
     },
     "community.shopify.com": {
-      "attempts": 642,
-      "evidenceItems": 78,
-      "lastAttempt": "2026-12-21",
-      "lastOk": "2026-12-21",
-      "ok": 549,
+      "attempts": 646,
+      "evidenceItems": 87,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 542,
       "outcomes": {
-        "empty": 29,
+        "empty": 28,
         "http_404": 1,
-        "http_429": 62,
-        "ok": 549,
+        "http_429": 74,
+        "ok": 542,
         "redirect": 1
       },
       "workingPaths": [
-        "curl https://community.shopify.com/search.json?q=1099+after%3A2026-08-01",
-        "curl https://community.shopify.com/search.json?q=sales+tax+filing+after%3A2026-08-01",
-        "curl https://community.shopify.com/search.json?q=cancel+subscription+law+after%3A2026-06-01"
+        "curl https://community.shopify.com/search.json?q=teachers+pay+teachers+after%3A2026-07-01",
+        "curl https://community.shopify.com/search.json?q=peppol%20after%3A2026-06-01",
+        "curl https://community.shopify.com/search.json?q=e-invoice%20belgium%20after%3A2026-01-01"
       ]
     },
     "community.shopify.dev": {
-      "attempts": 63,
-      "evidenceItems": 17,
-      "lastAttempt": "2026-12-21",
-      "lastOk": "2026-12-21",
-      "ok": 63,
+      "attempts": 71,
+      "evidenceItems": 19,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 71,
       "outcomes": {
-        "ok": 63
+        "ok": 71
       },
       "workingPaths": [
         "curl https://community.shopify.dev/search.json?q=deprecated%20after%3A2026-08-20",
@@ -7901,17 +8046,17 @@
       ]
     },
     "community.squareup.com": {
-      "attempts": 860,
-      "evidenceItems": 144,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 708,
+      "attempts": 865,
+      "evidenceItems": 145,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 709,
       "outcomes": {
         "empty": 128,
-        "http_403": 4,
+        "http_403": 8,
         "http_404": 17,
         "http_5xx": 3,
-        "ok": 708
+        "ok": 709
       },
       "workingPaths": [
         "webfetch https://community.squareup.com/t5/Feature-Requests/walk-in-and-appointment-queue/idi-p/382469",
@@ -7955,14 +8100,14 @@
       "workingPaths": []
     },
     "community.thumbtack.com": {
-      "attempts": 63,
+      "attempts": 68,
       "evidenceItems": 22,
-      "lastAttempt": "2026-12-18",
-      "lastOk": "2026-12-18",
-      "ok": 62,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 67,
       "outcomes": {
         "empty": 1,
-        "ok": 62
+        "ok": 67
       },
       "workingPaths": [
         "webfetch https://community.thumbtack.com/discussion/comment/8011/",
@@ -7996,13 +8141,13 @@
       "workingPaths": []
     },
     "community.toasttab.com": {
-      "attempts": 2,
+      "attempts": 5,
       "evidenceItems": 0,
-      "lastAttempt": "2026-11-27",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 2
+        "http_403": 5
       },
       "workingPaths": []
     },
@@ -8153,15 +8298,16 @@
       "workingPaths": []
     },
     "community.zapier.com": {
-      "attempts": 12,
-      "evidenceItems": 2,
-      "lastAttempt": "2026-12-23",
-      "lastOk": "2026-12-23",
-      "ok": 7,
+      "attempts": 14,
+      "evidenceItems": 3,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 8,
       "outcomes": {
         "empty": 4,
         "http_404": 1,
-        "ok": 7
+        "http_429": 1,
+        "ok": 8
       },
       "workingPaths": [
         "webfetch https://community.zapier.com/how-do-i-3/looking-for-workflow-automation-ideas-to-streamline-a-service-based-business-53468",
@@ -8649,6 +8795,19 @@
         "webfetch https://copyright.universityofcalifornia.edu/ownership/protect-course-materials.html"
       ]
     },
+    "corporate.televisaunivision.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://corporate.televisaunivision.com/?p=65161"
+      ]
+    },
     "corporate.visa.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -8688,6 +8847,19 @@
       "workingPaths": [
         "webfetch https://costops.dev/pricing",
         "webfetch https://costops.dev/about"
+      ]
+    },
+    "counselingcompact.gov": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://counselingcompact.gov/application/"
       ]
     },
     "coursecheck.com": {
@@ -9660,17 +9832,18 @@
       ]
     },
     "de.wordpress.org": {
-      "attempts": 2,
+      "attempts": 3,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-15",
-      "lastOk": "2026-12-15",
-      "ok": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 3,
       "outcomes": {
-        "ok": 2
+        "ok": 3
       },
       "workingPaths": [
         "webfetch https://de.wordpress.org/plugins/ndla-h5p-caretaker/",
-        "webfetch https://de.wordpress.org/plugins/wp-quiz-importer/"
+        "webfetch https://de.wordpress.org/plugins/wp-quiz-importer/",
+        "webfetch https://de.wordpress.org/plugins/woocommerce-germanized/"
       ]
     },
     "deck-dive.vercel.app": {
@@ -10040,13 +10213,13 @@
       ]
     },
     "developer.getjobber.com": {
-      "attempts": 3,
+      "attempts": 5,
       "evidenceItems": 0,
-      "lastAttempt": "2026-11-19",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 3
+        "http_403": 5
       },
       "workingPaths": []
     },
@@ -10139,6 +10312,22 @@
         "webfetch https://developer.service.hmrc.gov.uk/guides/income-tax-mtd-end-to-end-service-guide/documentation/how-to-integrate.html"
       ]
     },
+    "developer.shopware.com": {
+      "attempts": 11,
+      "evidenceItems": 8,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 9,
+      "outcomes": {
+        "http_404": 2,
+        "ok": 9
+      },
+      "workingPaths": [
+        "webfetch https://developer.shopware.com/docs/guides/development/accessibility/storefront-accessibility.html",
+        "webfetch https://developer.shopware.com/release-notes/6.7/6.7.17.0.html",
+        "webfetch https://developer.shopware.com/release-notes/6.7/6.7.12.0.html"
+      ]
+    },
     "developer.spotify.com": {
       "attempts": 2,
       "evidenceItems": 2,
@@ -10154,15 +10343,15 @@
       ]
     },
     "developer.squareup.com": {
-      "attempts": 275,
-      "evidenceItems": 72,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 246,
+      "attempts": 276,
+      "evidenceItems": 73,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 247,
       "outcomes": {
         "empty": 5,
         "http_404": 21,
-        "ok": 246,
+        "ok": 247,
         "redirect": 3
       },
       "workingPaths": [
@@ -10222,15 +10411,15 @@
       ]
     },
     "developer.workiz.com": {
-      "attempts": 8,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-12-10",
-      "lastOk": "2026-12-10",
-      "ok": 5,
+      "attempts": 11,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 6,
       "outcomes": {
-        "empty": 1,
+        "empty": 3,
         "http_404": 2,
-        "ok": 5
+        "ok": 6
       },
       "workingPaths": [
         "webfetch https://developer.workiz.com/",
@@ -10361,13 +10550,13 @@
       "workingPaths": []
     },
     "developers.google.com": {
-      "attempts": 40,
-      "evidenceItems": 14,
-      "lastAttempt": "2026-12-22",
-      "lastOk": "2026-12-22",
-      "ok": 40,
+      "attempts": 41,
+      "evidenceItems": 15,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 41,
       "outcomes": {
-        "ok": 40
+        "ok": 41
       },
       "workingPaths": [
         "webfetch https://developers.google.com/my-business/content/prereqs",
@@ -10402,13 +10591,13 @@
       "workingPaths": []
     },
     "developers.joinblvd.com": {
-      "attempts": 7,
+      "attempts": 8,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-18",
+      "lastAttempt": "2026-12-25",
       "lastOk": "2026-12-18",
       "ok": 3,
       "outcomes": {
-        "empty": 4,
+        "empty": 5,
         "ok": 3
       },
       "workingPaths": [
@@ -10903,6 +11092,19 @@
         "webfetch https://digitalsynopsis.com/design/games-for-graphic-designers/"
       ]
     },
+    "digitaltrends.com": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://digitaltrends.com/computing/ai-agents-making-calls-on-your-behalf-are-convenient-for-restaurant-owners-theyre-raising-hell"
+      ]
+    },
     "dinogame.gg": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -10995,14 +11197,14 @@
       ]
     },
     "discourse.processing.org": {
-      "attempts": 6,
-      "evidenceItems": 2,
-      "lastAttempt": "2026-12-18",
-      "lastOk": "2026-12-18",
-      "ok": 5,
+      "attempts": 8,
+      "evidenceItems": 4,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 7,
       "outcomes": {
         "empty": 1,
-        "ok": 5
+        "ok": 7
       },
       "workingPaths": [
         "webfetch https://discourse.processing.org/search.json?q=teacher+after%3A2026-09-01",
@@ -11011,14 +11213,14 @@
       ]
     },
     "discourse.webflow.com": {
-      "attempts": 6,
+      "attempts": 7,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-07",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
         "empty": 1,
-        "redirect": 5
+        "redirect": 6
       },
       "workingPaths": []
     },
@@ -11049,19 +11251,19 @@
       ]
     },
     "discuss.frappe.io": {
-      "attempts": 23,
+      "attempts": 22,
       "evidenceItems": 0,
       "lastAttempt": "2026-12-19",
       "lastOk": "2026-12-19",
-      "ok": 22,
+      "ok": 21,
       "outcomes": {
         "empty": 1,
-        "ok": 22
+        "ok": 21
       },
       "workingPaths": [
-        "curl https://discuss.frappe.io/search.json?q=sales+tax+after%3A2026-06-01",
         "curl https://discuss.frappe.io/search.json?q=small%20business%20after%3A2026-09-15",
-        "curl https://discuss.frappe.io/search.json?q=new%20law+after%3A2026-09-15"
+        "curl https://discuss.frappe.io/search.json?q=new%20law+after%3A2026-09-15",
+        "curl https://discuss.frappe.io/search.json?q=compliance+after%3A2026-09-15"
       ]
     },
     "discuss.google.dev": {
@@ -11266,16 +11468,17 @@
       ]
     },
     "doc.toasttab.com": {
-      "attempts": 1,
-      "evidenceItems": 1,
-      "lastAttempt": "2026-11-27",
-      "lastOk": "2026-11-27",
-      "ok": 1,
+      "attempts": 2,
+      "evidenceItems": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
       "outcomes": {
-        "ok": 1
+        "ok": 2
       },
       "workingPaths": [
-        "webfetch https://doc.toasttab.com/doc/platformguide/adminUserPermissionsCashMgmt.html"
+        "webfetch https://doc.toasttab.com/doc/platformguide/adminUserPermissionsCashMgmt.html",
+        "webfetch https://doc.toasttab.com/doc/devguide/apiAnalyticsAccessOverview.html"
       ]
     },
     "docaccess.com": {
@@ -11317,6 +11520,17 @@
       "workingPaths": [
         "webfetch https://dockaccess.org/documentation/first-steps/ada-title-ii-web-accessibility-rule/"
       ]
+    },
+    "dockets.justia.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "http_403": 1
+      },
+      "workingPaths": []
     },
     "docparser.com": {
       "attempts": 1,
@@ -11550,6 +11764,19 @@
         "webfetch https://docs.codio.com/instructors/setupcourses/course-llm.html"
       ]
     },
+    "docs.composio.dev": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://docs.composio.dev/toolkits/jobber.md"
+      ]
+    },
     "docs.coval.ai": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -11771,6 +11998,21 @@
         "webfetch https://docs.givebutter.com/llms.txt",
         "webfetch https://docs.givebutter.com/ai-connections/overview.md",
         "webfetch https://docs.givebutter.com/api-reference/contacts/update-a-contact.md"
+      ]
+    },
+    "docs.gocardless.com": {
+      "attempts": 5,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 5,
+      "outcomes": {
+        "ok": 5
+      },
+      "workingPaths": [
+        "webfetch https://docs.gocardless.com/docs/partner-integrations/connect-your-merchants.md",
+        "webfetch https://docs.gocardless.com/docs/partner-integrations/integration-guide.md",
+        "webfetch https://docs.gocardless.com/docs/partner-integrations/webhooks-for-partners.md"
       ]
     },
     "docs.google.com": {
@@ -12227,16 +12469,15 @@
       ]
     },
     "docs.retellai.com": {
-      "attempts": 2,
+      "attempts": 1,
       "evidenceItems": 0,
       "lastAttempt": "2026-12-03",
       "lastOk": "2026-12-03",
-      "ok": 2,
+      "ok": 1,
       "outcomes": {
-        "ok": 2
+        "ok": 1
       },
       "workingPaths": [
-        "webfetch https://docs.retellai.com/deploy/sms-campaign-application",
         "webfetch https://docs.retellai.com/test/llm-simulation-testing"
       ]
     },
@@ -12364,13 +12605,14 @@
       ]
     },
     "docs.stripe.com": {
-      "attempts": 39,
+      "attempts": 45,
       "evidenceItems": 6,
-      "lastAttempt": "2026-12-14",
-      "lastOk": "2026-12-14",
-      "ok": 39,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 44,
       "outcomes": {
-        "ok": 39
+        "ok": 44,
+        "redirect": 1
       },
       "workingPaths": [
         "curl https://docs.stripe.com/api/balance_transactions/list.md",
@@ -13078,13 +13320,13 @@
       ]
     },
     "dwfgroup.com": {
-      "attempts": 2,
+      "attempts": 4,
       "evidenceItems": 1,
-      "lastAttempt": "2026-12-07",
-      "lastOk": "2026-12-07",
-      "ok": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 4,
       "outcomes": {
-        "ok": 2
+        "ok": 4
       },
       "workingPaths": [
         "webfetch https://dwfgroup.com/en/news-and-insights/insights/2026/10/dmcca-subscription-contracts-regime-preparing-for-the-new-restrictions",
@@ -14197,13 +14439,13 @@
       ]
     },
     "eur-lex.europa.eu": {
-      "attempts": 3,
+      "attempts": 5,
       "evidenceItems": 0,
-      "lastAttempt": "2026-11-25",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "empty": 3
+        "empty": 5
       },
       "workingPaths": []
     },
@@ -14326,6 +14568,19 @@
       },
       "workingPaths": [
         "curl https://everfit.canny.io/"
+      ]
+    },
+    "everpass.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://everpass.com/platform/"
       ]
     },
     "everybody.codes": {
@@ -14733,19 +14988,6 @@
         "webfetch https://faso.helpjuice.com/print-consignment-reports"
       ]
     },
-    "fasta2p-portal.pages.dev": {
-      "attempts": 1,
-      "evidenceItems": 1,
-      "lastAttempt": "2026-11-09",
-      "lastOk": "2026-11-09",
-      "ok": 1,
-      "outcomes": {
-        "ok": 1
-      },
-      "workingPaths": [
-        "curl https://fasta2p-portal.pages.dev/"
-      ]
-    },
     "fata.dev": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -15042,6 +15284,17 @@
       },
       "workingPaths": []
     },
+    "feedback.vagaro.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "redirect": 1
+      },
+      "workingPaths": []
+    },
     "feedback.vendasta.com": {
       "attempts": 1,
       "evidenceItems": 1,
@@ -15109,17 +15362,18 @@
       ]
     },
     "feedback.zenmaid.com": {
-      "attempts": 2,
-      "evidenceItems": 1,
-      "lastAttempt": "2026-12-17",
-      "lastOk": "2026-12-17",
-      "ok": 2,
+      "attempts": 7,
+      "evidenceItems": 3,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 7,
       "outcomes": {
-        "ok": 2
+        "ok": 7
       },
       "workingPaths": [
         "curl https://feedback.zenmaid.com/feedback/p/daily-recurring-appointments",
-        "webfetch https://feedback.zenmaid.com/board/p/daily-recurring-appointments"
+        "webfetch https://feedback.zenmaid.com/board/p/daily-recurring-appointments",
+        "webfetch https://feedback.zenmaid.com/board/p/custom-pricing-update"
       ]
     },
     "feedbagel.com": {
@@ -15345,13 +15599,13 @@
       ]
     },
     "fiverr.com": {
-      "attempts": 2,
+      "attempts": 1,
       "evidenceItems": 0,
       "lastAttempt": "2026-11-24",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 2
+        "http_403": 1
       },
       "workingPaths": []
     },
@@ -15621,12 +15875,13 @@
       ]
     },
     "form.jotform.com": {
-      "attempts": 1,
+      "attempts": 2,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-07",
+      "lastAttempt": "2026-12-25",
       "lastOk": "2026-12-07",
       "ok": 1,
       "outcomes": {
+        "empty": 1,
         "ok": 1
       },
       "workingPaths": [
@@ -15822,13 +16077,13 @@
       ]
     },
     "forum.bubble.io": {
-      "attempts": 29,
+      "attempts": 30,
       "evidenceItems": 1,
-      "lastAttempt": "2026-12-18",
-      "lastOk": "2026-12-18",
-      "ok": 29,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 30,
       "outcomes": {
-        "ok": 29
+        "ok": 30
       },
       "workingPaths": [
         "curl https://forum.bubble.io/search.json?q=salon+booking+client+after%3A2026-08-01",
@@ -15837,14 +16092,14 @@
       ]
     },
     "forum.code.org": {
-      "attempts": 64,
+      "attempts": 66,
       "evidenceItems": 10,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 61,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 63,
       "outcomes": {
         "empty": 3,
-        "ok": 61
+        "ok": 63
       },
       "workingPaths": [
         "webfetch https://forum.code.org/t/updates-for-new-apcsa/40505",
@@ -15879,14 +16134,14 @@
       ]
     },
     "forum.cursor.com": {
-      "attempts": 60,
+      "attempts": 61,
       "evidenceItems": 26,
-      "lastAttempt": "2026-12-23",
-      "lastOk": "2026-12-23",
-      "ok": 59,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 60,
       "outcomes": {
         "empty": 1,
-        "ok": 59
+        "ok": 60
       },
       "workingPaths": [
         "curl https://forum.cursor.com/t/159552.json",
@@ -16001,19 +16256,19 @@
       ]
     },
     "forum.ghost.org": {
-      "attempts": 79,
-      "evidenceItems": 5,
-      "lastAttempt": "2026-12-20",
-      "lastOk": "2026-12-20",
-      "ok": 77,
+      "attempts": 76,
+      "evidenceItems": 4,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 74,
       "outcomes": {
         "empty": 2,
-        "ok": 77
+        "ok": 74
       },
       "workingPaths": [
-        "curl https://forum.ghost.org/search.json?q=withdrawal+after%3A2026-04-01",
-        "curl https://forum.ghost.org/search.json?q=EU+law+after%3A2026-04-01",
-        "curl https://forum.ghost.org/t/63118.json"
+        "curl https://forum.ghost.org/search.json?q=certificate+after%3A2026-08-01",
+        "curl https://forum.ghost.org/search.json?q=paid%20members%20after%3A2026-08-15",
+        "curl https://forum.ghost.org/t/64137.json"
       ]
     },
     "forum.gitlab.com": {
@@ -16041,14 +16296,14 @@
       "workingPaths": []
     },
     "forum.godotengine.org": {
-      "attempts": 12,
+      "attempts": 13,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-18",
-      "lastOk": "2026-12-18",
-      "ok": 11,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 12,
       "outcomes": {
         "http_5xx": 1,
-        "ok": 11
+        "ok": 12
       },
       "workingPaths": [
         "webfetch https://forum.godotengine.org/search.json?q=screen+reader+after%3A2026-06-30",
@@ -16125,19 +16380,19 @@
       ]
     },
     "forum.invoiceninja.com": {
-      "attempts": 95,
+      "attempts": 92,
       "evidenceItems": 11,
       "lastAttempt": "2026-12-24",
       "lastOk": "2026-12-24",
-      "ok": 92,
+      "ok": 89,
       "outcomes": {
         "empty": 3,
-        "ok": 92
+        "ok": 89
       },
       "workingPaths": [
-        "curl https://forum.invoiceninja.com/search.json?q=1099",
-        "curl https://forum.invoiceninja.com/search.json?q=verifactu+after%3A2026-04-01",
-        "curl https://forum.invoiceninja.com/search.json?q=sales+tax+after%3A2026-05-01"
+        "curl https://forum.invoiceninja.com/search.json?q=peppol%20after%3A2026-07-01",
+        "curl https://forum.invoiceninja.com/t/23615.json",
+        "curl https://forum.invoiceninja.com/t/23535.json"
       ]
     },
     "forum.juce.com": {
@@ -16171,13 +16426,13 @@
       ]
     },
     "forum.makecode.com": {
-      "attempts": 34,
-      "evidenceItems": 2,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 34,
+      "attempts": 36,
+      "evidenceItems": 4,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 36,
       "outcomes": {
-        "ok": 34
+        "ok": 36
       },
       "workingPaths": [
         "webfetch https://forum.makecode.com/t/46215.json",
@@ -16352,13 +16607,13 @@
       ]
     },
     "forum.shopware.com": {
-      "attempts": 3,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 3,
+      "attempts": 21,
+      "evidenceItems": 8,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 21,
       "outcomes": {
-        "ok": 3
+        "ok": 21
       },
       "workingPaths": [
         "webfetch https://forum.shopware.com/search.json?q=BFSG+after%3A2026-06-01",
@@ -16367,14 +16622,14 @@
       ]
     },
     "forum.snap.berkeley.edu": {
-      "attempts": 76,
+      "attempts": 77,
       "evidenceItems": 3,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 74,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 75,
       "outcomes": {
         "empty": 2,
-        "ok": 74
+        "ok": 75
       },
       "workingPaths": [
         "webfetch https://forum.snap.berkeley.edu/search.json?q=blind+after%3A2026-03-01",
@@ -16482,26 +16737,26 @@
       "workingPaths": []
     },
     "forum.webflow.com": {
-      "attempts": 4,
+      "attempts": 5,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-07",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
         "empty": 1,
-        "redirect": 3
+        "redirect": 4
       },
       "workingPaths": []
     },
     "forum.wixstudio.com": {
-      "attempts": 9,
+      "attempts": 11,
       "evidenceItems": 1,
-      "lastAttempt": "2026-12-18",
-      "lastOk": "2026-12-18",
-      "ok": 7,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 9,
       "outcomes": {
         "empty": 2,
-        "ok": 7
+        "ok": 9
       },
       "workingPaths": [
         "webfetch https://forum.wixstudio.com/search.json?q=price%20calculator%20after%3A2026-05-24",
@@ -16670,13 +16925,13 @@
       ]
     },
     "forums.whirlpool.net.au": {
-      "attempts": 3,
+      "attempts": 5,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-12",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 3
+        "http_403": 5
       },
       "workingPaths": []
     },
@@ -17065,6 +17320,19 @@
         "webfetch https://gaad.foundation/what-we-do/gaadys/winners/audiom"
       ]
     },
+    "gamedeveloper.com": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://gamedeveloper.com/business/-we-want-to-keep-it-very-simple-how-nex-playrground-is-beating-expectations-during-a-hardware-crisis"
+      ]
+    },
     "gamelab.freeflarum.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -17270,16 +17538,17 @@
       ]
     },
     "get.zenmaid.com": {
-      "attempts": 1,
+      "attempts": 3,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-17",
-      "lastOk": "2026-12-17",
-      "ok": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 3,
       "outcomes": {
-        "ok": 1
+        "ok": 3
       },
       "workingPaths": [
-        "webfetch https://get.zenmaid.com/pricing"
+        "webfetch https://get.zenmaid.com/pricing",
+        "webfetch https://get.zenmaid.com/cleaning-booking-software"
       ]
     },
     "getapp.com": {
@@ -17331,16 +17600,18 @@
       "workingPaths": []
     },
     "getjobber.com": {
-      "attempts": 1,
-      "evidenceItems": 1,
-      "lastAttempt": "2026-11-18",
-      "lastOk": "2026-11-18",
-      "ok": 1,
+      "attempts": 4,
+      "evidenceItems": 3,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 4,
       "outcomes": {
-        "ok": 1
+        "ok": 4
       },
       "workingPaths": [
-        "webfetch https://getjobber.com/features/quote/"
+        "webfetch https://getjobber.com/features/quote/",
+        "webfetch https://getjobber.com/pricing-plans/",
+        "webfetch https://getjobber.com/industries/property-maintenance-software/"
       ]
     },
     "getknit.dev": {
@@ -17456,18 +17727,18 @@
       ]
     },
     "ghost.org": {
-      "attempts": 9,
+      "attempts": 7,
       "evidenceItems": 0,
       "lastAttempt": "2026-12-13",
       "lastOk": "2026-12-13",
-      "ok": 9,
+      "ok": 7,
       "outcomes": {
-        "ok": 9
+        "ok": 7
       },
       "workingPaths": [
-        "webfetch https://ghost.org/docs/themes/members/",
-        "webfetch https://ghost.org/changelog/signup-terms/",
-        "curl https://ghost.org/changelog/llms-full.txt"
+        "curl https://ghost.org/changelog/llms-full.txt",
+        "webfetch https://ghost.org/changelog/",
+        "webfetch https://ghost.org/changelog/page/2/"
       ]
     },
     "ghostinspector.com": {
@@ -17565,11 +17836,11 @@
       ]
     },
     "github.com": {
-      "attempts": 702,
-      "evidenceItems": 200,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 670,
+      "attempts": 709,
+      "evidenceItems": 206,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 677,
       "outcomes": {
         "allowlist": 2,
         "empty": 10,
@@ -17577,7 +17848,7 @@
         "http_403": 11,
         "http_404": 4,
         "http_5xx": 1,
-        "ok": 670
+        "ok": 677
       },
       "workingPaths": [
         "webfetch https://github.com/etsy/open-api/discussions/1663",
@@ -18726,6 +18997,19 @@
         "webfetch https://healthchecks.io/pricing"
       ]
     },
+    "heardbysevenrooms.substack.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://heardbysevenrooms.substack.com/p/may-2024-its-war-fighting-back-against"
+      ]
+    },
     "heartbeat.canny.io": {
       "attempts": 2,
       "evidenceItems": 0,
@@ -19011,6 +19295,19 @@
         "webfetch https://help.athenahealth.com/Ohelp/Content/Patient_Disclosure_Notes_PH.htm"
       ]
     },
+    "help.bookingkoala.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://help.bookingkoala.com/help/how-to-set-up-form-1"
+      ]
+    },
     "help.buildern.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -19263,6 +19560,17 @@
         "webfetch https://help.everbee.io/en/article/191-printify-shipping-rate-changes-how-everbee-is-helping"
       ]
     },
+    "help.everpass.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "http_403": 1
+      },
+      "workingPaths": []
+    },
     "help.exportfeed.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -19382,14 +19690,14 @@
       ]
     },
     "help.getjobber.com": {
-      "attempts": 6,
-      "evidenceItems": 1,
-      "lastAttempt": "2026-12-19",
-      "lastOk": "2026-12-19",
-      "ok": 5,
+      "attempts": 11,
+      "evidenceItems": 4,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 10,
       "outcomes": {
         "http_403": 1,
-        "ok": 5
+        "ok": 10
       },
       "workingPaths": [
         "webfetch https://help.getjobber.com/hc/en-us/articles/7760313735575",
@@ -19468,21 +19776,21 @@
       ]
     },
     "help.gohighlevel.com": {
-      "attempts": 40,
+      "attempts": 39,
       "evidenceItems": 2,
       "lastAttempt": "2026-12-22",
       "lastOk": "2026-12-22",
-      "ok": 36,
+      "ok": 35,
       "outcomes": {
         "http_404": 2,
         "http_429": 1,
-        "ok": 36,
+        "ok": 35,
         "redirect": 1
       },
       "workingPaths": [
-        "webfetch https://help.gohighlevel.com/support/solutions/articles/155000008307-pre-built-a2p-campaign-registration-with-chat-widget",
         "webfetch https://help.gohighlevel.com/support/solutions/articles/155000008170-courses-learner-experience-controls-and-lesson-auto-progression",
-        "webfetch https://help.gohighlevel.com/support/solutions/articles/155000009193-courses-video-analytics-and-ai-insights"
+        "webfetch https://help.gohighlevel.com/support/solutions/articles/155000009193-courses-video-analytics-and-ai-insights",
+        "webfetch https://help.gohighlevel.com/support/solutions/articles/155000005110-how-to-send-a-certificate-after-passing-a-quiz-or-assignment"
       ]
     },
     "help.gradescope.com": {
@@ -19520,6 +19828,17 @@
       },
       "workingPaths": []
     },
+    "help.headway.co": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "http_403": 1
+      },
+      "workingPaths": []
+    },
     "help.helloaudio.fm": {
       "attempts": 2,
       "evidenceItems": 0,
@@ -19535,13 +19854,13 @@
       ]
     },
     "help.housecallpro.com": {
-      "attempts": 3,
+      "attempts": 4,
       "evidenceItems": 1,
-      "lastAttempt": "2026-12-04",
-      "lastOk": "2026-12-04",
-      "ok": 3,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 4,
       "outcomes": {
-        "ok": 3
+        "ok": 4
       },
       "workingPaths": [
         "webfetch https://help.housecallpro.com/en/articles/8754493-profit-rhino-overview",
@@ -20108,31 +20427,18 @@
       "workingPaths": []
     },
     "help.shopify.com": {
-      "attempts": 71,
-      "evidenceItems": 21,
-      "lastAttempt": "2026-12-21",
-      "lastOk": "2026-12-21",
-      "ok": 71,
+      "attempts": 75,
+      "evidenceItems": 24,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 75,
       "outcomes": {
-        "ok": 71
+        "ok": 75
       },
       "workingPaths": [
         "webfetch https://help.shopify.com/manual/orders/create-orders/get-paid",
         "webfetch https://help.shopify.com/en/manual/sell-in-person/shopify-pos/order-management/local-pickup-for-online-orders",
         "webfetch https://help.shopify.com/cs/manual/fulfillment/managing-orders/editing-orders/considerations"
-      ]
-    },
-    "help.smrtphone.io": {
-      "attempts": 1,
-      "evidenceItems": 1,
-      "lastAttempt": "2026-11-09",
-      "lastOk": "2026-11-09",
-      "ok": 1,
-      "outcomes": {
-        "ok": 1
-      },
-      "workingPaths": [
-        "curl https://help.smrtphone.io/get-help-setting-up-your-a2p-10dlc-registration-smrtphone-help-center"
       ]
     },
     "help.sparkloop.app": {
@@ -20254,6 +20560,19 @@
       },
       "workingPaths": [
         "webfetch https://help.thumbtack.com/pros/topic-cost-and-payments-lh-pro/subtopic-refunds-lh"
+      ]
+    },
+    "help.timetopet.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://help.timetopet.com/en/articles/11564767-how-to-submit-feature-feedback"
       ]
     },
     "help.trackitforward.com": {
@@ -20426,14 +20745,15 @@
       ]
     },
     "help.workiz.com": {
-      "attempts": 29,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-12-11",
-      "lastOk": "2026-12-10",
-      "ok": 27,
+      "attempts": 50,
+      "evidenceItems": 20,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 47,
       "outcomes": {
+        "empty": 1,
         "http_403": 2,
-        "ok": 27
+        "ok": 47
       },
       "workingPaths": [
         "webfetch https://help.workiz.com/api/v2/help_center/articles/search.json?query=arrival%20window",
@@ -20453,17 +20773,18 @@
       "workingPaths": []
     },
     "help.zapier.com": {
-      "attempts": 2,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-12-20",
-      "lastOk": "2026-12-20",
-      "ok": 2,
+      "attempts": 3,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 3,
       "outcomes": {
-        "ok": 2
+        "ok": 3
       },
       "workingPaths": [
         "webfetch https://help.zapier.com/hc/en-us/articles/8496033163533-How-to-get-started-with-Teachable-on-Zapier",
-        "webfetch https://help.zapier.com/hc/en-us/articles/8495976377613"
+        "webfetch https://help.zapier.com/hc/en-us/articles/8495976377613",
+        "webfetch https://help.zapier.com/hc/en-us/articles/8496258419341"
       ]
     },
     "help.zenamu.com": {
@@ -20480,14 +20801,14 @@
       ]
     },
     "help.zoho.com": {
-      "attempts": 16,
+      "attempts": 17,
       "evidenceItems": 1,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-20",
-      "ok": 6,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 7,
       "outcomes": {
         "empty": 10,
-        "ok": 6
+        "ok": 7
       },
       "workingPaths": [
         "webfetch https://help.zoho.com/portal/en/community/topic/the-peppol-nightmare-with-zoho-books",
@@ -20634,6 +20955,19 @@
         "webfetch https://hia.com.au/resources-and-advice/managing-your-business/working-with-contractors/articles/subcontractors-statement"
       ]
     },
+    "hiddenbooks.nationalbooktokens.com": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://hiddenbooks.nationalbooktokens.com"
+      ]
+    },
     "higheredav.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -20648,19 +20982,19 @@
       ]
     },
     "highlevel.canny.io": {
-      "attempts": 63,
+      "attempts": 62,
       "evidenceItems": 13,
       "lastAttempt": "2026-12-24",
       "lastOk": "2026-12-24",
-      "ok": 61,
+      "ok": 60,
       "outcomes": {
         "empty": 2,
-        "ok": 61
+        "ok": 60
       },
       "workingPaths": [
-        "curl https://highlevel.canny.io/search?search=A2P",
         "webfetch https://highlevel.canny.io/invoicing/p/foundational-control-for-single-invoicing-with-multiple-payments",
-        "webfetch https://highlevel.canny.io/qr-codes/p/qr-based-session-control-for-membership-pack-based-service"
+        "webfetch https://highlevel.canny.io/qr-codes/p/qr-based-session-control-for-membership-pack-based-service",
+        "curl https://highlevel.canny.io/scheduling-calendar?sort=trending"
       ]
     },
     "hilucy.com": {
@@ -20714,6 +21048,19 @@
         "webfetch https://histre.com/articles/developing-histre-with-vision/"
       ]
     },
+    "hitconsultant.net": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://hitconsultant.net/2026/12/18/telepsychiatry-platforms-should-know-where-the-patient-is-sitting/"
+      ]
+    },
     "hlgrowthpartner.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -20728,22 +21075,22 @@
       ]
     },
     "hn.algolia.com": {
-      "attempts": 957,
-      "evidenceItems": 129,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 874,
+      "attempts": 1007,
+      "evidenceItems": 132,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 919,
       "outcomes": {
-        "empty": 77,
+        "empty": 79,
         "http_404": 4,
-        "http_5xx": 1,
-        "ok": 874,
+        "http_5xx": 4,
+        "ok": 919,
         "redirect": 1
       },
       "workingPaths": [
-        "curl https://hn.algolia.com/api/v1/search_by_date?query=10DLC&tags=comment&hitsPerPage=20",
-        "curl https://hn.algolia.com/api/v1/search_by_date?query=sales%20tax%20filing%20small&tags=comment&hitsPerPage=20",
-        "curl https://hn.algolia.com/api/v1/items/50247711"
+        "curl https://hn.algolia.com/api/v1/search_by_date?query=tutoring%20business&tags=comment&hitsPerPage=20",
+        "curl https://hn.algolia.com/api/v1/search_by_date?query=music%20teacher%20studio&tags=comment&hitsPerPage=20",
+        "curl https://hn.algolia.com/api/v1/search_by_date?query=teachers%20pay%20teachers&tags=comment&hitsPerPage=20"
       ]
     },
     "holidaypay.co.uk": {
@@ -20798,6 +21145,20 @@
       },
       "workingPaths": [
         "webfetch https://hookdeck.com/webhooks/platforms/guide-to-xero-webhooks-features-and-best-practices.md"
+      ]
+    },
+    "hoplagames.com": {
+      "attempts": 2,
+      "evidenceItems": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
+      "outcomes": {
+        "ok": 2
+      },
+      "workingPaths": [
+        "webfetch https://hoplagames.com/en/",
+        "webfetch https://hoplagames.com/en/teachers/"
       ]
     },
     "hopscotchsupport.zendesk.com": {
@@ -21137,16 +21498,16 @@
       ]
     },
     "ideas.gohighlevel.com": {
-      "attempts": 98,
-      "evidenceItems": 18,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 92,
+      "attempts": 101,
+      "evidenceItems": 20,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 95,
       "outcomes": {
         "empty": 2,
         "http_403": 3,
         "http_429": 1,
-        "ok": 92
+        "ok": 95
       },
       "workingPaths": [
         "webfetch https://ideas.gohighlevel.com/changelog/canada-morocco-time-zone-updates",
@@ -21578,6 +21939,19 @@
       },
       "workingPaths": []
     },
+    "insideretail.com.au": {
+      "attempts": 2,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
+      "outcomes": {
+        "ok": 2
+      },
+      "workingPaths": [
+        "webfetch https://insideretail.com.au/business/new-service-fees-appear-after-card-surcharge-ban-are-they-legal-202610"
+      ]
+    },
     "insightfulaccountant.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -21663,14 +22037,14 @@
       ]
     },
     "intercom.help": {
-      "attempts": 44,
+      "attempts": 45,
       "evidenceItems": 8,
-      "lastAttempt": "2026-12-22",
-      "lastOk": "2026-12-22",
-      "ok": 36,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 37,
       "outcomes": {
         "http_404": 8,
-        "ok": 36
+        "ok": 37
       },
       "workingPaths": [
         "webfetch https://intercom.help/bsport-helpcenter/en/articles/15768623-understand-deferred-revenue",
@@ -21690,15 +22064,15 @@
       "workingPaths": []
     },
     "intfiction.org": {
-      "attempts": 164,
+      "attempts": 167,
       "evidenceItems": 23,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 159,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 161,
       "outcomes": {
-        "empty": 4,
+        "empty": 5,
         "http_404": 1,
-        "ok": 159
+        "ok": 161
       },
       "workingPaths": [
         "webfetch https://intfiction.org/t/82742.json",
@@ -22012,14 +22386,14 @@
       ]
     },
     "itch.io": {
-      "attempts": 73,
+      "attempts": 74,
       "evidenceItems": 4,
-      "lastAttempt": "2026-12-24",
+      "lastAttempt": "2026-12-25",
       "lastOk": "2026-12-23",
       "ok": 65,
       "outcomes": {
         "empty": 4,
-        "http_403": 3,
+        "http_403": 4,
         "http_429": 1,
         "ok": 65
       },
@@ -22082,15 +22456,15 @@
       ]
     },
     "itunes.apple.com": {
-      "attempts": 410,
-      "evidenceItems": 21,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 233,
+      "attempts": 428,
+      "evidenceItems": 22,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 242,
       "outcomes": {
-        "empty": 175,
+        "empty": 184,
         "http_403": 2,
-        "ok": 233
+        "ok": 242
       },
       "workingPaths": [
         "webfetch https://itunes.apple.com/search?term=craft%20fair%20pos&entity=software&country=us&limit=20",
@@ -22126,12 +22500,13 @@
       ]
     },
     "jane.app": {
-      "attempts": 1,
+      "attempts": 2,
       "evidenceItems": 0,
-      "lastAttempt": "2026-11-28",
+      "lastAttempt": "2026-12-25",
       "lastOk": "2026-11-28",
       "ok": 1,
       "outcomes": {
+        "empty": 1,
         "ok": 1
       },
       "workingPaths": [
@@ -23360,6 +23735,17 @@
       },
       "workingPaths": []
     },
+    "lbbonline.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "http_403": 1
+      },
+      "workingPaths": []
+    },
     "lcwlegal.com": {
       "attempts": 5,
       "evidenceItems": 4,
@@ -23699,14 +24085,27 @@
       },
       "workingPaths": []
     },
-    "legiscan.com": {
+    "legalvision.com.au": {
       "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://legalvision.com.au/2026-ban-credit-card-surcharges/"
+      ]
+    },
+    "legiscan.com": {
+      "attempts": 2,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-09",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 1
+        "http_403": 2
       },
       "workingPaths": []
     },
@@ -23787,13 +24186,13 @@
       "workingPaths": []
     },
     "lemmy.world": {
-      "attempts": 35,
+      "attempts": 38,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 35,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 38,
       "outcomes": {
-        "ok": 35
+        "ok": 38
       },
       "workingPaths": [
         "webfetch https://lemmy.world/api/v3/search?q=heads%20up%20app&type_=Comments&sort=TopYear&limit=20",
@@ -24175,13 +24574,13 @@
       ]
     },
     "lobste.rs": {
-      "attempts": 59,
-      "evidenceItems": 19,
-      "lastAttempt": "2026-12-23",
-      "lastOk": "2026-12-23",
-      "ok": 59,
+      "attempts": 62,
+      "evidenceItems": 20,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 62,
       "outcomes": {
-        "ok": 59
+        "ok": 62
       },
       "workingPaths": [
         "webfetch https://lobste.rs/t/finance.json?page=1",
@@ -25474,6 +25873,19 @@
         "webfetch https://minionmade.com/insights/playbooks/shopify-storefront-app-network-access-playbook"
       ]
     },
+    "ministers.treasury.gov.au": {
+      "attempts": 2,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
+      "outcomes": {
+        "ok": 2
+      },
+      "workingPaths": [
+        "webfetch https://ministers.treasury.gov.au/ministers/daniel-mulino-2025/media-releases/credit-and-debit-card-surcharges-end-today"
+      ]
+    },
     "ministrysafe.com": {
       "attempts": 5,
       "evidenceItems": 0,
@@ -26169,6 +26581,19 @@
         "webfetch https://mypethq.io/blog/how-to-choose-a-veterinary-website-provider-in-the-uk-2027-guide"
       ]
     },
+    "myquoteiq.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://myquoteiq.com/best-photo-to-quote-software-house-cleaning-2026/"
+      ]
+    },
     "myspeedpuzzling.com": {
       "attempts": 8,
       "evidenceItems": 0,
@@ -26508,16 +26933,17 @@
       ]
     },
     "news.bloomberglaw.com": {
-      "attempts": 1,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-12-01",
-      "lastOk": "2026-12-01",
-      "ok": 1,
+      "attempts": 3,
+      "evidenceItems": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 3,
       "outcomes": {
-        "ok": 1
+        "ok": 3
       },
       "workingPaths": [
-        "webfetch https://news.bloomberglaw.com/privacy-and-data-security/developers-worry-about-compliance-with-texas-app-store-law"
+        "webfetch https://news.bloomberglaw.com/privacy-and-data-security/developers-worry-about-compliance-with-texas-app-store-law",
+        "webfetch https://news.bloomberglaw.com/ip-law/how-streaming-soccer-boxing-became-a-legal-trap-for-restaurants"
       ]
     },
     "news.delaware.gov": {
@@ -26547,14 +26973,14 @@
       ]
     },
     "news.ycombinator.com": {
-      "attempts": 78,
-      "evidenceItems": 24,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 77,
+      "attempts": 81,
+      "evidenceItems": 25,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 80,
       "outcomes": {
         "http_429": 1,
-        "ok": 77
+        "ok": 80
       },
       "workingPaths": [
         "webfetch https://news.ycombinator.com/showhn.html",
@@ -27019,16 +27445,17 @@
       ]
     },
     "ohn.haendlerbund.de": {
-      "attempts": 1,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 1,
+      "attempts": 2,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
       "outcomes": {
-        "ok": 1
+        "ok": 2
       },
       "workingPaths": [
-        "webfetch https://ohn.haendlerbund.de/recht/rechtsfragen/kleinstunternehmen-bfsg-ausnahme"
+        "webfetch https://ohn.haendlerbund.de/recht/rechtsfragen/kleinstunternehmen-bfsg-ausnahme",
+        "webfetch https://ohn.haendlerbund.de/recht/rechtsfragen/garantielabel-ab-september-unterschaetzte-aufwand-shops"
       ]
     },
     "oia.pmc.gov.au": {
@@ -27057,6 +27484,19 @@
       },
       "workingPaths": [
         "webfetch https://oit.duke.edu/devils-advocate"
+      ]
+    },
+    "oklahoma.gov": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://oklahoma.gov/behavioralhealth/counseling-compact.html"
       ]
     },
     "olaclick.com": {
@@ -28204,14 +28644,14 @@
       ]
     },
     "phorest.canny.io": {
-      "attempts": 46,
+      "attempts": 52,
       "evidenceItems": 13,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 44,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 50,
       "outcomes": {
         "empty": 1,
-        "ok": 44,
+        "ok": 50,
         "redirect": 1
       },
       "workingPaths": [
@@ -28316,16 +28756,17 @@
       ]
     },
     "pickyourapp.com": {
-      "attempts": 1,
+      "attempts": 3,
       "evidenceItems": 0,
-      "lastAttempt": "2026-11-19",
-      "lastOk": "2026-11-19",
-      "ok": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 3,
       "outcomes": {
-        "ok": 1
+        "ok": 3
       },
       "workingPaths": [
-        "curl https://pickyourapp.com/products/payoutwatch-1"
+        "curl https://pickyourapp.com/products/payoutwatch-1",
+        "webfetch https://pickyourapp.com/products/subguard"
       ]
     },
     "pikespeakbulletin.org": {
@@ -28605,13 +29046,13 @@
       ]
     },
     "plugins.jetbrains.com": {
-      "attempts": 57,
+      "attempts": 59,
       "evidenceItems": 1,
-      "lastAttempt": "2026-12-23",
+      "lastAttempt": "2026-12-25",
       "lastOk": "2026-12-23",
       "ok": 54,
       "outcomes": {
-        "empty": 3,
+        "empty": 5,
         "ok": 54
       },
       "workingPaths": [
@@ -28982,13 +29423,13 @@
       "workingPaths": []
     },
     "ppc.land": {
-      "attempts": 7,
+      "attempts": 9,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-23",
-      "lastOk": "2026-12-23",
-      "ok": 7,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 9,
       "outcomes": {
-        "ok": 7
+        "ok": 9
       },
       "workingPaths": [
         "webfetch https://ppc.land/google-site-kit-auto-tracks-checkouts-and-form-leads-from-8-wordpress-plugins/",
@@ -28997,13 +29438,13 @@
       ]
     },
     "practiceq.canny.io": {
-      "attempts": 6,
+      "attempts": 7,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-10",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_404": 6
+        "http_404": 7
       },
       "workingPaths": []
     },
@@ -29154,13 +29595,13 @@
       ]
     },
     "pricingsaas.com": {
-      "attempts": 7,
+      "attempts": 8,
       "evidenceItems": 2,
-      "lastAttempt": "2026-12-15",
-      "lastOk": "2026-12-15",
-      "ok": 7,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 8,
       "outcomes": {
-        "ok": 7
+        "ok": 8
       },
       "workingPaths": [
         "webfetch https://pricingsaas.com/companies/dosu",
@@ -29344,23 +29785,34 @@
       ]
     },
     "productideas.xero.com": {
-      "attempts": 564,
+      "attempts": 561,
       "evidenceItems": 76,
       "lastAttempt": "2026-12-24",
       "lastOk": "2026-12-24",
-      "ok": 532,
+      "ok": 530,
       "outcomes": {
-        "empty": 24,
+        "empty": 23,
         "http_404": 3,
         "http_5xx": 3,
-        "ok": 532,
+        "ok": 530,
         "redirect": 2
       },
       "workingPaths": [
-        "curl https://productideas.xero.com/search?query=1099",
-        "curl https://productideas.xero.com/forums/967133-reports-tax/suggestions/48326834-us-w-9-request-from-contact-page",
-        "curl https://productideas.xero.com/search?query=peppol"
+        "curl https://productideas.xero.com/search?query=peppol",
+        "curl https://productideas.xero.com/search?query=e-invoicing",
+        "curl https://productideas.xero.com/forums/967115-invoices-quotes/suggestions/51208231-invoices-expand-native-e-invoicing-peppol-netwo"
       ]
+    },
+    "productplan.timetopet.com": {
+      "attempts": 2,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "empty": 2
+      },
+      "workingPaths": []
     },
     "products.elblearning.com": {
       "attempts": 1,
@@ -29376,13 +29828,13 @@
       ]
     },
     "productupdates.getjobber.com": {
-      "attempts": 1,
+      "attempts": 3,
       "evidenceItems": 0,
-      "lastAttempt": "2026-11-19",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 1
+        "http_403": 3
       },
       "workingPaths": []
     },
@@ -30510,6 +30962,17 @@
       },
       "workingPaths": []
     },
+    "requests.lingapos.com": {
+      "attempts": 2,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "http_404": 2
+      },
+      "workingPaths": []
+    },
     "requests.simplero.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -30616,6 +31079,20 @@
         "environment": 1
       },
       "workingPaths": []
+    },
+    "resy.com": {
+      "attempts": 2,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
+      "outcomes": {
+        "ok": 2
+      },
+      "workingPaths": [
+        "webfetch https://resy.com/join/resources/restaurant-reservation-fraud/",
+        "webfetch https://resy.com/join/platform-security/"
+      ]
     },
     "retailtimes.co.uk": {
       "attempts": 2,
@@ -31114,6 +31591,19 @@
       },
       "workingPaths": []
     },
+    "sanangelolive.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://sanangelolive.com/node/86875"
+      ]
+    },
     "sandtime.io": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -31446,6 +31936,17 @@
         "webfetch https://searchenginejournal.com/ai-answers-about-your-locations-are-often-wrong-check-before-customers-do/582205"
       ]
     },
+    "searchengineland.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "http_403": 1
+      },
+      "workingPaths": []
+    },
     "secure-media.collegeboard.org": {
       "attempts": 1,
       "evidenceItems": 1,
@@ -31458,6 +31959,17 @@
       "workingPaths": [
         "webfetch https://secure-media.collegeboard.org/accuplacer/pdf/safe-exam-browser-setup-instructions.pdf"
       ]
+    },
+    "secure.businesswire.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "http_403": 1
+      },
+      "workingPaths": []
     },
     "secure.clearbooks.co.uk": {
       "attempts": 1,
@@ -31658,6 +32170,19 @@
         "webfetch https://senedd.wales/media/g5ipwvwh/pri-ld16812-em-e.pdf"
       ]
     },
+    "sensei.tech": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://sensei.tech"
+      ]
+    },
     "serchen.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -31707,6 +32232,19 @@
       },
       "workingPaths": [
         "webfetch https://serve.love/pricing/"
+      ]
+    },
+    "service.themeware.design": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://service.themeware.design/en/shopware-barrierefreiheit"
       ]
     },
     "servicem8.com": {
@@ -31911,6 +32449,17 @@
         "webfetch https://shop.com/products/8626445943124/google-review-card"
       ]
     },
+    "shop.joehandpromotions.com": {
+      "attempts": 2,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "empty": 2
+      },
+      "workingPaths": []
+    },
     "shop.zaparoo.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -31939,13 +32488,13 @@
       ]
     },
     "shopify.dev": {
-      "attempts": 93,
-      "evidenceItems": 28,
-      "lastAttempt": "2026-12-21",
-      "lastOk": "2026-12-21",
-      "ok": 93,
+      "attempts": 100,
+      "evidenceItems": 32,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 100,
       "outcomes": {
-        "ok": 93
+        "ok": 100
       },
       "workingPaths": [
         "webfetch https://shopify.dev/docs/api/admin-graphql/latest/mutations/fulfillmentOrderLineItemsPreparedForPickup",
@@ -31963,6 +32512,19 @@
         "http_404": 1
       },
       "workingPaths": []
+    },
+    "shopware.com": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://shopware.com/en/news/twig-block-versioning-in-shopware-phpstorm-plugin"
+      ]
     },
     "shutdownwatch.com": {
       "attempts": 1,
@@ -32462,13 +33024,13 @@
       ]
     },
     "socket.dev": {
-      "attempts": 4,
+      "attempts": 5,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-19",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 4
+        "http_403": 5
       },
       "workingPaths": []
     },
@@ -32615,16 +33177,17 @@
       "workingPaths": []
     },
     "spectrumlocalnews.com": {
-      "attempts": 3,
+      "attempts": 4,
       "evidenceItems": 3,
-      "lastAttempt": "2026-12-04",
-      "lastOk": "2026-12-04",
-      "ok": 3,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 4,
       "outcomes": {
-        "ok": 3
+        "ok": 4
       },
       "workingPaths": [
-        "webfetch https://spectrumlocalnews.com/tennessee/news/2026/11/25/downtown-jackson-passport-christmas-2026"
+        "webfetch https://spectrumlocalnews.com/tennessee/news/2026/11/25/downtown-jackson-passport-christmas-2026",
+        "webfetch https://spectrumlocalnews.com/ca/california/business/2026/07/14/opentable-new-terms"
       ]
     },
     "speechpathologyaustralia.org.au": {
@@ -32756,6 +33319,19 @@
         "webfetch https://springernature.com/gp/open-science/code-policy"
       ]
     },
+    "sprintlaw.com.au": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://sprintlaw.com.au/articles/cafe-card-surcharge/"
+      ]
+    },
     "sproutinvoices.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -32824,15 +33400,15 @@
       ]
     },
     "squareup.com": {
-      "attempts": 378,
-      "evidenceItems": 67,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 291,
+      "attempts": 383,
+      "evidenceItems": 71,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 296,
       "outcomes": {
         "empty": 22,
         "http_429": 59,
-        "ok": 291,
+        "ok": 296,
         "redirect": 6
       },
       "workingPaths": [
@@ -33206,6 +33782,22 @@
         "webfetch https://store.humanware.com/tactileview-drawing-software.html"
       ]
     },
+    "store.shopware.com": {
+      "attempts": 6,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 4,
+      "outcomes": {
+        "http_404": 2,
+        "ok": 4
+      },
+      "workingPaths": [
+        "webfetch https://store.shopware.com/en/index.php/detail/aad0a00568ea6bdbbc05b434b58eebae",
+        "webfetch https://store.shopware.com/en/index.php/detail/a0f58c169f1192738f1176147ef0b491",
+        "webfetch https://store.shopware.com/en/index.php/detail/1925c2283e54b08ed3f50f0127394ad2"
+      ]
+    },
     "store.steampowered.com": {
       "attempts": 5,
       "evidenceItems": 2,
@@ -33346,17 +33938,18 @@
       ]
     },
     "stripe.com": {
-      "attempts": 2,
+      "attempts": 3,
       "evidenceItems": 1,
-      "lastAttempt": "2026-12-14",
-      "lastOk": "2026-12-14",
-      "ok": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 3,
       "outcomes": {
-        "ok": 2
+        "ok": 3
       },
       "workingPaths": [
         "webfetch https://stripe.com/pricing",
-        "webfetch https://stripe.com/tax/pricing"
+        "webfetch https://stripe.com/tax/pricing",
+        "webfetch https://stripe.com/en-gr/resources/more/mandatory-cancellation-button-germany"
       ]
     },
     "struckdunity.zendesk.com": {
@@ -33511,17 +34104,18 @@
       ]
     },
     "subtracker.io": {
-      "attempts": 2,
+      "attempts": 3,
       "evidenceItems": 0,
-      "lastAttempt": "2026-11-29",
-      "lastOk": "2026-11-29",
-      "ok": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 3,
       "outcomes": {
-        "ok": 2
+        "ok": 3
       },
       "workingPaths": [
         "webfetch https://subtracker.io/for-freelancers",
-        "webfetch https://subtracker.io/pricing"
+        "webfetch https://subtracker.io/pricing",
+        "webfetch https://subtracker.io/best/uk-dmcc-subscription-rules"
       ]
     },
     "sudoku.coach": {
@@ -33579,13 +34173,13 @@
       ]
     },
     "supabase.com": {
-      "attempts": 36,
-      "evidenceItems": 9,
-      "lastAttempt": "2026-12-20",
-      "lastOk": "2026-12-20",
-      "ok": 36,
+      "attempts": 37,
+      "evidenceItems": 10,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 37,
       "outcomes": {
-        "ok": 36
+        "ok": 37
       },
       "workingPaths": [
         "webfetch https://supabase.com/regions",
@@ -33815,13 +34409,13 @@
       "workingPaths": []
     },
     "support.boulevard.io": {
-      "attempts": 12,
-      "evidenceItems": 8,
-      "lastAttempt": "2026-12-18",
-      "lastOk": "2026-12-18",
-      "ok": 12,
+      "attempts": 23,
+      "evidenceItems": 11,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 23,
       "outcomes": {
-        "ok": 12
+        "ok": 23
       },
       "workingPaths": [
         "webfetch https://support.boulevard.io/en/articles/5941545-zapier-integration",
@@ -34056,27 +34650,42 @@
       "workingPaths": []
     },
     "support.glofox.com": {
-      "attempts": 1,
+      "attempts": 2,
       "evidenceItems": 0,
-      "lastAttempt": "2026-11-23",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 1
+        "http_403": 2
       },
       "workingPaths": []
     },
     "support.gocardless.com": {
+      "attempts": 3,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
+      "outcomes": {
+        "http_404": 1,
+        "ok": 2
+      },
+      "workingPaths": [
+        "webfetch https://support.gocardless.com/hc/en-gb/articles/17144912552220-Payer-notifications",
+        "webfetch https://support.gocardless.com/hc/en-au/articles/17144912552220-Payer-notifications"
+      ]
+    },
+    "support.gonoodle.com": {
       "attempts": 1,
       "evidenceItems": 1,
-      "lastAttempt": "2026-11-20",
-      "lastOk": "2026-11-20",
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
       "ok": 1,
       "outcomes": {
         "ok": 1
       },
       "workingPaths": [
-        "webfetch https://support.gocardless.com/hc/en-gb/articles/17144912552220-Payer-notifications"
+        "webfetch https://support.gonoodle.com/article/192-is-gonoodle-really-free"
       ]
     },
     "support.google.com": {
@@ -34428,6 +35037,17 @@
         "webfetch https://support.servicem8.com/help-center/servicem8-add-ons/xero/resolving-xero-invoice-number-conflicts.md"
       ]
     },
+    "support.simplepractice.com": {
+      "attempts": 4,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "http_403": 4
+      },
+      "workingPaths": []
+    },
     "support.smoobu.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -34477,14 +35097,14 @@
       ]
     },
     "support.stripe.com": {
-      "attempts": 8,
+      "attempts": 10,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-13",
-      "lastOk": "2026-12-13",
-      "ok": 7,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 9,
       "outcomes": {
         "empty": 1,
-        "ok": 7
+        "ok": 9
       },
       "workingPaths": [
         "webfetch https://support.stripe.com/questions/faq-ftc-california-subscription-law-changes-require-billing-updates",
@@ -34592,13 +35212,13 @@
       ]
     },
     "support.toasttab.com": {
-      "attempts": 6,
-      "evidenceItems": 2,
-      "lastAttempt": "2026-12-17",
-      "lastOk": "2026-12-17",
-      "ok": 6,
+      "attempts": 7,
+      "evidenceItems": 3,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 7,
       "outcomes": {
-        "ok": 6
+        "ok": 7
       },
       "workingPaths": [
         "webfetch https://support.toasttab.com/article/Toast-Payroll-No-Tax-on-Tips-and-or-Overtime",
@@ -35030,19 +35650,19 @@
       ]
     },
     "talk.folksy.com": {
-      "attempts": 115,
+      "attempts": 111,
       "evidenceItems": 11,
       "lastAttempt": "2026-12-20",
       "lastOk": "2026-12-20",
-      "ok": 109,
+      "ok": 105,
       "outcomes": {
         "empty": 6,
-        "ok": 109
+        "ok": 105
       },
       "workingPaths": [
-        "curl https://talk.folksy.com/search.json?q=GPSR+after%3A2026-04-01",
-        "curl https://talk.folksy.com/t/33716.json",
-        "curl https://talk.folksy.com/t/33610.json"
+        "curl https://talk.folksy.com/latest.json",
+        "curl https://talk.folksy.com/t/33976.json",
+        "curl https://talk.folksy.com/t/33945.json"
       ]
     },
     "talk.macpowerusers.com": {
@@ -35205,18 +35825,18 @@
       ]
     },
     "taxcloud.com": {
-      "attempts": 6,
+      "attempts": 5,
       "evidenceItems": 2,
       "lastAttempt": "2026-11-23",
       "lastOk": "2026-11-23",
-      "ok": 6,
+      "ok": 5,
       "outcomes": {
-        "ok": 6
+        "ok": 5
       },
       "workingPaths": [
-        "curl https://taxcloud.com/blog/does-shopify-file-sales-tax/",
         "webfetch https://taxcloud.com/exemption-certificate-management/",
-        "webfetch https://taxcloud.com/blog/automated-filing-with-shopify-tax-is-ending/"
+        "webfetch https://taxcloud.com/blog/automated-filing-with-shopify-tax-is-ending/",
+        "webfetch https://taxcloud.com/blog/shopify-sst-filing/"
       ]
     },
     "taxdome.com": {
@@ -35816,6 +36436,19 @@
         "webfetch https://texnique.xyz"
       ]
     },
+    "textellent.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://textellent.com/product-services/workiz/"
+      ]
+    },
     "thangs.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -35839,6 +36472,19 @@
         "http_403": 2
       },
       "workingPaths": []
+    },
+    "thebookseller.com": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://thebookseller.com/news/hidden-books-game-by-national-book-tokens-returns-for-11th-year"
+      ]
     },
     "thecraftmap.com": {
       "attempts": 3,
@@ -35985,6 +36631,19 @@
         "webfetch https://theornamentgirl.com/blog/being-crafty/sew-sweet-collection/"
       ]
     },
+    "thepaypers.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://thepaypers.com/payments/expert-views/how-the-dmcca-rules-on-subscriptions-work-and-what-changes-for-merchants-in-2027"
+      ]
+    },
     "theprintspace.co.uk": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -36021,13 +36680,13 @@
       "workingPaths": []
     },
     "theranest.uservoice.com": {
-      "attempts": 4,
+      "attempts": 7,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-14",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_404": 4
+        "http_404": 7
       },
       "workingPaths": []
     },
@@ -36183,13 +36842,13 @@
       "workingPaths": []
     },
     "tildes.net": {
-      "attempts": 12,
+      "attempts": 14,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 12,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 14,
       "outcomes": {
-        "ok": 12
+        "ok": 14
       },
       "workingPaths": [
         "webfetch https://tildes.net/search?q=heads+up+app",
@@ -36273,6 +36932,17 @@
         "webfetch https://tlc.sols.asu.edu/teaching/accessibility/audio-descriptions-asu-course-content",
         "webfetch https://tlc.sols.asu.edu/teaching/accessibility/using-ai-create-alt-text"
       ]
+    },
+    "toasttables.canny.io": {
+      "attempts": 2,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "http_404": 2
+      },
+      "workingPaths": []
     },
     "todaysveterinarybusiness.com": {
       "attempts": 1,
@@ -36728,18 +37398,18 @@
       ]
     },
     "trykintsugi.com": {
-      "attempts": 6,
-      "evidenceItems": 5,
+      "attempts": 5,
+      "evidenceItems": 4,
       "lastAttempt": "2026-11-23",
       "lastOk": "2026-11-23",
-      "ok": 6,
+      "ok": 5,
       "outcomes": {
-        "ok": 6
+        "ok": 5
       },
       "workingPaths": [
-        "curl https://trykintsugi.com/blog/shopify-automated-filing-ending",
         "webfetch https://trykintsugi.com/blog/use-tax-now-handled-where-you-already-manage-sales-tax.md",
-        "webfetch https://trykintsugi.com/pricing.md"
+        "webfetch https://trykintsugi.com/pricing.md",
+        "webfetch https://trykintsugi.com/blog/californias-new-saas-use-tax.md"
       ]
     },
     "ttlc.intuit.com": {
@@ -37113,13 +37783,13 @@
       ]
     },
     "unpkg.com": {
-      "attempts": 6,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-12-15",
-      "lastOk": "2026-12-15",
-      "ok": 6,
+      "attempts": 9,
+      "evidenceItems": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 9,
       "outcomes": {
-        "ok": 6
+        "ok": 9
       },
       "workingPaths": [
         "webfetch https://unpkg.com/ink@7.1.1/readme.md",
@@ -37497,19 +38167,6 @@
         "http_403": 1
       },
       "workingPaths": []
-    },
-    "vatit.com": {
-      "attempts": 1,
-      "evidenceItems": 1,
-      "lastAttempt": "2026-11-09",
-      "lastOk": "2026-11-09",
-      "ok": 1,
-      "outcomes": {
-        "ok": 1
-      },
-      "workingPaths": [
-        "curl https://vatit.com/blog/shopify-sales-tax-filing-replacement/"
-      ]
     },
     "vault.manticgames.com": {
       "attempts": 1,
@@ -38426,13 +39083,13 @@
       ]
     },
     "whoisaccessible.com": {
-      "attempts": 1,
+      "attempts": 2,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
       "outcomes": {
-        "ok": 1
+        "ok": 2
       },
       "workingPaths": [
         "webfetch https://whoisaccessible.com/reviews/assistiv-labs/"
@@ -38649,13 +39306,13 @@
       ]
     },
     "woocommerce.com": {
-      "attempts": 5,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-12-13",
-      "lastOk": "2026-12-13",
-      "ok": 5,
+      "attempts": 6,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 6,
       "outcomes": {
-        "ok": 5
+        "ok": 6
       },
       "workingPaths": [
         "webfetch https://woocommerce.com/posts/eu-withdrawal-link-requirement/",
@@ -38680,15 +39337,15 @@
       ]
     },
     "wordpress.org": {
-      "attempts": 332,
+      "attempts": 335,
       "evidenceItems": 59,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 327,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 330,
       "outcomes": {
         "empty": 2,
         "http_404": 3,
-        "ok": 327
+        "ok": 330
       },
       "workingPaths": [
         "curl https://wordpress.org/support/plugin/tutor/",
@@ -38771,15 +39428,15 @@
       ]
     },
     "workiz.canny.io": {
-      "attempts": 50,
-      "evidenceItems": 10,
-      "lastAttempt": "2026-12-21",
-      "lastOk": "2026-12-21",
-      "ok": 48,
+      "attempts": 76,
+      "evidenceItems": 19,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 74,
       "outcomes": {
         "empty": 1,
         "http_404": 1,
-        "ok": 48
+        "ok": 74
       },
       "workingPaths": [
         "webfetch https://workiz.canny.io/feature-requests",
@@ -38825,15 +39482,15 @@
       "workingPaths": []
     },
     "workspace.google.com": {
-      "attempts": 124,
+      "attempts": 128,
       "evidenceItems": 12,
-      "lastAttempt": "2026-12-23",
-      "lastOk": "2026-12-23",
-      "ok": 119,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 123,
       "outcomes": {
         "empty": 1,
         "http_404": 4,
-        "ok": 119
+        "ok": 123
       },
       "workingPaths": [
         "curl https://workspace.google.com/marketplace/app/stripe_exporter/787255654090",
@@ -39218,13 +39875,13 @@
       ]
     },
     "www.accc.gov.au": {
-      "attempts": 1,
+      "attempts": 3,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-19",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 1
+        "http_403": 3
       },
       "workingPaths": []
     },
@@ -39561,6 +40218,19 @@
       },
       "workingPaths": [
         "webfetch https://www.aestheticrecord.com/pricing"
+      ]
+    },
+    "www.afec.es": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.afec.es/documentos/english/regulation-2025-1960.pdf"
       ]
     },
     "www.affinity.studio": {
@@ -39921,13 +40591,13 @@
       ]
     },
     "www.applevis.com": {
-      "attempts": 5,
+      "attempts": 6,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-21",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 5
+        "http_403": 6
       },
       "workingPaths": []
     },
@@ -40194,6 +40864,17 @@
       "ok": 0,
       "outcomes": {
         "http_403": 4
+      },
+      "workingPaths": []
+    },
+    "www.asbfeo.gov.au": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "http_5xx": 1
       },
       "workingPaths": []
     },
@@ -40861,6 +41542,19 @@
         "webfetch https://www.boomlearning.com/boom-learning-news-blog/monthly-membership"
       ]
     },
+    "www.bostonglobe.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.bostonglobe.com/2026/08/17/lifestyle/reservation-platforms-sevenrooms-opentable-resy/"
+      ]
+    },
     "www.br.freelancer.com": {
       "attempts": 2,
       "evidenceItems": 0,
@@ -41268,13 +41962,13 @@
       ]
     },
     "www.canberratimes.com.au": {
-      "attempts": 1,
+      "attempts": 2,
       "evidenceItems": 0,
-      "lastAttempt": "2026-11-20",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 1
+        "http_403": 2
       },
       "workingPaths": []
     },
@@ -41353,13 +42047,13 @@
       "workingPaths": []
     },
     "www.capterra.co.uk": {
-      "attempts": 3,
+      "attempts": 4,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-21",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 3
+        "http_403": 4
       },
       "workingPaths": []
     },
@@ -41406,16 +42100,17 @@
       ]
     },
     "www.carepatron.com": {
-      "attempts": 1,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-12-10",
-      "lastOk": "2026-12-10",
-      "ok": 1,
+      "attempts": 2,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
       "outcomes": {
-        "ok": 1
+        "ok": 2
       },
       "workingPaths": [
-        "webfetch https://www.carepatron.com/comparison/therapynotes-pricing"
+        "webfetch https://www.carepatron.com/comparison/therapynotes-pricing",
+        "webfetch https://www.carepatron.com/blog/counseling-compact"
       ]
     },
     "www.castanet.net": {
@@ -42201,13 +42896,13 @@
       ]
     },
     "www.claytonutz.com": {
-      "attempts": 3,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-11-22",
-      "lastOk": "2026-11-22",
-      "ok": 3,
+      "attempts": 5,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 5,
       "outcomes": {
-        "ok": 3
+        "ok": 5
       },
       "workingPaths": [
         "curl https://www.claytonutz.com/insights/2026/june/payday-super-frequently-asked-questions",
@@ -42331,6 +43026,19 @@
       "workingPaths": [
         "webfetch https://www.clym.io/blog/missouri-sb907-abusive-website-accessibility-litigation",
         "webfetch https://www.clym.io/pricing"
+      ]
+    },
+    "www.cmswire.com": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.cmswire.com/the-wire/ai-agent-calls-to-businesses-jump-158-as-bots-shop-for-consumers-invoca-finds/"
       ]
     },
     "www.cmu.edu": {
@@ -43229,13 +43937,13 @@
       ]
     },
     "www.deque.com": {
-      "attempts": 14,
+      "attempts": 15,
       "evidenceItems": 1,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 14,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 15,
       "outcomes": {
-        "ok": 14
+        "ok": 15
       },
       "workingPaths": [
         "webfetch https://www.deque.com/axe/devtools/pricing/",
@@ -43424,6 +44132,20 @@
       "workingPaths": [
         "webfetch https://www.diligent.com/resources/blog/ada-title-ii-pdf-archive-accessibility",
         "webfetch https://www.diligent.com/company/newsroom/diligent-announces-integration-with-civicplus-docaccess"
+      ]
+    },
+    "www.directv.com": {
+      "attempts": 2,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
+      "outcomes": {
+        "ok": 2
+      },
+      "workingPaths": [
+        "webfetch https://www.directv.com/insider/directv-for-business/combat-sports-knockout/",
+        "webfetch https://www.directv.com/DTVAPP/content/directv-for-business/restaurants-and-bars-tv-solutions"
       ]
     },
     "www.diyphotography.net": {
@@ -43671,6 +44393,19 @@
       },
       "workingPaths": [
         "webfetch https://www.dshs.texas.gov/sites/default/files/LIDS-Immunizations/pdf/2025-2026-annual-report-of-immunization-status-of-students.pdf"
+      ]
+    },
+    "www.dvm360.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.dvm360.com/view/large-uk-veterinary-groups-must-now-post-prices-as-new-york-city-weighs-a-disclosure-bill"
       ]
     },
     "www.dwt.com": {
@@ -44233,6 +44968,17 @@
         "webfetch https://www.eventeny.com/community/posts/how-are-other-event-organizers-handling-spam-emails-to-their-vendors-209"
       ]
     },
+    "www.everpass.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "redirect": 1
+      },
+      "workingPaths": []
+    },
     "www.evinced.com": {
       "attempts": 1,
       "evidenceItems": 1,
@@ -44300,13 +45046,13 @@
       ]
     },
     "www.exploretock.com": {
-      "attempts": 1,
+      "attempts": 2,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-18",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 1
+        "http_403": 2
       },
       "workingPaths": []
     },
@@ -44457,21 +45203,21 @@
       ]
     },
     "www.federalregister.gov": {
-      "attempts": 171,
+      "attempts": 173,
       "evidenceItems": 23,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 133,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 134,
       "outcomes": {
         "empty": 11,
         "http_429": 3,
-        "ok": 133,
-        "redirect": 24
+        "ok": 134,
+        "redirect": 25
       },
       "workingPaths": [
-        "curl https://www.federalregister.gov/api/v1/documents.json?per_page=10&order=newest&conditions[term]=telephone+consumer+protection+act+consent",
-        "curl https://www.federalregister.gov/api/v1/documents.json?per_page=10&order=newest&conditions[term]=web+accessibility+ADA",
-        "curl https://www.federalregister.gov/api/v1/documents.json?per_page=10&order=newest&conditions[term]=%22uniform%20guidance%22"
+        "curl https://www.federalregister.gov/api/v1/documents.json?per_page=10&order=newest&conditions[term]=%22uniform%20guidance%22",
+        "curl https://www.federalregister.gov/api/v1/documents.json?per_page=10&order=newest&conditions[term]=information%20returns%20backup%20withholding",
+        "curl https://www.federalregister.gov/api/v1/documents.json?per_page=10&order=newest&conditions[term]=time%20and%20effort%20personnel%20costs%20grants"
       ]
     },
     "www.feinberg.northwestern.edu": {
@@ -44842,6 +45588,19 @@
         "webfetch https://www.foundu.com.au/industries/childcare"
       ]
     },
+    "www.fox13news.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.fox13news.com/news/ufc-pay-per-view-ending-2026"
+      ]
+    },
     "www.fox35orlando.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -44853,6 +45612,19 @@
       },
       "workingPaths": [
         "webfetch https://www.fox35orlando.com/news/florida-approves-ai-classroom-rules-requiring-parental-consent-new-student-safeguards"
+      ]
+    },
+    "www.foxbusiness.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.foxbusiness.com/lifestyle/restaurateur-says-fighting-our-lives-against-reservation-scalping-trend"
       ]
     },
     "www.framer.com": {
@@ -44912,21 +45684,21 @@
       ]
     },
     "www.freelancer.com": {
-      "attempts": 1539,
-      "evidenceItems": 205,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 1453,
+      "attempts": 1555,
+      "evidenceItems": 215,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1470,
       "outcomes": {
-        "empty": 83,
+        "empty": 82,
         "http_404": 2,
-        "ok": 1453,
+        "ok": 1470,
         "redirect": 1
       },
       "workingPaths": [
-        "curl https://www.freelancer.com/api/projects/0.1/projects/active/?query=10DLC&limit=20&full_description=true",
-        "curl https://www.freelancer.com/api/projects/0.1/projects/active/?query=A2P&limit=20&full_description=true",
-        "curl https://www.freelancer.com/api/projects/0.1/projects/active/?query=sales+tax&limit=20&full_description=true"
+        "curl https://www.freelancer.com/api/projects/0.1/projects/active/?query=teachers%20pay%20teachers&limit=20&full_description=true",
+        "curl https://www.freelancer.com/api/projects/0.1/projects/active/?query=tutoring%20business&limit=20&full_description=true",
+        "curl https://www.freelancer.com/api/projects/0.1/projects/active/?query=music%20lessons&limit=20&full_description=true"
       ]
     },
     "www.freelancer.com.au": {
@@ -45353,6 +46125,19 @@
       "workingPaths": [
         "webfetch https://www.getharvest.com/pricing",
         "curl https://www.getharvest.com/pricing"
+      ]
+    },
+    "www.gethealthie.com": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.gethealthie.com/plus/catalog/provider-state-licenses"
       ]
     },
     "www.getjobber.com": {
@@ -46032,16 +46817,18 @@
       ]
     },
     "www.haendlerbund.de": {
-      "attempts": 1,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-11-22",
-      "lastOk": "2026-11-22",
-      "ok": 1,
+      "attempts": 3,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 3,
       "outcomes": {
-        "ok": 1
+        "ok": 3
       },
       "workingPaths": [
-        "webfetch https://www.haendlerbund.de/de/leistungen/rechtssicherheit/agb-service/widerrufsbelehrung/widerrufsbutton"
+        "webfetch https://www.haendlerbund.de/de/leistungen/rechtssicherheit/agb-service/widerrufsbelehrung/widerrufsbutton",
+        "webfetch https://www.haendlerbund.de/de/news/aktuelles/abmahnwelle-bfsg",
+        "webfetch https://www.haendlerbund.de/de/ratgeber/recht/barrierefreiheitsstaerkungsgesetz-bfsg"
       ]
     },
     "www.hallmaster.co.uk": {
@@ -46108,13 +46895,13 @@
       ]
     },
     "www.healthclubmanagement.co.uk": {
-      "attempts": 1,
+      "attempts": 2,
       "evidenceItems": 0,
-      "lastAttempt": "2026-11-20",
-      "lastOk": "2026-11-20",
-      "ok": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
       "outcomes": {
-        "ok": 1
+        "ok": 2
       },
       "workingPaths": [
         "webfetch https://www.healthclubmanagement.co.uk/health-club-management-features/DMCC-Legally-exposed/38307"
@@ -46574,14 +47361,14 @@
       ]
     },
     "www.ihk.de": {
-      "attempts": 3,
+      "attempts": 4,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 3,
       "outcomes": {
         "http_403": 1,
-        "ok": 2
+        "ok": 3
       },
       "workingPaths": [
         "webfetch https://www.ihk.de/stuttgart/fuer-unternehmen/recht-und-steuern/it-recht/barrierefreie-webseiten",
@@ -46690,6 +47477,20 @@
         "empty": 2
       },
       "workingPaths": []
+    },
+    "www.inquirer.com": {
+      "attempts": 2,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
+      "outcomes": {
+        "ok": 2
+      },
+      "workingPaths": [
+        "webfetch https://www.inquirer.com/food/restaurant-reservation-scalpers-appointment-trader-facebook-groups-philadelphia-20260113.html",
+        "webfetch https://www.inquirer.com/news/new-jersey/unauthorized-streaming-lawsuits-terence-crawford-errol-spence-20250731.html"
+      ]
     },
     "www.insightagent.app": {
       "attempts": 1,
@@ -47110,14 +47911,28 @@
         "webfetch https://www.jmu.edu/accessibility/digital-accessibility/fundamentals/guides/image-description/index.shtml"
       ]
     },
-    "www.joinblvd.com": {
-      "attempts": 6,
-      "evidenceItems": 2,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 5,
+    "www.joehandpromotions.com": {
+      "attempts": 2,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
       "outcomes": {
-        "ok": 5,
+        "ok": 2
+      },
+      "workingPaths": [
+        "webfetch https://www.joehandpromotions.com",
+        "webfetch https://www.joehandpromotions.com/events/"
+      ]
+    },
+    "www.joinblvd.com": {
+      "attempts": 7,
+      "evidenceItems": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 6,
+      "outcomes": {
+        "ok": 6,
         "redirect": 1
       },
       "workingPaths": [
@@ -47429,19 +48244,43 @@
       ]
     },
     "www.law.cornell.edu": {
-      "attempts": 8,
-      "evidenceItems": 2,
-      "lastAttempt": "2026-12-21",
-      "lastOk": "2026-12-21",
-      "ok": 8,
+      "attempts": 9,
+      "evidenceItems": 3,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 9,
       "outcomes": {
-        "ok": 8
+        "ok": 9
       },
       "workingPaths": [
         "webfetch https://www.law.cornell.edu/cfr/text/45/164.514",
         "webfetch https://www.law.cornell.edu/cfr/text/28/36.303",
         "webfetch https://www.law.cornell.edu/cfr/text/7/226.6"
       ]
+    },
+    "www.lawcommentary.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.lawcommentary.com/articles/california-restaurant-reservation-scalping-law-2027"
+      ]
+    },
+    "www.lawnandlandscape.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "empty": 1
+      },
+      "workingPaths": []
     },
     "www.lawnsite.com": {
       "attempts": 1,
@@ -47697,16 +48536,17 @@
       ]
     },
     "www.lewissilkin.com": {
-      "attempts": 1,
+      "attempts": 2,
       "evidenceItems": 0,
-      "lastAttempt": "2026-11-22",
-      "lastOk": "2026-11-22",
-      "ok": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
       "outcomes": {
-        "ok": 1
+        "ok": 2
       },
       "workingPaths": [
-        "webfetch https://www.lewissilkin.com/insights/2026/09/15/key-takeaways-the-subscription-shake-up-are-you-ready-for-january-2027-102o14n"
+        "webfetch https://www.lewissilkin.com/insights/2026/09/15/key-takeaways-the-subscription-shake-up-are-you-ready-for-january-2027-102o14n",
+        "webfetch https://www.lewissilkin.com/insights/2026/10/30/unsubscribe-from-confusion-what-the-uk-governments-guidance-on-the-new-subscrip-102o6yg"
       ]
     },
     "www.lexisnexis.co.uk": {
@@ -48070,6 +48910,19 @@
         "webfetch https://www.manager.io/extend/openapi/"
       ]
     },
+    "www.marginedge.com": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.marginedge.com/pricing"
+      ]
+    },
     "www.mass.gov": {
       "attempts": 3,
       "evidenceItems": 0,
@@ -48219,19 +49072,6 @@
       },
       "workingPaths": [
         "webfetch https://www.menutiger.com/blog/gloria-food-is-shutting-down"
-      ]
-    },
-    "www.messagedesk.com": {
-      "attempts": 1,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-11-09",
-      "lastOk": "2026-11-09",
-      "ok": 1,
-      "outcomes": {
-        "ok": 1
-      },
-      "workingPaths": [
-        "webfetch https://www.messagedesk.com/free-tools/sms-compliance-checker"
       ]
     },
     "www.mettle.co.uk": {
@@ -48585,12 +49425,13 @@
       ]
     },
     "www.mumsnet.com": {
-      "attempts": 17,
+      "attempts": 18,
       "evidenceItems": 8,
-      "lastAttempt": "2026-12-19",
+      "lastAttempt": "2026-12-25",
       "lastOk": "2026-12-19",
       "ok": 17,
       "outcomes": {
+        "http_403": 1,
         "ok": 17
       },
       "workingPaths": [
@@ -49201,13 +50042,13 @@
       ]
     },
     "www.npmjs.com": {
-      "attempts": 2,
+      "attempts": 3,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-15",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 2
+        "http_403": 3
       },
       "workingPaths": []
     },
@@ -49227,14 +50068,14 @@
       ]
     },
     "www.nrn.com": {
-      "attempts": 7,
+      "attempts": 12,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-18",
-      "lastOk": "2026-12-18",
-      "ok": 6,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 9,
       "outcomes": {
-        "empty": 1,
-        "ok": 6
+        "empty": 3,
+        "ok": 9
       },
       "workingPaths": [
         "curl https://www.nrn.com/",
@@ -50096,19 +50937,19 @@
       "workingPaths": []
     },
     "www.peopleperhour.com": {
-      "attempts": 53,
+      "attempts": 52,
       "evidenceItems": 3,
       "lastAttempt": "2026-12-24",
       "lastOk": "2026-12-24",
-      "ok": 25,
+      "ok": 24,
       "outcomes": {
         "empty": 28,
-        "ok": 25
+        "ok": 24
       },
       "workingPaths": [
-        "curl https://www.peopleperhour.com/freelance-jobs?q=A2P",
         "curl https://www.peopleperhour.com/freelance-jobs?q=shipping%20costs",
-        "curl https://www.peopleperhour.com/freelance-jobs/technology-programming/website-development"
+        "curl https://www.peopleperhour.com/freelance-jobs/technology-programming/website-development",
+        "curl https://www.peopleperhour.com/freelance-jobs?q=square+appointments"
       ]
     },
     "www.perkins.org": {
@@ -50170,6 +51011,19 @@
       },
       "workingPaths": [
         "webfetch https://www.phaa.org/evaluators/"
+      ]
+    },
+    "www.phila.gov": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.phila.gov/pt/services/permits-violations-licenses/get-a-license/business-licenses/food-businesses/report-a-third-party-restaurant-reservation-violation/"
       ]
     },
     "www.phorest.com": {
@@ -50652,6 +51506,19 @@
         "webfetch https://www.privacyon.com/blog/how-to-remove-your-personal-information-from-google-ai-overviews"
       ]
     },
+    "www.prnewswire.com": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.prnewswire.com/news-releases/jobber-launches-ai-powered-receptionist-to-answer-calls-and-texts-for-busy-home-service-businesses-302531125"
+      ]
+    },
     "www.procaresoftware.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -51070,17 +51937,18 @@
       ]
     },
     "www.rba.gov.au": {
-      "attempts": 2,
-      "evidenceItems": 2,
-      "lastAttempt": "2026-11-20",
-      "lastOk": "2026-11-20",
-      "ok": 2,
+      "attempts": 3,
+      "evidenceItems": 3,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 3,
       "outcomes": {
-        "ok": 2
+        "ok": 3
       },
       "workingPaths": [
         "webfetch https://www.rba.gov.au/payments-and-infrastructure/review-of-retail-payments-regulation/2026-03/conclusions-paper/surcharging.html",
-        "webfetch https://www.rba.gov.au/payments-and-infrastructure/review-of-retail-payments-regulation/2026-03/conclusions-paper/impact-and-implementation.html"
+        "webfetch https://www.rba.gov.au/payments-and-infrastructure/review-of-retail-payments-regulation/2026-03/conclusions-paper/impact-and-implementation.html",
+        "webfetch https://www.rba.gov.au/payments-and-infrastructure/review-of-retail-payments-regulation/2026-03/conclusions-paper/faqs/index.html"
       ]
     },
     "www.reco.ai": {
@@ -51247,18 +52115,20 @@
       ]
     },
     "www.restaurantbusinessonline.com": {
-      "attempts": 3,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-12-18",
-      "lastOk": "2026-12-18",
-      "ok": 1,
+      "attempts": 6,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 4,
       "outcomes": {
         "empty": 1,
         "http_403": 1,
-        "ok": 1
+        "ok": 4
       },
       "workingPaths": [
-        "webfetch https://www.restaurantbusinessonline.com/technology/opentable-will-require-restaurants-make-it-their-primary-reservations-system"
+        "webfetch https://www.restaurantbusinessonline.com/technology/opentable-will-require-restaurants-make-it-their-primary-reservations-system",
+        "webfetch https://www.restaurantbusinessonline.com/technology/ai-agents-can-help-diners-book-table-it-can-also-get-them-banned",
+        "webfetch https://www.restaurantbusinessonline.com/operations/battling-reservation-black-market"
       ]
     },
     "www.restaurantdive.com": {
@@ -51753,17 +52623,18 @@
       "workingPaths": []
     },
     "www.salontoday.com": {
-      "attempts": 3,
+      "attempts": 4,
       "evidenceItems": 1,
-      "lastAttempt": "2026-11-20",
-      "lastOk": "2026-11-20",
-      "ok": 3,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 4,
       "outcomes": {
-        "ok": 3
+        "ok": 4
       },
       "workingPaths": [
         "webfetch https://www.salontoday.com/articles/square-go-squares-new-booking-app-seamlessly-connects-consumers-with-beauty-and-personal-care-businesses",
-        "webfetch https://www.salontoday.com/articles/beautydeskai-announces-official-partnership-with-square-to-power-smarter-salon-operations"
+        "webfetch https://www.salontoday.com/articles/beautydeskai-announces-official-partnership-with-square-to-power-smarter-salon-operations",
+        "webfetch https://www.salontoday.com/news/california-nail-techs-may-no-longer-be-independent-renters"
       ]
     },
     "www.sandiegocounty.gov": {
@@ -51776,6 +52647,19 @@
         "http_5xx": 1
       },
       "workingPaths": []
+    },
+    "www.sbs.com.au": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.sbs.com.au/news/article/card-surcharge-ban-new-fee/0w7de5w7y"
+      ]
     },
     "www.scavify.com": {
       "attempts": 1,
@@ -52158,6 +53042,19 @@
         "webfetch https://www.shopuploader.com/guides/bulk-upload-to-etsy"
       ]
     },
+    "www.shopware.com": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.shopware.com/en/news/garan-label-eu-guarantee-requirements/"
+      ]
+    },
     "www.shrm.org": {
       "attempts": 2,
       "evidenceItems": 0,
@@ -52201,13 +53098,13 @@
       ]
     },
     "www.simplepractice.com": {
-      "attempts": 3,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-11-28",
-      "lastOk": "2026-11-28",
-      "ok": 3,
+      "attempts": 6,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 6,
       "outcomes": {
-        "ok": 3
+        "ok": 6
       },
       "workingPaths": [
         "webfetch https://www.simplepractice.com/events/winter-features-2026/",
@@ -52400,16 +53297,17 @@
       ]
     },
     "www.smartcompany.com.au": {
-      "attempts": 1,
-      "evidenceItems": 1,
-      "lastAttempt": "2026-11-20",
-      "lastOk": "2026-11-20",
-      "ok": 1,
+      "attempts": 2,
+      "evidenceItems": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
       "outcomes": {
-        "ok": 1
+        "ok": 2
       },
       "workingPaths": [
-        "webfetch https://www.smartcompany.com.au/finance/surcharge-ban-are-banks-actually-passing-on-interchange-fee-cuts-to-small-businesses/"
+        "webfetch https://www.smartcompany.com.au/finance/surcharge-ban-are-banks-actually-passing-on-interchange-fee-cuts-to-small-businesses/",
+        "webfetch https://www.smartcompany.com.au/hospitality/cash-only-or-grin-and-bear-it-businesses-brace-for-surcharge-ban/"
       ]
     },
     "www.smarterselect.com": {
@@ -52660,6 +53558,17 @@
       "workingPaths": [
         "webfetch https://www.spond.com/en-us/news-and-blog/attendance-tracking-on-spond/"
       ]
+    },
+    "www.sportsvideo.org": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "empty": 1
+      },
+      "workingPaths": []
     },
     "www.springlex.eu": {
       "attempts": 1,
@@ -53588,6 +54497,20 @@
       },
       "workingPaths": []
     },
+    "www.theguardian.com": {
+      "attempts": 2,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "allowlist": 1,
+        "ok": 1
+      },
+      "workingPaths": [
+        "curl https://www.theguardian.com/business/2026/nov/28/ai-bots-wreak-havoc-uk-restaurant-bookings-meta-muse"
+      ]
+    },
     "www.themandatemonitor.com": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -53671,15 +54594,28 @@
       ]
     },
     "www.therepository.email": {
-      "attempts": 1,
+      "attempts": 2,
       "evidenceItems": 0,
-      "lastAttempt": "2026-12-20",
+      "lastAttempt": "2026-12-25",
       "lastOk": null,
       "ok": 0,
       "outcomes": {
-        "http_403": 1
+        "http_403": 2
       },
       "workingPaths": []
+    },
+    "www.thestar.com.my": {
+      "attempts": 2,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 2,
+      "outcomes": {
+        "ok": 2
+      },
+      "workingPaths": [
+        "webfetch https://www.thestar.com.my/business/business-news/2026/10/02/surcharge-ban-may-lift-prices-warn-aussie-firms"
+      ]
     },
     "www.thetruckersreport.com": {
       "attempts": 2,
@@ -53816,6 +54752,19 @@
       },
       "workingPaths": [
         "webfetch https://www.ticketfairy.com/blog/stop-the-scammers-protecting-your-festival-from-fake-pages-and-ticket-scams-in-2026"
+      ]
+    },
+    "www.tickpick.com": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.tickpick.com/blog/organizer/how-to-host-a-watch-party-event"
       ]
     },
     "www.tide.co": {
@@ -54121,6 +55070,19 @@
         "webfetch https://www.trendsight.com.au/wrp-employment-hero-xero-setup/"
       ]
     },
+    "www.triadhq.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.triadhq.com/blog/telehealth-across-state-lines-2026"
+      ]
+    },
     "www.tropicapp.io": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -54334,19 +55296,6 @@
       },
       "workingPaths": []
     },
-    "www.txtimpact.com": {
-      "attempts": 1,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-11-09",
-      "lastOk": "2026-11-09",
-      "ok": 1,
-      "outcomes": {
-        "ok": 1
-      },
-      "workingPaths": [
-        "curl https://www.txtimpact.com/blog/10dlc-campaign-rejection-and-solution"
-      ]
-    },
     "www.tychelabs.net": {
       "attempts": 1,
       "evidenceItems": 0,
@@ -54396,6 +55345,19 @@
         "http_403": 1
       },
       "workingPaths": []
+    },
+    "www.ufc.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.ufc.com/news/ufcr-partners-upshow-and-joe-hand-promotions-streaming-ppv-bars-restaurants"
+      ]
     },
     "www.uh.edu": {
       "attempts": 1,
@@ -54964,6 +55926,17 @@
         "webfetch https://www.volunteershiftmanager.com/tour"
       ]
     },
+    "www.vondranlegal.com": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": null,
+      "ok": 0,
+      "outcomes": {
+        "http_403": 1
+      },
+      "workingPaths": []
+    },
     "www.vxt.ai": {
       "attempts": 4,
       "evidenceItems": 0,
@@ -54992,6 +55965,19 @@
         "webfetch https://www.w3.org/WAI/standards-guidelines/wcag/non-web-ict/",
         "webfetch https://www.w3.org/WAI/WCAG22/Techniques/html/H96.html",
         "webfetch https://www.w3.org/WAI/WCAG21/Understanding/non-text-content.html"
+      ]
+    },
+    "www.wa.gov.au": {
+      "attempts": 1,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://www.wa.gov.au/government/announcements/the-commissioner-do-you-know-what-your-consumer-rights-are-restaurant-surcharges"
       ]
     },
     "www.waitlist.me": {
@@ -55397,14 +56383,14 @@
       ]
     },
     "www.wix.com": {
-      "attempts": 33,
+      "attempts": 37,
       "evidenceItems": 5,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 32,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 36,
       "outcomes": {
         "http_404": 1,
-        "ok": 32
+        "ok": 36
       },
       "workingPaths": [
         "curl https://www.wix.com/app-market/web-solution/pikkco-clinic-intake-and-consent-1",
@@ -55451,14 +56437,14 @@
       "workingPaths": []
     },
     "www.workiz.com": {
-      "attempts": 17,
-      "evidenceItems": 1,
-      "lastAttempt": "2026-12-11",
-      "lastOk": "2026-12-11",
-      "ok": 16,
+      "attempts": 19,
+      "evidenceItems": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 18,
       "outcomes": {
         "http_404": 1,
-        "ok": 16
+        "ok": 18
       },
       "workingPaths": [
         "webfetch https://www.workiz.com/pricing-plans/",
@@ -55673,17 +56659,34 @@
         "curl https://www.xero.com/uk/accounting-software/submit-vat-online/submit-cis-returns/"
       ]
     },
-    "www.xictron.com": {
-      "attempts": 1,
-      "evidenceItems": 0,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 1,
+    "www.xictraq.com": {
+      "attempts": 3,
+      "evidenceItems": 3,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 3,
       "outcomes": {
-        "ok": 1
+        "ok": 3
       },
       "workingPaths": [
-        "webfetch https://www.xictron.com/de/blog/barrierefreie-dokumente-rechnungen-datenblaetter-bfsg/"
+        "webfetch https://www.xictraq.com/de/funktionen/bfsg-barrierefreiheit",
+        "webfetch https://www.xictraq.com/de/preise",
+        "webfetch https://www.xictraq.com/de/blog/accessibility-monitoring-kontinuierlich-wcag"
+      ]
+    },
+    "www.xictron.com": {
+      "attempts": 5,
+      "evidenceItems": 3,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 5,
+      "outcomes": {
+        "ok": 5
+      },
+      "workingPaths": [
+        "webfetch https://www.xictron.com/de/blog/barrierefreie-dokumente-rechnungen-datenblaetter-bfsg/",
+        "webfetch https://www.xictron.com/de/blog/bfsg-audit-barrierefreiheit-shop-testen-2026/",
+        "webfetch https://www.xictron.com/de/bfsg/"
       ]
     },
     "www.xpay.sh": {
@@ -55712,17 +56715,18 @@
       ]
     },
     "www.yahoo.com": {
-      "attempts": 2,
+      "attempts": 3,
       "evidenceItems": 1,
-      "lastAttempt": "2026-12-12",
-      "lastOk": "2026-12-12",
-      "ok": 2,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 3,
       "outcomes": {
-        "ok": 2
+        "ok": 3
       },
       "workingPaths": [
         "webfetch https://www.yahoo.com/news/articles/missouri-lawmakers-move-curb-predatory-140445832.html",
-        "webfetch https://www.yahoo.com/news/us/articles/medicaid-countdown-nonprofits-race-fill-222100934.html"
+        "webfetch https://www.yahoo.com/news/us/articles/medicaid-countdown-nonprofits-race-fill-222100934.html",
+        "webfetch https://www.yahoo.com/news/state-lawmakers-aim-black-market-102558538.html"
       ]
     },
     "www.yarn-fun.com": {
@@ -56152,16 +57156,16 @@
       ]
     },
     "zapier.com": {
-      "attempts": 85,
-      "evidenceItems": 23,
-      "lastAttempt": "2026-12-24",
-      "lastOk": "2026-12-24",
-      "ok": 69,
+      "attempts": 98,
+      "evidenceItems": 29,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 79,
       "outcomes": {
         "empty": 2,
-        "http_404": 13,
+        "http_404": 16,
         "http_5xx": 1,
-        "ok": 69
+        "ok": 79
       },
       "workingPaths": [
         "curl https://zapier.com/templates/details/32d23c880e23faba0e7d9748ecf741c81bc2d449fdb9eee2d74a2ce116213d36",
@@ -56193,6 +57197,19 @@
       },
       "workingPaths": [
         "webfetch https://zatcaextension.azurewebsites.net/"
+      ]
+    },
+    "zazti.com": {
+      "attempts": 1,
+      "evidenceItems": 1,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 1,
+      "outcomes": {
+        "ok": 1
+      },
+      "workingPaths": [
+        "webfetch https://zazti.com/"
       ]
     },
     "zebu.work": {
@@ -56262,6 +57279,21 @@
         "webfetch https://zenler.canny.io/feature-requests/p/native-eu-statutory-withdrawal-features-withdrawal-button-checkout-exemption-che",
         "webfetch https://zenler.canny.io/feature-requests?category=courses&sort=trending",
         "webfetch https://zenler.canny.io/feature-requests/p/add-a-comment-note-area-in-learner-profile-that-learner-can-also-see"
+      ]
+    },
+    "zenmaid.com": {
+      "attempts": 4,
+      "evidenceItems": 0,
+      "lastAttempt": "2026-12-25",
+      "lastOk": "2026-12-25",
+      "ok": 4,
+      "outcomes": {
+        "ok": 4
+      },
+      "workingPaths": [
+        "webfetch https://zenmaid.com/answers/en/articles/6278498-how-to-create-and-customize-an-estimate-or-quote-form-in-zenmaid",
+        "webfetch https://zenmaid.com/answers/en/articles/3242732-how-to-price-your-booking-form",
+        "webfetch https://zenmaid.com/answers/en/collections/16166861-booking-form"
       ]
     },
     "zenodo.org": {
@@ -56396,22 +57428,22 @@
       "selected": 5
     },
     "A12": {
-      "candidates": 79,
+      "candidates": 82,
       "fetchFail": 79,
-      "fetchOk": 1039,
-      "lastUsed": "2026-12-24",
+      "fetchOk": 1086,
+      "lastUsed": "2026-12-25",
       "runs": 47,
-      "searches": 916,
+      "searches": 959,
       "selected": 11
     },
     "A13": {
-      "candidates": 232,
-      "fetchFail": 401,
-      "fetchOk": 2964,
-      "lastUsed": "2026-12-24",
+      "candidates": 223,
+      "fetchFail": 417,
+      "fetchOk": 2974,
+      "lastUsed": "2026-12-25",
       "runs": 50,
-      "searches": 1578,
-      "selected": 38
+      "searches": 1598,
+      "selected": 36
     },
     "A14": {
       "candidates": 23,
@@ -56432,39 +57464,39 @@
       "selected": 2
     },
     "A16": {
-      "candidates": 228,
-      "fetchFail": 365,
-      "fetchOk": 2307,
-      "lastUsed": "2026-12-24",
+      "candidates": 232,
+      "fetchFail": 374,
+      "fetchOk": 2370,
+      "lastUsed": "2026-12-25",
       "runs": 48,
-      "searches": 1439,
-      "selected": 66
+      "searches": 1467,
+      "selected": 68
     },
     "A17": {
       "candidates": 7,
       "fetchFail": 0,
-      "fetchOk": 68,
-      "lastUsed": "2026-12-23",
-      "runs": 12,
-      "searches": 32,
+      "fetchOk": 71,
+      "lastUsed": "2026-12-25",
+      "runs": 13,
+      "searches": 35,
       "selected": 4
     },
     "A18": {
       "candidates": 3,
       "fetchFail": 24,
-      "fetchOk": 128,
-      "lastUsed": "2026-12-24",
-      "runs": 23,
-      "searches": 134,
+      "fetchOk": 134,
+      "lastUsed": "2026-12-25",
+      "runs": 24,
+      "searches": 140,
       "selected": 1
     },
     "A19": {
       "candidates": 24,
-      "fetchFail": 24,
-      "fetchOk": 423,
-      "lastUsed": "2026-12-24",
-      "runs": 23,
-      "searches": 193,
+      "fetchFail": 26,
+      "fetchOk": 435,
+      "lastUsed": "2026-12-25",
+      "runs": 24,
+      "searches": 201,
       "selected": 6
     },
     "A2": {
@@ -56478,20 +57510,20 @@
     },
     "A20": {
       "candidates": 23,
-      "fetchFail": 188,
-      "fetchOk": 313,
-      "lastUsed": "2026-12-24",
-      "runs": 18,
-      "searches": 184,
+      "fetchFail": 200,
+      "fetchOk": 318,
+      "lastUsed": "2026-12-25",
+      "runs": 19,
+      "searches": 192,
       "selected": 4
     },
     "A3": {
-      "candidates": 41,
-      "fetchFail": 93,
-      "fetchOk": 856,
-      "lastUsed": "2026-12-24",
-      "runs": 21,
-      "searches": 428,
+      "candidates": 42,
+      "fetchFail": 94,
+      "fetchOk": 860,
+      "lastUsed": "2026-12-25",
+      "runs": 22,
+      "searches": 432,
       "selected": 9
     },
     "A4": {
@@ -56532,56 +57564,56 @@
     },
     "A8": {
       "candidates": 6,
-      "fetchFail": 30,
+      "fetchFail": 36,
       "fetchOk": 20,
-      "lastUsed": "2026-12-24",
-      "runs": 4,
-      "searches": 71,
+      "lastUsed": "2026-12-25",
+      "runs": 5,
+      "searches": 77,
       "selected": 1
     },
     "B1": {
       "candidates": 16,
       "fetchFail": 4,
       "fetchOk": 56,
-      "lastUsed": "2026-12-22",
-      "runs": 14,
+      "lastUsed": "2026-12-25",
+      "runs": 15,
       "searches": 59,
       "selected": 3
     },
     "B10": {
-      "candidates": 2,
+      "candidates": 1,
       "fetchFail": 0,
-      "fetchOk": 62,
-      "lastUsed": "2026-12-22",
+      "fetchOk": 63,
+      "lastUsed": "2026-12-25",
       "runs": 16,
-      "searches": 28,
+      "searches": 29,
       "selected": 0
     },
     "B11": {
-      "candidates": 128,
-      "fetchFail": 112,
-      "fetchOk": 1685,
-      "lastUsed": "2026-12-24",
+      "candidates": 132,
+      "fetchFail": 114,
+      "fetchOk": 1711,
+      "lastUsed": "2026-12-25",
       "runs": 51,
-      "searches": 1530,
+      "searches": 1557,
       "selected": 16
     },
     "B12": {
       "candidates": 66,
-      "fetchFail": 179,
-      "fetchOk": 1126,
-      "lastUsed": "2026-12-24",
+      "fetchFail": 178,
+      "fetchOk": 1154,
+      "lastUsed": "2026-12-25",
       "runs": 48,
-      "searches": 829,
+      "searches": 835,
       "selected": 13
     },
     "B13": {
       "candidates": 7,
       "fetchFail": 26,
-      "fetchOk": 177,
-      "lastUsed": "2026-12-23",
-      "runs": 25,
-      "searches": 126,
+      "fetchOk": 181,
+      "lastUsed": "2026-12-25",
+      "runs": 26,
+      "searches": 129,
       "selected": 0
     },
     "B2": {
@@ -56595,11 +57627,11 @@
     },
     "B4": {
       "candidates": 0,
-      "fetchFail": 0,
+      "fetchFail": 4,
       "fetchOk": 0,
-      "lastUsed": "2026-12-24",
-      "runs": 1,
-      "searches": 4,
+      "lastUsed": "2026-12-25",
+      "runs": 2,
+      "searches": 8,
       "selected": 0
     },
     "B5": {
@@ -56649,12 +57681,12 @@
     },
     "C10": {
       "candidates": 91,
-      "fetchFail": 164,
-      "fetchOk": 712,
-      "lastUsed": "2026-12-24",
+      "fetchFail": 166,
+      "fetchOk": 718,
+      "lastUsed": "2026-12-25",
       "runs": 45,
-      "searches": 765,
-      "selected": 12
+      "searches": 775,
+      "selected": 10
     },
     "C11": {
       "candidates": 0,
@@ -56693,13 +57725,13 @@
       "selected": 0
     },
     "C5": {
-      "candidates": 133,
-      "fetchFail": 207,
-      "fetchOk": 856,
-      "lastUsed": "2026-12-24",
+      "candidates": 137,
+      "fetchFail": 213,
+      "fetchOk": 879,
+      "lastUsed": "2026-12-25",
       "runs": 47,
-      "searches": 832,
-      "selected": 21
+      "searches": 852,
+      "selected": 22
     },
     "C6": {
       "candidates": 2,
@@ -56720,12 +57752,12 @@
       "selected": 0
     },
     "C8": {
-      "candidates": 24,
-      "fetchFail": 42,
-      "fetchOk": 270,
-      "lastUsed": "2026-12-21",
-      "runs": 28,
-      "searches": 118,
+      "candidates": 27,
+      "fetchFail": 46,
+      "fetchOk": 288,
+      "lastUsed": "2026-12-25",
+      "runs": 29,
+      "searches": 132,
       "selected": 5
     }
   },
@@ -56813,15 +57845,6 @@
       "url": "https://forums.wildapricot.com/ (wishlist and suggestion pages)"
     },
     {
-      "detail": "189907B",
-      "fallbacks": 0,
-      "id": "B4",
-      "name": "Founder subreddits",
-      "outcome": "http_403",
-      "status": "ok-curl",
-      "url": "https://old.reddit.com/r/SaaS/top/.json?t=month&limit=5"
-    },
-    {
       "detail": "827B (twice, first was http_429)",
       "fallbacks": 1,
       "id": "C2",
@@ -56838,11 +57861,11 @@
     }
   ],
   "funnel": {
-    "candidates": 1203,
-    "passedGate": 6,
-    "passedRejectRules": 1090,
-    "provisional": 200,
-    "reviewKilled": 47,
+    "candidates": 1204,
+    "passedGate": 5,
+    "passedRejectRules": 1091,
+    "provisional": 201,
+    "reviewKilled": 43,
     "validated": 1,
     "watchlist": 71
   },
@@ -56852,12 +57875,12 @@
     "noRecentEvidence": 13,
     "painBelow4": 0,
     "rejectRule": 113,
-    "reviewKill": 41,
-    "totalBelowMin": 1032,
+    "reviewKill": 37,
+    "totalBelowMin": 1040,
     "unverifiedEvidence": 0,
     "wtpBelow3": 0
   },
-  "generated": "2026-12-24",
+  "generated": "2026-12-25",
   "prefer": [
     {
       "client": "curl",
@@ -56865,7 +57888,7 @@
       "id": "A16",
       "name": "Vendor feature-request boards",
       "path": "https://productideas.xero.com/search?query={q}",
-      "selectedIdeas": 66,
+      "selectedIdeas": 68,
       "status": "ok-curl"
     },
     {
@@ -56874,7 +57897,7 @@
       "id": "A13",
       "name": "Discourse forums, any niche",
       "path": "https://{host}/search.json?q={q}+after%3A{YYYY-MM-DD}",
-      "selectedIdeas": 38,
+      "selectedIdeas": 36,
       "status": "ok"
     },
     {
@@ -56883,7 +57906,7 @@
       "id": "C5",
       "name": "Policy and regulation trackers",
       "path": "https://www.federalregister.gov/api/v1/documents.json?per_page=10&order=newest&conditions[term]={q}",
-      "selectedIdeas": 21,
+      "selectedIdeas": 22,
       "status": "ok"
     },
     {
@@ -56905,21 +57928,21 @@
       "status": "ok"
     },
     {
-      "client": null,
-      "evidence": "mandate",
-      "id": "C10",
-      "name": "Change events: shutdowns, price rises, removed free tiers",
-      "path": null,
-      "selectedIdeas": 12,
-      "status": "ok"
-    },
-    {
       "client": "webfetch",
       "evidence": "complaint",
       "id": "A12",
       "name": "Ask HN and HN comments",
       "path": "https://hn.algolia.com/api/v1/search_by_date?query={q}&tags=comment&hitsPerPage=20",
       "selectedIdeas": 11,
+      "status": "ok"
+    },
+    {
+      "client": null,
+      "evidence": "mandate",
+      "id": "C10",
+      "name": "Change events: shutdowns, price rises, removed free tiers",
+      "path": null,
+      "selectedIdeas": 10,
       "status": "ok"
     },
     {
@@ -57101,15 +58124,6 @@
       "path": "https://appsumo.com/software/{category}/",
       "selectedIdeas": 0,
       "status": "ok"
-    },
-    {
-      "client": "curl",
-      "evidence": "spend",
-      "id": "B4",
-      "name": "Founder subreddits",
-      "path": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit={sub}&after={YYYY-MM-DD}&limit=100",
-      "selectedIdeas": 0,
-      "status": "ok-curl"
     },
     {
       "client": "curl",

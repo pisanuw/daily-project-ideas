@@ -895,3 +895,7 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-23 [doc] Created ideas/2026-12-23.json (schemaVersion 3, 5 ideas): Wrong-Number (17, prov.), Form Clock (17, prov.), Rename Radar (16, prov.), Line Break (19, prov.), UEB (14, prov., wildcard)
 
 2026-12-24 [doc] Created ideas/2026-12-24.json (schemaVersion 3, 4 ideas): Phorest Waitlist (19, prov.), QuickFile Billing Desk (18, prov.), QuickFile Budget (18, prov.), Price Rise Day (15, prov.)
+
+2026-12-25 [doc] Created ideas/2026-12-25.json (schemaVersion 3, 4 ideas): Boulevard Late-Cancel (18, prov.), GoCardless DMCC (18, prov.), Workiz Number (15, prov.), Shopware (15, prov., wildcard)
+
+2026-12-25 [data] ideas/sources.json: B4 Founder subreddits set to blocked (Reddit archives failed every call on 2026-12-24 and 12-25; source_health.py flagged the disagreement)

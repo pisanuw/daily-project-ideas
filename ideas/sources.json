@@ -768,8 +768,8 @@
       "group": "B",
       "name": "Founder subreddits",
       "evidence": "spend",
-      "status": "ok-curl",
-      "lastVerified": "2026-12-20",
+      "status": "blocked",
+      "lastVerified": "2026-12-25",
       "paths": [
         {
           "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit={sub}&after={YYYY-MM-DD}&limit=100",
@@ -801,7 +801,8 @@
           "result": "Added 2026-11-25 (owner: \"reddit ok\"). App-only OAuth: a token from https://www.reddit.com/api/v1/access_token (grant_type=client_credentials, the client id and secret as HTTP Basic auth), then the API at https://oauth.reddit.com. Dormant: the variables are not set. From PManager's environment on 2026-11-25 the token endpoint answered HTTP 401 JSON without credentials and oauth.reddit.com answered 403 without a token, so both hosts answer; nothing more could be tested. Example request for the keyed block: /r/SaaS/new?limit=25."
         }
       ],
-      "notes": "r/SaaS and r/microsaas are blocked with A7. ID kept so historical focusSources entries stay readable. 2026-11-25: a keyed path (app-only OAuth) waits for REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET and REDDIT_USER_AGENT; ROUTINE.md (Keyed APIs) says how a run uses it and promotes the source to ok-key. The same day the owner could not create an API app: www.reddit.com/prefs/apps redirected to the Devvit developer platform (developers.reddit.com), and old.reddit.com/prefs/apps answered \"Max clients have been reached\" after the human check, so the old-style app route may be closed. The path stays for if the owner gets keys later; until then the source is blocked as before. 2026-12-20: reachable through the Arctic Shift archive with scripts/forum_search.py (first path); archive hits are leads only (owner, 20 Dec 2026). The other paths stay as the record of what Reddit itself refuses."
+      "notes": "r/SaaS and r/microsaas are blocked with A7. ID kept so historical focusSources entries stay readable. 2026-11-25: a keyed path (app-only OAuth) waits for REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET and REDDIT_USER_AGENT; ROUTINE.md (Keyed APIs) says how a run uses it and promotes the source to ok-key. The same day the owner could not create an API app: www.reddit.com/prefs/apps redirected to the Devvit developer platform (developers.reddit.com), and old.reddit.com/prefs/apps answered \"Max clients have been reached\" after the human check, so the old-style app route may be closed. The path stays for if the owner gets keys later; until then the source is blocked as before. 2026-12-20: reachable through the Arctic Shift archive with scripts/forum_search.py (first path); archive hits are leads only (owner, 20 Dec 2026). The other paths stay as the record of what Reddit itself refuses.",
+      "blockedBecause": "No usable fetch in the 45-day window: both Reddit archives failed on every call on 2026-12-24 and 2026-12-25 (Arctic Shift HTTP 301 or 500, PullPush HTTP 429 or timeouts past the caller's limit). The archive path stays in paths; a run whose scripts/forum_search.py call returns usable B4 hits sets the status back to ok-curl."
     },
     {
       "id": "B5",

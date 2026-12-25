@@ -1,0 +1,1190 @@
+{
+  "date": "2026-12-25",
+  "schemaVersion": 3,
+  "complete": true,
+  "ideas": [
+    {
+      "n": 1,
+      "title": "Late-Cancel Fee Ledger for Boulevard: catch every late cancel and no-show, send a pay link when the card fails, and see who still owes",
+      "slug": "late-cancel-fee-ledger-boulevard",
+      "category": "Micro-SaaS",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": true,
+        "notes": {
+          "stateful": "A per-client ledger of owed, paid and waived fees",
+          "connected": "Boulevard events arrive through the customer's Zapier; pay links come from the business's own Stripe",
+          "unattended": "Logs cancels, sends pay links and reminders and flags rebookings with nobody watching",
+          "shared": "Owner and front-desk staff work one ledger"
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Webhook intake and ledger",
+          "delivers": "Sign-up, a per-business webhook URL for a Zap on Boulevard's Appointment Cancelled trigger, late-cancel and no-show rows in a ledger",
+          "acceptance": "A test cancel in a Premier account appears in the ledger within a minute, deployed"
+        },
+        {
+          "n": 2,
+          "title": "Fee policy rules",
+          "delivers": "Policy window and fee by service, provider or location; fee worked out per row",
+          "acceptance": "A 47-hour cancel on a 48-hour policy shows the right fee; a 49-hour cancel shows none"
+        },
+        {
+          "n": 3,
+          "title": "Front-desk triage",
+          "delivers": "One-tap status per row: charged in Boulevard, card failed, waived (with reason and who waived it)",
+          "acceptance": "Statuses are saved with staff name and time; waived rows leave the owed total"
+        },
+        {
+          "n": 4,
+          "title": "Pay links and emails",
+          "delivers": "Stripe Connect; a pay link plus a missed-you email that states the policy and has a reschedule link; paid status from Stripe webhooks",
+          "acceptance": "A test payment marks the row paid; the email names no treatment"
+        },
+        {
+          "n": 5,
+          "title": "Rebooking flag",
+          "delivers": "A New Appointment Zap checks the ledger and emails the desk when a client who owes books again",
+          "acceptance": "Booking a client who owes sends the alert within two minutes"
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Monthly late-cancel report, CSV export, reminder schedule, guided Zap setup",
+          "acceptance": "A new business is set up in under 20 minutes from the guide"
+        }
+      ],
+      "summary": "A ledger for Boulevard salons, spas and med spas on Premier and up. It catches every late cancel and no-show, sends a pay link when the card on file fails, and tells the front desk when a client who still owes books again.",
+      "public": {
+        "summary": "Never lose a late-cancel or no-show fee again: every one is caught, chased and settled.",
+        "problem": "Your cancellation policy says late cancels and no-shows pay a fee, but your system only charges it if someone remembers to. When the card on file fails, there is no easy way to ask the client to pay, and nobody can see who still owes. The same client books again and nobody notices.",
+        "forWhom": "Owners and front-desk managers of salons and day spas with one to three locations.",
+        "benefits": [
+          "Every late cancel and no-show lands on one list with the fee due",
+          "Clients get a polite payment link when their card can't be charged",
+          "You see at a glance who owes, who paid and who was let off",
+          "The desk is told when a client who owes books again",
+          "A monthly view of what late cancels cost you"
+        ]
+      },
+      "problemStatement": "Boulevard charges a late-cancel or no-show fee only when staff choose to during the cancel flow. It has no failed-card path, pay link, outstanding-balance view or cancellations report, so fees are missed and nobody can see who owes.",
+      "description": "Using the business's own Zapier, the app receives every cancellation from Boulevard and keeps the late cancels and no-shows in a ledger. For each one, the desk marks whether the fee was charged in Boulevard, failed or was waived. Failed or uncharged fees go out as a pay link from the business's Stripe, with a missed-you email that restates the policy and offers a rebooking link. When a client who owes books again, the desk gets an alert so it can collect the fee or block the client in Boulevard.",
+      "targetCustomer": "Salons and day spas with 1 to 3 locations on Boulevard Premier, Prestige or Enterprise that enforce a 24- or 48-hour cancellation policy; med spas later, once a HIPAA position is settled.",
+      "buyer": "The owner or practice manager.",
+      "whyNow": "One direct request in the last 90 days (2026-11-06: pay links and unpaid-balance tracking) and two neighbouring asks (2026-09-28: block the next booking while a fee is unpaid; 2026-11-25: let clients pay the fee themselves). Boulevard's help articles updated in 2026 still describe charging a late-cancel fee by hand in the cancel flow, with no failed-card path, no pay link, no outstanding-balance view and no cancellations report.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/51889641-invoicing-for-late-cancellations-no-shows",
+          "source": "boulevard.uservoice.com",
+          "author": "poster A",
+          "date": "2026-11-06",
+          "kind": "complaint",
+          "summary": "A Boulevard business asks for invoices or secure pay links for late-cancel and no-show fees when the card on file cannot be charged, and for tracking of unpaid balances (2 votes, no replies)."
+        },
+        {
+          "url": "https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/51742635-late-cancel-and-open-balance-blocks-next-online-bo",
+          "source": "boulevard.uservoice.com",
+          "author": "poster B",
+          "date": "2026-09-28",
+          "kind": "complaint",
+          "summary": "A Boulevard business asks that an unpaid late-cancel or no-show balance block the client's next online booking (1 vote); the app can only alert the desk, so this is partial support."
+        },
+        {
+          "url": "https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/51152413-better-automated-late-cancellation-for-clients",
+          "source": "boulevard.uservoice.com",
+          "author": "poster C",
+          "date": "2026-07-09",
+          "kind": "complaint",
+          "summary": "A medical aesthetics practice says its 48-hour policy is set up but not enforced and staff track and charge fees by hand; it wants waivers by management, fees by service, provider and location, and a late-cancel report (comment on a 133-vote request whose main ask, charging automatically, cannot be built outside Boulevard)."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Boulevard native cancel-and-charge",
+          "url": "https://support.boulevard.io/en/articles/5941385-canceling-appointments",
+          "price": "included in plans from $143/mo",
+          "gap": "manual; no failed-card path, pay link, balance or report"
+        },
+        {
+          "name": "Zapier Boulevard no-show template",
+          "url": "https://zapier.com/templates/details/a72bfd8f419c4629d63732b6dcd9b6ac745823a46651433379c703d2f80b891b",
+          "price": "unknown",
+          "gap": "passes the event on only"
+        },
+        {
+          "name": "Aesthetix CRM",
+          "url": "https://help.aesthetixcrm.com/en/articles/1063-overview-of-boulevard-integration-with-aesthetix-crm",
+          "price": "$99/month integration fee, or $500 one-time setup plus Zapier",
+          "gap": "lead status only, no fees"
+        },
+        {
+          "name": "Booksy No-Show Protection",
+          "url": "https://biz.booksy.com/en-us/features/no-show-protection",
+          "price": "unknown",
+          "gap": "another platform"
+        },
+        {
+          "name": "Boulevard deposits and card required at online booking",
+          "url": "https://support.boulevard.io/en/articles/5941467-pre-payments-and-deposits",
+          "price": "included in Boulevard plans",
+          "gap": "Protects bookings up front, but a late-cancel fee is still charged by hand, a declined card has no pay-link path, and there is no report of charged, waived and failed fees."
+        },
+        {
+          "name": "Zapier template: Boulevard no-shows to Google Sheets",
+          "url": "https://zapier.com/templates/details/f543199a6d50d2e102a4ab9911d2c2b5668dcc1255bfd35ac83f56d6a3589a62",
+          "price": "free template (Zapier plan needed)",
+          "gap": "Logs rows only: no fee rules, no triage, no pay links, no rebooking alert."
+        }
+      ],
+      "keyFeatures": [
+        "Zapier intake of late cancels and no-shows",
+        "Fee rules by service, provider and location",
+        "Charged, failed or waived triage with an audit trail",
+        "Stripe pay links and a missed-you email",
+        "Alert when a client who owes rebooks",
+        "Monthly late-cancel report"
+      ],
+      "mvpScope": {
+        "features": [
+          "webhook intake",
+          "ledger",
+          "fee rules",
+          "triage",
+          "Stripe pay links",
+          "missed-you email",
+          "rebooking alert"
+        ],
+        "outOfScope": [
+          "charging Boulevard's stored card",
+          "blocking clients automatically",
+          "Essentials plan",
+          "texting"
+        ],
+        "buildEstimate": "6 to 8 build days"
+      },
+      "techStack": "React and Vite; Supabase sign-in and tables; Render service for Zapier and Stripe webhooks; Stripe Connect (Standard); transactional email; scheduled reminders.",
+      "pricing": {
+        "model": "Monthly subscription per location, cancel any time",
+        "pricePoint": "$29 per location per month",
+        "rationale": "One recovered fee of $50 to $150 pays for the month."
+      },
+      "revenueSketch": "Estimate: 40 locations at $29 is about $1,160 a month after 12 months. Assumes 1 to 2 percent conversion of a few thousand Premier-and-up Boulevard locations reached through search and a partner listing, and 5 percent monthly churn.",
+      "distribution": "First 10 customers: (1) a landing page and search ads on Boulevard-specific late-cancel and no-show fee terms; (2) a listing via Boulevard's 'Sign up to be a partner' route on https://www.joinblvd.com/integrations (rule unknown: check before applying); (3) med-spa and salon-owner groups (rule unknown: check before posting). Never post in the evidence threads.",
+      "validationTest": {
+        "method": "A landing page with a $29 price button and a waitlist form that asks for the Boulevard plan, driven by $150 of search ads on Boulevard late-cancel and no-show fee terms over two weeks. No outreach.",
+        "successCriteria": "At least 8 waitlist sign-ups on Premier or above, and at least 3 price-button clicks.",
+        "cost": "About $160 (ads and domain)"
+      },
+      "moat": "Thin: a per-business fee history, waiver audit trail and Zap setup. Boulevard could ship it.",
+      "compliance": [
+        "State the cancellation policy at booking and in every fee email (card-brand disclosure)",
+        "Med spas: no treatment names in emails; follow the practice's HIPAA-safe settings",
+        "First-party fee notices only, with no collection-agency language",
+        "Email only; texts would need consent",
+        "The business is merchant of record through its own Stripe account",
+        "If a med spa is a HIPAA covered entity, an app holding client names and appointment dates may be its business associate: lead with salons and day spas"
+      ],
+      "risks": [
+        {
+          "risk": "Boulevard ships auto-charge or pay links",
+          "mitigation": "Month to month; keep the ledger and report as the lasting value"
+        },
+        {
+          "risk": "Essentials has no Zapier",
+          "mitigation": "Sell only to Premier and up"
+        },
+        {
+          "risk": "Zapier payload fields (cancel time, reason) unverified",
+          "mitigation": "Check them on a Premier trial before building"
+        },
+        {
+          "risk": "Second processor and reconciliation",
+          "mitigation": "Staff record Stripe payments as a custom payment type in Boulevard; monthly export"
+        },
+        {
+          "risk": "Customer needs a paid Zapier plan",
+          "mitigation": "Price includes guided setup; state the cost up front"
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 3,
+        "feasibility": 4,
+        "complianceBurden": 4,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "One direct voice within 90 days asks for pay links and unpaid-balance tracking (https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/51889641-invoicing-for-late-cancellations-no-shows); the louder asks (client self-service, booking blocks) cannot be built, so they do not count for this scope.",
+        "willingnessToPay": "No paid job and no paid Boulevard fee tool; Aesthetix's $99/month integration has no fee feature (https://help.aesthetixcrm.com/en/articles/1063-overview-of-boulevard-integration-with-aesthetix-crm)",
+        "reachability": "Self-serve channel: search ads and landing page; reaches only Premier and up (https://support.boulevard.io/en/articles/5941545-zapier-integration)",
+        "competitiveGap": "Boulevard requires a card at every online booking and offers deposits, and free Zapier templates log no-shows to a sheet (https://support.boulevard.io/en/articles/5941467-pre-payments-and-deposits), but nothing tracks charged, waived and failed fees or sends a pay link (https://support.boulevard.io/en/articles/5941385-canceling-appointments).",
+        "feasibility": "A Zapier cancellation trigger feeding a webhook already exists; customer setup and unverified fields keep it below 5 (https://zapier.com/templates/details/a72bfd8f419c4629d63732b6dcd9b6ac745823a46651433379c703d2f80b891b)",
+        "complianceBurden": "Card-brand disclosure and med-spa privacy in emails (https://support.boulevard.io/en/collections/6387447-client-notifications)"
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Reviewer checked Boulevard's help centre, Zapier's template gallery and all five threads. Boulevard requires a valid card for every online booking (updated 2026-11-03) and offers card-only deposits per service or provider, described as protection against late cancels and no-shows (updated 2026-10-19); its cancel flow can charge a fee later as a 'Cancellation Charge' sale. Free public Zapier templates already log Boulevard cancellations and no-shows to Google Sheets. Boulevard lists no fee or collections partner. Of the voices, only the 2026-11-06 request (2 votes) asks for pay links and unpaid-balance tracking; the 2026-11-25 and 2026-03-31 posts ask for client self-service and the 2026-09-28 post for a booking block, which this app cannot do. Scores: pain 4 to 3, competitiveGap 4 to 3, total 20 to 18. Re-scope: lead with salons and day spas, and sell the charged, waived and failed late-cancel report and the failed-card pay link alongside Boulevard's deposits."
+      },
+      "inspiredBy": "https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/51889641-invoicing-for-late-cancellations-no-shows",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3 (no paid job or paid tool for this task found)"
+        ],
+        "closedBy": "The landing-page test with search ads on Boulevard late-cancel and no-show fee terms: 8 or more waitlist sign-ups on Premier or above and 3 price-button clicks would show willingness to pay (willingnessToPay 3); a further dated request from a salon would lift pain to 4. Together with confirming the Zapier trigger's cancel-time and reason fields on a Premier trial, that would bring the total to about 21 to 22."
+      }
+    },
+    {
+      "n": 2,
+      "title": "Cancel Page and DMCC Notices for GoCardless Memberships",
+      "slug": "gocardless-dmcc-cancel-and-notices",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Tax & Compliance",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps each subscription's notice schedule and a sent-notice log",
+          "connected": "Reads and cancels subscriptions through the merchant's GoCardless account by OAuth, with webhooks for changes.",
+          "unattended": "Daily job sends due reminders; webhooks trigger end notices within 24 hours",
+          "engine": "Computes each 'relevant six-month period' and reminder due date from interval, start date and payments"
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and cancel",
+          "delivers": "GoCardless OAuth connect; a hosted cancel webform per business that cancels the subscription by API and emails an end-of-contract notice",
+          "acceptance": "In the sandbox a payer cancels through the form; the subscription is cancelled and the notice arrives within minutes, logged; deployed"
+        },
+        {
+          "n": 2,
+          "title": "Subscription sync",
+          "delivers": "Import subscriptions and customers; webhook sync of created, cancelled and amended subscriptions and mandates",
+          "acceptance": "The dashboard matches the GoCardless sandbox account after changes made outside the app"
+        },
+        {
+          "n": 3,
+          "title": "Reminder engine",
+          "delivers": "Due dates per the guidance for rolling, 12-month and intro-offer contracts entered from 2027-01-01",
+          "acceptance": "Unit tests reproduce the guidance's worked scenarios, including a reminder before the first full-price payment after a free week"
+        },
+        {
+          "n": 4,
+          "title": "Notices and proof log",
+          "delivers": "Reminder and end-of-contract templates with the prescribed content, email sending with a stored copy, an exportable log",
+          "acceptance": "Each sent notice has its text, timestamp, recipient and delivery status in a CSV export"
+        },
+        {
+          "n": 5,
+          "title": "Scope and onboarding",
+          "delivers": "Marks which members joined online from 2027-01-01 (in scope) and which did not; a snippet for the business's site linking the cancel page",
+          "acceptance": "A test account with mixed members shows the right in-scope count and the cancel link renders on a sample page"
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "SMS option, keyboard and screen-reader pass on the cancel page, onboarding checklist, billing",
+          "acceptance": "A new business connects and publishes its cancel link in under 15 minutes; axe reports no serious issues on the cancel page"
+        }
+      ],
+      "summary": "A hosted online cancel page that cancels the Direct Debit subscription by API, plus the end-of-contract and reminder notices the UK's new subscription rules require, with a proof log, for small businesses that collect memberships through GoCardless without a membership platform.",
+      "public": {
+        "summary": "Give members an online way to leave and send the reminders the new UK subscription rules require, with proof of every notice.",
+        "problem": "From 1 January 2027 you must let members who joined online leave online, and an email address is not enough. You must also remind rolling members about every six months and confirm each exit in writing. Your payment collector does neither, and a missed notice lets a member cancel and claim a refund.",
+        "forWhom": "Owners of small UK gyms, studios, clubs, salons and cleaning rounds who collect memberships by Direct Debit themselves.",
+        "benefits": [
+          "A clear cancel button members can use any time",
+          "Reminders sent on the right dates without tracking them",
+          "Exit confirmations within 24 hours",
+          "A dated record of every notice if a member or regulator asks"
+        ]
+      },
+      "problemStatement": "Small UK businesses that sell rolling memberships through GoCardless must provide a straightforward online exit (not email), six-monthly reminder notices with prescribed content, and end-of-contract notices for contracts from 2027-01-01; GoCardless sends no reminder and offers payers no cancel page.",
+      "description": "The business connects its GoCardless account. Members who joined online get a cancel webform that cancels their subscription through the GoCardless API at once and sends the end-of-contract notice within minutes, inside the 24-hour limit. A scheduler works out each reminder date for contracts entered from 2027-01-01, including the earlier reminder that intro-offer contracts need before the first full-price payment, and sends it with the prescribed content. Every notice is stored with its text, time and recipient as proof.",
+      "targetCustomer": "UK owner-operators who sign members up online and collect rolling memberships by GoCardless with no membership platform: independent gyms, martial-arts, dance, yoga and pilates studios, clubs, salons with memberships, cleaners and window cleaners.",
+      "buyer": "The owner.",
+      "whyNow": "The UK subscription contracts regime applies to contracts entered on or after 2027-01-01, a week away: an email address is not a straightforward online exit, end-of-contract notices are due within 24 hours of an online exit, and contracts with a free or discounted intro period need a reminder before the first full-price payment, so gyms' joining offers create reminder duties in January and February 2027. Fines go up to 10% of turnover, and GoCardless has announced no reminders or payer cancel page.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://thepaypers.com/payments/expert-views/how-the-dmcca-rules-on-subscriptions-work-and-what-changes-for-merchants-in-2027",
+          "source": "thepaypers.com",
+          "author": "unknown",
+          "date": "2026-12-02",
+          "kind": "mandate",
+          "summary": "A payments adviser explains the 2027 rules for merchants: 'A labelled button or a simple web form qualifies; an email address alone does not.'"
+        },
+        {
+          "url": "https://www.lewissilkin.com/insights/2026/10/30/unsubscribe-from-confusion-what-the-uk-governments-guidance-on-the-new-subscrip-102o6yg",
+          "source": "lewissilkin.com",
+          "author": "unknown",
+          "date": "2026-10-30",
+          "kind": "mandate",
+          "summary": "A law firm on the government's guidance: the rules apply from 1 January 2027, an email address alone will not meet the exit requirement, and an end notice is due within 24 hours of an online exit; no small-business exemption."
+        },
+        {
+          "url": "https://www.brownejacobson.com/insights/new-consumer-subscription-rules-and-their-impact-on-gyms-and-leisure-centres",
+          "source": "brownejacobson.com",
+          "author": "unknown",
+          "date": "2026-10-27",
+          "kind": "mandate",
+          "summary": "A law firm says gyms and leisure centres must send reminders and let members exit as easily as they joined; a link to terms on the sign-up page will no longer be enough."
+        },
+        {
+          "url": "https://dwfgroup.com/en/news-and-insights/insights/2026/10/dmcca-subscription-contracts-regime-preparing-for-the-new-restrictions",
+          "source": "dwfgroup.com",
+          "author": "unknown",
+          "date": "2026-10-22",
+          "kind": "mandate",
+          "summary": "The regime is confirmed for January 2027, with fines up to 10% of global turnover and 20 consumer cases already opened by the regulator."
+        },
+        {
+          "url": "https://pickyourapp.com/products/subguard",
+          "source": "pickyourapp.com",
+          "author": "unknown",
+          "date": "2026-10-27",
+          "kind": "spend",
+          "summary": "SubGuard, a Shopify app launched 2026-10-27, sells reminders and a hosted cancel page for these rules at Free, $9 and $19 a month (0 reviews): a paid tool for the task, on another platform."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "SubGuard: DMCC Subscriptions",
+          "url": "https://pickyourapp.com/products/subguard",
+          "price": "Free, $9, $19 a month",
+          "gap": "Shopify only"
+        },
+        {
+          "name": "Renewal Notice UK",
+          "url": "https://wordpress.org/plugins/renewal-notice-uk/?output_format=md",
+          "price": "Free; Pro unknown",
+          "gap": "WooCommerce only; no cancellation of its own"
+        },
+        {
+          "name": "GoCardless payer notifications",
+          "url": "https://support.gocardless.com/hc/en-au/articles/17144912552220-Payer-notifications",
+          "price": "included",
+          "gap": "No reminder, no payer cancel page"
+        },
+        {
+          "name": "SubMandate",
+          "url": "https://submandate.com/audit",
+          "price": "$19 and $39 a month",
+          "gap": "Shopify only"
+        },
+        {
+          "name": "deadlinefix UK Subscription Rules Kit",
+          "url": "https://deadlinefix.com/uk-subscription-rules-2027",
+          "price": "$39 one-off",
+          "gap": "Templates and a CSV notice schedule; no cancel by API, no sending, no proof log"
+        },
+        {
+          "name": "Stripe customer portal",
+          "url": "https://docs.stripe.com/customer-management/activate-no-code-customer-portal.md",
+          "price": "unknown",
+          "gap": "No six-monthly reminder for monthly plans; not GoCardless"
+        }
+      ],
+      "keyFeatures": [
+        "Hosted cancel webform that cancels the GoCardless subscription by API",
+        "End-of-contract notice within 24 hours",
+        "Reminder dates for rolling and intro-offer contracts",
+        "Prescribed reminder content",
+        "Sent-notice proof log with export",
+        "In-scope member count (online sign-ups from 2027-01-01)"
+      ],
+      "mvpScope": {
+        "features": [
+          "GoCardless OAuth",
+          "cancel webform that cancels by API",
+          "end-of-contract notice within 24 hours",
+          "reminders for rolling and intro-offer contracts from 2027-01-01",
+          "proof log export"
+        ],
+        "outOfScope": [
+          "Stripe (its customer portal already covers cancellation)",
+          "pre-contract key-information pages",
+          "cooling-off refunds",
+          "existing contracts from before 2027-01-01",
+          "legal advice"
+        ],
+        "buildEstimate": "10 to 14 build days (estimate)"
+      },
+      "techStack": "React and Vite, Supabase (auth, per-business data), Render service for OAuth tokens and webhooks, scheduled jobs, transactional email; SMS optional later.",
+      "pricing": {
+        "model": "Monthly subscription by in-scope members",
+        "pricePoint": "GBP 12 a month up to 150 in-scope members; GBP 24 up to 600",
+        "rationale": "Near SubGuard's $9 to $19 and SubMandate's $19 to $39 a month for Shopify, above a $39 one-off template kit because it cancels by API and keeps the proof log; cheaper than one refunded membership."
+      },
+      "revenueSketch": "Estimate: 80 paying businesses after 12 months at an average of GBP 15 is about GBP 1,200 a month. Assumes search-led sign-ups at 2% of visitors and 5% monthly churn, and counts only members who join online from 2027-01-01.",
+      "distribution": "First 10: (1) UK search ads and a landing page on 'online cancel button for Direct Debit memberships' (no community rule applies); (2) GoCardless partner app connection and any partner listing: rule unknown: check before posting; (3) UK Business Forums: rule unknown: check before posting. Never post in an evidence thread.",
+      "validationTest": {
+        "method": "Landing page with a waitlist and a GBP 12 a month price button, plus a GBP 150 UK search-ad test over 21 days on 'DMCC subscription rules small business', 'GoCardless cancel subscription online' and 'subscription reminder notice'. No outreach, no forum posts.",
+        "successCriteria": "At least 10 waitlist sign-ups that name GoCardless as their collection tool and at least 3 price-button clicks within 21 days.",
+        "cost": "About GBP 160 including a domain."
+      },
+      "moat": "A tested reminder-date engine for the guidance's cases and a proof log that grows with each business; a GoCardless-native workflow.",
+      "compliance": [
+        "Processes consumers' names and contact details as a UK GDPR processor; needs a data processing agreement",
+        "Notice wording must follow Annex C; present it as a tool, not legal advice",
+        "Wrong or late notices expose the customer to refunds (Annex D); keep templates versioned",
+        "GoCardless partner app review"
+      ],
+      "risks": [
+        {
+          "risk": "GoCardless ships reminders or a payer cancel page",
+          "mitigation": "Watch its changelog; keep the proof log and in-scope tracking as separate value"
+        },
+        {
+          "risk": "No owner has asked for it yet",
+          "mitigation": "Run the ad test before building past milestone 1"
+        },
+        {
+          "risk": "Only members who join online from 2027-01-01 are in scope, so volume builds slowly",
+          "mitigation": "Price on in-scope members; lead with gyms whose joining offers need reminders within weeks"
+        },
+        {
+          "risk": "A free webform plus a manual cancel and email meets the exit duty at low volume",
+          "mitigation": "Sell on automation, the 24-hour notice and the proof log, at a price below one refunded membership"
+        },
+        {
+          "risk": "Most studios use membership platforms that add this",
+          "mitigation": "Target GoCardless-direct businesses and trades rounds"
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 3,
+        "feasibility": 4,
+        "complianceBurden": 3,
+        "total": 18
+      },
+      "scoreRationale": {
+        "pain": "Mandate only, no owner complaint: online exit, reminders and end notices with a refund right on breach (https://www.lewissilkin.com/insights/2026/10/30/unsubscribe-from-confusion-what-the-uk-governments-guidance-on-the-new-subscrip-102o6yg).",
+        "willingnessToPay": "Three paid tools for the task, none with visible reviews: SubGuard at $9 and $19 a month (https://pickyourapp.com/products/subguard), SubMandate at $19 and $39, a $39 kit (https://deadlinefix.com/uk-subscription-rules-2027); no paid job found.",
+        "reachability": "Self-serve channel only: search ads, and a GoCardless partner app that Standard-plan merchants can connect by OAuth (https://support.gocardless.com/hc/en-gb/articles/21734848636060-Pricing-plans); no directory rule verified.",
+        "competitiveGap": "GoCardless sends no reminder and has no payer cancel page and Zapier's GoCardless app cannot cancel (https://support.gocardless.com/hc/en-au/articles/17144912552220-Payer-notifications), but a simple webform plus a manual cancel meets the exit duty and a $39 kit covers the schedule (https://deadlinefix.com/uk-subscription-rules-2027).",
+        "feasibility": "API lists and cancels subscriptions and exposes interval and start date (https://docs.gocardless.com/docs/api-reference/subscription); a partner demo review adds time.",
+        "complianceBurden": "The product sends statutory notices whose errors give a refund right (Annex D, https://assets.publishing.service.gov.uk/media/6b198c6032c9f5eec411ecb6/subscription-contracts-rules-guidance.pdf), and it holds consumers' contact data."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Reviewer checked GoCardless's help centre, payer notifications, plan and partner pages, Zapier's GoCardless app, studio platforms' news and GitHub. GoCardless has announced no DMCC reminders and no payer cancel page; its 'subscription cancelled' email confirms a merchant's cancel with no end date documented. Zapier's GoCardless app has no cancel action, so a form that cancels by API is a real gap, and partner apps work on the Standard plan. But the guidance accepts any simple webform, so a free form plus a manual cancel and email covers exit and the end notice at low volume; deadlinefix sells a $39 kit (CSV notice schedule, templates) and open-source date engines exist. competitiveGap 4 to 3, total 19 to 18. Stripe's renewal-email limit was read too generously and Stripe is dropped from the MVP. Reminders for intro-offer contracts fall in early 2027, not mid-2027. Re-scope: lead with form-to-API cancel and the 24-hour notice, priced on contracts from 2027-01-01."
+      },
+      "inspiredBy": "https://assets.publishing.service.gov.uk/media/6b198c6032c9f5eec411ecb6/subscription-contracts-rules-guidance.pdf",
+      "gateGap": {
+        "missing": [
+          "total 18 is below 22",
+          "pain 3 is below 4",
+          "no complaint evidence item (mandate and spend only)"
+        ],
+        "closedBy": "The landing-page test (UK search ads on DMCC subscription and GoCardless cancel terms): 10 or more waitlist sign-ups that name GoCardless and 3 price-button clicks in 21 days would confirm demand; an owner's dated complaint about the new duties after 2027-01-01 would add the missing complaint and lift pain to 4, bringing the total to about 20 to 22."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Right Number for Workiz: send ETAs, reminders and confirmations to the client's second phone",
+      "slug": "right-number-for-workiz",
+      "category": "Small Business Ops",
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Small Business Operations",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": false,
+        "shared": false,
+        "notes": {
+          "stateful": "Per-job recipient choice and a send log",
+          "connected": "Workiz API v2 jobs, clients, webhooks and Messages",
+          "unattended": "Job webhooks and scheduled reminders send without a person"
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Connect and send one text",
+          "delivers": "Owner pastes a Workiz v2 API key; the app lists today's jobs and sends a test confirmation to the primary or secondary phone from the Workiz number",
+          "acceptance": "The message appears in the Workiz conversation, sent to the chosen number; deployed"
+        },
+        {
+          "n": 2,
+          "title": "Per-job recipient choice",
+          "delivers": "Main, second or both, set per job with a client-level default, and consent recorded per number",
+          "acceptance": "The choice persists and every send for that job uses it; a number without recorded consent is never texted"
+        },
+        {
+          "n": 3,
+          "title": "Webhook triggers",
+          "delivers": "A guided setup for the job-scheduled and status-change webhook rules in Workiz; those webhooks send the confirmation template",
+          "acceptance": "A status change in Workiz sends to the chosen numbers within a minute, logged"
+        },
+        {
+          "n": 4,
+          "title": "Reminders",
+          "delivers": "Scheduled day-before reminders to the chosen numbers",
+          "acceptance": "A reminder is sent once and skipped for canceled jobs"
+        },
+        {
+          "n": 5,
+          "title": "Log and safety",
+          "delivers": "Send log with delivery status, rate-limit retries and timeout handling with no double sends",
+          "acceptance": "Retries never duplicate; the log shows a status for each send"
+        },
+        {
+          "n": 6,
+          "title": "Polish",
+          "delivers": "Template editor with job short codes, onboarding checklist, keyboard and screen-reader pass, billing",
+          "acceptance": "A new shop goes from key to first automatic send in under 15 minutes; axe reports no serious issues"
+        }
+      ],
+      "summary": "Lets a Workiz shop choose, per job, whether confirmation and reminder texts go to the client's main phone, second phone or both, sent from the shop's own Workiz number through Workiz's Messages API.",
+      "public": {
+        "summary": "Send arrival, confirmation and reminder texts to the person in the household who will actually be home, without editing the client's details.",
+        "problem": "Your software texts only the first phone number on a client. When the client's partner is the one meeting your tech, you swap the numbers by hand and swap them back. Miss it and the wrong person gets the text.",
+        "forWhom": "Small plumbing, HVAC, locksmith, garage-door and appliance repair shops whose office staff text clients before visits.",
+        "benefits": [
+          "The right person knows when the tech is coming",
+          "No more editing client phone numbers before each text",
+          "Both numbers can be told at once",
+          "A record of who was told what and when"
+        ]
+      },
+      "problemStatement": "Workiz texts only a client's primary phone; shops whose household clients ask for the second number swap numbers by hand for every ETA or estimate visit.",
+      "description": "A small web app connected to the shop's Workiz account with an API key. For each job, the office picks main, second or both numbers. Webhook rules the shop sets up in Workiz (one per trigger) and scheduled reminders then send confirmation and reminder texts through Workiz's Messages API, so texts come from the shop's number and stay in the Workiz thread. The app records consent for each number it texts and logs every send with its delivery status.",
+      "targetCustomer": "Workiz shops (1 to 15 techs) in plumbing, HVAC, locksmith, garage-door and appliance repair with Workiz Phone, whose household clients keep a second number in the client's secondary-phone field.",
+      "buyer": "Owner or office manager",
+      "whyNow": "Workiz added a beta Messages API on 2026-12-08 that texts a client's secondary phone from the account number, while its own second-number feature has sat in progress since 2026-03-04 and a shop asked again on 2026-11-17.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://workiz.canny.io/feature-requests/p/texting-clients",
+          "source": "workiz.canny.io",
+          "author": "poster A",
+          "date": "2026-11-17",
+          "kind": "complaint",
+          "summary": "A field-service shop sends ETAs before every job and estimate; clients ask for the texts to go to their second number, so staff swap numbers each time (24 votes; five one-word agreements followed by 2026-11-30)."
+        },
+        {
+          "url": "https://workiz.canny.io/feature-requests/p/clients-second-number",
+          "source": "workiz.canny.io",
+          "author": "poster B",
+          "date": "2026-03-31",
+          "kind": "complaint",
+          "summary": "A Workiz shop's request for separate message threads for a client's different numbers, merged into Workiz's 235-vote 'Client's second number' request (mostly about calling and caller ID), which Workiz set to in progress on 2026-03-04 and has not shipped: the need, and the native-competitor risk."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Workiz second-number feature (in progress)",
+          "url": "https://workiz.canny.io/feature-requests/p/clients-second-number",
+          "price": "included",
+          "gap": "Not shipped after 9 months"
+        },
+        {
+          "name": "Workiz Automations",
+          "url": "https://help.workiz.com/hc/en-us/articles/18054429490577-Automate-your-essential-business-tasks-with-Workiz-Automations",
+          "price": "5/10/30 rules by plan",
+          "gap": "Main number only"
+        },
+        {
+          "name": "Clerk Chat",
+          "url": "https://clerk.chat/integrations/workiz/",
+          "price": "from $9.99/month",
+          "gap": "Own number, no per-job recipient choice"
+        },
+        {
+          "name": "Textellent",
+          "url": "https://textellent.com/product-services/workiz/",
+          "price": "unknown",
+          "gap": "Reminders only, no recipient choice"
+        }
+      ],
+      "keyFeatures": [
+        "Per-job main, second or both choice with a client default",
+        "Confirmation and reminder templates",
+        "Sends from the shop's Workiz number",
+        "Consent record per number",
+        "Send log with delivery status"
+      ],
+      "mvpScope": {
+        "features": [
+          "API-key connect",
+          "Per-job recipient choice",
+          "Confirmation and day-before reminder to the chosen numbers",
+          "Consent record per number",
+          "Send log"
+        ],
+        "outOfScope": [
+          "Texting additional contacts (the API cannot)",
+          "On My Way texts (no trigger for them)",
+          "Own SMS number or 10DLC",
+          "Two-way inbox"
+        ],
+        "buildEstimate": "8 to 10 build days (estimate; beta API and hand-made webhook rules)"
+      },
+      "techStack": "React and Vite, Supabase (accounts, jobs, log), Render service for webhooks, scheduled jobs for reminders",
+      "pricing": {
+        "model": "flat monthly per Workiz account",
+        "pricePoint": "$19/month",
+        "rationale": "Below Clerk Chat's top tier ($24.99); SMS cost stays on the shop's Workiz balance"
+      },
+      "revenueSketch": "Estimate: 30-50 paying shops by month 12 at $19 = $570-$950 MRR; assumes search-ad acquisition and Workiz not shipping its feature that year.",
+      "distribution": "Landing page plus search ads on 'Workiz text second number' style queries. Never post on Workiz's feature-request board, which holds the evidence threads. Workiz user Facebook groups: rule unknown: check before posting.",
+      "validationTest": {
+        "method": "Landing page with a $19/month 'Start' price button and waitlist; $150 of search ads on Workiz second-number and on-my-way queries over 3 weeks. No outreach.",
+        "successCriteria": "At least 12 waitlist sign-ups naming Workiz as their software, or a price-button click rate of 3% or more",
+        "cost": "$150 plus a domain"
+      },
+      "moat": "Thin: per-shop templates and recipient defaults; Workiz can ship the same natively.",
+      "compliance": [
+        "The second number belongs to someone other than the client: Workiz does not collect or manage SMS consent and its consent prompt does not cover the API, so the app must record consent for each number it texts",
+        "Texts go through the shop's Workiz-registered number, so no separate A2P 10DLC registration",
+        "Store API keys encrypted; use a least-privilege key (jobs and clients read, messages write)"
+      ],
+      "risks": [
+        {
+          "risk": "Workiz ships its in-progress second-number feature; its Messages API already texts secondaryPhone, so the step is small",
+          "mitigation": "Keep the build small, month-to-month pricing, watch the board status"
+        },
+        {
+          "risk": "Each webhook is an automation rule the shop makes by hand, within a cap of 5, 10 or 30 rules",
+          "mitigation": "Use one or two rules only; a guided setup; reminders run from the app's own schedule"
+        },
+        {
+          "risk": "Workiz's own reminders still go to the main number",
+          "mitigation": "Say so plainly; tell shops which native reminders to switch off"
+        },
+        {
+          "risk": "The Messages API is beta: breaking changes may occur without notice",
+          "mitigation": "Contract tests and alerting on failures"
+        }
+      ],
+      "scores": {
+        "pain": 3,
+        "willingnessToPay": 2,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 15
+      },
+      "scoreRationale": {
+        "pain": "Within 90 days only one shop describes this problem; the other recent posts ask for additional contacts or any confirmation, and five replies are one-word agreements (https://workiz.canny.io/feature-requests/p/texting-clients).",
+        "willingnessToPay": "No paid job (freelancer.com 'workiz' search found none for this task); adjacent paid texting app only: https://clerk.chat/integrations/workiz/",
+        "reachability": "Self-serve channel is search ads plus a landing page; no third-party Workiz marketplace found; board rule unknown: https://workiz.canny.io/feature-requests/p/texting-clients",
+        "competitiveGap": "Workiz set the same feature to in progress on 2026-03-04 and its beta Messages API already texts secondaryPhone, so a native release is a small step (https://workiz.canny.io/feature-requests/p/clients-second-number).",
+        "feasibility": "The Messages API sends to primaryPhone or secondaryPhone (https://developer.workiz.com/), but webhooks are automation rules made by hand within a 5, 10 or 30 rule cap and there is no On My Way trigger (https://help.workiz.com/hc/en-us/articles/39192462158993).",
+        "complianceBurden": "The second number belongs to another person and Workiz does not manage SMS consent for the API, so the app must record it (https://help.workiz.com/hc/en-us/articles/48126417528209-Confirming-consent-to-send-clients-text-messages)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Rescored 18 to 15. No help article, API changelog entry or new board post shows Workiz shipping second-number texting, but the 235-vote request has been in progress since 2026-03-04 and the beta Messages API (2026-12-08) already texts secondaryPhone, so a native release is a small step. Pain 4 to 3: in the 90-day window only one shop describes this problem; another asks to text additional contacts, which the API cannot reach, a third wants any confirmation, which native automations already send, and five replies are one-word agreements. Feasibility 4 to 3: each webhook is an automation rule made by hand in Workiz (plans allow 5, 10 or 30), there is no On My Way trigger, and the app cannot stop Workiz texting the main number. complianceBurden 4 to 3: the second number belongs to someone else and Workiz's consent prompt does not cover the API. Re-scope: households whose second number is in the client's secondary-phone field; tenants and site contacts dropped from the copy. It could be bundled with the published Arrival Windows for Workiz."
+      },
+      "inspiredBy": "https://workiz.canny.io/feature-requests/p/texting-clients",
+      "gateGap": {
+        "missing": [
+          "total 15 is below 22",
+          "pain 3 is below 4",
+          "willingnessToPay 2 is below 3 (no paid job or paid tool for this task found)",
+          "only 1 independent complaint item within 90 days"
+        ],
+        "closedBy": "The landing-page test with search ads on Workiz second-number and on-my-way queries: 12 waitlist sign-ups naming Workiz, or a 3% price-button click rate, would show willingness to pay; a second shop describing the number swap would add an independent complaint. A Workiz release of the native feature would end the idea instead."
+      }
+    },
+    {
+      "n": 4,
+      "title": "Update Access Check for Shopware: keyboard and screen-reader evidence for cart and checkout after every update",
+      "slug": "shopware-update-access-check",
+      "category": "Accessibility & Compliance",
+      "smallBusiness": true,
+      "complexity": "Multi-week",
+      "confidence": "provisional",
+      "topic": "Accessibility",
+      "shape": {
+        "stateful": true,
+        "connected": true,
+        "unattended": true,
+        "engine": true,
+        "shared": false,
+        "notes": {
+          "stateful": "Keeps a dated run and transcript per shop per update",
+          "connected": "Drives the live or staging shop and reads the theme's templates",
+          "unattended": "Detects a theme or core update and runs without a person",
+          "engine": "A scripted journey runner plus a Twig-override drift analyser"
+        }
+      },
+      "substantial": true,
+      "platformNeeds": [
+        "accounts",
+        "database",
+        "email",
+        "scheduled",
+        "backend"
+      ],
+      "buildPlan": [
+        {
+          "n": 1,
+          "title": "Keyboard cart slice",
+          "delivers": "Sign in, add a shop or staging URL (basic auth allowed), run home > category > add to cart > off-canvas cart with Tab, Shift+Tab and Esc checks, store a dated report",
+          "acceptance": "On Shopware's demo storefront a run finishes and shows five pass/fail checks with a UTC timestamp"
+        },
+        {
+          "n": 2,
+          "title": "Spoken transcript",
+          "delivers": "Inject the virtual screen reader during the journey and save what is announced at each step",
+          "acceptance": "Transcript shows the cart announcement when the off-canvas cart opens; a staging copy with the label removed shows the difference"
+        },
+        {
+          "n": 3,
+          "title": "Filters and checkout",
+          "delivers": "Keyboard filter use and guest checkout to the confirm page with synthetic data, per-shop selector overrides",
+          "acceptance": "Completes on a Storefront-derived theme and a test proves no order request is ever sent"
+        },
+        {
+          "n": 4,
+          "title": "Update trigger and diff email",
+          "delivers": "Daily check of compiled theme asset paths plus a deploy-hook URL; a change starts a run and emails what changed since the last run",
+          "acceptance": "Recompiling a staging theme leads to one run and one email within 24 hours"
+        },
+        {
+          "n": 5,
+          "title": "Override drift report",
+          "delivers": "From an uploaded theme or repo, list overridden blocks whose core content changed between two Shopware versions and link the matching accessibility changelog entries",
+          "acceptance": "A sample theme overriding a block touched in 6.7.17.0 is flagged with that release named"
+        },
+        {
+          "n": 6,
+          "title": "Agency view and export",
+          "delivers": "Ten shops on one screen, a dated per-update evidence export in German and English, billing",
+          "acceptance": "An agency exports one report per shop per update"
+        }
+      ],
+      "summary": "After every Shopware or theme update, it walks a staging shop's filters, cart and checkout with only a keyboard and a simulated screen reader, keeps a dated, labelled transcript, and lists the theme templates that override blocks the update changed.",
+      "public": {
+        "summary": "A check that runs after each shop update and shows whether keyboard and screen-reader shoppers can still filter, open the cart and reach checkout.",
+        "problem": "You update your shop or its theme and everything looks fine, but you cannot tell whether a keyboard or screen-reader shopper can still use the cart. Your theme's custom templates can quietly undo accessibility fixes the update brought. Testing by hand after every update takes time you do not have.",
+        "forWhom": "Small agencies that look after shops on this platform, and shop owners with a custom theme.",
+        "benefits": [
+          "Know within a day of an update whether the cart and checkout still work without a mouse",
+          "A dated, readable record per update to show a client or answer a complaint",
+          "A short list of templates to review instead of a full re-audit",
+          "Concrete tickets for your developer instead of vague reports"
+        ]
+      },
+      "problemStatement": "Shopware 6.7 made its storefront accessibility changes the default, and minor releases keep changing template blocks (6.7.17.0 on 2026-12-07 changed shipping, header and buy-box blocks and added a skip link), so a custom theme's overrides can undo or miss them. Shops and agencies retest by hand or not at all; the monitors they use scan pages with axe and leave keyboard, focus and screen-reader behaviour in the cart and checkout to manual testing.",
+      "description": "A hosted runner opens the shop's staging copy in a headless browser and runs a fixed journey built on Shopware's free acceptance test suite: a category with keyboard filtering, add to cart, the off-canvas cart, and guest checkout up to the confirm page, never placing an order. At each step it checks focus containment and return, and records what a simulated screen reader announces, labelled as simulated. A scheduled check or a deploy hook notices a theme or core update, re-runs the journey and emails the differences. An optional report maps the theme's overridden Twig blocks to the core blocks changed between two versions. Reports are dated and kept per shop, for agencies without their own CI.",
+      "targetCustomer": "Shopware agencies of 1 to 10 people that maintain DACH shops on custom themes without their own CI pipeline, and the owners of shops above the BFSG microenterprise threshold.",
+      "buyer": "The agency, from its maintenance retainer, or the shop owner.",
+      "whyNow": "BFSG has applied since 2025-06-28; Shopware 6.7 made its accessibility changes the default and 6.7.x minors keep changing storefront template blocks (6.7.17.0 on 2026-12-07); version 6.8 is expected in 2027.",
+      "founderFit": "Nothing beyond building it alone.",
+      "problemEvidence": [
+        {
+          "url": "https://forum.shopware.com/t/accessibility-tweaks-und-bfsg-habt-ihr-nach-dem-update-selbst-geprueft/110054",
+          "source": "forum.shopware.com",
+          "author": "poster A",
+          "date": "2026-12-16",
+          "kind": "complaint",
+          "summary": "A shop operator on 6.7.14.1 with a custom theme had a visitor complaint about accessibility right after BFSG applied and does not retest after updates, raising tickets with its agency instead; it also calls accessibility a low priority."
+        },
+        {
+          "url": "https://developer.shopware.com/release-notes/6.7/6.7.17.0.html",
+          "source": "developer.shopware.com",
+          "author": "unknown",
+          "date": "2026-12-07",
+          "kind": "mandate",
+          "summary": "Shopware 6.7.17.0 changes template blocks in the shipping, header and buy-box areas and adds a 'Skip to products' link past listing filters: changes a custom theme's overrides must follow."
+        },
+        {
+          "url": "https://www.xictron.com/de/blog/shopware-theme-barrierefreiheit-overrides-pruefen/",
+          "source": "xictron.com",
+          "author": "unknown",
+          "date": "2026-10-17",
+          "kind": "spend",
+          "summary": "A Shopware agency sells a check of theme overrides at every minor update, done by hand with grep: shops already pay a person for part of this job."
+        },
+        {
+          "url": "https://www.xictraq.com/de/blog/accessibility-monitoring-kontinuierlich-wcag",
+          "source": "xictraq.com",
+          "author": "unknown",
+          "date": "2026-06-28",
+          "kind": "spend",
+          "summary": "The maker of a paid accessibility monitor (12 to 79 EUR a month) says a WCAG regression can arise after every deploy and that flows behind a cart need manual testing or your own pipeline."
+        },
+        {
+          "url": "https://service.themeware.design/en/shopware-barrierefreiheit",
+          "source": "service.themeware.design",
+          "author": "unknown",
+          "date": "2026-07-14",
+          "kind": "mandate",
+          "summary": "A Shopware theme vendor tells shop owners to re-check accessibility after every Shopware update and to go through the checkout once with only the Tab key; it offers no tool for it."
+        }
+      ],
+      "competitors": [
+        {
+          "name": "Shopware acceptance test suite (ValidateAccessibility task)",
+          "url": "https://github.com/shopware/acceptance-test-suite/blob/trunk/src/tasks/shop-customer/Accessibility/ValidateAccessibility.ts",
+          "price": "free",
+          "gap": "Runs axe at journey steps and can test a deployed shop's theme since 12.27.0, but a developer must set it up in CI; no keyboard or focus checks, no spoken transcript, no update trigger or dated evidence"
+        },
+        {
+          "name": "XICTRAQ",
+          "url": "https://www.xictraq.com/de/preise",
+          "price": "0, 12, 29 or 79 EUR a month",
+          "gap": "axe scans of scheduled URLs only; cart flows and keyboard or screen-reader checks left manual"
+        },
+        {
+          "name": "XICTRON override check and BFSG audit",
+          "url": "https://www.xictron.com/de/blog/shopware-theme-barrierefreiheit-overrides-pruefen/",
+          "price": "audits 490 to 4,900 EUR one-off; override check by arrangement",
+          "gap": "A person's service per update, not an automatic journey with evidence"
+        },
+        {
+          "name": "Shopware 6 Toolbox, Twig block versioning (PhpStorm)",
+          "url": "https://shopware.com/en/news/twig-block-versioning-in-shopware-phpstorm-plugin",
+          "price": "unknown; needs a PhpStorm licence",
+          "gap": "Flags changed blocks in the IDE only; no live test"
+        },
+        {
+          "name": "Guidepup virtual screen reader",
+          "url": "https://unpkg.com/@guidepup/virtual-screen-reader@0.32.1/README.md",
+          "price": "free (MIT)",
+          "gap": "A developer must script and host it; it says it should not replace real screen-reader testing"
+        },
+        {
+          "name": "EU compliance GitHub Action",
+          "url": "https://github.com/Liebreich-Software/eu-compliance-action",
+          "price": "free tier; rule packs from 19 EUR",
+          "gap": "Generic WCAG and BFSG rules on single URLs; no keyboard checks, no flows, nothing Shopware-specific"
+        },
+        {
+          "name": "Assistiv Labs",
+          "url": "https://whoisaccessible.com/reviews/assistiv-labs/",
+          "price": "$19 or $99 a month",
+          "gap": "Manual sessions with real screen readers, not scripted runs after updates"
+        }
+      ],
+      "keyFeatures": [
+        "Keyboard journey through filters, cart and checkout",
+        "Spoken transcript per step",
+        "Run on theme or core change, or on a deploy hook",
+        "Diff against the last run by email",
+        "Twig override drift against core accessibility changes",
+        "Dated evidence export per update"
+      ],
+      "mvpScope": {
+        "features": [
+          "One keyboard journey for Storefront-derived themes on staging",
+          "Simulated screen-reader transcript, labelled as such",
+          "Update detection and diff email",
+          "Dated reports per shop"
+        ],
+        "outOfScope": [
+          "Runs against live shops",
+          "Real NVDA or VoiceOver runs",
+          "Placing orders",
+          "Shopware Store app",
+          "Fix suggestions",
+          "A BFSG conformance claim"
+        ],
+        "buildEstimate": "About 10 to 14 build days (estimate)"
+      },
+      "techStack": "React and Vite front end; Supabase for sign-in and reports; a Render backend running Playwright Chromium in Docker with an MIT virtual screen reader injected into the page; scheduled jobs; transactional email; Twig block parsing against public Shopware tags.",
+      "pricing": {
+        "model": "subscription",
+        "pricePoint": "29 € per shop per month; 99 € per month for an agency with up to 10 shops",
+        "rationale": "Sits beside axe-only monitors (12 to 79 €/month) and far below one-off audits (490 € and up); fits a 199 €/month maintenance retainer"
+      },
+      "revenueSketch": "Estimate: 15 agencies at 99 € plus 25 shops at 29 € is about 2,200 € a month, assuming 1 to 2% of shops reached by search ads convert and agencies resell it inside retainers.",
+      "distribution": "First 10 customers: (1) a German landing page with search ads on 'BFSG Shopware', 'Barrierefreiheit Shopware testen' and 'Shopware Update Barrierefreiheit'; (2) a later Shopware Store app listing, under the store's quality guidelines (https://developer.shopware.com/docs/resources/guidelines/testing/store/quality-guidelines-apps/; an app is code-reviewed and rejected if it 'misrepresents functionality in the listing'); (3) a project post on forum.shopware.com: rule unknown: check before posting; (4) a listing request through Shopware's partner programme: rule unknown: check before applying.",
+      "validationTest": {
+        "method": "A German landing page with a sample dated report from Shopware's demo storefront and two price buttons (29 € per shop, 99 € per agency), plus a two-week Google search-ad test on the keywords above. No outreach to forum posters and no forum posts.",
+        "successCriteria": "At least 300 visits, 15 waitlist sign-ups, at least 3 of them clicking the agency price",
+        "cost": "About 150 € in ads plus one day to build the page"
+      },
+      "moat": "A maintained Shopware journey with selectors that survive theme variants, and a per-version map of changed core blocks kept up to date each minor release.",
+      "compliance": [
+        "Run on staging only: Shopware's own guide says test customers created against an existing storefront can trigger shop flows and the suite enforces no read-only policy",
+        "Synthetic guest data only; store staging credentials encrypted",
+        "Reports are test evidence, not a BFSG conformance certificate, and the transcript is simulated; say so on every report",
+        "Microenterprises providing services are exempt from BFSG, which narrows the shop-owner market"
+      ],
+      "risks": [
+        {
+          "risk": "Demand is one shop operator who calls it low priority",
+          "mitigation": "Run the ad test before building past milestone 2"
+        },
+        {
+          "risk": "Agencies with CI can wire Shopware's free suite themselves",
+          "mitigation": "Target agencies without CI; sell the transcript, update trigger and dated evidence they lack"
+        },
+        {
+          "risk": "The simulated screen reader differs from NVDA or VoiceOver",
+          "mitigation": "Label transcripts as simulated; offer a template for real NVDA runs in the agency's own CI"
+        },
+        {
+          "risk": "Custom themes break selectors",
+          "mitigation": "Per-shop selector overrides and accessible-name lookups"
+        }
+      ],
+      "scores": {
+        "pain": 2,
+        "willingnessToPay": 3,
+        "reachability": 2,
+        "competitiveGap": 2,
+        "feasibility": 3,
+        "complianceBurden": 3,
+        "total": 15
+      },
+      "scoreRationale": {
+        "pain": "One shop operator with one visitor complaint, who does not retest after updates and calls it low priority; the thread starter is an auditor and another poster a helper (https://forum.shopware.com/t/accessibility-tweaks-und-bfsg-habt-ihr-nach-dem-update-selbst-geprueft/110054).",
+        "willingnessToPay": "A Shopware agency charges 490 € to 4,900 € per audit and 199 €/month for maintenance, and sells axe-only monitoring at 12 to 79 €/month (https://www.xictron.com/de/bfsg/, https://www.xictraq.com/de/preise)",
+        "reachability": "Self-serve channel is search ads plus a Store app that needs partner sign-up and code review; forum rule unknown (https://developer.shopware.com/docs/resources/guidelines/testing/store/quality-guidelines-apps/)",
+        "competitiveGap": "Shopware's free acceptance test suite already runs axe at cart and checkout steps against a deployed theme (https://developer.shopware.com/docs/guides/development/testing/e2e-playwright/existing-storefront.html), and agencies sell override checks per update (https://www.xictron.com/de/blog/shopware-theme-barrierefreiheit-overrides-pruefen/); keyboard, transcript and dated evidence remain.",
+        "feasibility": "Headless Chromium plus an MIT virtual screen reader run on Linux; real NVDA and VoiceOver do not; theme variety adds work (https://unpkg.com/@guidepup/virtual-screen-reader@0.32.1/README.md)",
+        "complianceBurden": "Test customers on an existing storefront can trigger shop flows, so runs must stay on staging, and reports must not overclaim conformance (https://developer.shopware.com/docs/guides/development/testing/e2e-playwright/existing-storefront.html)."
+      },
+      "review": {
+        "verdict": "rescored",
+        "findings": "Wildcard review (a kill needs a free tool doing the whole job). Reviewer checked Shopware's free acceptance test suite, GitHub, the Store, a theme vendor and the source thread. The research missed that the suite ships a ValidateAccessibility task (axe at any journey step, with an HTML report) and, from 12.27.0, a mode that runs storefront tests against a deployed shop's real theme; agencies already sell an override check at every minor update, done with grep. That covers part of the job, so competitiveGap 3 to 2, not a kill. complianceBurden 4 to 3: Shopware's guide warns that test customers trigger shop flows, so runs stay on staging. Demand is still one shop operator who calls accessibility a low priority; the thread starter audits shops; no new voice since 2026-06-28. Re-scope: keyboard and focus checks, a simulated transcript labelled as such and dated evidence per update, for agencies without their own CI, built on Shopware's suite. Total 17 to 15."
+      },
+      "inspiredBy": "https://forum.shopware.com/t/accessibility-tweaks-und-bfsg-habt-ihr-nach-dem-update-selbst-geprueft/110054.md",
+      "gateGap": {
+        "missing": [
+          "total 15 is below 22",
+          "pain 2 is below 4",
+          "only 1 independent complaint item (the thread's other posters are an auditor and a helper)"
+        ],
+        "closedBy": "The German landing page with a sample dated report from Shopware's demo storefront and two price buttons, driven by a two-week search-ad test: 15 waitlist sign-ups with 3 clicking the agency price would show willingness to pay and reachability; a second shop or agency describing an accessibility regression after an update would add the missing complaint. Even then the total would stay below 22 without a clearer gap over Shopware's own suite."
+      },
+      "wildcard": true,
+      "wildcardReason": "It is the owner's Screen Reader Journeys applied where small shops feel it: scripted keyboard and screen-reader journeys through a shop's cart and checkout, re-run after every platform or theme update, with dated evidence for German shops under the accessibility law."
+    }
+  ],
+  "runNotes": {
+    "weekday": "Friday",
+    "domainLens": "Small business, customer-facing: local services, trades, clinics, restaurants, retail, their websites and bookings",
+    "focusSources": [
+      "A13 Discourse forums, any niche (community.shopify.com)",
+      "B11 Freelance job boards",
+      "C8 Trade news"
+    ],
+    "searches": [
+      "A13 community.shopify.com search.json (19 queries: gift cards, local pickup and delivery, exchanges and returns, POS in store, loyalty, booking appointments, 'my customers can't', 'is there an app', script tags, receipt editor, market-driven shipping, local delivery March 2027) and community.shopify.dev (deprecated 2027, market-driven shipping)",
+      "B12 Shopify App Store low-star review pages through the fetch helper: Sesami, Gift Reggie, Shopify POS, Smile, Zapiet, BookThatApp, Booxi, Appointo, Pickeasy, delivery-pickup; WebSearch site:apps.shopify.com for returns, booking deposits, gift cards, gift registry, rentals, repair tickets, warranty registration, POS receipts",
+      "A16 boards for local services: boulevard.uservoice.com (website, package, gaps, late cancel), workiz.canny.io newest and search, phorest.canny.io online-booking, ideas.gohighlevel.com field-services, Vagaro (sign-in redirect), Time To Pet roadmap; community.thumbtack.com Vanilla API (booking calendar, reviews, no show, deposit cancellation fee, website booking page); Square Seller Community LiQL (answered HTTP 403 all day)",
+      "Hospitality and clinics: Toast community and Canny (403, 404), Linga, TheraNest (410), Jane, SimplePractice and ezyVet boards (sign-in), OpenEMR Discourse (reminders, appointment), forum.wixstudio.com (restaurant, bookings), community.shopify.com (bakery, catering), Stack Exchange softwarerecs 'restaurant', App Store reviews of SimplePractice and Toast Booking, HN 'restaurant'; news on AI booking agents and streaming licences",
+      "B11 freelancer.com API (about 45 queries across the spend gatherer and researchers): google business profile, booking widget, restaurant menu update, wix bookings, cleaning quote calculator, jobber, jobber requests email, shopify rental booking, housecall pro, vagaro, cliniko, waitlist, salon, boulevard salon, highlevel field service, surcharge australia, telehealth therapist license, BFSG, Barrierefreiheit, Shopware accessibility, subscription cancellation, DMCC, GoCardless, sports bar, pay per view, restaurant reservation, garantielabel, workiz",
+      "B13 Google Workspace Marketplace (booking slots, quote estimate, SMS reminder add-ons); B10 WordPress plugin API (cleaning booking quote, cost calculator); Wix App Market quote calculators",
+      "C8 trade news: Restaurant Business, NRN, dvm360, Health Club Management, Inside Retail, Salon Today, Bloomberg Law, The Guardian, Reuters, SBS, SmartCompany, ppc.land; C5 Federal Register API (TCPA, HIPAA Security Rule, self-service transaction machines, web content accessibility guidelines), UK DBT subscription guidance, AB 1640 analysis, Australian surcharge ban; C10 OpenTable plan change, Google Local Services Ads charges, Zoho Bookings 1.0 retirement, Weebly shutdown",
+      "Owner interests (wildcard): HN Algolia (accessibility small business website, screen reader booking, ADA lawsuit website, European Accessibility Act, third-party widget accessibility, vibe coded accessibility), Lobsters t/a11y, forum.shopware.com (Barrierefreiheit, ACCESSIBILITY_TWEAKS, BFSG Abmahnung, Gewaehrleistungslabel, Tastatur), forum.bubble.io, forum.ghost.org, forum.cursor.com, GitHub issue and repository searches (booking widget accessibility, shopware accessibility, shopware bfsg)",
+      "Fun, first wave (35 searches): escape-room hint systems, board-game cafe kiosks, pub quiz hosts, kids' party venue games, downtown passports, restaurant kids' menus, hidden book titles puzzles, pinball and arcade leaderboards, mini-golf scorecards, library mystery kits; HN Algolia, intfiction.org, forum.snap.berkeley.edu, Lemmy, Tildes, App Store 'pub quiz host'; Reddit archives failed",
+      "Fun, second wave (33 searches): HN 'is there a game', 'my kids love', 'my students would love', 'teach my kid', 'would pay for' game, Ask HN kids and game, Show HN game; forum.code.org, forum.makecode.com (wish, 3D), discourse.processing.org (students, exercises), forum.godotengine.org, intfiction.org; Stack Exchange softwarerecs, cseducators, boardgames; App Store 'blindfold games'",
+      "Spend pass (Step 4) for unresearched candidates at 17 or more: freelancer.com 'boulevard salon' (nothing), 'highlevel field service' (nothing), 'surcharge australia' (nothing), 'telehealth therapist license' (0 projects)",
+      "Research and review searches (15 researchers, 4 reviewers): Boulevard help centre and Zapier templates; GoCardless and Stripe docs, deadlinefix, SubMandate; Workiz help-centre JSON, Canny board and developer spec; Shopware acceptance test suite, XICTRON, XICTRAQ, ThemeWare; rental apps on the Shopify App Store; Jobber, ZenMaid, Housecall Pro booking forms; Joe Hand Promotions, EverPass, DirecTV for Business; Square Ask AI, MarginEdge, Toast API; Hopla and Zazti webcam games; EU Regulation 2025/1960, Germanized, ACRIS; ACCC and Square AU surcharge guidance; SimplePractice, Headway and Healthie telehealth location; Resy platform security, AB 1640 floor analysis"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://zapier.com/apps/boulevard/integrations",
+        "reason": "contains instructions (a note aimed at AI agents); set aside, not used as evidence"
+      },
+      {
+        "url": "https://zapier.com/automations/business-owners/field-service-operations/work-order-dispatching/create-work-orders-from-incoming-emails",
+        "reason": "contains instructions (written as a build prompt for an AI agent); set aside"
+      },
+      {
+        "url": "https://community.squareup.com/api/2.0/search",
+        "reason": "The Square Seller Community LiQL API answered HTTP 403 to every gatherer today (it answered on 2026-12-24); no Square seller voice was read."
+      },
+      {
+        "url": "https://www.mumsnet.com/talk/_chat/5598552-hidden-books-game-its-the-most-wonderful-time-of-the-yearwell-nearly-title-edited-by-mnhq-at-the-request-of-the-op",
+        "reason": "HTTP 403 from the site; the players' hint thread for the hidden-books puzzle could not be read, so its dates were not counted."
+      },
+      {
+        "url": "https://support.simplepractice.com/hc/en-us/articles/7787591542797-Using-Telehealth-features",
+        "reason": "HTTP 403 from the site; SimplePractice's per-session client-location prompt was read from search snippets only (it ended the Session Location Check in research)."
+      },
+      {
+        "url": "https://help.headway.co/hc/en-us/articles/4421041745684",
+        "reason": "HTTP 403 from the site; Headway's per-session location requirement was read from a search snippet only."
+      },
+      {
+        "url": "https://support.glofox.com/hc/en-us/articles/46432268531092-Cancellation-Compliance-Updates",
+        "reason": "HTTP 403 from the site; Glofox's DMCC compliance update could not be read."
+      },
+      {
+        "url": "https://www.capterra.co.uk/software/1104648/Subnotice",
+        "reason": "HTTP 403 from the site; Subnotice's scope and price are unknown."
+      },
+      {
+        "url": "https://www.accc.gov.au/media-release/businesses-reminded-to-review-their-card-surcharges-and-pricing-information",
+        "reason": "HTTP 403 from the site; the ACCC position was read through Inside Retail instead."
+      },
+      {
+        "url": "https://community.toasttab.com/t5/restaurant-operations/losing-business-to-grubhub-because-toast-does-not-have-group/m-p/18558",
+        "reason": "HTTP 403 from the site (two Toast community threads on group ordering)."
+      },
+      {
+        "url": "https://store.shopware.com/en/index.php/detail/81423ffbba9f5678c5660a975a2fc40a",
+        "reason": "HTTP 404; the Shopware Store extension 'Automated BFSG Tests for WCAG Audits' could not be verified (price and scope unknown)."
+      },
+      {
+        "url": "https://eastbayexpress.com/?p=494202",
+        "reason": "Search result only, not fetched: a bar manager quoted on trivia nights dying off between hosts; date not read."
+      },
+      {
+        "url": "https://www.applevis.com/comment/217643",
+        "reason": "HTTP 403 from the site; an accessible Pinochle request seen only as a snippet."
+      }
+    ],
+    "rejectedCandidates": [
+      {
+        "title": "Local Delivery Switch Check for small Shopify shops",
+        "total": 15,
+        "reason": "Research ended it: Shopify's free Local Delivery app, EasyRoutes (free to 50 orders) and Routey (free, launched 2026-12-14) already make the daily run sheet; third-party apps cannot read Flow workflows (https://shopify.dev/changelog/posts/shopify-flow-manage-automations-through-admin-api.md); no merchant voice about the 2027 switch."
+      },
+      {
+        "title": "Rental bookings for local Shopify shops",
+        "total": 18,
+        "reason": "Research ended it: RentShelf (free plan, 2026-05-11), SI Rentals ($9.99, POS rental counter), HyreKit (free for 15 products) and about ten more cover date ranges, deposits, blocked dates and counter returns (https://apps.shopify.com/rentshelf-product-rentals); card holds last 7 days off Plus; the community's rental threads are developer-led."
+      },
+      {
+        "title": "Instant Quote Form for Cleaning Companies",
+        "total": 17,
+        "reason": "Research ended it: free Cost Calculator Builder (20,000 installs), Wix calculators at $4 to $8 a month, and Jobber's and Housecall Pro's included booking and pricing forms do the job (https://help.getjobber.com/en/articles/online-booking/); the ZenMaid handoff needs Zapier on a plan marked coming soon; in-window paid jobs were whole site builds, none awarded."
+      },
+      {
+        "title": "Trial Weeks: happy-hour and price tests for cafes and bars",
+        "total": 17,
+        "reason": "Research ended it: no cafe or bar owner in the HN thread (a museum operator already experiments without a tool), no paid job within 180 days, and Square's free Ask AI already compares hours and weeks (https://squareup.com/help/ca/en/article/8516-use-ask-ai-to-get-insights-about-your-business)."
+      },
+      {
+        "title": "Fight Night License Desk for bars",
+        "total": 16,
+        "reason": "Research ended it: Joe Hand Promotions' free events page lists and sells the commercial licence for every UFC and boxing event it distributes (https://www.joehandpromotions.com/events/); soccer rights have no public per-event list; one press item, no live owner voice."
+      },
+      {
+        "title": "Fee Wording Check for Australian cafes and venues after the surcharge ban",
+        "total": 16,
+        "reason": "Research ended it: the published Fee Disclosure Check mechanic for another country; owner voices are about cost, not wording; no paid job or tool; Square switched off surcharges itself and lists every place to check, free (https://squareup.com/help/au/en/article/8680-preparing-your-business-for-end-of-card-surcharging)."
+      },
+      {
+        "title": "Session Location Check for telehealth counselling practices",
+        "total": 16,
+        "reason": "Research ended it: SimplePractice asks clients for their location before telehealth sessions and Headway requires it per session (search snippets; both help centres answered 403), Healthie matches licences at booking (https://www.gethealthie.com/plus/catalog/provider-state-licenses); a client-facing link holds PHI; one op-ed voice."
+      },
+      {
+        "title": "Work-Order Inbox for Jobber",
+        "total": 16,
+        "reason": "Research ended it: one poster (2026-09-11, posted twice, not awarded) wants this, no complaint since 2024, and Zapier AI templates already turn a work-order email into a Jobber job (https://zapier.com/templates/details/69c416b886461d7646509e1185d9817482fec71a065e6963e83ecf11e761817e)."
+      },
+      {
+        "title": "Resale Watch for hard-to-book restaurants (AB 1640)",
+        "total": 14,
+        "reason": "Research ended it: resale listings go dark in banned markets, Resy's own model deactivates resale accounts (https://resy.com/join/platform-security/), AB 1640 puts no duty on restaurants; no owner complaint within 180 days; no paid job."
+      },
+      {
+        "title": "Accessible Guarantee Notice (second wildcard choice)",
+        "total": 15,
+        "reason": "Research ended it: the two accessibility posts were one account; Regulation 2025/1960 has no accessibility clause; BFSG exempts microenterprise shops; Shopware 6.7.15.0 added GARAN alt text and the free Germanized plugin has an accessibility description (https://developer.shopware.com/release-notes/6.7/6.7.15.0.html); Shopify emails take no app attachments."
+      },
+      {
+        "title": "Move Night: webcam movement games for families and PE (fun)",
+        "total": 15,
+        "reason": "Research ended it: Hopla Ninja Academy (35 free browser webcam games with a teachers' projector mode, updated 2026-12-23, https://hoplagames.com/en/teachers/) and Zazti (19 free games including Math Catch) already do the whole job; the HN voice wanted adult story games."
+      },
+      {
+        "title": "Price Check for Boulevard front desks",
+        "total": 17,
+        "reason": "Not researched: three regular ideas had survived review first. No voice within 90 days (nearest 2026-09-22, https://boulevard.uservoice.com/forums/949798-ideas-hub/suggestions/50532546-price-check), the spend pass found nothing, and Boulevard's API is Enterprise-only."
+      },
+      {
+        "title": "Weather-Day Reschedule for HighLevel Field Services",
+        "total": 16,
+        "reason": "Not researched: one voice with 3 votes in a spec style (https://ideas.gohighlevel.com/field-services/p/weather-aware-scheduling-for-field-services), Field Services only on the $497 Founder's plan, the spend pass found nothing, and dedicated field-service tools already mass-reschedule."
+      },
+      {
+        "title": "LSA Lead Ledger for trades on Google Local Services Ads",
+        "total": 15,
+        "reason": "Not researched: no owner complaint (practitioner and agency reactions only, https://ppc.land/google-charges-local-services-advertisers-for-missed-calls-over-20-seconds/), the Google Ads API needs a developer token, and call-answering tools crowd the job."
+      },
+      {
+        "title": "Embed Access Scorecard for booking and cart widgets",
+        "total": 15,
+        "reason": "Not researched: no buyer complaint in the window; overlaps the published Popup Check and Spoken Booking Check; vendor conformance reports are the only items (https://woocommerce.com/accessibility/woocommerce-bookings-accessibility-conformance-report/)."
+      },
+      {
+        "title": "Agent Booking Check for small restaurants",
+        "total": 13,
+        "reason": "Not researched: close to the rejected Agent-Bookable Check (2026-12-11), whose fix sits with the booking platforms; all three restaurant voices come from one news story (https://www.theguardian.com/business/2026/nov/28/ai-bots-wreak-havoc-uk-restaurant-bookings-meta-muse)."
+      },
+      {
+        "title": "Hidden Titles: a hidden-book-titles picture puzzle for bookshops (fun)",
+        "total": 16,
+        "reason": "Not researched: no bookseller or player asking voice could be read (the players' thread answered 403), the organiser's page carries no printed date (https://hiddenbooks.nationalbooktokens.com), and the value is a hand-drawn scene a tool cannot make well."
+      },
+      {
+        "title": "Hostless Trivia Night for bars (fun)",
+        "total": 13,
+        "reason": "Not researched: no dated owner voice, a crowded field of trivia apps and companies (https://itunes.apple.com/search?term=pub%20quiz%20host&entity=software&country=us&limit=20), and the same customer as three rejected ideas."
+      },
+      {
+        "title": "Sketch Sets: p5.js class exercises with visual checks (CS teaching)",
+        "total": 15,
+        "reason": "Not researched: one teacher voice who may be building their own platform (https://discourse.processing.org/search.json?q=exercises+after%3A2026-10-01) and CodeHS's free p5.js course."
+      },
+      {
+        "title": "Gathering-stage drops (6 seeds and about 50 leads)",
+        "total": 0,
+        "reason": "Dropped by the gatherers before scoring: Party Room TV Kits and Menu Puzzle Placemats (fun; no venue voice, no fetched item), Block 3D for MakeCode makers (child askers, free extensions), Courtesy Refund Ledger for Shop ad signals (one poster flagged as possible staff), Mobile Detailer booking site (one buyer, crowded), Real Listener (a two-sided testing service, not a product), plus about 50 leads ended on free or native paths (listed in the gatherers' reports in hintwise-workflow runs/2026/12)."
+      }
+    ],
+    "watchlist": [],
+    "caveats": "No candidate reached the gate of 22: the three regular ideas ship provisional at 18, 18 and 15, and the wildcard at 15. Eight gatherers (seven first-wave and a second-wave fun gatherer) returned 29 seeds; 6 were dropped before scoring and 23 were scored. Fifteen were researched in four waves and 11 ended there, nearly all on a free or native path found by name (Shopify's free Local Delivery app and Routey, about ten rental apps with free plans, free calculators and Jobber's included booking forms, Square's free Ask AI, Joe Hand's own events page, Square's surcharge guidance, SimplePractice's location prompt, Zapier AI templates, Resy's resale detection, Hopla's free webcam games, Shopware's and Germanized's GARAN alt text). Four reviews (three regular, one wildcard) rescored all four and killed none: Late-Cancel Fee Ledger 20 to 18, GoCardless DMCC notices 19 to 18, Right Number for Workiz 18 to 15, Update Access Check for Shopware 17 to 15. Three regular ideas survived review, so the remaining candidates were not researched. No Weekend MVP survived, so the day has no Weekend MVP; all four ideas are substantial Multi-week ideas with a buildPlan. Fun: none. The two fun gatherers (68 searches, at the lens and away from it) found no game or toy asked for by several unrelated people that a free web version did not already serve; the best lead, browser webcam movement games, ended in research on two free products. Category: the Boulevard add-on is filed as Micro-SaaS with smallBusiness true, following the earlier Boulevard, Phorest and Square Appointments add-ons. Access: the Square Seller Community's LiQL API answered HTTP 403 all day, community.shopify.com answered HTTP 429 to about a third of calls, and both Reddit archives failed (Arctic Shift HTTP 301 and 500, PullPush HTTP 429)."
+  }
+}

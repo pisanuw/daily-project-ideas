@@ -829,3 +829,7 @@
 | 2026-12-24 | Recurring Billing Desk for QuickFile: one previewed, undoable price rise across every recurring invoice, with a credit check before reminders go out | Small Business Ops | Multi-week | 18 | provisional |  |
 | 2026-12-24 | Budget vs Actual and Cash Outlook for QuickFile: monthly variances and a 30/60/90-day cash view by email, without a spreadsheet | Small Business Ops | Multi-week | 18 | provisional |  |
 | 2026-12-24 | Price Rise Day for Square Appointments: schedule a service price rise, and let clients already booked accept the new price or rebook | Micro-SaaS | Multi-week | 15 | provisional |  |
+| 2026-12-25 | Late-Cancel Fee Ledger for Boulevard: catch every late cancel and no-show, send a pay link when the card fails, and see who still owes | Micro-SaaS | Multi-week | 18 | provisional |  |
+| 2026-12-25 | Cancel Page and DMCC Notices for GoCardless Memberships | Small Business Ops | Multi-week | 18 | provisional |  |
+| 2026-12-25 | Right Number for Workiz: send ETAs, reminders and confirmations to the client's second phone | Small Business Ops | Multi-week | 15 | provisional |  |
+| 2026-12-25 | Update Access Check for Shopware: keyboard and screen-reader evidence for cart and checkout after every update | Accessibility & Compliance | Multi-week | 15 | provisional, wildcard |  |
