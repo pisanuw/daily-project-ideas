@@ -215,6 +215,45 @@ gap panel in its detail view.
 `build.js` passes the fields through via its `COMMERCIAL_KEYS` list. `Weekend MVP` maps to
 the Weekend tier and `Multi-week` and `Multi-month` to the Multi-week tier.
 
+## Concept cards (schemaVersion 4)
+
+Introduced 2026-12-26. A v4 file holds concept cards in place of business
+cases: what a person sees and does, not a market. Older files keep their
+version and stay valid under the rules they were written for;
+`scripts/validate_ideas.py` checks each file by its own `schemaVersion`.
+
+Top level: `date`, `schemaVersion: 4`, `complete: true`, `ideas` (1 to 10
+cards), and optional `runNotes`. Each card:
+
+- `n` (1, 2, ...), `slug` (unique in the file), and `topic` from
+  `ideas/topics-taxonomy.json`, as in v3.
+- `name`: at most 4 words. `pitch`: one sentence, at most 20 words.
+- `firstThirtySeconds`: what you see, what you do, what happens.
+- `surprise`: what you did not expect.
+- `engine`: the existing engine it reuses, or `"new"`.
+- `ownerLine`: the line of the owner's profile it draws on.
+- `passedOnBy`: who sends it to whom, and what they say.
+- `dayOneSlice`: the smallest version worth playing.
+- `nearest`: `{name, url, difference}`, the closest existing thing, its http(s)
+  URL, and how this differs, in one sentence.
+- `demand`: exactly one of `"asked for"`, `"neighbors are popular"`, `"unproven"`.
+- Optional: `complexity` (one of the v3 values) and any other notes.
+
+What v4 drops: scores and totals (ideas are compared, not scored), the
+evidence gate, `public`, the small-business count, the minimum of 3 ideas a
+file, and `buildPlan`, which is written after an idea is picked, not for every
+idea. A card that carries `scores` or `buildPlan` fails.
+
+A card fails when its `name` or `pitch` says it is "for" someone else's
+product ("Fee Ledger for Xero", "a checker for small Shopify shops"): a v4 idea
+has to stand on its own. The product list is `HOST_PRODUCTS` in
+`scripts/validate_ideas.py`; add to it when a new host turns up.
+
+The site shows the name as the title and the pitch as the summary, with the
+first 30 seconds under it on the idea rows and on the idea's own page. Only
+those two reach the public data; the rest of the card is the owner's notes.
+A card with no `category` is filed as a side project.
+
 ## Idea index (`ideas/index.jsonl`)
 
 Derived file, one JSON object per line for every idea ever written (JSON and

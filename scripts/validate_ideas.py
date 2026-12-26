@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
-"""Validate a schemaVersion 3 daily ideas file before it is committed.
+"""Validate a schemaVersion 3 or 4 daily ideas file before it is committed.
 
 Usage: python3 scripts/validate_ideas.py ideas/YYYY-MM-DD.json
+
+schemaVersion 4 (concept cards, see ideas/SCHEMA.md) is checked by
+check_concept_file below and has its own, shorter rules: the card fields,
+`nearest`, `demand`, and no idea that is a feature for someone else's product.
+Everything else in this docstring is about schemaVersion 3, whose files stay
+valid under the rules they were written for.
 
 Prints OK and exits 0 when the file passes, otherwise prints one problem per
 line and exits 1. Checks structure, the quality gate for validated ideas, the
@@ -21,6 +27,7 @@ format in ideas/SCHEMA.md, not the product-idea schema.
 import datetime
 import json
 import pathlib
+import re
 import sys
 from urllib.parse import urlsplit
 
@@ -310,13 +317,170 @@ def check_idea(idea, expected_n, today, errs):
         errs.append(f"{tag}: wildcardReason belongs only on an idea with wildcard true")
 
 
+# ---- schemaVersion 4: concept cards -----------------------------------------
+# A v4 idea is a concept card, not a business case: no scores or totals, no
+# evidence gate, no small-business count, no minimum of 3 ideas a file, and no
+# buildPlan (the plan is written after an idea is picked, not for every idea).
+# What it does need is below, plus `topic` from the closed list, as in v3: the
+# site files every idea under a topic and its family.
+
+CONCEPT_TEXT = ["name", "pitch", "firstThirtySeconds", "surprise", "engine",
+                "ownerLine", "passedOnBy", "dayOneSlice"]
+NEAREST_TEXT = ["name", "url", "difference"]
+DEMAND = {"asked for", "neighbors are popular", "unproven"}
+MAX_NAME_WORDS = 4
+MAX_PITCH_WORDS = 20
+# Fields that belong to the v3 business case. A v4 idea that carries them was
+# written to the old rules; the build plan is written after the pick.
+NOT_IN_V4 = {
+    "scores": "a v4 idea has no scores; ideas are ranked by comparison, not totals",
+    "buildPlan": "a v4 idea has no buildPlan; the plan is written after the idea is picked",
+}
+
+# Products other people sell. An idea whose name or pitch is "<something> for
+# <product>" is a feature for that product's customers, which its maker can
+# ship next month, so v4 refuses it. Matched case-sensitively after "for" and
+# up to two other words ("for Xero", "for small Shopify shops"), so "for
+# square tiles" is not a hit. The first ten were named when v4 was planned;
+# the rest are the hosts that occur most often after "for" in the titles in
+# ideas/. Add to this list; do not remove from it.
+HOST_PRODUCTS = [
+    "Xero", "Square", "Shopify", "HighLevel", "Boulevard", "Workiz", "Softr",
+    "Calendly", "Printify", "QuickBooks",
+    "GoHighLevel", "QuickFile", "MYOB", "Etsy", "Manager.io", "Canvas LMS",
+    "Canvas", "WordPress", "Squarespace", "Blackbaud", "Ghost", "Flodesk",
+    "WildApricot", "Jobber", "Zenler", "Tutor LMS", "Folksy", "Zeffy",
+    "Kajabi", "Stripe", "Phorest", "GoCardless", "Shopware", "Invoice Ninja",
+    "HoneyBook", "Verizon Connect", "Google Business Profile", "Wix",
+    "Webflow", "Thinkific", "Teachable", "Thumbtack", "ZenMaid", "Mindbody",
+    "Fresha", "Gumroad", "Airtable", "Jotform", "FreshBooks", "Wave",
+]
+HOST_PATTERN = re.compile(
+    r"\b[Ff][Oo][Rr]\s+(?:\S+\s+){0,2}?("
+    + "|".join(re.escape(h) for h in sorted(HOST_PRODUCTS, key=len, reverse=True))
+    + r")(?![\w.-]*\w)")
+
+# Not the end of a sentence: "e.g." and friends, and a single initial ("J.").
+ABBREVIATION = re.compile(
+    r"(?:\b(?:e\.g|i\.e|vs|etc|cf|approx|incl|Dr|Mr|Mrs|Ms|St|No|U\.S|U\.K)|\b[A-Z])\.$")
+
+
+def words(text):
+    return len(str(text).split())
+
+
+def sentence_count(text):
+    """Sentences in `text`: an end is . ! or ? followed by a space and a word
+    that does not start in lower case, not after an abbreviation."""
+    text = str(text).strip()
+    if not text:
+        return 0
+    ends = 0
+    for m in re.finditer(r"[.!?]+[\"')\]\u201d]*(?=\s+[^\sa-z])", text):
+        if not ABBREVIATION.search(text[:m.start() + 1]):
+            ends += 1
+    return ends + 1
+
+
+def host_product(text):
+    """The host product `text` names after "for", or None."""
+    m = HOST_PATTERN.search(str(text or ""))
+    return m.group(1) if m else None
+
+
+def nonempty(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def check_concept(idea, expected_n, errs):
+    tag = f"idea {expected_n}"
+    if not isinstance(idea, dict):
+        errs.append(f"{tag}: must be an object")
+        return
+    if idea.get("n") != expected_n:
+        errs.append(f"{tag}: n is {idea.get('n')}, expected {expected_n}")
+    if not nonempty(idea.get("slug")):
+        errs.append(f"{tag}: missing or empty slug")
+    for field in CONCEPT_TEXT:
+        if not nonempty(idea.get(field)):
+            errs.append(f"{tag}: missing or empty {field}")
+
+    name, pitch = idea.get("name"), idea.get("pitch")
+    if nonempty(name) and words(name) > MAX_NAME_WORDS:
+        errs.append(f"{tag}: name has {words(name)} words, at most {MAX_NAME_WORDS}")
+    if nonempty(pitch):
+        if words(pitch) > MAX_PITCH_WORDS:
+            errs.append(f"{tag}: pitch has {words(pitch)} words, at most {MAX_PITCH_WORDS}")
+        if sentence_count(pitch) > 1:
+            errs.append(f"{tag}: pitch must be one sentence")
+    for field in ("name", "pitch"):
+        host = host_product(idea.get(field))
+        if host:
+            errs.append(f"{tag}: {field} is a feature for {host}; a v4 idea must stand "
+                        "on its own, not be 'for' someone else's product")
+
+    nearest = idea.get("nearest")
+    if not isinstance(nearest, dict):
+        errs.append(f"{tag}: missing nearest (an object with name, url and difference: "
+                    "the closest existing thing and how this differs, in one sentence)")
+    else:
+        for field in NEAREST_TEXT:
+            if not nonempty(nearest.get(field)):
+                errs.append(f"{tag}: nearest.{field} is missing or empty")
+        url = nearest.get("url")
+        if nonempty(url) and not re.match(r"^https?://\S+$", url.strip()):
+            errs.append(f"{tag}: nearest.url must be an http(s) URL")
+        diff = nearest.get("difference")
+        if nonempty(diff) and sentence_count(diff) > 1:
+            errs.append(f"{tag}: nearest.difference must be one sentence")
+
+    demand = idea.get("demand")
+    if not isinstance(demand, str) or demand not in DEMAND:
+        errs.append(f"{tag}: demand must be exactly one of {sorted(DEMAND)}")
+
+    if idea.get("topic") not in TOPICS:
+        errs.append(f"{tag}: topic {idea.get('topic')!r} is not one of the "
+                    f"{len(TOPICS)} allowed topics")
+    if "complexity" in idea and idea["complexity"] not in COMPLEXITY:
+        errs.append(f"{tag}: complexity {idea['complexity']!r} is not allowed")
+    for field, why in NOT_IN_V4.items():
+        if field in idea:
+            errs.append(f"{tag}: {why}")
+
+
+def check_concept_file(data):
+    errs = []
+    if data.get("complete") is not True:
+        errs.append("complete must be true")
+    if parse_date(data.get("date")) is None:
+        errs.append("date is missing or not YYYY-MM-DD")
+    ideas = data.get("ideas")
+    if not isinstance(ideas, list) or not ideas:
+        errs.append("ideas must be a non-empty list of concept cards")
+        ideas = []
+    if len(ideas) > MAX_IDEAS:
+        errs.append(f"{len(ideas)} ideas, maximum is {MAX_IDEAS}")
+    for i, idea in enumerate(ideas, 1):
+        check_concept(idea, i, errs)
+    slugs = [i.get("slug") for i in ideas if isinstance(i, dict)]
+    if len(slugs) != len(set(slugs)):
+        errs.append("two ideas share a slug")
+    return errs
+
+
 def main(path):
     errs = []
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
 
+    if not isinstance(data, dict):
+        print("the file must be an object with schemaVersion 3 or 4, not a bare "
+              "list of ideas")
+        return 1
+    if data.get("schemaVersion") == 4:
+        return report(check_concept_file(data))
     if data.get("schemaVersion") != 3:
-        errs.append("schemaVersion must be 3")
+        errs.append("schemaVersion must be 3 or 4")
     if data.get("complete") is not True:
         errs.append("complete must be true")
 
@@ -388,6 +552,10 @@ def main(path):
     if len(run_notes.get("watchlist", [])) > 8:
         errs.append("watchlist has more than 8 entries")
 
+    return report(errs)
+
+
+def report(errs):
     print("\n".join(errs) if errs else "OK")
     return 1 if errs else 0
 

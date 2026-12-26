@@ -170,7 +170,9 @@ function applyStructure(ideas, studio) {
   const apps = studio.apps || {};
   for (const idea of ideas) {
     const built = idea.implemented && !idea.placeholder;
-    idea.kind = built ? 'product' : kindOf(idea.category);
+    // A concept card has no category; it is something to play with or make,
+    // so it files as a side project unless it names a category of its own.
+    idea.kind = built ? 'product' : idea.pitch && !idea.category ? 'side' : kindOf(idea.category);
     const app = built && idea.url ? apps[slugOf(idea.url)] : null;
     const fromApp = app ? [...new Set((app.audiences || []).map((a) => APP_FOR[a]).filter(Boolean))] : [];
     idea.for = fromApp.length ? fromApp : [forOfIdea(idea, idea.kind)];
@@ -301,6 +303,19 @@ const COMMERCIAL_KEYS = [
   'smallBusiness', 'public', 'wildcard', 'wildcardReason',
 ];
 
+// The concept card of schemaVersion 4 (ideas/SCHEMA.md): a v4 idea has a
+// `name` in place of a title and a `pitch` in place of a summary, and none of
+// the business case above. Only the pitch and the first 30 seconds reach the
+// public site (PUBLIC_KEYS); the rest is the owner's notes.
+const CONCEPT_KEYS = [
+  'pitch', 'firstThirtySeconds', 'surprise', 'engine', 'ownerLine',
+  'passedOnBy', 'dayOneSlice', 'nearest', 'demand',
+];
+
+function isConcept(raw) {
+  return typeof raw.pitch === 'string' && raw.pitch.trim() !== '';
+}
+
 // ---- Audience -------------------------------------------------------------
 // The public site groups ideas by who they are for, not by effort: an effort
 // label tells a possible client the work is quick and cheap. Effort stays in
@@ -320,6 +335,7 @@ const AUDIENCES = [
 
 function audienceOf(idea) {
   if (idea.implemented && !idea.placeholder) return 'implemented';
+  if (idea.pitch && !idea.category) return 'more';
   if (idea.public && AUDIENCES.some((a) => a.key === idea.public.audience)) return idea.public.audience;
   if (!(idea.scores || idea.problemStatement) || idea.category === 'Research') return 'more';
   const cat = idea.category || '';
@@ -335,7 +351,7 @@ const PUBLIC_KEYS = [
   'id', 'date', 'n', 'title', 'category', 'audience', 'summary', 'description',
   'keyFeatures', 'implemented', 'implementedOn', 'placeholder', 'url', 'repo',
   'notes', 'topic', 'topicSlug', 'problemStatement', 'targetCustomer', 'public',
-  'for', 'kind', 'size', 'family', 'appBlurb',
+  'for', 'kind', 'size', 'family', 'appBlurb', 'pitch', 'firstThirtySeconds',
 ];
 
 function publicIdea(idea) {
@@ -349,18 +365,21 @@ function publicIdea(idea) {
 function normalizeIdea(raw, date, n) {
   const complexity = raw.complexity || '';
   const description = raw.description || '';
+  const concept = isConcept(raw);
+  // A concept card's pitch is its summary: one sentence written for the card.
+  const written = (raw.summary && String(raw.summary).trim()) || (concept ? raw.pitch.trim() : '');
   const base = {
     id: `${date}-${n}`,
     date,
     n,
-    title: raw.title || `Untitled ${n}`,
+    title: raw.title || raw.name || `Untitled ${n}`,
     category: raw.category || '',
     complexity,
     tierKey: complexityKey(complexity),
-    summary: (raw.summary && String(raw.summary).trim()) || summarize(description),
+    summary: written || summarize(description),
     // True when the summary above is the description cut down, not written
     // for the idea: the idea page then leads with the description itself.
-    summaryDerived: !(raw.summary && String(raw.summary).trim()),
+    summaryDerived: !written,
     description,
     keyFeatures: Array.isArray(raw.keyFeatures) ? raw.keyFeatures : [],
     techStack: raw.techStack || '',
@@ -378,6 +397,12 @@ function normalizeIdea(raw, date, n) {
   // Preserve commercial-idea fields (schemaVersion 2 and 3, see ROUTINE.md).
   for (const key of COMMERCIAL_KEYS) {
     if (raw[key] !== undefined && raw[key] !== null && raw[key] !== '') base[key] = raw[key];
+  }
+  // Concept-card fields (schemaVersion 4).
+  if (concept) {
+    for (const key of CONCEPT_KEYS) {
+      if (raw[key] !== undefined && raw[key] !== null && raw[key] !== '') base[key] = raw[key];
+    }
   }
   // The idea's own topic; applyTopics lets ideas/topics.json override it.
   if (raw.topic) base.topic = raw.topic;
@@ -593,4 +618,7 @@ function build() {
   console.log(`  data.js written, static files copied from web/.`);
 }
 
-build();
+// Run as a script it builds dist/; required (by the tests) it only exports.
+if (require.main === module) build();
+
+module.exports = { normalizeIdea, publicIdea, audienceOf, applyStructure, isConcept, CONCEPT_KEYS };
