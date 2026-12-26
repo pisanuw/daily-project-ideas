@@ -67,6 +67,12 @@ def is_small_business(idea):
     """The day's floor since 2026-11-02 (owner: small businesses first)."""
     return idea.get("category") == "Small Business Ops" or idea.get("smallBusiness") is True
 
+def is_one_of(value, allowed):
+    """True when `value` is a string in `allowed`; a list or an object is not
+    (and would not be hashable)."""
+    return isinstance(value, str) and value in allowed
+
+
 def parse_date(value):
     try:
         return datetime.date.fromisoformat(str(value))
@@ -237,11 +243,11 @@ def check_idea(idea, expected_n, today, errs):
             errs.append(f"{tag}: missing or empty {field}")
     if idea.get("n") != expected_n:
         errs.append(f"{tag}: n is {idea.get('n')}, expected {expected_n}")
-    if idea.get("category") not in CATEGORIES:
+    if not is_one_of(idea.get("category"), CATEGORIES):
         errs.append(f"{tag}: category {idea.get('category')!r} is not allowed")
-    if idea.get("complexity") not in COMPLEXITY:
+    if not is_one_of(idea.get("complexity"), COMPLEXITY):
         errs.append(f"{tag}: complexity {idea.get('complexity')!r} is not allowed")
-    if idea.get("topic") not in TOPICS:
+    if not is_one_of(idea.get("topic"), TOPICS):
         errs.append(f"{tag}: topic {idea.get('topic')!r} is not one of the "
                     f"{len(TOPICS)} allowed topics")
 
@@ -335,13 +341,18 @@ MAX_PITCH_WORDS = 20
 NOT_IN_V4 = {
     "scores": "a v4 idea has no scores; ideas are ranked by comparison, not totals",
     "buildPlan": "a v4 idea has no buildPlan; the plan is written after the idea is picked",
+    "public": "a v4 idea has no public block; the pitch and first 30 seconds are its public copy",
+    "problemStatement": "a v4 idea has no problemStatement; the pitch says what it is",
+    "targetCustomer": "a v4 idea has no targetCustomer; passedOnBy says who it is for",
 }
 
 # Products other people sell. An idea whose name or pitch is "<something> for
 # <product>" is a feature for that product's customers, which its maker can
 # ship next month, so v4 refuses it. Matched case-sensitively after "for" and
-# up to two other words ("for Xero", "for small Shopify shops"), so "for
-# square tiles" is not a hit. The first ten were named when v4 was planned;
+# up to two other words ("for Xero", "for small Shopify shops", "for
+# Xero-connected shops", "for WordPress.com blogs"), so "for square tiles" is
+# not a hit. A Title Case name such as "Music for Square Dancers" is a hit:
+# the check cannot tell, and the card is renamed. The first ten were named when v4 was planned;
 # the rest are the hosts that occur most often after "for" in the titles in
 # ideas/. Add to this list; do not remove from it.
 HOST_PRODUCTS = [
@@ -358,11 +369,12 @@ HOST_PRODUCTS = [
 HOST_PATTERN = re.compile(
     r"\b[Ff][Oo][Rr]\s+(?:\S+\s+){0,2}?("
     + "|".join(re.escape(h) for h in sorted(HOST_PRODUCTS, key=len, reverse=True))
-    + r")(?![\w.-]*\w)")
+    + r")(?!\w)")
 
 # Not the end of a sentence: "e.g." and friends, and a single initial ("J.").
 ABBREVIATION = re.compile(
-    r"(?:\b(?:e\.g|i\.e|vs|etc|cf|approx|incl|Dr|Mr|Mrs|Ms|St|No|U\.S|U\.K)|\b[A-Z])\.$")
+    r"(?:\b(?:e\.g|i\.e|vs|etc|cf|approx|incl|Dr|Mr|Mrs|Ms|St|No|U\.S|U\.K|"
+    r"Fig|Figs|Inc|Ltd|Co|Jr|Sr|Prof|Vol|pp|p)|\b[A-Z])\.$")
 
 
 def words(text):
@@ -370,13 +382,15 @@ def words(text):
 
 
 def sentence_count(text):
-    """Sentences in `text`: an end is . ! or ? followed by a space and a word
-    that does not start in lower case, not after an abbreviation."""
+    """Sentences in `text`: an end is . ! or ? followed by a space and any
+    word, lower case included, unless it closes an abbreviation or an initial
+    ("e.g.", "Fig.", "J."). A capital letter before a period is read as an
+    initial, so "plan A. Then" counts as one sentence."""
     text = str(text).strip()
     if not text:
         return 0
     ends = 0
-    for m in re.finditer(r"[.!?]+[\"')\]\u201d]*(?=\s+[^\sa-z])", text):
+    for m in re.finditer(r"[.!?]+[\"')\]\u201d]*(?=\s+\S)", text):
         if not ABBREVIATION.search(text[:m.start() + 1]):
             ends += 1
     return ends + 1
@@ -438,10 +452,10 @@ def check_concept(idea, expected_n, errs):
     if not isinstance(demand, str) or demand not in DEMAND:
         errs.append(f"{tag}: demand must be exactly one of {sorted(DEMAND)}")
 
-    if idea.get("topic") not in TOPICS:
+    if not is_one_of(idea.get("topic"), TOPICS):
         errs.append(f"{tag}: topic {idea.get('topic')!r} is not one of the "
                     f"{len(TOPICS)} allowed topics")
-    if "complexity" in idea and idea["complexity"] not in COMPLEXITY:
+    if "complexity" in idea and not is_one_of(idea["complexity"], COMPLEXITY):
         errs.append(f"{tag}: complexity {idea['complexity']!r} is not allowed")
     for field, why in NOT_IN_V4.items():
         if field in idea:

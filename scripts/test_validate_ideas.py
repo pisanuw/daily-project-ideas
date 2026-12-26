@@ -118,6 +118,25 @@ class ConceptCardTest(unittest.TestCase):
         ok = "Race e.g. Dr. Smith's 1.5 second record, and beat it."
         self.assertEqual(run(concept_file(card(pitch=ok)))[0], 0)
 
+    def test_a_second_sentence_in_lower_case_still_counts(self):
+        self.assertFails(concept_file(card(pitch="Bet on it. then watch it run.")),
+                         "pitch must be one sentence")
+        nearest = dict(CARD["nearest"], difference="It is fixed. here you tune it.")
+        self.assertFails(concept_file(card(nearest=nearest)),
+                         "nearest.difference must be one sentence")
+
+    def test_sentence_count(self):
+        count = validate_ideas.sentence_count
+        self.assertEqual(count("Bet on it. then watch it run."), 2)
+        self.assertEqual(count("Talk to Dr. Turing. Then bet on the answer."), 2)
+        self.assertEqual(count("Fig. 2 shows it."), 1)
+        self.assertEqual(count("Race sorts, e.g. bubble sort, against a clock."), 1)
+        self.assertEqual(count("Acme Inc. makes it, approx. twice a day."), 1)
+        self.assertEqual(count("J. Smith wrote it."), 1)
+        # A capital letter before a period reads as an initial (a known limit).
+        self.assertEqual(count("Choose plan A. Then watch."), 1)
+        self.assertEqual(count("Wait, really? Yes."), 2)
+
     def test_nearest_needs_name_url_and_difference(self):
         self.assertFails(concept_file(card(nearest=None)), "missing nearest")
         self.assertFails(concept_file(card(nearest="https://example.org")),
@@ -162,6 +181,25 @@ class ConceptCardTest(unittest.TestCase):
         self.assertFails(concept_file(card(pitch="A stock alert for small Shopify shops.")),
                          "pitch is a feature for Shopify")
 
+    def test_host_product_rule_catches_hyphen_and_dot_compounds(self):
+        for pitch, host in (("Fees for Xero-connected shops.", "Xero"),
+                            ("Late fees for WordPress.com blogs.", "WordPress"),
+                            ("Built for Stripe-like flows.", "Stripe"),
+                            ("A sync for Squarespace stores.", "Squarespace"),
+                            ("Exports for Manager.io users.", "Manager.io")):
+            with self.subTest(pitch=pitch):
+                self.assertFails(concept_file(card(pitch=pitch)), f"pitch is a feature for {host}")
+
+    def test_title_case_names_that_match_a_host_are_refused(self):
+        # Documented in ideas/SCHEMA.md: the check is case-sensitive and cannot
+        # tell "Square Dancers" from the product, so the card is renamed.
+        for name, host in (("Music for Square Dancers", "Square"),
+                           ("Tunes for Wave Riders", "Wave"),
+                           ("Stories for Ghost Hunters", "Ghost")):
+            with self.subTest(name=name):
+                self.assertFails(concept_file(card(name=name)), f"name is a feature for {host}")
+        self.assertEqual(run(concept_file(card(name="Music for square dancers")))[0], 0)
+
     def test_host_product_rule_is_not_fooled_by_ordinary_words(self):
         for pitch in ("Tile puzzles for square rooms and odd corners.",
                       "Draw on a canvas for fun, then trade drawings.",
@@ -175,14 +213,30 @@ class ConceptCardTest(unittest.TestCase):
                      "Softr", "Calendly", "Printify", "QuickBooks"):
             self.assertIn(host, validate_ideas.HOST_PRODUCTS)
 
-    def test_scores_and_build_plan_are_refused(self):
+    def test_business_case_fields_are_refused(self):
         self.assertFails(concept_file(card(scores={"total": 20})), "a v4 idea has no scores")
         self.assertFails(concept_file(card(buildPlan=[{"n": 1}])),
                          "a v4 idea has no buildPlan")
+        self.assertFails(concept_file(card(public={"summary": "S."})),
+                         "a v4 idea has no public block")
+        self.assertFails(concept_file(card(problemStatement="P.")),
+                         "a v4 idea has no problemStatement")
+        self.assertFails(concept_file(card(targetCustomer="Shops")),
+                         "a v4 idea has no targetCustomer")
 
     def test_topic_is_required_and_from_the_list(self):
         self.assertFails(concept_file(card(topic=None)), "topic None is not one of")
         self.assertFails(concept_file(card(topic="Not A Topic")), "topic 'Not A Topic'")
+
+    def test_a_list_or_object_topic_or_complexity_gets_a_message_not_a_crash(self):
+        self.assertFails(concept_file(card(topic=["x"])), "topic ['x'] is not one of")
+        self.assertFails(concept_file(card(complexity={"a": 1})), "complexity {'a': 1} is not allowed")
+        data = concept_file(card(topic=["x"], complexity=["y"]))
+        data["schemaVersion"] = 3
+        code, out = run(data)
+        self.assertEqual(code, 1)
+        self.assertIn("topic ['x'] is not one of", out)
+        self.assertIn("complexity ['y'] is not allowed", out)
 
     def test_optional_complexity_is_checked_when_present(self):
         self.assertFails(concept_file(card(complexity="Afternoon")),

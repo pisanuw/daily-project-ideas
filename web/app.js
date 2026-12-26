@@ -95,7 +95,7 @@
       // A concept card (schemaVersion 4) shows its pitch above and what the
       // first 30 seconds of play look like here.
       !idea.implemented && idea.firstThirtySeconds
-        ? el('p', { class: 'card__first' }, [el('strong', { text: 'First 30 seconds: ' }), idea.firstThirtySeconds])
+        ? el('p', { class: 'card__first' }, [el('strong', { text: 'First 30 seconds: ' }), String(idea.firstThirtySeconds)])
         : null,
       el('div', { class: 'card__foot' }, tags),
     ]);
@@ -860,7 +860,7 @@
       el('p', { class: 'idea-row__summary', text: (!NOTES_MODE && idea.implemented && idea.appBlurb) || (idea.public && idea.public.summary) || idea.summary || '' }),
       // A concept card (schemaVersion 4): the pitch above, the first 30 seconds here.
       !idea.implemented && idea.firstThirtySeconds
-        ? el('p', { class: 'idea-row__first' }, [el('strong', { text: 'First 30 seconds: ' }), idea.firstThirtySeconds])
+        ? el('p', { class: 'idea-row__first' }, [el('strong', { text: 'First 30 seconds: ' }), String(idea.firstThirtySeconds)])
         : null,
       el('p', { class: 'idea-row__meta' }, tags),
     ]);

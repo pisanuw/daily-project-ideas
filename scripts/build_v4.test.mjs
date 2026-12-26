@@ -54,6 +54,16 @@ test('a concept card files as a side project for makers', () => {
   assert.deepEqual(idea.for, ['makers']);
 });
 
+test('a concept card without a complexity gets no size; with one, its size', () => {
+  const bare = normalizeIdea(CARD, '2027-01-04', 1);
+  applyStructure([bare], { apps: {} });
+  assert.equal('size' in bare, false);
+  assert.equal(publicIdea(bare).size, undefined);
+  const sized = normalizeIdea({ ...CARD, complexity: 'Weekend MVP' }, '2027-01-04', 2);
+  applyStructure([sized], { apps: {} });
+  assert.equal(sized.size, 'small');
+});
+
 test('older ideas read as before', () => {
   const v3 = normalizeIdea({ title: 'Old', summary: 'An old idea.', problemStatement: 'A problem.', category: 'Small Business Ops' }, '2026-12-01', 2);
   assert.equal(v3.title, 'Old');
@@ -63,6 +73,7 @@ test('older ideas read as before', () => {
   assert.equal(audienceOf(v3), 'small-business');
   applyStructure([v3], { apps: {} });
   assert.equal(v3.kind, 'product');
+  assert.equal(v3.size, 'large');
 
   const legacy = normalizeIdea({ title: 'Older', description: 'First sentence. Second one. Third one.' }, '2026-06-01', 1);
   assert.equal(legacy.summary, 'First sentence. Second one.');

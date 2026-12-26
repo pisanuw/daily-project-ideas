@@ -177,6 +177,9 @@ function applyStructure(ideas, studio) {
     const fromApp = app ? [...new Set((app.audiences || []).map((a) => APP_FOR[a]).filter(Boolean))] : [];
     idea.for = fromApp.length ? fromApp : [forOfIdea(idea, idea.kind)];
     if (built) delete idea.size;
+    // A concept card (schemaVersion 4) names no complexity unless it chooses
+    // to; it gets no size rather than the default "Large".
+    else if (idea.pitch && !idea.complexity) delete idea.size;
     else idea.size = SIZE_OF_TIER[idea.tierKey] || 'large';
     if (idea.topic && FAMILY_OF[idea.topic]) idea.family = FAMILY_OF[idea.topic];
   }

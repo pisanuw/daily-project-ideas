@@ -498,7 +498,9 @@ const famKeys = keysOf(built.families);
 const famTopics = (built.families || []).flatMap((f) => f.topics.map((t) => t.name));
 const unlabelled = built.ideas.filter((i) => !Array.isArray(i.for) || !i.for.length ||
   !i.for.every((f) => forKeys.has(f)) || !kindKeys.has(i.kind) || !famKeys.has(i.family) ||
-  (i.implemented ? 'size' in i : !sizeKeys.has(i.size)));
+  (i.implemented ? 'size' in i
+    // A concept card (schemaVersion 4) without a complexity has no size.
+    : i.pitch ? 'size' in i && !sizeKeys.has(i.size) : !sizeKeys.has(i.size)));
 const structureOk = unlabelled.length === 0 && famKeys.size >= 4 && !famKeys.has('more') &&
   famTopics.length === new Set(famTopics).size && (built.topics || []).every((t) => famTopics.includes(t.name));
 if (!structureOk) failures += 1;

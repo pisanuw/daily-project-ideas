@@ -231,7 +231,9 @@ cards), and optional `runNotes`. Each card:
 - `firstThirtySeconds`: what you see, what you do, what happens.
 - `surprise`: what you did not expect.
 - `engine`: the existing engine it reuses, or `"new"`.
-- `ownerLine`: the line of the owner's profile it draws on.
+- `ownerLine`: the line of the owner's profile it draws on. This repository
+  is public: quote only a public or professional line of the profile, never a
+  rating, a private quote or a personal detail.
 - `passedOnBy`: who sends it to whom, and what they say.
 - `dayOneSlice`: the smallest version worth playing.
 - `nearest`: `{name, url, difference}`, the closest existing thing, its http(s)
@@ -240,19 +242,28 @@ cards), and optional `runNotes`. Each card:
 - Optional: `complexity` (one of the v3 values) and any other notes.
 
 What v4 drops: scores and totals (ideas are compared, not scored), the
-evidence gate, `public`, the small-business count, the minimum of 3 ideas a
+evidence gate, `public`, `problemStatement`, `targetCustomer`, the small-business count, the minimum of 3 ideas a
 file, and `buildPlan`, which is written after an idea is picked, not for every
-idea. A card that carries `scores` or `buildPlan` fails.
+idea. A card that carries `scores`, `buildPlan`, `public`, `problemStatement`
+or `targetCustomer` fails.
 
 A card fails when its `name` or `pitch` says it is "for" someone else's
 product ("Fee Ledger for Xero", "a checker for small Shopify shops"): a v4 idea
 has to stand on its own. The product list is `HOST_PRODUCTS` in
-`scripts/validate_ideas.py`; add to it when a new host turns up.
+`scripts/validate_ideas.py`; add to it when a new host turns up. The check is
+case-sensitive, so "for square rooms" passes, but a Title Case name such as
+"Music for Square Dancers" is refused: rephrase it.
+
+"One sentence" means no `.`, `!` or `?` followed by a space and another word,
+whatever its case, except after an abbreviation such as "e.g." or "Fig." or an
+initial such as "J.".
 
 The site shows the name as the title and the pitch as the summary, with the
 first 30 seconds under it on the idea rows and on the idea's own page. Only
-those two reach the public data; the rest of the card is the owner's notes.
-A card with no `category` is filed as a side project.
+those two reach the site's public data; the rest shows only in the notes view
+(the JSON files themselves are public, so every card field is public). A card
+with no `category` is filed as a side project, and one with no `complexity`
+gets no size label.
 
 ## Idea index (`ideas/index.jsonl`)
 
