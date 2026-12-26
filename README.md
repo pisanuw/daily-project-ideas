@@ -80,16 +80,16 @@ See [DEPLOY.md](DEPLOY.md) for Netlify setup.
 - `ideas/sources.json` - Source catalog: each source's access path, the client that works, and whether it is reachable
 - `ideas/run-log.jsonl` - Append-only record of what each run tried: sources, every fetch and its outcome, the candidate funnel, and why a run shipped nothing
 - `ideas/source-health.md` - Generated briefing the routine reads before spending a search: what to avoid, what works, and where candidates die
-- `scripts/validate_ideas.py` - Validates a daily file against the schema, the quality gate, and the provisional floor
+- `scripts/validate_ideas.py` - Validates a daily file: schemaVersion 3 against the schema, the quality gate, and the provisional floor; schemaVersion 4 (concept cards) against the card rules in `ideas/SCHEMA.md`. Tests: `python3 scripts/test_validate_ideas.py`
 - `scripts/log_run.py` - Appends one run record to `ideas/run-log.jsonl`
 - `scripts/source_health.py` - Rebuilds `ideas/source-health.{json,md}` from the run log
 - `scripts/probe_sources.py` - Re-measures every catalog source with curl; run with `--write` after the run environment changes
 - `scripts/fetch_url.py` - The routine's curl fetch: takes the URL as one argument (never through a shell string), does not follow a redirect to another host, and logs every fetch to `/tmp/finder-fetches.jsonl`. Tests: `python3 scripts/test_fetch_url.py`
-- `scripts/build_index.py` - Regenerates `ideas/index.jsonl`
+- `scripts/build_index.py` - Regenerates `ideas/index.jsonl`. Tests: `python3 scripts/test_build_index.py`
 - `scripts/tag_topics.py` - Assigns one topic to each idea that has none of its own, via the local `claude` CLI. Tests: `python3 scripts/test_tag_topics.py`
 - `scripts/smoke_pages.js` - Runs the built pages against a tiny DOM stub; the repo's one automated check
 - `scripts/notify-implemented.mjs` - Daily email digest of newly implemented projects
-- `build.js` - Zero-dependency build: parses `ideas/` into `dist/`
+- `build.js` - Zero-dependency build: parses `ideas/` into `dist/`. Tests for reading schemaVersion 4: `node --test scripts/build_v4.test.mjs`
 - `web/` - Static site source (HTML/CSS/JS), copied into `dist/` at build time
 - `implemented.json` - Hand-curated list of ideas that have been built
 - `research-papers/papers-index.json` - Paper metadata used by the older research-idea format

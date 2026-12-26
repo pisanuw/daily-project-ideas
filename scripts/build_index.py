@@ -8,6 +8,9 @@ targetCustomer, problemStatement. The daily routine reads this file to
 deduplicate new ideas against all past ones, instead of opening every daily
 file. Older ideas lack targetCustomer and problemStatement; for those,
 problemStatement falls back to the summary or the start of the description.
+A schemaVersion 4 concept card has a `name` and a `pitch` instead: the name
+is its title, and problemStatement is the pitch followed by the first 30
+seconds, so the duplicate check sees what the idea does.
 
 Same precedence as build.js: a date's .json file wins over its .md file.
 The output is derived, so it is safe to regenerate at any time.
@@ -69,13 +72,16 @@ def from_markdown(path):
 
 
 def entry(date, idea):
-    problem = (idea.get("problemStatement") or idea.get("summary")
+    title = idea.get("title") or idea.get("name") or ""
+    pitch = " ".join(str(idea.get(k) or "").strip()
+                     for k in ("pitch", "firstThirtySeconds")).strip()
+    problem = (idea.get("problemStatement") or pitch or idea.get("summary")
                or first_sentences(idea.get("description")))
     return {
         "date": date,
         "n": idea.get("n"),
-        "slug": idea.get("slug") or slugify(idea.get("title", "")),
-        "title": clean(idea.get("title")),
+        "slug": idea.get("slug") or slugify(title),
+        "title": clean(title),
         "category": clean(idea.get("category")),
         "complexity": clean(idea.get("complexity")),
         "targetCustomer": clean(idea.get("targetCustomer")),

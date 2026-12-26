@@ -92,6 +92,11 @@
       ]),
       // A built idea shows its app's blurb on the public pages (build.js, appBlurb).
       el('p', { class: 'card__summary', text: (!NOTES_MODE && idea.implemented && idea.appBlurb) || (idea.public && idea.public.summary) || idea.summary || '' }),
+      // A concept card (schemaVersion 4) shows its pitch above and what the
+      // first 30 seconds of play look like here.
+      !idea.implemented && idea.firstThirtySeconds
+        ? el('p', { class: 'card__first' }, [el('strong', { text: 'First 30 seconds: ' }), String(idea.firstThirtySeconds)])
+        : null,
       el('div', { class: 'card__foot' }, tags),
     ]);
     if (NOTES_MODE) node.addEventListener('click', function () { openModal(idea); });
@@ -220,6 +225,38 @@
 
   function isCommercial(idea) {
     return !!(idea.scores || idea.problemStatement);
+  }
+
+  // ---- Concept card detail (schemaVersion 4) ----
+  // The public view is the pitch and the first 30 seconds; the notes view
+  // adds the rest of the card.
+  function isConcept(idea) {
+    return !!idea.pitch && !isCommercial(idea);
+  }
+
+  function renderConcept(idea, frag) {
+    var near = idea.nearest || {};
+    var blocks = [
+      para(idea.pitch, 'detail__lead'),
+      detailSection('The first 30 seconds', para(idea.firstThirtySeconds)),
+    ];
+    if (NOTES_MODE) {
+      blocks = blocks.concat([
+        detailSection('The surprise', para(idea.surprise)),
+        detailSection('Day-1 slice', para(idea.dayOneSlice)),
+        detailSection('Passed on by', para(idea.passedOnBy)),
+        detailSection('Nearest', near.name || near.url ? el('div', {}, [
+          el('p', {}, [extLink(near.url, near.name)]),
+          para(near.difference),
+        ]) : null),
+        detailSection('About the card', defList([
+          ['Demand', idea.demand],
+          ['Engine', idea.engine],
+          ['Owner line', idea.ownerLine],
+        ])),
+      ]);
+    }
+    blocks.forEach(function (b) { if (b) frag.appendChild(b); });
   }
 
   // Only http(s) links leave the page; anything else renders as plain text.
@@ -472,6 +509,8 @@
         .forEach(function (b) { if (b) frag.appendChild(b); });
     } else if (isCommercial(idea)) {
       renderCommercial(idea, frag);
+    } else if (isConcept(idea)) {
+      renderConcept(idea, frag);
     } else {
       renderLegacy(idea, frag);
     }
@@ -676,7 +715,7 @@
       families: DATA.families || [], legacy: AUDIENCE_QUERY, other: '/apps/',
       hay: function (i) {
         var pub = i.public || {};
-        return i.title + ' ' + (i.summary || '') + ' ' + (pub.summary || '') + ' ' + (i.appBlurb || '') + ' ' + (i.description || '') + ' ' + (i.topic || '');
+        return i.title + ' ' + (i.summary || '') + ' ' + (pub.summary || '') + ' ' + (i.appBlurb || '') + ' ' + (i.description || '') + ' ' + (i.firstThirtySeconds || '') + ' ' + (i.topic || '');
       },
       row: function (i) { return ideaRow(i); },
     };
@@ -819,6 +858,10 @@
     return el('article', { class: 'idea-row' }, [
       el('h' + (level || 2), { class: 'idea-row__title' }, [el('a', { href: ideaHref(idea), text: idea.title })]),
       el('p', { class: 'idea-row__summary', text: (!NOTES_MODE && idea.implemented && idea.appBlurb) || (idea.public && idea.public.summary) || idea.summary || '' }),
+      // A concept card (schemaVersion 4): the pitch above, the first 30 seconds here.
+      !idea.implemented && idea.firstThirtySeconds
+        ? el('p', { class: 'idea-row__first' }, [el('strong', { text: 'First 30 seconds: ' }), String(idea.firstThirtySeconds)])
+        : null,
       el('p', { class: 'idea-row__meta' }, tags),
     ]);
   }
