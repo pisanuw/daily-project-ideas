@@ -899,3 +899,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-25 [doc] Created ideas/2026-12-25.json (schemaVersion 3, 4 ideas): Boulevard Late-Cancel (18, prov.), GoCardless DMCC (18, prov.), Workiz Number (15, prov.), Shopware (15, prov., wildcard)
 
 2026-12-25 [data] ideas/sources.json: B4 Founder subreddits set to blocked (Reddit archives failed every call on 2026-12-24 and 12-25; source_health.py flagged the disagreement)
+
+2026-12-27 [doc] Frank Verdict added: studio.json entry (learners; Games & Puzzles; check), Studio image from a screenshot of the deployed build (owner request in his Duet session)
