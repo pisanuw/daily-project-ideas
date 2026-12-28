@@ -901,3 +901,4 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-25 [data] ideas/sources.json: B4 Founder subreddits set to blocked (Reddit archives failed every call on 2026-12-24 and 12-25; source_health.py flagged the disagreement)
 
 2026-12-26 [code] Idea schemaVersion 4 (concept cards): validate_ideas.py checks the card, nearest, demand and host-product names; build.js and build_index.py read it; v3 files unchanged
+2026-12-27 [doc] Frank Verdict added: studio.json entry (learners; Games & Puzzles; check), Studio image from a screenshot of the deployed build (owner request in his Duet session)
