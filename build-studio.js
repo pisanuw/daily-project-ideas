@@ -682,7 +682,8 @@ function ideaRow(idea, L, level = 3) {
   if (idea.size) tags.push(`<span class="tag tag--size">${esc(L.size[idea.size] || idea.size)}</span>`);
   return `<article class="idea-row">
           <h${level} class="idea-row__title"><a href="${ideaPath(idea)}">${esc(idea.title)}</a></h${level}>
-          <p class="idea-row__summary">${esc((idea.implemented && idea.appBlurb) || pub.summary || idea.summary)}</p>
+          <p class="idea-row__summary">${esc((idea.implemented && idea.appBlurb) || pub.summary || idea.summary)}</p>${!idea.implemented && idea.firstThirtySeconds ? `
+          <p class="idea-row__first"><strong>First 30 seconds: </strong>${esc(idea.firstThirtySeconds)}</p>` : ''}
           <p class="idea-row__meta">${tags.join('')}<span class="idea-row__date">${esc(fmtDate(idea.date))}</span></p>
         </article>`;
 }
@@ -721,6 +722,9 @@ function ideaPage(idea, ctx) {
     // the page does not say the same thing twice, once cut off (splitLead).
     const split = pub.summary ? splitLead(pub.summary, '') : splitLead(idea.summary, idea.description, idea.summaryDerived);
     lead = split.lead;
+    // A concept card (schemaVersion 4): the pitch leads, then the first 30
+    // seconds of play.
+    if (idea.firstThirtySeconds) sections.push(`<section><h2>The first 30 seconds</h2>\n            ${p(idea.firstThirtySeconds)}</section>`);
     const problem = pub.problem || idea.problemStatement;
     if (problem) sections.push(`<section><h2>The problem</h2>\n            ${p(problem)}</section>`);
     const forWhom = pub.forWhom || idea.targetCustomer;
