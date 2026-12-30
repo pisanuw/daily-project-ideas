@@ -40,16 +40,19 @@
 
   <!-- The catalog: search and every filter in the sidebar, with live counts.
        On a narrow screen the filters fold behind the Filters button; the
-       search box stays in view. app.js fills the facets and the results. -->
+       search box stays in view. app.js fills the facets and the results.
+       Without a query the page opens with the shelf (ideas/shelf.json) and
+       links to every idea (?all=1); those links stay hidden without a shelf. -->
   <div class="wrap catalog">
     <aside class="facets" id="facets" data-open="false" aria-label="Search and filters">
       <div class="facet facet--search" role="search">
         <label class="facet__label" for="q">Search</label>
         <div class="search">
           <input type="search" id="q" class="search__input" placeholder="Search ideas"
-                 autocomplete="off" />
+                 autocomplete="off" aria-describedby="q-hint" />
           <button class="search__clear" id="q-clear" type="button" aria-label="Clear search" hidden>&times;</button>
         </div>
+        <p class="facet__hint" id="q-hint" hidden></p>
       </div>
       <div class="facets__body" id="facet-groups"></div>
     </aside>
@@ -58,7 +61,8 @@
       <div class="toolbar">
         <button class="btn btn--quiet btn--small filterbtn" id="filterbtn" type="button" aria-expanded="false" aria-controls="facet-groups">Filters</button>
         <p class="toolbar__count" id="result-count" aria-live="polite" tabindex="-1"></p>
-        <label class="toolbar__sort" for="sort">Sort
+        <a class="toolbar__switch" id="shelf-switch" href="browse.html?all=1" hidden>All ideas</a>
+        <label class="toolbar__sort" id="sort-box" for="sort">Sort
           <select id="sort" class="sort-select">
             <option value="new">Newest first</option>
             <option value="old">Oldest first</option>
@@ -70,6 +74,7 @@
       <div class="idea-rows" id="results"></div>
       <p class="empty" id="no-results" hidden>No ideas match. Remove a filter, or try a shorter search.</p>
       <nav class="pager" id="pager" aria-label="Pagination"></nav>
+      <p class="shelf-more" id="shelf-more" hidden><a class="btn" id="shelf-all" href="browse.html?all=1">All ideas</a></p>
     </section>
   </div>
   </main>

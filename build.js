@@ -23,6 +23,7 @@ const WEB_DIR = path.join(ROOT, 'web');
 const DIST_DIR = path.join(ROOT, 'dist');
 const IMPLEMENTED_FILE = path.join(ROOT, 'implemented.json');
 const TOPICS_FILE = path.join(IDEAS_DIR, 'topics.json');
+const SHELF_FILE = path.join(IDEAS_DIR, 'shelf.json');
 
 // One topic per idea, for topic browsing. The closed list lives in
 // ideas/topics-taxonomy.json so that build.js, scripts/tag_topics.py and
@@ -492,6 +493,73 @@ function applyImplemented(ideas) {
   return result;
 }
 
+// ---- The shelf --------------------------------------------------------------
+// ideas/shelf.json names the ideas browse.html opens with, in display order
+// (ideas/SCHEMA.md, "The shelf"). It only selects: every idea keeps its page,
+// and browse.html?all=1 lists them all. Without the file, browse.html lists
+// everything, as it did before 30 Dec 2026.
+//
+// A mistake in the file never stops the build (the daily ideas publish from
+// the same build) and never passes in silence: each one is returned in
+// `problems`, which build() prints and scripts/smoke_pages.js fails on.
+//   - no file: no shelf, no problem;
+//   - not JSON, no `ideas` list, or nothing usable in it: no shelf;
+//   - an entry with an unknown or repeated id: that entry is skipped;
+//   - an idea that is built or being built: skipped, and reported in `left`,
+//     which is no mistake (it moves to the Apps page by itself).
+const SHELF_KEYS = ['id', 'pitch', 'firstThirtySeconds'];
+
+function readShelf(text, ideas) {
+  const problems = [];
+  const left = [];
+  const none = (problem) => ({ shelf: null, problems: problem ? [...problems, problem] : problems, left });
+  if (text === null) return none();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch (err) {
+    return none(`not valid JSON (${err.message})`);
+  }
+  const list = data && data.ideas;
+  if (!Array.isArray(list)) return none('no "ideas" list');
+  // This repository is public, and so is the file: no notes in it, at the top
+  // or in an entry (below). A field that is not used never reaches the site.
+  const notUsed = (o, keys) => Object.keys(o).filter((k) => !keys.includes(k)).join(', ');
+  if (notUsed(data, ['ideas'])) problems.push(`a field that is not used: ${notUsed(data, ['ideas'])}`);
+  const byId = new Map(ideas.map((i) => [i.id, i]));
+  const seen = new Set();
+  const shelf = [];
+  list.forEach((entry, at) => {
+    const id = entry && entry.id;
+    if (typeof id !== 'string') { problems.push(`entry ${at + 1} has no id`); return; }
+    const idea = byId.get(id);
+    if (!idea) { problems.push(`no idea has the id ${id}`); return; }
+    if (seen.has(id)) { problems.push(`${id} is listed twice`); return; }
+    seen.add(id);
+    if (notUsed(entry, SHELF_KEYS)) problems.push(`${id} has a field that is not used: ${notUsed(entry, SHELF_KEYS)}`);
+    if (idea.implemented) { left.push(id); return; }
+    const out = { id };
+    for (const k of ['pitch', 'firstThirtySeconds']) {
+      if (entry[k] === undefined) continue;
+      if (typeof entry[k] !== 'string' || !entry[k].trim()) { problems.push(`${id}: ${k} is not text`); continue; }
+      // A concept card's own words win over the shelf's.
+      if (!idea[k]) out[k] = entry[k].trim();
+    }
+    shelf.push(out);
+  });
+  return shelf.length ? { shelf, problems, left } : none('no idea on it can be shown');
+}
+
+function loadShelf(ideas) {
+  const text = fs.existsSync(SHELF_FILE) ? fs.readFileSync(SHELF_FILE, 'utf8') : null;
+  const { shelf, problems, left } = readShelf(text, ideas);
+  for (const p of problems) console.error(`! ideas/shelf.json: ${p}`);
+  if (left.length) console.log(`  Shelf: left out ${left.join(', ')} (built or being built)`);
+  if (shelf) console.log(`  Shelf: browse.html opens with ${shelf.length} ideas`);
+  else console.log(`  Shelf: none, browse.html lists every idea${text === null ? ' (no ideas/shelf.json)' : ''}`);
+  return shelf;
+}
+
 // ---- Site metadata --------------------------------------------------------
 
 const META = {
@@ -591,6 +659,8 @@ function build() {
     total: live.length,
     ideas: ideas.filter((i) => !i.placeholder).map(publicIdea),
   };
+  const shelf = loadShelf(ideas);
+  if (shelf) publicPayload.shelf = shelf;
 
   fs.rmSync(DIST_DIR, { recursive: true, force: true });
   copyDir(WEB_DIR, DIST_DIR);
@@ -624,4 +694,4 @@ function build() {
 // Run as a script it builds dist/; required (by the tests) it only exports.
 if (require.main === module) build();
 
-module.exports = { normalizeIdea, publicIdea, audienceOf, applyStructure, isConcept, CONCEPT_KEYS };
+module.exports = { normalizeIdea, publicIdea, audienceOf, applyStructure, isConcept, CONCEPT_KEYS, readShelf };

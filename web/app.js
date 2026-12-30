@@ -718,7 +718,26 @@
         return i.title + ' ' + (i.summary || '') + ' ' + (pub.summary || '') + ' ' + (i.appBlurb || '') + ' ' + (i.description || '') + ' ' + (i.firstThirtySeconds || '') + ' ' + (i.topic || '');
       },
       row: function (i) { return ideaRow(i); },
+      shelf: shelfOf(DATA.shelf),
     };
+  }
+
+  // The shelf (ideas/shelf.json, 30 Dec 2026): the ideas browse.html opens
+  // with, in the file's order. Search and the filters always look through
+  // every idea, so the shelf shows only while nothing narrows the list, and
+  // ?all=1 is the full list. Null without the file: then the page lists
+  // everything, and ?all=1 changes nothing.
+  function shelfOf(entries) {
+    var rows = (entries || []).map(function (e) { return { idea: ideaById(e.id), words: e }; })
+      .filter(function (r) { return r.idea; });
+    return rows.length ? rows : null;
+  }
+
+  // " since May 2026": the month of the oldest idea.
+  function sinceWhen() {
+    var first = DATA.ideas.reduce(function (a, i) { return i.date && (!a || i.date < a) ? i.date : a; }, '');
+    var m = /^(\d{4})-(\d{2})/.exec(first);
+    return m ? ' since ' + MONTH_NAMES[+m[2] - 1] + ' ' + m[1] : '';
   }
 
   // Apps: who it is for, topic and kind (their own kinds), and search; no
@@ -755,7 +774,10 @@
     return (CAT.lists[key] || []).map(function (x) { return x.key; });
   }
 
-  function blankState() { return { q: '', built: false, for: [], topic: [], kind: [], size: [], sort: 'new', page: 1 }; }
+  function blankState() { return { q: '', built: false, for: [], topic: [], kind: [], size: [], sort: 'new', page: 1, all: false }; }
+
+  var LIST_PARAMS = ['q', 'built', 'status', 'sort', 'page'].concat(MULTI);
+  function narrowed(st) { return !!st.q || st.built || MULTI.some(function (k) { return st[k].length > 0; }); }
 
   // The state the URL describes, with unknown values dropped and the old
   // parameters (?status=implemented, ?for=more and the other audiences) read
@@ -785,12 +807,19 @@
     });
     st.sort = CAT.sorts && SORTS[p.get('sort')] ? p.get('sort') : 'new';
     st.page = CAT.perPage ? Math.max(1, parseInt(p.get('page'), 10) || 1) : 1;
+    if (CAT.shelf) {
+      // Any address that named a filter, a sort order or a page meant the
+      // full list before the shelf came, and still does.
+      st.all = p.get('all') === '1';
+      if (!st.all && !narrowed(st) && LIST_PARAMS.some(function (k) { return p.has(k); })) st.all = st.legacy = true;
+    }
     return st;
   }
 
   // Commas stay literal, so a shared link reads ?for=small-business,teams.
   function queryOf(st, only) {
     var parts = [];
+    if (st.all && !only) parts.push('all=1');
     if (st.q) parts.push('q=' + encodeURIComponent(st.q));
     if (st.built && !only) parts.push('built=1');
     MULTI.forEach(function (key) {
@@ -841,6 +870,7 @@
     return hit ? hit.label : value;
   }
 
+  var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function fmtDate(d) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
@@ -848,7 +878,11 @@
   }
 
   // One result row; build-studio.js writes the same markup on the idea pages.
-  function ideaRow(idea, level) {
+  // `words`, on the shelf only: its pitch and first 30 seconds, for an idea
+  // that has none of its own.
+  function ideaRow(idea, level, words) {
+    var pitch = words && words.pitch;
+    var first = idea.firstThirtySeconds || (words && words.firstThirtySeconds);
     var tags = [];
     if (idea.implemented) tags.push(el('span', { class: 'tag tag--built', text: 'Built' }));
     if (idea.topic) tags.push(el('span', { class: 'tag', text: idea.topic }));
@@ -857,10 +891,10 @@
     tags.push(el('span', { class: 'idea-row__date', text: fmtDate(idea.date) }));
     return el('article', { class: 'idea-row' }, [
       el('h' + (level || 2), { class: 'idea-row__title' }, [el('a', { href: ideaHref(idea), text: idea.title })]),
-      el('p', { class: 'idea-row__summary', text: (!NOTES_MODE && idea.implemented && idea.appBlurb) || (idea.public && idea.public.summary) || idea.summary || '' }),
+      el('p', { class: 'idea-row__summary', text: pitch || (!NOTES_MODE && idea.implemented && idea.appBlurb) || (idea.public && idea.public.summary) || idea.summary || '' }),
       // A concept card (schemaVersion 4): the pitch above, the first 30 seconds here.
-      !idea.implemented && idea.firstThirtySeconds
-        ? el('p', { class: 'idea-row__first' }, [el('strong', { text: 'First 30 seconds: ' }), String(idea.firstThirtySeconds)])
+      !idea.implemented && first
+        ? el('p', { class: 'idea-row__first' }, [el('strong', { text: 'First 30 seconds: ' }), String(first)])
         : null,
       el('p', { class: 'idea-row__meta' }, tags),
     ]);
@@ -1017,7 +1051,9 @@
     var clear = el('button', { class: 'link-btn', type: 'button', id: 'reset', text: 'Clear all' });
     clear.addEventListener('click', function () {
       var s = blankState();
-      s.sort = readState().sort;
+      var was = readState();
+      s.sort = was.sort;
+      s.all = was.all;
       writeState(s);
       syncFromUrl();
       focusCount();
@@ -1106,18 +1142,21 @@
     var fbtn = document.getElementById('filterbtn');
     if (fbtn) fbtn.textContent = 'Filters' + (nFilters ? ' (' + nFilters + ')' : '');
 
-    var hits = items.filter(function (i) { return matches(i, st, null, qWords); });
-    if (CAT.sorts) sortIdeas(hits, st.sort);
-    var per = CAT.perPage || hits.length || 1;
+    var shelf = CAT.shelf && !st.all && !narrowed(st) ? CAT.shelf : null;
+    var hits = shelf ? shelf.map(function (r) { return r.idea; }) : items.filter(function (i) { return matches(i, st, null, qWords); });
+    if (CAT.sorts && !shelf) sortIdeas(hits, st.sort);
+    var per = (!shelf && CAT.perPage) || hits.length || 1;
     var pages = Math.max(1, Math.ceil(hits.length / per));
     var page = Math.min(st.page, pages);
     var noun = function (n) { return n + ' ' + (n === 1 ? CAT.one : CAT.many); };
 
     var grid = document.getElementById('results');
     grid.innerHTML = '';
-    hits.slice((page - 1) * per, page * per).forEach(function (i) { grid.appendChild(CAT.row(i)); });
+    if (shelf) shelf.forEach(function (r) { grid.appendChild(ideaRow(r.idea, 2, r.words)); });
+    else hits.slice((page - 1) * per, page * per).forEach(function (i) { grid.appendChild(CAT.row(i)); });
+    if (CAT.shelf) grid.classList.toggle('idea-rows--shelf', !!shelf);
     document.getElementById('no-results').hidden = hits.length > 0;
-    document.getElementById('result-count').textContent = noun(hits.length) + (pages > 1 ? ' · page ' + page + ' of ' + pages : '');
+    document.getElementById('result-count').textContent = noun(hits.length) + (shelf ? ' to start with' : '') + (pages > 1 ? ' · page ' + page + ' of ' + pages : '');
     var done = document.getElementById('facets-done');
     if (done) done.textContent = 'Show ' + noun(hits.length);
     renderActive(st);
@@ -1129,13 +1168,39 @@
     var title = document.getElementById('browse-title');
     if (title) {
       var named = st.topic.length === 1 && topicList().filter(function (t) { return t.slug === st.topic[0]; })[0];
-      title.textContent = named ? named.name : 'Browse all ideas';
+      title.textContent = named ? named.name : shelf ? 'Ideas to start with' : 'Browse all ideas';
       document.getElementById('browse-sub').textContent = named
         ? 'Every idea filed under ' + named.name + ', built or not. Narrow it further with the filters.'
+        : shelf ? shelfWords(shelf)
         : 'Every idea, new and old, in one list. Search, then narrow by status, who it is for, topic, kind and size.';
     }
+    if (CAT.shelf) renderShelfLinks(!!shelf);
 
-    renderPager(hits.length, page);
+    renderPager(shelf ? 0 : hits.length, page);
+  }
+
+  function ideaCount() { return CAT.items.filter(function (i) { return !i.placeholder; }).length; }
+
+  function shelfWords(shelf) {
+    var each = shelf.every(function (r) { return r.idea.firstThirtySeconds || r.words.firstThirtySeconds; });
+    return shelf.length + ' of our ' + ideaCount() + ' ideas, none of them built yet. Each card says what the idea is' +
+      (each ? ' and what your first 30 seconds with it could look like.' : '.');
+  }
+
+  // The way from the shelf to every idea (above and below the cards) and
+  // back, and what search covers. All of it stays hidden without a shelf.
+  function renderShelfLinks(onShelf) {
+    var link = document.getElementById('shelf-switch');
+    link.setAttribute('href', onShelf ? 'browse.html?all=1' : 'browse.html');
+    link.textContent = onShelf ? 'All ideas' + sinceWhen() + ' \u2192' : '\u2190 Back to the ' + CAT.shelf.length + ' ideas to start with';
+    link.hidden = false;
+    document.getElementById('shelf-more').hidden = !onShelf;
+    document.getElementById('shelf-all').textContent = 'All ' + ideaCount() + ' ideas' + sinceWhen();
+    var hint = document.getElementById('q-hint');
+    hint.textContent = 'Search and filters look through all ' + ideaCount() + ' ideas.';
+    hint.hidden = false;
+    // The shelf has its own order; sorting is for the full list.
+    document.getElementById('sort-box').hidden = onShelf;
   }
 
   function initCatalog() {
@@ -1369,11 +1434,17 @@
     ideas.slice().sort(byDateDesc).slice(0, 6).forEach(function (i) { rows.appendChild(ideaRow(i, 3)); });
     document.getElementById('newest-title').textContent = 'Newest ideas' + (sel.length ? ' for ' + forWords(sel) : '');
 
-    var all = withFor('browse.html', sel);
+    var all = withFor('browse.html', sel, sel.length ? '' : 'all=1');
     ['browse-all', 'browse-all-2', 'newest-all'].forEach(function (id) {
       var a = document.getElementById(id);
       if (a) a.setAttribute('href', all);
     });
+    // With a shelf (ideas/shelf.json), the first button opens it.
+    var start = document.getElementById('browse-all');
+    if (start && (DATA.shelf || []).length) {
+      if (!sel.length) start.setAttribute('href', 'browse.html');
+      start.textContent = sel.length ? 'Browse and filter all ideas' : 'See ' + DATA.shelf.length + ' ideas to start with';
+    }
     var hidden = document.getElementById('hero-for');
     if (hidden) { hidden.value = sel.join(','); hidden.disabled = !sel.length; }
   }

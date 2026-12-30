@@ -265,6 +265,43 @@ those two reach the site's public data; the rest shows only in the notes view
 with no `category` is filed as a side project, and one with no `complexity`
 gets no size label.
 
+## The shelf (`ideas/shelf.json`)
+
+Introduced 2026-12-30. The ideas `browse.html` opens with, in display order:
+
+```json
+{
+  "ideas": [
+    { "id": "2026-10-04-1", "pitch": "One sentence.", "firstThirtySeconds": "What you see, what you do, what happens." },
+    { "id": "2027-01-08-1" }
+  ]
+}
+```
+
+- `id`: an idea's id, `YYYY-MM-DD-n`, as in its address `/ideas/<id>/`.
+- `pitch` and `firstThirtySeconds`: optional, for ideas older than
+  schemaVersion 4, which have neither field. Write them only from the idea's
+  own published text; without `pitch` the card shows the idea's summary. A
+  concept card needs only its `id`: its own two fields always win.
+- No other field. This repository is public, so no notes and no reasons here.
+
+The file only chooses what the page opens with. Every idea keeps its page, its
+place in the topics and in `browse.html?all=1`, and search and filters look
+through every idea. To take an idea off, delete its line; to go back to the
+page without a shelf, delete the file.
+
+`build.js` never stops on this file and never hides a mistake in it. It prints
+each one to stderr as `! ideas/shelf.json: ...`, and `scripts/smoke_pages.js`
+fails on it:
+
+- no file: no shelf, and no mistake;
+- not JSON, no `ideas` list, or no idea on it that can be shown: no shelf;
+- an unknown id, a repeated id or an entry without one: that entry is skipped;
+- a field that is not used, or a text that is not a string: that field is dropped.
+
+An idea that is built or being built leaves the shelf by itself; the build
+prints its id, and that is no mistake.
+
 ## Idea index (`ideas/index.jsonl`)
 
 Derived file, one JSON object per line for every idea ever written (JSON and
