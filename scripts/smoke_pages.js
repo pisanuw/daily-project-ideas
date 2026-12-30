@@ -475,17 +475,17 @@ const SCENARIOS = [
   { name: 'browse ?all=1, filter, sort, Clear all', page: 'browse', query: '?all=1',
     act: (doc) => { tick(doc, 'educators'); sortBy(doc, 'old'); clearAll(doc); },
     check: (c) => isFullList(c, 1, newestFirst().reverse()), why: 'expected every idea, still oldest first' },
-  // The search reads the shelf's own words too (review RSH.1-6): the whole
-  // pitch of each card finds its idea, shown with those words unless its own
-  // hold them all. Every other idea and row is as without them.
-  { name: 'browse search for a pitch', page: 'browse', query: '',
-    act: () => (built.shelf || []).filter((s) => s.pitch).map((s) => {
-      const c = runPage('browse', `?q=${encodeURIComponent(s.pitch)}`);
-      return [s.id, rowTexts(c)[rowIds(c).indexOf(s.id)] || null, c.doc.title];
-    }),
-    check: (c) => c.log.every(([id, row, title]) => title === TAB.all &&
-      same(row, foundRow(built.ideas.find((i) => i.id === id), built.shelf.find((s) => s.id === id).pitch))),
-    why: 'expected each card found by its pitch, with its words in the row' },
+  // The search reads the shelf's own words too (review RSH.1-6, RSH.F1-2): the
+  // whole pitch of each card, and its whole first 30 seconds, finds its idea,
+  // shown with those words unless its own hold them all. Every other idea and
+  // row is as without them.
+  { name: 'browse search for a card\'s texts', page: 'browse', query: '',
+    act: () => (built.shelf || []).flatMap((s) => [s.pitch, s.firstThirtySeconds].filter(Boolean).map((text) => {
+      const c = runPage('browse', `?q=${encodeURIComponent(text)}`);
+      return [s.id, text, rowTexts(c)[rowIds(c).indexOf(s.id)] || null, c.doc.title];
+    })),
+    check: (c) => c.log.every(([id, text, row, title]) => title === TAB.all && same(row, foundRow(built.ideas.find((i) => i.id === id), text))),
+    why: 'expected each card found by its pitch and by its first 30 seconds, with its words in the row' },
   ...['quiz', 'question', 'korean', 'picture'].map((q) => ({
     name: `browse ?q=${q}, own words and shelf's`, page: 'browse', query: `?q=${q}`,
     check: (c) => {

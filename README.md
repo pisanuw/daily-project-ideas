@@ -2,7 +2,8 @@
 
 **Live site: https://hintwise.org/** (HintWise Studio; the ideas are on its [Ideas](https://hintwise.org/next-up.html) page)
 
-Automated product ideas, written by a Claude Code scheduled routine.
+Automated product ideas, written by a Claude Code scheduled routine. It ran
+every day until 25 December 2026; from 8 January 2027 it runs once a week.
 
 Since 26 December 2026 the format for a new idea is a concept card
 (`ideas/SCHEMA.md`, schemaVersion 4): a name, a one-sentence pitch, what the
@@ -22,10 +23,9 @@ directions.
 The full routine is in `roles/finder/ROUTINE.md` in the private repository
 pisan-labs/hintwise-workflow (moved there on 2026-11-18; [ROUTINE.md](ROUTINE.md) here is a
 pointer). Each run appends what
-it tried to `ideas/run-log.jsonl`, including every fetch that failed, and
-`scripts/source_health.py` turns that into the briefing the next run reads
-before it spends a search. That is how the routine gets tuned from evidence
-rather than from guesses.
+it tried to `ideas/run-log.jsonl`, including every fetch that failed. Until
+25 December 2026 `scripts/source_health.py` turned that log into a briefing that
+the next run read before it spent a search.
 
 ## Website
 
@@ -85,7 +85,7 @@ See [DEPLOY.md](DEPLOY.md) for Netlify setup.
 - `IDEAS.md` - Running table of all ideas with scores, confidence, and a Rating column for feedback
 - `ideas/sources.json` - Source catalog: each source's access path, the client that works, and whether it is reachable
 - `ideas/run-log.jsonl` - Append-only record of what each run tried: sources, every fetch and its outcome, the candidate funnel, and why a run shipped nothing
-- `ideas/source-health.md` - Generated briefing the routine reads before spending a search: what to avoid, what works, and where candidates die
+- `ideas/source-health.md` - Generated briefing the daily routine read before spending a search (until 2026-12-25): what to avoid, what works, and where candidates die
 - `scripts/validate_ideas.py` - Validates an idea file: schemaVersion 3 against the schema, the quality gate, and the provisional floor; schemaVersion 4 (concept cards) against the card rules in `ideas/SCHEMA.md`. Tests: `python3 scripts/test_validate_ideas.py`
 - `scripts/log_run.py` - Appends one run record to `ideas/run-log.jsonl`
 - `scripts/source_health.py` - Rebuilds `ideas/source-health.{json,md}` from the run log

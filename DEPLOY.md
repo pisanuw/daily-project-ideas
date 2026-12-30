@@ -28,7 +28,7 @@ the Netlify site is being renamed from `daily-project-ideas` to `hintwise`) and 
    - No `npm install` needed (zero dependencies).
 4. Click **Deploy**.
 
-After that, every push to `main` (including the daily 5am idea commits)
+After that, every push to `main` (including the routine's idea commits)
 triggers an automatic rebuild and redeploy. Nothing else to wire up.
 
 ### Optional: deploy from the CLI instead
