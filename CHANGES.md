@@ -904,3 +904,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-27 [doc] Frank Verdict added: studio.json entry (learners; Games & Puzzles; check), Studio image from a screenshot of the deployed build (owner request in his Duet session)
 
 2026-12-30 [code] Browse page opens with a shelf of 40 unbuilt ideas (ideas/shelf.json), each with its pitch and first 30 seconds; every idea stays at browse.html?all=1, search and filters cover all of them, older addresses with a query show what they did; tests in scripts/build_shelf.test.mjs
+
+2026-12-30 [doc] Public pages no longer say how often new ideas come (Ideas front page, home, About, the notes page and data.js)

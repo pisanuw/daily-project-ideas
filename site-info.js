@@ -188,7 +188,7 @@ function aboutInfo(appCount) {
         heading: 'How the apps are made',
         html: `<p>Claude writes the code. I pick the problems, set the bar and decide what goes live. Before a change is released, a separate Claude session reviews it against a written plan, and the app has to pass its automated tests.</p>
           <p>Each app does one small job. If it does that job badly, I want to hear about it.</p>
-          <p>The Ideas pages work differently. Every morning at 5 am a routine reads public forums and the web and writes up problems that software might solve. Claude writes those pages, and I don't edit them. Most of these ideas will never be built. A few have become apps on this site.</p>`,
+          <p>The Ideas pages work differently. A routine reads public forums and the web and writes up problems that software might solve. Claude writes those pages, and I don't edit them. Most of these ideas will never be built. A few have become apps on this site.</p>`,
       },
       {
         heading: 'Get in touch',
