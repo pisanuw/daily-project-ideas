@@ -259,13 +259,51 @@ const rowIds = (c) => {
   });
   return ids;
 };
+// What an element shows: its own text and its children's.
+const textOf = (n) => (n ? (n._text || '') + n.children.map(textOf).join('') : '');
+// The title, summary and first 30 seconds each row shows, in order.
+const rowTexts = (c) => {
+  const rows = [];
+  c.doc.body.walk((n) => {
+    if (n.classList.contains('idea-row')) rows.push(['.idea-row__title', '.idea-row__summary', '.idea-row__first'].map((s) => textOf(n.querySelector(s))));
+  });
+  return rows;
+};
+// What a row of the full list shows for an idea, and what its card on the
+// shelf shows: the shelf's pitch and first 30 seconds where it has them.
+const listRow = (i) => [i.title, (i.implemented && i.appBlurb) || (i.public && i.public.summary) || i.summary || '',
+  !i.implemented && i.firstThirtySeconds ? `First 30 seconds: ${i.firstThirtySeconds}` : ''];
+const shelfRow = (s) => {
+  const i = built.ideas.find((x) => x.id === s.id);
+  const first = i.firstThirtySeconds || s.firstThirtySeconds;
+  return [i.title, s.pitch || listRow(i)[1], first ? `First 30 seconds: ${first}` : ''];
+};
+// Whether an idea's own words, without the shelf's, hold every word of a query.
+const ownHas = (i, q) => {
+  const text = [i.title, i.summary, i.public && i.public.summary, i.appBlurb, i.description, i.firstThirtySeconds, i.topic].join(' ').toLowerCase();
+  return q.toLowerCase().split(/\s+/).every((w) => text.includes(w));
+};
+const saidHas = (i, q) => { const s = (built.shelf || []).find((x) => x.id === i.id); return !!s && ownHas({ title: `${s.pitch || ''} ${s.firstThirtySeconds || ''}` }, q); };
+const foundRow = (i, q) => (ownHas(i, q) ? listRow(i) : shelfRow(built.shelf.find((s) => s.id === i.id)));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const TAB = { shelf: 'Ideas to start with \u00b7 HintWise Studio', all: 'Browse all ideas \u00b7 HintWise Studio' };
 // The full list as browse.html showed it before the shelf: every idea,
 // newest first, 24 rows a page.
 const newestFirst = () => built.ideas.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.n || 0) - (a.n || 0)).map((i) => i.id);
 const isFullList = (c, page = 1, ids = newestFirst()) => c.total === built.ideas.length && c.title === 'Browse all ideas' &&
   c.pagerBtn > 0 && rowIds(c).join() === ids.slice((page - 1) * 24, page * 24).join() &&
-  c.doc.getElementById('sort-box').hidden === false;
-const isHome = (c) => (built.shelf ? rowIds(c).join() === shelfIds().join() && c.pagerBtn === 0 && c.title === 'Ideas to start with' : isFullList(c));
+  c.doc.getElementById('sort-box').hidden === false && (!built.shelf || c.doc.title === TAB.all) &&
+  same(rowTexts(c), ids.slice((page - 1) * 24, page * 24).map((id) => listRow(built.ideas.find((i) => i.id === id))));
+const isShelf = (c) => rowIds(c).join() === shelfIds().join() && c.pagerBtn === 0 && c.title === 'Ideas to start with' &&
+  c.doc.title === TAB.shelf && same(rowTexts(c), built.shelf.map(shelfRow));
+const isHome = (c) => (built.shelf ? isShelf(c) : isFullList(c));
+// Tick a filter, then act on the page.
+const tick = (doc, value, on = true) => {
+  const box = find(doc, (n) => n.getAttribute('data-facet') && n.getAttribute('value') === value);
+  box.checked = on; fire(box, 'change');
+};
+const sortBy = (doc, how) => { const s = doc.getElementById('sort'); s.value = how; fire(s, 'change'); };
+const clearAll = (doc) => fire(doc.getElementById('activebar').children.slice(-1)[0], 'click');
 
 // Fire a stub element's listeners, as a click or a change would.
 function fire(node, type) { (node._listeners[type] || []).forEach((fn) => fn({ target: node })); }
@@ -394,6 +432,9 @@ const SCENARIOS = [
   { name: 'browse ?sort=new', page: 'browse', query: '?sort=new', check: (c) => isFullList(c), why: 'expected every idea' },
   { name: 'browse ?q= (an empty search)', page: 'browse', query: '?q=', check: (c) => isFullList(c), why: 'expected every idea' },
   { name: 'browse ?topic=nosuchtopic', page: 'browse', query: '?topic=nosuchtopic', check: (c) => isFullList(c), why: 'expected every idea' },
+  { name: 'browse ?idea=nosuchidea (before the shelf)', page: 'browse', query: '?idea=nosuchidea',
+    check: (c) => c.replaced === null && isFullList(c), why: 'expected every idea' },
+  { name: 'browse ?idea= (empty)', page: 'browse', query: '?idea=', check: (c) => isFullList(c), why: 'expected every idea' },
   { name: 'browse ?utm_source=x', page: 'browse', query: '?utm_source=x', check: (c) => isHome(c), why: 'expected the page as without a query' },
   // A search typed on the shelf looks through every idea, and clearing it
   // brings the shelf back.
@@ -411,24 +452,67 @@ const SCENARIOS = [
       (!built.shelf || c.log[3] === `Search and filters look through all ${built.ideas.length} ideas.`),
     why: 'expected an idea that is not on the shelf to be found, then the first view back' },
   { name: 'browse ?all=1 with a filter, then Clear all', page: 'browse', query: '?all=1&topic=music-and-audio',
-    act: (doc) => fire(doc.getElementById('activebar').children.slice(-1)[0], 'click'),
+    act: clearAll,
     check: (c) => isFullList(c) && (!built.shelf || /\?all=1$/.test(c.href)), why: 'expected every idea again' },
+  // Clearing goes back to where the visitor started, sorted or not (review
+  // RSH.1-2): the shelf from the shelf, the full list from the full list.
+  { name: 'browse filter, then Clear all', page: 'browse', query: '',
+    act: (doc) => { tick(doc, 'educators'); clearAll(doc); },
+    check: (c) => isHome(c) && !/\?/.test(c.href), why: 'expected the first view back' },
+  ...(() => {
+    // Without a shelf the sort order stays, as it did before the shelf.
+    const back = (c) => (built.shelf ? isShelf(c) && !/\?/.test(c.href) : isFullList(c, 1, newestFirst().reverse()));
+    const why = 'expected the first view back';
+    return [
+      { name: 'browse filter, sort, then Clear all', page: 'browse', query: '',
+        act: (doc) => { tick(doc, 'educators'); sortBy(doc, 'old'); clearAll(doc); }, check: back, why },
+      { name: 'browse filter, sort, then untick', page: 'browse', query: '',
+        act: (doc) => { tick(doc, 'educators'); sortBy(doc, 'old'); tick(doc, 'educators', false); }, check: back, why },
+      { name: 'browse search, sort, then clear it', page: 'browse', query: '?q=quiz',
+        act: (doc) => { sortBy(doc, 'old'); fire(doc.getElementById('q-clear'), 'click'); }, check: back, why },
+    ];
+  })(),
+  { name: 'browse ?all=1, filter, sort, Clear all', page: 'browse', query: '?all=1',
+    act: (doc) => { tick(doc, 'educators'); sortBy(doc, 'old'); clearAll(doc); },
+    check: (c) => isFullList(c, 1, newestFirst().reverse()), why: 'expected every idea, still oldest first' },
+  // The search reads the shelf's own words too (review RSH.1-6): the whole
+  // pitch of each card finds its idea, shown with those words unless its own
+  // hold them all. Every other idea and row is as without them.
+  { name: 'browse search for a pitch', page: 'browse', query: '',
+    act: () => (built.shelf || []).filter((s) => s.pitch).map((s) => {
+      const c = runPage('browse', `?q=${encodeURIComponent(s.pitch)}`);
+      return [s.id, rowTexts(c)[rowIds(c).indexOf(s.id)] || null, c.doc.title];
+    }),
+    check: (c) => c.log.every(([id, row, title]) => title === TAB.all &&
+      same(row, foundRow(built.ideas.find((i) => i.id === id), built.shelf.find((s) => s.id === id).pitch))),
+    why: 'expected each card found by its pitch, with its words in the row' },
+  ...['quiz', 'question', 'korean', 'picture'].map((q) => ({
+    name: `browse ?q=${q}, own words and shelf's`, page: 'browse', query: `?q=${q}`,
+    check: (c) => {
+      const want = newestFirst().map((id) => built.ideas.find((i) => i.id === id)).filter((i) => ownHas(i, q) || saidHas(i, q));
+      return c.total === want.length && same(rowTexts(c), want.slice(0, 24).map((i) => foundRow(i, q)));
+    },
+    why: 'expected the ideas whose own words match as before, and those the shelf describes in these words' })),
   { name: 'browse links between shelf and list', page: 'browse', query: '',
-    act: (doc) => ['shelf-switch', 'shelf-more', 'shelf-all', 'sort-box', 'q-hint'].map((id) => {
+    act: (doc) => ['shelf-switch', 'shelf-more', 'shelf-all', 'sort-box', 'q-hint', 'browse-sub'].map((id) => {
       const n = doc.getElementById(id); return [n.hidden, n.getAttribute('href'), n.textContent];
     }),
     check: (c) => {
-      const [sw, more, all, sort, hint] = c.log;
+      const [sw, more, all, sort, hint, sub] = c.log;
       if (!built.shelf) return sw[0] && more[0] && hint[0] && !sort[0];
       // "since May 2026" is the month of the oldest idea.
       const since = new Date(`${built.ideas.map((i) => i.date).sort()[0]}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
       return !sw[0] && sw[1] === 'browse.html?all=1' && sw[2] === `All ideas since ${since} \u2192` && !more[0] &&
-        all[2] === `All ${built.ideas.length} ideas since ${since}` && sort[0] && !hint[0];
+        all[2] === `All ${built.ideas.length} ideas since ${since}` && sort[0] && !hint[0] &&
+        sub[2] === `${built.shelf.length} of our ${built.ideas.length} ideas, none of them built yet. Each card says what the idea is and what your first 30 seconds with it could look like.`;
     },
-    why: 'expected the way to every idea above and below the shelf, or no sign of it without one' },
+    why: 'expected the counts, and the way to every idea above and below the shelf, or no sign of it without one' },
   { name: 'next-up links to the shelf and to all', page: 'next-up', query: '',
-    act: (doc) => ['browse-all', 'browse-all-2', 'newest-all'].map((id) => doc.getElementById(id).getAttribute('href')),
-    check: (c) => c.log.join() === `browse.html${built.shelf ? '' : '?all=1'},browse.html?all=1,browse.html?all=1`,
+    act: (doc) => [...['browse-all', 'browse-all-2', 'newest-all'].map((id) => doc.getElementById(id).getAttribute('href')), doc.getElementById('browse-all').textContent],
+    // The stub does not carry a page's own text, so without a shelf, when
+    // app.js leaves the button as it is in the page, there is none.
+    check: (c) => c.log.join() === (built.shelf ? `browse.html,browse.html?all=1,browse.html?all=1,See ${built.shelf.length} ideas to start with`
+      : 'browse.html?all=1,browse.html?all=1,browse.html?all=1,'),
     why: 'expected the first button to open the shelf and "all ideas" every idea' },
   // The Apps page: the same catalog on the apps.
   { name: 'apps ?for=developers (old)', page: 'apps', query: '?for=developers',

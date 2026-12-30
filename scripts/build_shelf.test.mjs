@@ -115,5 +115,14 @@ test('build: an unknown id and a private note: the rest shows, both are named, n
   const { raw, data } = publicData();
   assert.deepEqual(data.shelf, [{ id, pitch: 'P.', firstThirtySeconds: 'F.' }]);
   assert.equal(/SHELF-SECRET|gone-9/.test(raw), false);
-  assert.equal(node('scripts/smoke_pages.js').status, 1);
+  const s = node('scripts/smoke_pages.js');
+  assert.equal(s.status, 1);
+  assert.match(s.stdout, /FAIL {2}shelf: .*field that is not used: why/);
+});
+
+test('ideas/SCHEMA.md tells whoever edits the file to run that check before the push', () => {
+  const schema = fs.readFileSync(path.join(ROOT, 'ideas', 'SCHEMA.md'), 'utf8');
+  const shelf = schema.slice(schema.indexOf('## The shelf'), schema.indexOf('## Idea index'));
+  assert.match(shelf, /before every push/);
+  assert.match(shelf, /node build\.js && node scripts\/smoke_pages\.js/);
 });

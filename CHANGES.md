@@ -906,3 +906,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-30 [code] Browse page opens with a shelf of 40 unbuilt ideas (ideas/shelf.json), each with its pitch and first 30 seconds; every idea stays at browse.html?all=1, search and filters cover all of them, older addresses with a query show what they did; tests in scripts/build_shelf.test.mjs
 
 2026-12-30 [doc] Public pages no longer say how often new ideas come (Ideas front page, home, About, the notes page and data.js)
+
+2026-12-30 [code] Browse page after review: clearing a sorted filter returns to the shelf, ?idea= with an unknown id opens the full list, the tab title follows the view, search reads the shelf's own texts; smoke test reads what the cards show; ideas/SCHEMA.md asks for the smoke test before a push of ideas/shelf.json; README.md and BRIEFING.md no longer describe a daily routine

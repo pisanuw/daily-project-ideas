@@ -709,15 +709,25 @@
   };
 
   function ideasCatalog() {
+    // The shelf's pitch and first 30 seconds, by idea: the search reads them
+    // too, so a phrase from a card finds its idea.
+    var said = {};
+    (DATA.shelf || []).forEach(function (e) { said[e.id] = e; });
+    function own(i) {
+      var pub = i.public || {};
+      return i.title + ' ' + (i.summary || '') + ' ' + (pub.summary || '') + ' ' + (i.appBlurb || '') + ' ' + (i.description || '') + ' ' + (i.firstThirtySeconds || '') + ' ' + (i.topic || '');
+    }
     return {
       what: 'ideas', one: 'idea', many: 'ideas', items: DATA.ideas, multi: MULTI, built: true, sorts: true, perPage: 24,
       lists: { for: DATA.for || [], kind: DATA.kinds || [], size: DATA.sizes || [] },
       families: DATA.families || [], legacy: AUDIENCE_QUERY, other: '/apps/',
       hay: function (i) {
-        var pub = i.public || {};
-        return i.title + ' ' + (i.summary || '') + ' ' + (pub.summary || '') + ' ' + (i.appBlurb || '') + ' ' + (i.description || '') + ' ' + (i.firstThirtySeconds || '') + ' ' + (i.topic || '');
+        var s = said[i.id];
+        return own(i) + (s ? ' ' + (s.pitch || '') + ' ' + (s.firstThirtySeconds || '') : '');
       },
-      row: function (i) { return ideaRow(i); },
+      // An idea found only by the shelf's words shows them; every other row
+      // is as it always was.
+      row: function (i, qWords) { return ideaRow(i, 2, hasWords(own(i), qWords) ? null : said[i.id]); },
       shelf: shelfOf(DATA.shelf),
     };
   }
@@ -776,7 +786,7 @@
 
   function blankState() { return { q: '', built: false, for: [], topic: [], kind: [], size: [], sort: 'new', page: 1, all: false }; }
 
-  var LIST_PARAMS = ['q', 'built', 'status', 'sort', 'page'].concat(MULTI);
+  var LIST_PARAMS = ['q', 'built', 'status', 'sort', 'page', 'idea'].concat(MULTI);
   function narrowed(st) { return !!st.q || st.built || MULTI.some(function (k) { return st[k].length > 0; }); }
 
   // The state the URL describes, with unknown values dropped and the old
@@ -832,9 +842,17 @@
   }
 
   function writeState(st, replace) {
+    // Nothing narrows the list any more, and the visitor did not come from
+    // the full list: back to the shelf, which has an order of its own.
+    if (CAT.shelf && !st.all && !narrowed(st)) { st.sort = 'new'; st.page = 1; }
     var url = new URL(window.location.href);
     var next = url.pathname + queryOf(st) + url.hash;
     window.history[replace ? 'replaceState' : 'pushState']({}, '', next);
+  }
+
+  function hasWords(text, qWords) {
+    var hay = text.toLowerCase();
+    return qWords.every(function (w) { return hay.indexOf(w) > -1; });
   }
 
   function words(q) { return q.toLowerCase().split(/\s+/).filter(Boolean); }
@@ -848,11 +866,7 @@
       if (key === 'for') { if (!(item.for || []).some(function (f) { return st.for.indexOf(f) > -1; })) return false; }
       else if (st[key].indexOf(key === 'topic' ? item.topicSlug : item[key]) === -1) return false;
     }
-    if (qWords.length) {
-      var hay = CAT.hay(item).toLowerCase();
-      for (var i = 0; i < qWords.length; i++) if (hay.indexOf(qWords[i]) === -1) return false;
-    }
-    return true;
+    return !qWords.length || hasWords(CAT.hay(item), qWords);
   }
 
   function tally(list, fn) {
@@ -878,8 +892,8 @@
   }
 
   // One result row; build-studio.js writes the same markup on the idea pages.
-  // `words`, on the shelf only: its pitch and first 30 seconds, for an idea
-  // that has none of its own.
+  // `words`, on the shelf and for a search that only they match: the shelf's
+  // pitch and first 30 seconds, for an idea that has none of its own.
   function ideaRow(idea, level, words) {
     var pitch = words && words.pitch;
     var first = idea.firstThirtySeconds || (words && words.firstThirtySeconds);
@@ -1153,7 +1167,7 @@
     var grid = document.getElementById('results');
     grid.innerHTML = '';
     if (shelf) shelf.forEach(function (r) { grid.appendChild(ideaRow(r.idea, 2, r.words)); });
-    else hits.slice((page - 1) * per, page * per).forEach(function (i) { grid.appendChild(CAT.row(i)); });
+    else hits.slice((page - 1) * per, page * per).forEach(function (i) { grid.appendChild(CAT.row(i, qWords)); });
     if (CAT.shelf) grid.classList.toggle('idea-rows--shelf', !!shelf);
     document.getElementById('no-results').hidden = hits.length > 0;
     document.getElementById('result-count').textContent = noun(hits.length) + (shelf ? ' to start with' : '') + (pages > 1 ? ' · page ' + page + ' of ' + pages : '');
@@ -1174,7 +1188,11 @@
         : shelf ? shelfWords(shelf)
         : 'Every idea, new and old, in one list. Search, then narrow by status, who it is for, topic, kind and size.';
     }
-    if (CAT.shelf) renderShelfLinks(!!shelf);
+    if (CAT.shelf) {
+      renderShelfLinks(!!shelf);
+      // The tab says which of the two this is, also after back and forward.
+      document.title = (shelf ? 'Ideas to start with' : 'Browse all ideas') + ' \u00b7 HintWise Studio';
+    }
 
     renderPager(shelf ? 0 : hits.length, page);
   }

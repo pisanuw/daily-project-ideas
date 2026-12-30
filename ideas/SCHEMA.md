@@ -302,6 +302,18 @@ fails on it:
 An idea that is built or being built leaves the shelf by itself; the build
 prints its id, and that is no mistake.
 
+Run the smoke test before every push that changes this file:
+
+```bash
+node build.js && node scripts/smoke_pages.js
+```
+
+Nothing else runs it: this repository has no CI, and Netlify runs only the
+build, which goes on after a mistake. The repository is public, so a private
+field is public from the push on, even though the site never shows it. No test
+can see a private remark written inside a `pitch` or a `firstThirtySeconds`:
+read the two texts before you push.
+
 ## Idea index (`ideas/index.jsonl`)
 
 Derived file, one JSON object per line for every idea ever written (JSON and
