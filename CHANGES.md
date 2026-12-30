@@ -901,4 +901,18 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-25 [data] ideas/sources.json: B4 Founder subreddits set to blocked (Reddit archives failed every call on 2026-12-24 and 12-25; source_health.py flagged the disagreement)
 
 2026-12-26 [code] Idea schemaVersion 4 (concept cards): validate_ideas.py checks the card, nearest, demand and host-product names; build.js and build_index.py read it; v3 files unchanged
+2026-12-30 [doc] Nobody Said That launched: studio.json (learners, educators; AI Literacy & Ethics; game); Studio image from a live screenshot of case 1 being solved
+
+2026-12-30 [doc] Will It Stop? launched: studio.json (learners, educators; Games & Puzzles; game); Studio image from the demo
+
+2026-12-30 [doc] Two Losing Games launched: studio.json (learners, educators; Games & Puzzles; game); Studio image from a live screenshot of a run that climbs
+
+2026-12-30 [doc] Tangle to Untie launched: studio.json (learners, educators; Games & Puzzles; game); Studio image from the demo
+
+2026-12-30 [doc] Share-a-Deck launched: studio.json (educators, learners; Games & Puzzles; game); Studio image from a live screenshot; benefits corrected for the app as built
+
+2026-12-30 [doc] Worst Case Workshop launched: studio.json (learners, educators; Algorithms & Data Structures; game); Studio image from a live screenshot of a swap that raises the count
+
+2026-12-30 [doc] Sorting Network Golf launched: studio.json (learners, educators; Algorithms & Data Structures; game); Studio image from the demo
+
 2026-12-27 [doc] Frank Verdict added: studio.json entry (learners; Games & Puzzles; check), Studio image from a screenshot of the deployed build (owner request in his Duet session)
