@@ -618,7 +618,7 @@ for (const f of built.families) {
     if (gotApps.join() !== wantApps.join()) topicProblems.push(`${t.slug}: apps ${gotApps.length}, expected ${wantApps.length}`);
     const ideasIn = liveIdeas.filter((i) => i.topicSlug === t.slug);
     const rows = [...h.matchAll(/<h3 class="idea-row__title"><a href="\/ideas\/([^/]+)\/">/g)].map((m) => m[1]);
-    const newest = ideasIn.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.n || 0) - (a.n || 0)).slice(0, 24).map((i) => i.id);
+    const newest = ideasIn.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.n || 0) - (a.n || 0) || a.id.localeCompare(b.id)).slice(0, 24).map((i) => i.id);
     if (rows.join() !== newest.join()) topicProblems.push(`${t.slug}: ${rows.length} idea rows, expected the newest ${newest.length}`);
     if (wantApps.length && h.indexOf('id="apps-title"') > h.indexOf('id="ideas-title"')) topicProblems.push(`${t.slug}: ideas before apps`);
     for (const i of ideasIn) {
