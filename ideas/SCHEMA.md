@@ -266,7 +266,9 @@ gets no size label.
 
 ## The shelf (`ideas/shelf.json`)
 
-Introduced 2026-12-30. The ideas `browse.html` opens with, in display order:
+Introduced 2026-12-30. The ideas `browse.html` opens with, in display order.
+Since 2026-12-31 the Ideas front page (`next-up.html`) ends with the first six,
+so the order of the file decides what a visitor sees there:
 
 ```json
 {
@@ -284,10 +286,11 @@ Introduced 2026-12-30. The ideas `browse.html` opens with, in display order:
   concept card needs only its `id`: its own two fields always win.
 - No other field. This repository is public, so no notes and no reasons here.
 
-The file only chooses what the page opens with. Every idea keeps its page, its
+The file only chooses those cards. Every idea keeps its page, its
 place in the topics and in `browse.html?all=1`, and search and filters look
 through every idea. To take an idea off, delete its line; to go back to the
-page without a shelf, delete the file.
+pages without a shelf (the front page then ends with the six newest ideas),
+delete the file.
 
 `build.js` never stops on this file and never hides a mistake in it. It prints
 each one to stderr as `! ideas/shelf.json: ...`, and `scripts/smoke_pages.js`

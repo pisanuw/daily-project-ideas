@@ -914,3 +914,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-30 [code] Browse page after review: clearing a sorted filter returns to the shelf, ?idea= with an unknown id opens the full list, the tab title follows the view, search reads the shelf's own texts; smoke test reads what the cards show; ideas/SCHEMA.md asks for the smoke test before a push of ideas/shelf.json; README.md and BRIEFING.md no longer describe a daily routine
 
 2026-12-30 [doc] README, BRIEFING, DEPLOY and ideas/SCHEMA.md: the routine ran daily until 2026-12-25 and is weekly from 2027-01-08; smoke test also searches for each card's first 30 seconds
+
+2026-12-31 [code] Ideas front page ends with the first six ideas of the shelf (Ideas to start with), for the audience picked; the newest ideas only when the shelf has none for it

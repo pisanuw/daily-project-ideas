@@ -496,8 +496,9 @@ function applyImplemented(ideas) {
 // ---- The shelf --------------------------------------------------------------
 // ideas/shelf.json names the ideas browse.html opens with, in display order
 // (ideas/SCHEMA.md, "The shelf"). It only selects: every idea keeps its page,
-// and browse.html?all=1 lists them all. Without the file, browse.html lists
-// everything, as it did before 30 Dec 2026.
+// and browse.html?all=1 lists them all. The Ideas front page (next-up.html)
+// ends with its first six. Without the file, browse.html lists everything and
+// the front page ends with the six newest, as before 30 Dec 2026.
 //
 // A mistake in the file never stops the build (the daily ideas publish from
 // the same build) and never passes in silence: each one is returned in
