@@ -154,7 +154,8 @@ const PAGES = {
   apps: { file: 'apps/index.html', data: ['apps-data.js'] },
 };
 
-function runPage(name, query, act) {
+// `shelf` puts another shelf in data.js than the built one, null for none.
+function runPage(name, query, act, shelf) {
   const spec = PAGES[name];
   const html = fs.readFileSync(path.join(DIST, spec.file), 'utf8');
   const document = makeDocument(html);
@@ -201,7 +202,8 @@ function runPage(name, query, act) {
 
   // data.js assigns to window.IDEAS_DATA, apps-data.js to window.APPS_DATA;
   // app.js reads them.
-  const dataSrc = spec.data.map((f) => fs.readFileSync(path.join(DIST, f), 'utf8')).join('\n;\n');
+  const dataSrc = spec.data.map((f) => fs.readFileSync(path.join(DIST, f), 'utf8')).join('\n;\n') +
+    (shelf === undefined ? '' : `\n;\nwindow.IDEAS_DATA.shelf = ${JSON.stringify(shelf || undefined)};`);
   const appSrc = fs.readFileSync(path.join(DIST, 'app.js'), 'utf8');
 
   const names = Object.keys(sandbox);
@@ -296,6 +298,24 @@ const isFullList = (c, page = 1, ids = newestFirst()) => c.total === built.ideas
   same(rowTexts(c), ids.slice((page - 1) * 24, page * 24).map((id) => listRow(built.ideas.find((i) => i.id === id))));
 const isShelf = (c) => rowIds(c).join() === shelfIds().join() && c.pagerBtn === 0 && c.title === 'Ideas to start with' &&
   c.doc.title === TAB.shelf && same(rowTexts(c), built.shelf.map(shelfRow));
+// The last section of the map for the people picked: the first six ideas of
+// the shelf for them, in the shelf's words and uncut; without one, the newest.
+// The heading and the link say which, and the link goes there.
+const isMapEnd = (c, sel = [], shelf = built.shelf) => {
+  const ideaOf = (id) => built.ideas.find((i) => i.id === id);
+  const isFor = (id) => !sel.length || ideaOf(id).for.some((f) => sel.includes(f));
+  const start = (shelf || []).filter((s) => isFor(s.id)).slice(0, 6);
+  const who = sel.length ? ` for ${sel.map((k) => built.for.find((f) => f.key === k).label.toLowerCase()).join(' or ')}` : '';
+  const ids = start.length ? start.map((s) => s.id) : newestFirst().filter(isFor).slice(0, 6);
+  const link = c.doc.getElementById('newest-all');
+  return ids.length > 0 && rowIds(c).join() === ids.join() && c.row === ids.length &&
+    same(rowTexts(c), start.length ? start.map(shelfRow) : ids.map((id) => listRow(ideaOf(id)))) &&
+    c.doc.getElementById('newest-box').hidden === false &&
+    c.doc.getElementById('newest').classList.contains('idea-rows--shelf') === start.length > 0 &&
+    c.doc.getElementById('newest-title').textContent === (start.length ? 'Ideas to start with' : 'Newest ideas') + who &&
+    `${link.getAttribute('href')} ${link.textContent}` === (sel.length ? `browse.html?for=${sel.join(',')} All ideas${who}, newest first \u2192`
+      : shelf ? `browse.html All ${shelf.length} ideas to start with \u2192` : 'browse.html?all=1 All ideas, newest first \u2192');
+};
 const isHome = (c) => (built.shelf ? isShelf(c) : isFullList(c));
 // Tick a filter, then act on the page.
 const tick = (doc, value, on = true) => {
@@ -349,9 +369,9 @@ const searchFinds = (c, q) => {
 
 const EXPECT = {
   // The topic map: six who buttons, four families, a tile and a page link
-  // per topic, the six newest ideas.
+  // per topic, the first six ideas of the shelf.
   'next-up': (c) => c.whoBtn === built.for.length && c.fam === built.families.length && c.ttile === built.topics.length &&
-    c.topicLink === built.topics.length && c.row === 6 && c.ideaLink === 6 && c.whoOn === 0 &&
+    c.topicLink === built.topics.length && isMapEnd(c) && c.ideaLink === c.row && c.whoOn === 0 &&
     c.meta === `${apps.apps.length} apps and ${built.ideas.length} ideas, in ${built.topics.length} topics`,
   // The Apps page: every app as a card, a box for each facet value, the
   // ones no app carries (researchers, makers, a topic with no app) hidden.
@@ -511,9 +531,9 @@ const SCENARIOS = [
     act: (doc) => [...['browse-all', 'browse-all-2', 'newest-all'].map((id) => doc.getElementById(id).getAttribute('href')), doc.getElementById('browse-all').textContent],
     // The stub does not carry a page's own text, so without a shelf, when
     // app.js leaves the button as it is in the page, there is none.
-    check: (c) => c.log.join() === (built.shelf ? `browse.html,browse.html?all=1,browse.html?all=1,See ${built.shelf.length} ideas to start with`
+    check: (c) => c.log.join() === (built.shelf ? `browse.html,browse.html?all=1,browse.html,See ${built.shelf.length} ideas to start with`
       : 'browse.html?all=1,browse.html?all=1,browse.html?all=1,'),
-    why: 'expected the first button to open the shelf and "all ideas" every idea' },
+    why: 'expected the first button and the last section to open the shelf, and "all ideas" every idea' },
   // The Apps page: the same catalog on the apps.
   { name: 'apps ?for=developers (old)', page: 'apps', query: '?for=developers',
     check: (c) => c.total === apps.apps.filter((a) => a.for.includes('teams')).length && c.total > 0 && c.appCard === c.total &&
@@ -561,7 +581,7 @@ const SCENARIOS = [
       doc.body.walk((n) => { if (n.tagName === 'A' && n.parentNode && n.parentNode.classList.contains('ttile__nums')) hrefs.push(n.getAttribute('href')); });
       return { hrefs, hidden: [doc.getElementById('hero-for').value, doc.getElementById('hero-for').disabled], all: doc.getElementById('browse-all').getAttribute('href') };
     },
-    check: (c) => c.whoOn === 1 && c.row === 6 &&
+    check: (c) => c.whoOn === 1 && isMapEnd(c, ['small-business']) &&
       c.meta === `${apps.apps.filter((a) => a.for.includes('small-business')).length} apps and ${expected((i) => i.for.includes('small-business'))} ideas for small businesses` &&
       c.log.hrefs.length > 0 && c.log.hrefs.every((h) => /[?&]topic=[a-z-]+&for=small-business$/.test(h)) &&
       c.log.hidden[0] === 'small-business' && c.log.hidden[1] === false && c.log.all === 'browse.html?for=small-business',
@@ -570,13 +590,13 @@ const SCENARIOS = [
     act: (doc, loc) => {
       const btns = []; doc.body.walk((n) => { if (n.classList.contains('who__btn')) btns.push(n); });
       fire(btns[2], 'click'); fire(btns[0], 'click');
-      const two = [loc.href, doc.getElementById('map-meta').textContent];
+      const two = [loc.href, doc.getElementById('map-meta').textContent, doc.getElementById('newest-title').textContent];
       fire(btns[2], 'click'); fire(btns[0], 'click');
       return [two, loc.href];
     },
     check: (c) => /\?for=small-business,educators$/.test(c.log[0][0]) && / for small businesses or educators$/.test(c.log[0][1]) &&
-      !/for=/.test(c.log[1]) && c.whoOn === 0,
-    why: 'expected two groups in the address in list order, then none' },
+      / for small businesses or educators$/.test(c.log[0][2]) && !/for=/.test(c.log[1]) && c.whoOn === 0 && isMapEnd(c),
+    why: 'expected two groups in the address in list order, then none and the first view back' },
   // Links to the old page's sections (before 1 Dec 2026).
   { name: 'next-up #tier-small-business (old)', page: 'next-up', query: '#tier-small-business',
     check: (c) => /\/next-up\.html\?for=small-business$/.test(c.href) && c.whoOn === 1, why: 'expected the map for small businesses' },
@@ -609,6 +629,22 @@ const readData = (f) => {
 };
 const notesDataOf = (raw) => JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
 const built = readData('data.js');
+// The map's last section for each group and for two at once, on the built
+// shelf; then without a shelf, and with one that has nothing for the group.
+for (const sel of [...built.for.map((f) => [f.key]), ['small-business', 'teams']]) {
+  SCENARIOS.push({ name: `next-up last rows, ${sel.join(',')}`, page: 'next-up', query: `?for=${sel.join(',')}`,
+    check: (c) => isMapEnd(c, sel), why: 'expected the ideas to start with for them, or their newest when there are none' });
+}
+for (const sel of [[], ['teams']]) {
+  SCENARIOS.push({ name: `next-up without a shelf ${sel}`.trim(), page: 'next-up', query: sel.length ? `?for=${sel}` : '', shelf: null,
+    check: (c) => isMapEnd(c, sel, null), why: 'expected the newest ideas under the old heading' });
+}
+{
+  const shelf = [{ id: built.ideas.find((i) => !i.implemented && !i.for.includes('teams')).id, pitch: 'P.', firstThirtySeconds: 'F.' }];
+  SCENARIOS.push({ name: 'next-up shelf with none for teams', page: 'next-up', query: '?for=teams', shelf,
+    check: (c) => isMapEnd(c, ['teams'], shelf) && /^Newest ideas for /.test(c.doc.getElementById('newest-title').textContent),
+    why: 'expected the newest ideas for software teams under the old heading' });
+}
 const apps = readData('apps-data.js');
 const firstId = built.ideas.filter((i) => !i.placeholder)[0].id;
 
@@ -1046,7 +1082,7 @@ console.log('');
 for (const s of SCENARIOS) {
   const query = s.deepLink ? `?idea=${encodeURIComponent(firstId)}` : s.query;
   try {
-    const counts = runPage(s.page, query, s.act);
+    const counts = runPage(s.page, query, s.act, s.shelf);
     const ok = s.check(counts, firstId);
     if (!ok) failures += 1;
     const shown = (c) => (s.page === 'browse' ? `${c.total} ideas, ${c.row} rows` : s.page === 'next-up' ? `${c.ttile} tiles, ${c.meta}`

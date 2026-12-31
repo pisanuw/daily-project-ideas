@@ -1419,6 +1419,25 @@
     ]);
   }
 
+  // The last section (31 Dec 2026): the first six ideas of the shelf for the
+  // people picked, in the shelf's order and words. Fewer than six when fewer
+  // are for them. Without a shelf, or with none on it for them, the six newest
+  // ideas, as before. The shelf cannot be filtered on the browse page, so with
+  // people picked the link opens every idea for them.
+  function drawLastRows(sel, ideas) {
+    var who = sel.length ? ' for ' + forWords(sel) : '';
+    var shelf = shelfOf(DATA.shelf) || [];
+    var start = shelf.filter(function (r) { return forMatch(r.idea, sel); }).slice(0, 6);
+    var rows = document.getElementById('newest');
+    rows.innerHTML = '';
+    rows.classList.toggle('idea-rows--shelf', !!start.length);
+    if (start.length) start.forEach(function (r) { rows.appendChild(ideaRow(r.idea, 3, r.words)); });
+    else ideas.slice().sort(byDateDesc).slice(0, 6).forEach(function (i) { rows.appendChild(ideaRow(i, 3)); });
+    document.getElementById('newest-title').textContent = (start.length ? 'Ideas to start with' : 'Newest ideas') + who;
+    document.getElementById('newest-all').textContent = (shelf.length && !sel.length
+      ? 'All ' + shelf.length + ' ideas to start with' : 'All ideas' + who + ', newest first') + ' \u2192';
+  }
+
   function drawMap() {
     var sel = mapFor();
     var ideas = DATA.ideas.filter(function (i) { return !i.placeholder && forMatch(i, sel); });
@@ -1447,20 +1466,21 @@
       ]));
     });
 
-    var rows = document.getElementById('newest');
-    rows.innerHTML = '';
-    ideas.slice().sort(byDateDesc).slice(0, 6).forEach(function (i) { rows.appendChild(ideaRow(i, 3)); });
-    document.getElementById('newest-title').textContent = 'Newest ideas' + (sel.length ? ' for ' + forWords(sel) : '');
+    drawLastRows(sel, ideas);
 
     var all = withFor('browse.html', sel, sel.length ? '' : 'all=1');
     ['browse-all', 'browse-all-2', 'newest-all'].forEach(function (id) {
       var a = document.getElementById(id);
       if (a) a.setAttribute('href', all);
     });
-    // With a shelf (ideas/shelf.json), the first button opens it.
+    // With a shelf (ideas/shelf.json), the first button and the link beside
+    // the last rows open it.
     var start = document.getElementById('browse-all');
     if (start && (DATA.shelf || []).length) {
-      if (!sel.length) start.setAttribute('href', 'browse.html');
+      if (!sel.length) {
+        start.setAttribute('href', 'browse.html');
+        document.getElementById('newest-all').setAttribute('href', 'browse.html');
+      }
       start.textContent = sel.length ? 'Browse and filter all ideas' : 'See ' + DATA.shelf.length + ' ideas to start with';
     }
     var hidden = document.getElementById('hero-for');
