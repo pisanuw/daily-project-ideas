@@ -905,6 +905,16 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 
 2026-12-31 [doc] Sorting Network Golf launched: studio.json (learners, educators; Algorithms & Data Structures; game); Studio image from the demo
 
+2026-12-31 [doc] Nobody Said That launched: studio.json (learners, educators; AI Literacy & Ethics; game); Studio image from a live screenshot of case 1 being solved
+
+2026-12-31 [doc] Will It Stop? launched: studio.json (learners, educators; Games & Puzzles; game); Studio image from the demo
+
+2026-12-31 [doc] Two Losing Games launched: studio.json (learners, educators; Games & Puzzles; game); Studio image from a live screenshot of a run that climbs
+
+2026-12-31 [doc] Share-a-Deck launched: studio.json (educators, learners; Games & Puzzles; game); Studio image from a live screenshot; benefits corrected for the app as built
+
+2026-12-31 [doc] Worst Case Workshop launched: studio.json (learners, educators; Algorithms & Data Structures; game); Studio image from a live screenshot of a swap that raises the count
+
 2026-12-27 [doc] Frank Verdict added: studio.json entry (learners; Games & Puzzles; check), Studio image from a screenshot of the deployed build (owner request in his Duet session)
 
 2026-12-30 [code] Browse page opens with a shelf of 40 unbuilt ideas (ideas/shelf.json), each with its pitch and first 30 seconds; every idea stays at browse.html?all=1, search and filters cover all of them, older addresses with a query show what they did; tests in scripts/build_shelf.test.mjs
