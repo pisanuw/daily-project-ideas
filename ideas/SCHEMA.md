@@ -5,10 +5,10 @@ directory. Two formats are supported per day; **JSON takes precedence over
 Markdown** when both exist for the same date.
 
 - `ideas/YYYY-MM-DD.md` — the historical Markdown format (still fully supported).
-- `ideas/YYYY-MM-DD.json` — the preferred format going forward. Lets the daily
-  routine supply a clean `summary` and avoid parsing ambiguity.
+- `ideas/YYYY-MM-DD.json` — the preferred format. Lets the routine
+  supply a clean `summary` and avoid parsing ambiguity.
 
-The daily routine may emit **either** (or both). Existing Markdown files do not
+The routine writes JSON; the build reads both. Existing Markdown files do not
 need to be converted; they are parsed automatically.
 
 ---
@@ -71,18 +71,16 @@ same three values as Markdown. If `summary` is omitted it is derived from
 
 ### Routine guidance
 
-Going forward the daily routine SHOULD, in addition to (or instead of) the
-Markdown file, write `ideas/YYYY-MM-DD.json` with a hand-written 1–2 sentence
-`summary` per idea. Nothing else in the pipeline needs to change; the site
-picks up JSON automatically on the next build.
+In this format an idea should have a hand-written 1–2 sentence `summary`. The
+site picks up a new JSON file automatically on the next build.
 
 ---
 
 ## Commercial product ideas (schemaVersion 2 and 3)
 
-Since 2026-10-21 the routine writes commercial product ideas instead of the
-format above. `ROUTINE.md` (Step 7) is the authoritative field list; the
-version history:
+From 2026-10-21 to 2026-12-25 the routine, then daily, wrote commercial product
+ideas instead of the format above. `scripts/validate_ideas.py` holds the rules
+for schemaVersion 3; the version history:
 
 - **schemaVersion 2** (from 2026-10-21 until v3 replaced it): exactly 3 ideas per day,
   each with `problemStatement`, `targetCustomer`, `buyer`, `problemEvidence`,
@@ -192,13 +190,14 @@ own field, so the ideas of 1 to 25 November showed no topic).
 
 ### Operational files added 2026-11-01
 
-These are not idea data, but the routine reads and writes them every run.
+These are not idea data. The daily routine read and wrote them every run, until
+2026-12-25. The weekly runs, from 2027-01-08, only append to the run log.
 
 | File | Written by | Purpose |
 |---|---|---|
 | `ideas/sources.json` | by hand | The source catalog. Each entry has an `id` (A1 to A14, B1 to B10, C1 to C11), the evidence `kind` it yields, a `status` (`ok`, `ok-curl`, `partial`, `blocked`, `unknown`), and `paths`: concrete URL templates with the client that was verified to work. Blocked IDs stay in the catalog so historical `focusSources` entries remain readable. |
 | `ideas/run-log.jsonl` | `scripts/log_run.py` | Append-only, one record per run: sources used with their search and fetch counts, every fetch with its outcome, the candidate funnel, where candidates died at the gate, and `floorFailure` if the run shipped nothing. |
-| `ideas/source-health.json` and `.md` | `scripts/source_health.py` | Derived from the run log. The avoid list, the reachable sources with their last working access path, the per-host outcome history, and the gate condition killing the most candidates. The routine reads this at Step 0. |
+| `ideas/source-health.json` and `.md` | `scripts/source_health.py` | Derived from the run log. The avoid list, the reachable sources with their last working access path, the per-host outcome history, and the gate condition killing the most candidates. The daily routine read this before it searched, until 2026-12-25. |
 
 The point of the run log is that a failed search costs something only once. An
 earlier run recorded Reddit as unreachable in prose, inside one day's caveats,
@@ -264,6 +263,55 @@ those two reach the site's public data; the rest shows only in the notes view
 (the JSON files themselves are public, so every card field is public). A card
 with no `category` is filed as a side project, and one with no `complexity`
 gets no size label.
+
+## The shelf (`ideas/shelf.json`)
+
+Introduced 2026-12-30. The ideas `browse.html` opens with, in display order:
+
+```json
+{
+  "ideas": [
+    { "id": "2026-10-04-1", "pitch": "One sentence.", "firstThirtySeconds": "What you see, what you do, what happens." },
+    { "id": "2027-01-08-1" }
+  ]
+}
+```
+
+- `id`: an idea's id, `YYYY-MM-DD-n`, as in its address `/ideas/<id>/`.
+- `pitch` and `firstThirtySeconds`: optional, for ideas older than
+  schemaVersion 4, which have neither field. Write them only from the idea's
+  own published text; without `pitch` the card shows the idea's summary. A
+  concept card needs only its `id`: its own two fields always win.
+- No other field. This repository is public, so no notes and no reasons here.
+
+The file only chooses what the page opens with. Every idea keeps its page, its
+place in the topics and in `browse.html?all=1`, and search and filters look
+through every idea. To take an idea off, delete its line; to go back to the
+page without a shelf, delete the file.
+
+`build.js` never stops on this file and never hides a mistake in it. It prints
+each one to stderr as `! ideas/shelf.json: ...`, and `scripts/smoke_pages.js`
+fails on it:
+
+- no file: no shelf, and no mistake;
+- not JSON, no `ideas` list, or no idea on it that can be shown: no shelf;
+- an unknown id, a repeated id or an entry without one: that entry is skipped;
+- a field that is not used, or a text that is not a string: that field is dropped.
+
+An idea that is built or being built leaves the shelf by itself; the build
+prints its id, and that is no mistake.
+
+Run the smoke test before every push that changes this file:
+
+```bash
+node build.js && node scripts/smoke_pages.js
+```
+
+Nothing else runs it: this repository has no CI, and Netlify runs only the
+build, which goes on after a mistake. The repository is public, so a private
+field is public from the push on, even though the site never shows it. No test
+can see a private remark written inside a `pitch` or a `firstThirtySeconds`:
+read the two texts before you push.
 
 ## Idea index (`ideas/index.jsonl`)
 
@@ -338,17 +386,18 @@ on the website.
 
 `research-papers/papers-index.json` contains metadata for all papers from the
 local proceedings (SIGCSE TS 2026 v1/v2, ITiCSE 2025 v1/v2): title, authors,
-abstract, DOI, venue, year. The daily routine reads this index to pick a paper
-not yet used, then does additional web research to enrich the idea.
+abstract, DOI, venue, year. Through 2026-10-18 the daily routine read this index
+to pick a paper not yet used, then did additional web research to enrich the
+idea.
 
-Used-paper tracking: the routine checks existing `ideas/*.json` files and reads
-the `papers[].doi` arrays to know which papers have already generated ideas.
+Used-paper tracking: it checked existing `ideas/*.json` files and read the
+`papers[].doi` arrays to know which papers had already generated ideas.
 
 ---
 
 ## Implemented projects (`implemented.json`, repo root)
 
-Hand-curated. The daily routine does **not** touch this file. An idea becomes
+Hand-curated. The routine does **not** change this file. An idea becomes
 "implemented" only when a human decides it has been built. Implemented projects
 are moved out of their complexity tier into the dedicated **Implemented**
 section, with optional live-URL and repo links.
