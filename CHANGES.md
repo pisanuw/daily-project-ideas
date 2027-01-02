@@ -926,3 +926,5 @@ Format: `YYYY-MM-DD [type] description` (max 200 chars). Types: decision, plan, 
 2026-12-30 [doc] README, BRIEFING, DEPLOY and ideas/SCHEMA.md: the routine ran daily until 2026-12-25 and is weekly from 2027-01-08; smoke test also searches for each card's first 30 seconds
 
 2026-12-31 [code] Ideas front page ends with the first six ideas of the shelf (Ideas to start with), for the audience picked; the newest ideas only when the shelf has none for it
+
+2027-01-02 [doc] Created ideas/2027-01-02.json (schemaVersion 4, slate 2026-W53-2, 5 ideas): First Wrong Step, Better of Two, House Rules, Smudge the Judge, Beat the Textbook

@@ -1,0 +1,505 @@
+{
+  "date": "2027-01-02",
+  "schemaVersion": 4,
+  "complete": true,
+  "slate": "2026-W53-2",
+  "ideas": [
+    {
+      "n": 1,
+      "name": "First Wrong Step",
+      "slug": "first-wrong-step",
+      "pitch": "Photograph a stack of handwritten sorting exercises; it circles each one's first wrong step and piles them by wrong rule.",
+      "firstThirtySeconds": "Under the heading \"Where did this student go wrong?\", a photo of a handwritten insertion sort (eight rows of numbers) sits beside a Check button. I press it. Row 4 gets a red circle (\"7 should have stopped after 5\") and the rule \"goes one place too far\"; gray rows replayed with that rule sit beside rows 5 to 8 and match them number for number. Below, \"Try a sample stack of 40\" lays the papers out in piles, one per wrong rule plus \"unexplained\", then \"Drop your own photos\".",
+      "surprise": "One wrong rule, replayed, rewrites the student's later rows exactly, so a paper with four mistakes has made one mistake. A stack of 40 falls into piles by wrong rule, not by score.",
+      "engine": "photo2pgn's photo reader and its \"flag the doubtful, fix by hand\" step, with StepWise's insertion sort as the legal moves and six wrong rules replayed the same way. Every row must hold the same eight numbers, so a misread digit is caught and asked about, not guessed.",
+      "ownerLine": "Scoresheet photo reader (photo2pgn): handwriting to checked moves.",
+      "passedOnBy": "A professor to a colleague after a midterm: \"Photograph your sorting question's stack. It tells you what each pile did wrong, so you reteach one thing instead of reading 40.\"",
+      "dayOneSlice": "Insertion sort only, in one written layout (one row per inserted number), with six wrong rules (doing selection sort is one of them). One photo or a stack, typed entry for a row it can't read, both rules shown when two fit, a single slip marked instead of forced into a rule, and an \"unexplained\" pile. Photos are cropped to the trace and nothing is kept.",
+      "kind": "professor tool",
+      "verb": "repair",
+      "startingPoint": "remix",
+      "audience": "CS instructors and teaching assistants who grade paper exams; students can check their own practice traces. No background beyond reading a sorting trace.",
+      "topic": "Assessment & Grading",
+      "nearest": {
+        "name": "TRAKLA2 study of student errors in algorithm simulation exercises",
+        "url": "https://acris.aalto.fi/ws/portalfiles/portal/4371035/Observations_final.pdf",
+        "difference": "The study replays wrong versions of an algorithm against students' on-screen answers for research, while First Wrong Step reads photos of paper traces and sorts a whole exam stack into piles by wrong rule."
+      },
+      "demand": "unproven",
+      "demandEvidence": [],
+      "risks": "No outside dataset: insertion sort and six wrong rules are hand-coded, and test traces can be generated. Exam photos are student records and often show names, so photos are cropped to the trace and nothing is kept, with typed entry as the fallback. The photo reader was built for chess notation and is not yet shown to read rows of digits. Research on a similar task found that named wrong rules explained only a few percent of answers each, so expect a large 'unexplained' pile.",
+      "review": {
+        "bestVersion": "Taken: the pitch and first screen lead with the stack after an exam (the real difference from live tracing tools); the engine states its bet that every row holds the same eight numbers, so a misread digit is caught; the slice admits tied rules, single slips and one written layout.",
+        "closest": "The TRAKLA2 error study (same replay method, on screen, for research) and Pensieve Grader (reads photographed handwritten work but scores against a rubric). The difference is real in the input and the use, not the method.",
+        "fallsFlat": "First screen: a staged photo proves little, and a visitor with no paper exam has nothing to try but the sample stack. After a week: used once a term; piles may be thin and the 'unexplained' pile large; each algorithm needs its own library of wrong rules."
+      },
+      "pairRank": 1,
+      "sketch": "pipeline/slates/2026-W53-2/sketch-first-wrong-step.html"
+    },
+    {
+      "n": 2,
+      "name": "Better of Two",
+      "slug": "better-of-two",
+      "pitch": "Rank a pile of student essays by only picking the better of two; it catches you contradicting yourself.",
+      "firstThirtySeconds": "I drag a folder of 40 essays onto the page (or click \"try 12 sample essays\"); with names hidden, two appear side by side under \"at most 187 choices left\" and the goal, \"a ranked class list to draw grade lines on\"; I click the better one and the next pair slides in.",
+      "surprise": "Merge sort, with me as the comparison, ranks 40 essays in at most 177 choices; the other ten are hidden checks, pairs two of my clicks already settle through a middle essay, so a contradiction is always three essays in a circle (A beat B, B beat C, C beat A); I mark the slip, the merges it fed are redone, and the counter rises to say so.",
+      "engine": "new; the closing replay reuses Step trace and narration (StepWise), with a top-down merge sort, to show my clicks as the merge sort they were.",
+      "ownerLine": "Teaches computer science at a university (UW Bothell): AI, data structures and algorithms.",
+      "passedOnBy": "A professor tells a colleague: \"I ranked forty essays in one sitting without writing a single number, and it caught me contradicting myself twice.\"",
+      "dayOneSlice": "Drop text, Word or PDF files (they never leave the browser) or the 12 samples; names hidden while judging; forced choices with ten hidden check pairs; the three-essay circle and its repair; the ranked list with \"checks you failed: N of 10\"; draggable grade lines; a CSV of names and grades.",
+      "kind": "professor tool",
+      "verb": "judge",
+      "startingPoint": "surprise",
+      "audience": "Anyone who grades a pile of written work: professors, teachers and teaching assistants, in any subject.",
+      "topic": "Assessment & Grading",
+      "nearest": {
+        "name": "No More Marking",
+        "url": "https://nomoremarking.com/",
+        "difference": "No More Marking is a hosted service that pools many judges and reports reliability afterwards, while Better of Two runs for one professor inside the browser, states its worst-case number of choices up front and shows the three clicks that contradict each other at once."
+      },
+      "demand": "neighbors are popular",
+      "demandEvidence": [
+        {
+          "url": "https://nomoremarking.com/",
+          "summary": "Comparative judgement service: \"Over 1,400 schools globally use Comparative Judgement\"; 566,140 responses from 1,422 schools assessed between 2025 and 2026; decisions take 27 to 34 seconds each."
+        },
+        {
+          "url": "https://github.com/Xomnom/Preference-Revealer",
+          "summary": "A browser tool that sorts a list by asking you to compare pairs; 4 stars, 0 forks."
+        }
+      ],
+      "risks": "No dataset: the professor's own files, plus 12 sample essays written for the app, never real student work. Essays, names and grades are education records, so nothing leaves the browser. The licenses of the PDF and Word text libraries are not yet checked. Merge sort has no spare judgements, so one early slip can misplace an essay and ten hidden checks catch only some of that.",
+      "review": {
+        "bestVersion": "Taken: each hidden check is settled by two direct clicks through a middle essay, so a contradiction is always a circle of three; fixing a slip redoes the merges it fed and the counter rises; 12 sample essays and hidden names added; the 'one coffee' time claim removed (187 choices at 27 to 34 seconds each is well over an hour).",
+        "closest": "No More Marking's free tier already offers blind comparative judgement for one teacher, so the difference is narrower than it looks: in-browser with no upload, a stated worst case, and contradictions shown as they happen.",
+        "fallsFlat": "First screen: comparing two long essays takes minutes, so 187 choices reads as two hours of work. After a week: one early slip can misplace an essay and the professor stops trusting the list; a rank gives no reason for a grade; used a few times a term."
+      },
+      "pairRank": 2,
+      "sketch": "pipeline/slates/2026-W53-2/sketch-better-of-two.html"
+    },
+    {
+      "n": 3,
+      "name": "House Rules",
+      "slug": "house-rules",
+      "pitch": "Change tic-tac-toe's rules until going second is a sure win, then dare a friend to go first.",
+      "firstThirtySeconds": "A 3x3 board, the goal \"Make a version where going second wins\", the badge \"Perfect play: draw\", and five rule cards. I drop \"4x4 board\" on it and the badge flips to \"First player wins\". I take the second seat against the perfect player and lose.",
+      "surprise": "No board size, shape or line length can ever make going second win, and the app says why in two sentences: an extra piece never hurts, so the first player could play as if second and steal the winning plan. Only a card where a piece can hurt you, \"a line loses\" or \"pieces drop\", opens the door.",
+      "engine": "new (an exhaustive solver with a transposition table for boards up to 4x4; all 32 hands are solved ahead and shipped as a table so the badge flips at once, and 5 of them make going second win, the smallest being \"4x4 board\" with \"a line loses\")",
+      "ownerLine": "Ran a games research lab and organized conferences on interactive entertainment and digital games.",
+      "passedOnBy": "A teenager to the uncle who says tic-tac-toe is always a draw: \"I made one where going second wins. You go first.\"",
+      "dayOneSlice": "The five cards (4x4 board; lines of 4, usable only on 4x4; corners blocked; a line loses; pieces drop), the verdict badge, a \"found 0 of 5\" tally, either seat against the perfect player, and a share link that seats the friend first against it and, only after the game, shows the verdict and any one-line plan (\"put yours on top of theirs\" on the open 4x4 with a line loses and pieces drop).",
+      "kind": "game",
+      "verb": "build",
+      "startingPoint": "themes",
+      "audience": "Anyone who knows tic-tac-toe: teenagers, parents, puzzle players. No maths needed.",
+      "topic": "Games & Puzzles",
+      "nearest": {
+        "name": "GamesmanUni (UC Berkeley GamesCrafters)",
+        "url": "https://nyc.cs.berkeley.edu/uni/",
+        "difference": "GamesmanUni lets you play solved games and their variants against a perfect opponent, while House Rules gives one goal, making going second win, over five rule cards anyone can combine, and sends the result as a dare."
+      },
+      "demand": "unproven",
+      "demandEvidence": [],
+      "risks": "No dataset: all 32 combinations of the five cards are solved ahead and shipped as a table. Tic-tac-toe, misère and gravity rules are free to use; avoid a toy brand's game name for the 'pieces drop' card. The share link carries only the card combination: no accounts, no free text. Two of the five second-player wins were found by the reviewer's own solver and not confirmed on a page, so the build re-checks them.",
+      "review": {
+        "bestVersion": "Taken: all 32 hands solved ahead, 5 of them make going second win (the smallest is 4x4 with 'a line loses'); 'lines of 4' allowed only on 4x4, since on 3x3 no line fits; a 'found 0 of 5' tally added.",
+        "closest": "GAMESMAN (UC Berkeley) already lets users change a game's rules and play a perfect opponent, with misère forms; the difference is the single goal and the dare link, which is real but narrower than it looks.",
+        "fallsFlat": "First screen: with an instant badge a player can flip cards at random and stumble on the answer; the strategy-stealing reason is abstract for a teenager. After a week: only five answers exist, one sitting finds them all, and the uncle is beaten by the computer, not the sender."
+      },
+      "pairRank": 4,
+      "sketch": null
+    },
+    {
+      "n": 4,
+      "name": "Smudge the Judge",
+      "slug": "smudge-the-judge",
+      "pitch": "Daily: tap the fewest dots onto a house sketch until a small AI says it is a fish.",
+      "firstThirtySeconds": "I see a simple sketch of a house, ten bars with \"house 97%\" on top, and today's task: \"Make it say fish. Par: 9 dots.\" Each tap drops a dot on the sketch and the bars move at once; tap a dot again to lift it. When fish comes out on top, my dot count is my score against par.",
+      "surprise": "A handful of specks that any person reads as dust turn a house into a fish. After I win, it lifts my dots one at a time and shows which ones carried the verdict; lift the key one and it is a house again.",
+      "engine": "new",
+      "ownerLine": "Students should build with AI and take it apart, not only use it.",
+      "passedOnBy": "A player to a friend, as a link: \"Made a small AI see a fish in a house with 7 dots. Par is 9. Beat me.\" The friend plays the same sketch; my dots show only after they finish.",
+      "dayOneSlice": "A small sketch classifier in the browser, trained on ten classes of an open doodle dataset (credited), reading a fixed frame with no re-centering, so dots snap to its input grid. One hand-picked sketch, target and par a day; par is a minimal dot set found by a search run beforehand, and only pairs with a low par are scheduled. Live bars for all ten, a dot counter, the lift-one-dot replay, and a share link that holds the dots.",
+      "kind": "game",
+      "verb": "break",
+      "startingPoint": "communities",
+      "audience": "Anyone curious about AI, with no background: players, students, teachers of AI classes.",
+      "topic": "AI Literacy & Ethics",
+      "nearest": {
+        "name": "iNNk, a drawing game against a neural network",
+        "url": "https://ar5iv.labs.arxiv.org/html/2107.02052",
+        "difference": "In iNNk players draw freely so the network names nothing right, while Smudge the Judge fixes the sketch and asks for the fewest dots that make a small AI name one chosen wrong thing, to a daily par."
+      },
+      "demand": "neighbors are popular",
+      "demandEvidence": [
+        {
+          "url": "https://github.com/googlecreativelab/quickdraw-dataset",
+          "summary": "The doodle dataset behind the Quick, Draw! game: 6.8k stars, 1.1k forks, \"50 million drawings across 345 categories\"."
+        },
+        {
+          "url": "https://quickdraw.withgoogle.com/",
+          "summary": "Quick, Draw!, the doodle-recognition game, is live in 14 languages; no play counts shown."
+        }
+      ],
+      "risks": "Data: the Quick Draw dataset is CC BY 4.0, so a ten-class browser model can be trained on it with a credit line; do not reuse unlicensed model weights, and do not use the game's name or branding. Each daily sketch is chosen by hand, since the dataset may hold inappropriate drawings. The share link holds only dot positions. Design risk: a flip to one named target is much harder than any flip, so only low-par pairs are scheduled, and the model reads a fixed frame with no re-centering.",
+      "review": {
+        "bestVersion": "Taken: the surprise is now true by construction (after a win it lifts your dots one at a time and shows which carried the verdict); the pass-on is a contest whose dots show only after the friend finishes; a fixed frame and low-par pairs only.",
+        "closest": "iNNk, a drawing game where players fool a network trained on the same doodle data, and adversarial.js, a browser demo of attack algorithms; the difference (fixed sketch, named target, fewest dots to par) is real.",
+        "fallsFlat": "First screen: random taps barely move the target bar, so the player does not know where to tap (the first day needs a par of about 3). After a week: the days blur together once 'specks anywhere flip it' is known; a second judge would give a later twist."
+      },
+      "pairRank": 5,
+      "sketch": null
+    },
+    {
+      "n": 5,
+      "name": "Beat the Textbook",
+      "slug": "beat-the-textbook",
+      "pitch": "Bet which of two ways to do one job runs faster on your device, against a Textbook that counts steps.",
+      "firstThirtySeconds": "I see \"Which finishes first on this device?\" above two plain cards, \"read a big table across each row\" and \"read it down each column\", three buttons (Across, Down, Tie: within 10%) and a score: Me 0, Textbook 0. The Textbook bets \"Tie: same number of steps\". I tap Across. Both run five times, taking turns, then race as bars scaled to their measured times. Across wins, one line says why, and the score reads Me 1, Textbook 0.",
+      "surprise": "Counting steps is not the same as timing them. The same table read down its columns runs up to a few times slower, and a plain list beats a chain of linked items at inserting in the middle once the walk to the middle is counted.",
+      "engine": "new",
+      "ownerLine": "Claims should be verifiable by the person reading them.",
+      "passedOnBy": "A student to a classmate who swears linked lists are faster: \"Run the linked-list race on your own laptop, then tell me again.\"",
+      "dayOneSlice": "Ten races, each kept only if it gave the same winner in Chrome, Firefox and Safari on a laptop and a phone in testing. The Textbook is right in some, so betting against it blindly loses. Each race runs in a Web Worker with size caps and a stop button, one line says why the winner won, and a final score card with this device's numbers can be sent as a link that carries the numbers itself.",
+      "kind": "game",
+      "verb": "bet",
+      "startingPoint": "communities",
+      "audience": "CS students and programmers, and anyone who has argued about which code is faster; the bet needs no code.",
+      "topic": "Systems & Hardware",
+      "nearest": {
+        "name": "Computers are fast",
+        "url": "https://computers-are-fast.github.io/",
+        "difference": "There you guess how much work fits in a second from timings measured on the makers' machine, while Beat the Textbook races two ways of doing one job live on your own device against an opponent that bets by counting steps."
+      },
+      "demand": "unproven",
+      "demandEvidence": [],
+      "risks": "No dataset: ten hand-written race pairs on data made in the browser. Races run heavy loops, so they run in a Web Worker with size caps and a stop button. The score card keeps device timings on the device unless the player sends it. Browsers coarsen timers, so each race must last tens of milliseconds; each race is kept only if it gives the same winner across browsers in testing, and a browser update can flip one.",
+      "review": {
+        "bestVersion": "Taken: the pitch names the Textbook; a tie is defined (within 10%); bars replay measured times in turns; 'several times slower' became 'up to a few times' (about 1.3x to 3x in the one JavaScript source read); the linked-list race counts the walk to the middle; 'same winner in every browser' became a test each race must pass.",
+        "closest": "Computers are fast (guess from pre-measured timings) and what-code-is-faster (a live browser benchmark tool with no bet or opponent); the difference, a bet against a step-counting opponent timed on your own device, is real.",
+        "fallsFlat": "First screen: without knowing memory layout a newcomer's first bet is a coin flip, and a small first gap near the tie line contradicts the lesson. After a week: ten fixed races have fixed answers, so no reason to return; a friend's link comparing devices would help."
+      },
+      "pairRank": 8,
+      "sketch": null
+    }
+  ],
+  "runNotes": {
+    "concepts": 42,
+    "kept": 13,
+    "compared": 13,
+    "researched": 8,
+    "killed": [],
+    "dropped": [
+      {
+        "name": "Paper Trace",
+        "step": "check 4",
+        "reason": "duplicate of First Wrong Step in this run; merged into it (the misconception piles kept)"
+      },
+      {
+        "name": "Where It Breaks",
+        "step": "check 4",
+        "reason": "same mechanic and purpose as the published structure-mapping audit of teaching analogies (ideas/2026-08-13.json #4), near Code Analogy Forge"
+      },
+      {
+        "name": "Ear for Order",
+        "step": "check 4",
+        "reason": "same concept as Sort Song and Name That Sort in this run, and as the published Big-O Sonifier (ideas/2026-09-23.json #2): algorithm traces turned into sound"
+      },
+      {
+        "name": "Before the Sweep",
+        "step": "check 4",
+        "reason": "crowded single-goal CS puzzle on memory management, Heap Arena Replay's ground; adds no mechanic the catalog lacks"
+      },
+      {
+        "name": "Blind Flight",
+        "step": "check 6",
+        "reason": "the day-1 slice needs bottles poured blind, in practice by a second person; the site only shuffles and charts"
+      },
+      {
+        "name": "Bought or Earned",
+        "step": "check 1",
+        "reason": "the point (bought against earned) shows only the next day; nothing in the first 30 seconds pays off"
+      },
+      {
+        "name": "Beat the Van",
+        "step": "check 4",
+        "reason": "crowded: race an algorithm's route on a map, as Pathfinding Playground and Four Ghosts"
+      },
+      {
+        "name": "Grade It Twice",
+        "step": "check 4",
+        "reason": "same purpose as the published Grader Drift Report (ideas/2026-10-22.json #1): measuring how inconsistent grading is"
+      },
+      {
+        "name": "Name That Sort",
+        "step": "check 4",
+        "reason": "same concept as Sort Song and Ear for Order in this run, and as the published Big-O Sonifier (ideas/2026-09-23.json #2)"
+      },
+      {
+        "name": "Backpack Swap",
+        "step": "check 4",
+        "reason": "page replacement as a puzzle, like Bigger Counter, Slower Kitchen: Cache Miss Theater's topic, crowded single-goal CS puzzle"
+      },
+      {
+        "name": "Squeeze the Photo",
+        "step": "check 5",
+        "reason": "phone photo editors already remove people better; what is left is a step-through of a DP table, a crowded explorer"
+      },
+      {
+        "name": "Called It",
+        "step": "check 4",
+        "reason": "duplicate of Sealed Call in this run; merged into it (the seal picture kept)"
+      },
+      {
+        "name": "Two Boxes",
+        "step": "check 4",
+        "reason": "Outguess Me's interaction (choose one of two while the predictor guesses) with a new payoff table"
+      },
+      {
+        "name": "Bigger Counter, Slower Kitchen",
+        "step": "check 4",
+        "reason": "page replacement as a puzzle: the topic of Cache Miss Theater, and a crowded single-goal CS puzzle"
+      },
+      {
+        "name": "Proof Without Showing",
+        "step": "check 1",
+        "reason": "the goal, 'call bluff or convinced in as few clicks as I dare', has no clear win rule and needs explaining before it is fun"
+      },
+      {
+        "name": "Up Down Same",
+        "step": "check 7",
+        "reason": "hearing whether each note goes up, down or stays the same is a skill many visitors lack"
+      },
+      {
+        "name": "Swap Circle",
+        "step": "check 4",
+        "reason": "crowded: a one-screen puzzle to a proven par, the mechanic of Sorting Network Golf, new only in topic"
+      },
+      {
+        "name": "Follow the Count",
+        "step": "check 1",
+        "reason": "hopping along a dealt row card by card takes minutes, and the goal cannot be reached by skill"
+      },
+      {
+        "name": "Close a Road",
+        "step": "check 4",
+        "reason": "crowded: a paradox found by playing a one-screen puzzle to par, as Two Losing Games"
+      },
+      {
+        "name": "Sort Song",
+        "step": "check 4",
+        "reason": "same mechanic as the published Big-O Sonifier (ideas/2026-09-23.json #2): hear an algorithm's trace as sound"
+      },
+      {
+        "name": "Pull a Brick",
+        "step": "cut to about 12",
+        "reason": "passes the checks; weakest on check 4: a one-screen puzzle to a par, the crowded mechanic"
+      },
+      {
+        "name": "The Minotaur Learns",
+        "step": "check 4",
+        "reason": "Outguess Me's interaction dressed as a story: choose one of two while the predictor guesses"
+      },
+      {
+        "name": "Beat My Ghost",
+        "step": "check 4",
+        "reason": "same mechanic as Outguess Me: a predictor learns your rock-paper-scissors habits; the share link is the only addition"
+      },
+      {
+        "name": "Map Race",
+        "step": "check 2",
+        "reason": "the surprise (greedy hops strand you) holds for any hop-to-target game, such as the Wikipedia link race"
+      },
+      {
+        "name": "Lasso Grading",
+        "step": "cut to about 12",
+        "reason": "passes the checks; the third grading tool, and answer grouping is probably already in grading platforms (not checked this run)"
+      },
+      {
+        "name": "Bot Bazaar",
+        "step": "cut to about 12",
+        "reason": "passes the checks; weakest on check 1: five stalls, three goods and moving prices before the first move"
+      },
+      {
+        "name": "Seat the Feud",
+        "step": "cut to about 12",
+        "reason": "passes the checks; weakest on check 5: a once-a-year chore rather than play or a professor's own job"
+      },
+      {
+        "name": "Birthday Crossword",
+        "step": "check 2",
+        "reason": "circled letters that spell a message are a standard puzzle device, not a surprise specific to this idea"
+      },
+      {
+        "name": "Swiss Marking",
+        "step": "check 4",
+        "reason": "duplicate of Better of Two in this run; merged into it (the contradiction check kept)"
+      },
+      {
+        "name": "The Frozen Kitchen",
+        "step": "step 6 limits",
+        "reason": "3rd of 13 in the pairs; its verb, repair, is First Wrong Step's (no two with the same verb). Researched and reviewed: keep."
+      },
+      {
+        "name": "Doodle Over It",
+        "step": "step 6 limits",
+        "reason": "6th of 13; its verb, break, is Smudge the Judge's. Reviewed: keep, but QR is cool (qris.cool) already lets people draw on a QR code against its repair budget."
+      },
+      {
+        "name": "The Butler's Promise",
+        "step": "step 6 limits",
+        "reason": "7th of 13; its verb, break, is Smudge the Judge's. Researched and reviewed: keep."
+      },
+      {
+        "name": "Who Took the Cake?",
+        "step": "step 5 top 8",
+        "reason": "9th of 13 in the pairs (tied at 3 wins)."
+      },
+      {
+        "name": "Sealed Call",
+        "step": "step 5 top 8",
+        "reason": "10th of 13 in the pairs (tied at 3 wins)."
+      },
+      {
+        "name": "Dots That Sprout",
+        "step": "step 5 top 8",
+        "reason": "11th of 13 in the pairs (tied at 3 wins)."
+      },
+      {
+        "name": "Tell Me More",
+        "step": "step 5 top 8",
+        "reason": "12th of 13 in the pairs."
+      },
+      {
+        "name": "Slow Card",
+        "step": "step 5 top 8",
+        "reason": "13th of 13 in the pairs."
+      }
+    ],
+    "searches": [
+      "quiz game guess which code runs faster on your computer cache linked list vs array browser",
+      "\"computers are fast\" quiz guess how many iterations per second Julia Evans",
+      "forum_search.py hn --query \"computers are fast\" --days 4000 --limit 10 --kind posts (returned only unrelated recent Show HN posts)",
+      "Stroustrup vector vs linked list insert in the middle benchmark cache \"Why you should avoid linked lists\"",
+      "JavaScript 2D array iterate column first vs row first slower performance browser",
+      "WebSearch: comparative judgement tool rank student essays pairwise single teacher free",
+      "WebSearch: rank items by pairwise comparison merge sort web app \"which is better\" ranking tool",
+      "WebSearch: No More Marking comparative judgement essays how it works teachers",
+      "forum_search.py hn --query \"comparative judgement\" --days 1500 --limit 15 --json (no relevant hits)",
+      "forum_search.py reddit --query \"comparative judgement\" --sub Professors --sub TeachingUK --sub AskAcademia --days 1500 --limit 15 --kind both --json (terminated by timeout after 170 s, no output)",
+      "WebSearch: draw on a QR code and keep it scannable error correction game",
+      "WebSearch: QR code codeword placement 2 modules wide 8 bits error correction level H 30% codewords restored",
+      "forum_search hn: --query \"QR code art\" --days 3650 --limit 10",
+      "WebSearch: DIY QR code treasure hunt clues birthday card for kids parents craft",
+      "forum_search reddit: --query \"QR code\" --sub Parenting --sub crafts --sub papercraft --days 730. Every archive failed (arctic-shift HTTP 500, pullpush HTTP 429), so there were no results.",
+      "Not counted: one more forum_search reddit call (--query \"QR code birthday card\" with no --sub). The script rejected its arguments before any search ran.",
+      "WebSearch: algorithm simulation exercises student misconceptions code mutation sorting TRAKLA2 Seppälä",
+      "WebSearch: Gradescope AI-assisted grading answer groups handwritten paper exams group similar answers",
+      "forum_search.py se --site cseducators --query \"grading exams\" --days 3650",
+      "forum_search.py reddit --sub Professors --sub CSEducation --query \"grading exams by hand\" --days 1095 (timed out after 120 s, no results)",
+      "WebSearch: insertion sort student misconceptions tracing errors confuse with selection sort study",
+      "WebSearch: tic-tac-toe variants solver online perfect play second player wins misère gravity",
+      "WebSearch: play tic-tac-toe variants against perfect solver online custom rules board size GamesmanUni OR Ludii",
+      "forum_search se (math, puzzling, boardgames): \"tic-tac-toe second player win\". An earlier attempt without --site stopped on an argument error before searching.",
+      "forum_search reddit (boardgames, math, abstractgames, puzzles): \"tic tac toe second player\". My 200 s timeout stopped it with no results. An earlier attempt without --sub stopped on an argument error before searching.",
+      "forum_search hn: \"tic-tac-toe variant\"",
+      "WebSearch: game fool AI doodle classifier add strokes adversarial sketch browser",
+      "WebSearch: \"fool the AI\" game change few pixels image classifier online play",
+      "forum_search hn: \"game fool the AI classifier\" --days 3650 (0 hits)",
+      "forum_search hn: \"Quick Draw neural network doodle\" --days 3650 (1 hit)",
+      "forum_search reddit --sub WebGames: \"AI guess drawing\" --days 1825 (failed: arctic-shift HTTP 500, pullpush HTTP 429)",
+      "WebSearch: Gandalf Lakera game trick the AI into revealing the password each level stronger defense",
+      "forum_search.py hn --query \"prompt injection game\" --days 1200 --limit 15 --json",
+      "WebSearch: classroom game teaching students prompt injection jailbreak AI literacy lesson",
+      "forum_search.py hn --query \"Gandalf prompt injection game\" --days 1400 --limit 10 --kind posts --json",
+      "WebSearch: Simon Willison prompt injection \"99%\" failing grade defense outside the model",
+      "WebSearch: deadlock puzzle game browser lock ordering fix deadlock",
+      "forum_search hn: \"Deadlock Empire\" (--days 3650, posts)",
+      "forum_search reddit: \"deadlock\" in KitchenConfidential, WebGames, csMajors, compsci (--days 1500). Failed with archive HTTP 500/429.",
+      "WebSearch: kitchen chefs deadlock game dining philosophers cooks waiting for tools teach concurrency",
+      "WebSearch: livelock example two threads each release lock and retry too polite corridor",
+      "quiz guess which JavaScript code is faster then run the benchmark in your browser",
+      "interactive game predict which is faster array vs linked list row vs column cache, runs on your machine",
+      "\"which is faster\" performance quiz game programmers big-O vs real hardware web",
+      "WebSearch: browser game trick neural network doodle classifier into wrong label adversarial",
+      "WebSearch: Adversarial.js break neural networks in your browser",
+      "WebSearch: puzzle game change fewest pixels to make a neural network see a target class, play online",
+      "WebSearch: browser game talk a robot into opening a door, each level it patches its rules against your last trick, prompt injection lesson",
+      "WebSearch: choose-your-own-adventure prompt injection game without a real AI, multiple choice lines, teaches why blocklists fail",
+      "WebSearch: AI literacy classroom game students trick a pretend chatbot scripted no real AI jailbreak guardrails lesson",
+      "WebSearch: Modelling Student Behavior in Algorithm Simulation Exercises with Code Mutation Seppälä Malmi Korhonen",
+      "WebSearch: automatic diagnosis student misconceptions handwritten sorting algorithm trace photo exam tool",
+      "WebSearch: AI grading handwritten exam group student answers by misconception clusters tool professors",
+      "WebSearch: free comparative judgement tool single teacher rank essays pairs browser no upload",
+      "WebSearch: pairwise ranking app merge sort \"which is better\" detects inconsistent choices intransitive cycle shows contradiction (no relevant product hits)",
+      "WebSearch: dining philosophers interactive simulation choose strategy deadlock livelock visualization game",
+      "WebSearch: Parallel game teach concurrency semaphores deadlock puzzle students",
+      "WebSearch: itch.io deadlock puzzle game kitchen cooks share tools",
+      "WebSearch: draw on a QR code game keep it scannable error correction counter browser",
+      "WebSearch: qris.cool QR is cool draw error correction health bars own message",
+      "WebSearch: doodle over QR code greeting card hidden message still scans challenge friend beat score",
+      "WebSearch: tic-tac-toe rule variant builder misère gravity board size solver shows who wins with perfect play",
+      "WebSearch: GamesmanUni tic-tac-toe variants misère options",
+      "WebSearch: \"second player wins\" tic-tac-toe variant design challenge game where you change the rules"
+    ],
+    "unverifiedSignals": [
+      {
+        "url": "https://news.ycombinator.com/item?id=51153304",
+        "reason": "contains instructions (a notice addressed to agents); off topic, not opened, not used"
+      },
+      {
+        "url": "https://isocpp.org/blog/2014/06/stroustrup-lists",
+        "reason": "HTTP 403; not read"
+      },
+      {
+        "url": "https://measurethat.net/Benchmarks/Show/10406/0/array-vs-linked-list-push-shift",
+        "reason": "HTTP 404; numbers seen only in a search snippet"
+      },
+      {
+        "url": "https://www.theregister.com/2023/09/17/gandalf_prompt_injection_game/",
+        "reason": "redirected to a paywall host for bots; not followed"
+      },
+      {
+        "url": "https://arxiv.org/abs/2508.14201",
+        "reason": "search result only (a K-12 game where students fool an image classifier); not fetched"
+      },
+      {
+        "url": "https://arxiv.org/abs/2611.18609",
+        "reason": "off topic, and its id and date disagree; not used"
+      },
+      {
+        "url": "https://dl.acm.org/doi/10.1145/1315803.1315822",
+        "reason": "HTTP 403 (TRAKLA2 code-mutation paper); abstract seen only in a search summary"
+      },
+      {
+        "url": "https://moodle.org/plugins/assignsubmission_comparativejudgement/2.0-for-moodle-4.1/34028?lang=se",
+        "reason": "HTTP 403; usage numbers not read"
+      },
+      {
+        "url": "https://www.aqa.org.uk/about-us/our-research/research-library/using-adaptive-comparative-judgement-to-obtain-a-highly-reliable-rank-order-in-summative-assessment",
+        "reason": "reliability figure seen only in a search snippet"
+      },
+      {
+        "url": "https://metafilter.com/193440/Deadlock-Empire-Single-link-Web-puzzle-game",
+        "reason": "HTTP 403; not read"
+      },
+      {
+        "url": "https://math.stackexchange.com/q/4215980",
+        "reason": "HTTP 403 (strategy-stealing question); snippet only"
+      },
+      {
+        "url": "https://www.hgtv.com/lifestyle/family/kids-and-babies/birthday-scavenger-hunt",
+        "reason": "HTTP 403; not read"
+      },
+      {
+        "url": "https://domkegames.itch.io/kitchen-sync",
+        "reason": "HTTP 403; described from a search snippet only"
+      },
+      {
+        "url": "https://arxiv.org/pdf/2107.02052.pdf",
+        "reason": "compressed PDF, no text extracted; the ar5iv version was read instead"
+      }
+    ],
+    "caveats": "Extra slate 2026-W53-2, fired with the run text 'extra slate'. Pair judges (four calls, each pair asked twice in swapped order) agreed on 61 of 78 pairs. Step 6 read 'the same engine' literally: Smudge the Judge and Beat the Textbook share a starting point (communities) and both have engine 'new', treated as two different new engines. First Wrong Step and Better of Two are both tools for grading a stack of student work, with different mechanics (photo diagnosis, pairwise choice). The two story games (The Frozen Kitchen, 3rd; The Butler's Promise, 7th) and Doodle Over It (6th) were left out only by the one-verb rule. Not verified: that photo2pgn's reader reads rows of digits; that StepWise has a top-down merge sort; two of House Rules' five second-player wins (found by a reviewer's solver, not on a page). Both Reddit archives failed (HTTP 500 and 429, timeouts); the forum script rejected two calls for missing arguments. Generators, improvers and judges received their briefs as a file they read, not pasted into the call."
+  }
+}

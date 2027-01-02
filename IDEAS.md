@@ -833,3 +833,8 @@
 | 2026-12-25 | Cancel Page and DMCC Notices for GoCardless Memberships | Small Business Ops | Multi-week | 18 | provisional |  |
 | 2026-12-25 | Right Number for Workiz: send ETAs, reminders and confirmations to the client's second phone | Small Business Ops | Multi-week | 15 | provisional |  |
 | 2026-12-25 | Update Access Check for Shopware: keyboard and screen-reader evidence for cart and checkout after every update | Accessibility & Compliance | Multi-week | 15 | provisional, wildcard |  |
+| 2027-01-02 | First Wrong Step | Assessment & Grading | slate 2026-W53-2 | - | unproven |  |
+| 2027-01-02 | Better of Two | Assessment & Grading | slate 2026-W53-2 | - | neighbors are popular |  |
+| 2027-01-02 | House Rules | Games & Puzzles | slate 2026-W53-2 | - | unproven |  |
+| 2027-01-02 | Smudge the Judge | AI Literacy & Ethics | slate 2026-W53-2 | - | neighbors are popular |  |
+| 2027-01-02 | Beat the Textbook | Systems & Hardware | slate 2026-W53-2 | - | unproven |  |
